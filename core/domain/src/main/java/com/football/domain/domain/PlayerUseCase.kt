@@ -1,0 +1,71 @@
+package com.football.domain.domain
+
+import com.football.common.extensions.execute
+import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
+import com.football.data.repository.player.PlayerRepository
+import com.football.model.Fixtures
+import com.football.model.PlayerProfile
+import com.football.model.PlayerSquad
+import com.football.model.PlayerStatistics
+import com.football.model.Transfers
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.flow
+import java.util.HashMap
+import javax.inject.Inject
+
+class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepository) {
+    suspend fun getPlayerSeason(player: Int) = playerRepository.getPlayerSeason(player)
+
+
+    fun getProfile(hashMap: HashMap<String, Any>) = flow {
+        mapProfile(hashMap)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<PlayerProfile>>.mapProfile(hashMap: HashMap<String, Any>) {
+        val response = playerRepository.getPlayersProfile(hashMap)
+        emit(Result.Success(response))
+    }
+
+    fun getPlayerStatistics(hashMap: HashMap<String, Any>) = flow {
+        mapPlayerStatistics(hashMap)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<PlayerStatistics>>.mapPlayerStatistics(hashMap: HashMap<String, Any>) {
+        val response = playerRepository.getPlayerStatistics(hashMap)
+        emit(Result.Success(response))
+    }
+
+    fun getPlayerTransfers(hashMap: HashMap<String, Any>) = flow {
+        mapPlayerTransfers(hashMap)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<Transfers>>.mapPlayerTransfers(hashMap: HashMap<String, Any>) {
+        val response = playerRepository.getPlayerTransfers(hashMap)
+        emit(Result.Success(response))
+    }
+
+    fun getPlayerSquad(hashMap: HashMap<String, Any>) = flow {
+        mapPlayerSquad(hashMap)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<PlayerSquad>>.mapPlayerSquad(hashMap: HashMap<String, Any>) {
+        val response = playerRepository.getPlayerSquad(hashMap)
+        emit(Result.Success(response))
+    }
+
+    suspend fun getPlayerTeams(hashMap: HashMap<String, Any>) =
+        playerRepository.getPlayerTeam(hashMap)
+
+    suspend fun getPlayerTopScores(hashMap: HashMap<String, Any>) =
+        playerRepository.getPlayerTopScores(hashMap)
+
+    suspend fun getPlayerTopAssists(hashMap: HashMap<String, Any>) =
+        playerRepository.getPlayerTopAssists(hashMap)
+
+    suspend fun getPlayerTopYellowCard(hashMap: HashMap<String, Any>) =
+        playerRepository.getPlayerTopYellowCard(hashMap)
+
+    suspend fun getPlayerTopRedCard(hashMap: HashMap<String, Any>) =
+        playerRepository.getPlayerTopRedCard(hashMap)
+}

@@ -1,0 +1,237 @@
+package com.football.score.matches.ui.detail.tabItem
+
+import android.util.Log
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
+import com.football.data.drawable.handleEvent
+import com.football.model.FixtureDetail
+import com.football.model.FixtureEvents
+import com.football.score.matches.ui.detail.MatchDetailViewModel
+import com.football.ui.Error
+import com.football.ui.ErrorType
+import designsystem.component.CommonPullToRefresh
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+@Composable
+fun EventScreen(
+    modifier: Modifier = Modifier,
+    fixtureId: Int,
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
+) {
+    var isRefreshing by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    var fixtureEventsResult by remember { mutableStateOf<Result<List<FixtureDetail.Response.Event?>?>>(Result.Loading()) }
+
+    val onRefresh: () -> Unit = {
+        isRefreshing = true
+        coroutineScope.launch {
+            matchDetailViewModel.loadMatchDetails(fixtureId.toStringOrEmpty())
+            delay(1000)
+            isRefreshing = false
+        }
+    }
+    LaunchedEffect(Unit) {
+        matchDetailViewModel.matchDetails.collectLatest {
+            if (it is Result.Success){
+                fixtureEventsResult = Result.Success(it.data.events)
+            }else if (it is Result.Loading){
+                fixtureEventsResult= Result.Loading()
+            }
+        }
+    }
+
+    CommonPullToRefresh(
+        isRefreshing,
+        onRefresh,
+    ) {
+            when (fixtureEventsResult) {
+                is Result.Error -> {
+                    Error(errorType= ErrorType.COMMENTARY)
+                }
+
+                is Result.Success -> {
+                    val schedule = (fixtureEventsResult as Result.Success).data
+                    if (schedule?.isEmpty() == true) {
+                        Error(errorType= ErrorType.COMMENTARY)
+                    } else {
+                        FixtureEventList(
+                            lineUps = schedule,
+                            matchDetailViewModel = matchDetailViewModel
+                        )
+                    }
+                }
+
+                is Result.Loading -> {
+                    CircularProgressIndicator()
+                }
+            }
+        }
+
+}
+
+@Composable
+fun FixtureEventList(
+    modifier: Modifier = Modifier,
+    matchDetailViewModel: MatchDetailViewModel,
+    lineUps: List<FixtureDetail.Response.Event?>?
+) {
+    LazyColumn(modifier = Modifier) {
+        item {
+            // Text(text = matchDetailViewModel.getTeam1()+" " + matchDetailViewModel.getTeam2(), modifier = Modifier.padding(15.dp), style = TextStyle(color = Color.Black))
+
+        }
+        lineUps?.let {
+
+            items(lineUps) { event ->
+
+                if (event != null) {
+                    FixtureEventItem(fixtureEvent = event, matchDetailViewModel = matchDetailViewModel)
+                }
+            }
+        }
+    }
+
+}
+
+@Composable
+fun CommentaryItem(
+    modifier: Modifier = Modifier,
+    fixtureEvent: FixtureEvents.Response,
+    matchDetailViewModel: MatchDetailViewModel
+) {
+
+    Column(
+        Modifier
+            .padding(4.dp)
+            .clip(RoundedCornerShape(5.dp))
+            .background(Color.Gray)) {
+
+    }
+
+}
+
+@Composable
+fun FixtureEventItem(
+    modifier: Modifier = Modifier,
+    fixtureEvent: FixtureDetail.Response.Event,
+    matchDetailViewModel: MatchDetailViewModel
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+    ) {
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+
+            if (fixtureEvent.team?.id == matchDetailViewModel.getTeam1()) {
+
+                EventItem(
+                    fixtureEvent, Modifier
+                        .fillMaxWidth()
+                        .weight(0.5f)
+                )
+                Spacer(modifier = Modifier.weight(0.5f))
+
+            } else {
+
+                Spacer(modifier = Modifier.weight(0.5f))
+                EventItem(
+                    fixtureEvent, Modifier
+                        .fillMaxWidth()
+                        .weight(0.5f)
+                        .padding(start = 20.dp)
+                )
+            }
+
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .background(color = Color.Gray, shape = CircleShape)
+                .padding(horizontal = 2.dp)
+                .sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = fixtureEvent.time?.elapsed.toStringOrEmpty(),
+                fontSize = 14.sp,
+                color = Color.White,
+            )
+        }
+        VerticalDivider(
+            color = Color.LightGray,
+            thickness = 4.dp, modifier = Modifier
+                .fillMaxHeight(1f)
+                .align(Alignment.Center)
+        )
+
+    }
+}
+
+@Composable
+private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+    ) {
+        Spacer(modifier = Modifier.size(10.dp))
+        Image(
+            painter = painterResource(id = fixtureEvent.type.handleEvent()),
+            contentDescription = "",
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+
+        Text(
+            text = fixtureEvent.player?.name.toStringOrEmpty(),
+            modifier = Modifier.fillMaxWidth(),
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            style = TextStyle(fontWeight = FontWeight.Bold)
+        )
+        Text(
+            text = fixtureEvent.team?.name.toStringOrEmpty(), fontSize = 12.sp,
+            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
+        )
+    }
+}

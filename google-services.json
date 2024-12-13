@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "734356692831",
+    "project_id": "footkick-football-live-score",
+    "storage_bucket": "footkick-football-live-score.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:734356692831:android:42923b488580453760e0ea",
+        "android_client_info": {
+          "package_name": "com.football.score"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHmAC1LjDXX2mITv3lotRWG2ggJMHrn3U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:734356692831:android:bb2f60804ebff3c060e0ea",
+        "android_client_info": {
+          "package_name": "com.football.score.demo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHmAC1LjDXX2mITv3lotRWG2ggJMHrn3U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

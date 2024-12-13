@@ -1,0 +1,42 @@
+package com.football.common
+
+import android.util.Log
+import com.football.common.extensions.formatDate
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+
+object Utils {
+    fun generateDateSequenceAsLong(): List<Pair<String, String>> {
+        val today = LocalDate.now()
+        val tenDaysBefore = today.minusDays(5)
+        val tenDaysAfter = today.plusDays(5)
+
+        return generateSequence(tenDaysBefore) { it.plusDays(1) }
+            .takeWhile { it <= tenDaysAfter }
+            .map {
+                Pair(
+                    if (it == LocalDate.now()) "Today" else if (it == LocalDate.now()
+                            .minusDays(1)
+                    ) "Yesterday" else if (it == LocalDate.now()
+                            .plusDays(1)
+                    ) "Tomorrow" else it.formatDate(
+                        "EEE dd MMM"
+                    ), it.formatDate("YYYY-MM-dd")
+                )
+            }
+            .toList()
+    }
+
+    fun logNonFatalException(e: Throwable) {
+        runCatching {
+            FirebaseCrashlytics.getInstance().recordException(e)
+        }.onFailure {
+            Log.d("Firebase"," record exception failed")
+        }
+    }
+}
+
+

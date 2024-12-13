@@ -1,0 +1,24 @@
+plugins {
+    alias(libs.plugins.football.library)
+    alias(libs.plugins.football.library.compose)
+    alias(libs.plugins.football.hilt)
+}
+
+android {
+    namespace = "com.football.score.ads"
+}
+
+dependencies {
+
+    implementation(libs.androidx.lifecycle.runtimeCompose)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.androidx.compose.material3.adaptive.layout)
+    implementation(libs.androidx.compose.material3.adaptive.navigation)
+    implementation(libs.androidx.compose.material3.windowSizeClass)
+    implementation(libs.play.services.ads)
+    implementation(libs.play.services.ads.lite)
+    implementation(libs.androidx.startup.runtime)
+
+    implementation(project(":core:common"))
+}

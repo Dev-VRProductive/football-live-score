@@ -1,0 +1,69 @@
+package com.football.common.extensions
+
+import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Date
+
+fun LocalDate.formatDate(pattern: String): String = try {
+     val formatter = DateTimeFormatter.ofPattern(pattern) // Customize the format pattern
+     this.format(formatter)
+ } catch (e: Exception) {
+     ""
+ }
+
+fun Long.formatTimeStamp(): String = try {
+    val formatter = SimpleDateFormat("hh:mm a");
+    val date = Date(this*1000);
+    formatter.format(date)
+} catch (e: Exception) {
+    ""
+}
+fun Long.isTimestampToday(): Boolean {
+    // Convert the timestamp to a LocalDate
+    val timestampDate = Instant.ofEpochSecond(this)
+        .atZone(ZoneId.systemDefault())
+        .toLocalDate()
+
+    // Get today's date
+    val today = LocalDate.now(ZoneId.systemDefault())
+
+    // Compare the two dates
+    return timestampDate == today
+}
+
+fun String.toDayDateFormat(): String = try {
+    val formatter = DateTimeFormatter.ISO_DATE_TIME
+    val localDateTime = LocalDateTime.parse(this, formatter)
+    // Format to different patterns
+    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd, yyyy"))
+} catch (e: Exception) {
+    ""
+}
+
+fun String.toDateFormat(): String = try {
+    val formatter = DateTimeFormatter.ISO_DATE_TIME
+    val localDateTime = LocalDateTime.parse(this, formatter)
+    localDateTime.format(DateTimeFormatter.ofPattern("dd-MMM-yyyy"))
+} catch (e: Exception) {
+    ""
+}
+
+fun String.toTimeFormat(): String = try {
+    val formatter = DateTimeFormatter.ISO_DATE_TIME
+    val localDateTime = LocalDateTime.parse(this, formatter)
+    localDateTime.format(DateTimeFormatter.ofPattern("hh:mm a"))
+} catch (e: Exception) {
+    ""
+}
+
+fun String.toCustomDateFormat(): String = try {
+    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    val date = LocalDate.parse(this, formatter)
+    date.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))
+} catch (e: Exception) {
+    ""
+}

@@ -1,0 +1,65 @@
+package com.football.data.di
+
+import com.football.data.repository.league.LeagueRepository
+import com.football.data.repository.league.LeagueRepositoryImp
+import com.football.data.repository.match.MatchRepository
+import com.football.data.repository.match.MatchRepositoryImp
+import com.football.data.repository.player.PlayerRepository
+import com.football.data.repository.player.PlayerRepositoryImp
+import com.football.data.repository.standing.StandingRepository
+import com.football.data.repository.standing.StandingsRepositoryImp
+import com.football.data.repository.team.TeamRepository
+import com.football.data.repository.team.TeamRepositoryImp
+import com.football.data.repository.venue.VenueRepository
+import com.football.data.repository.venue.VenueRepositoryImp
+import com.football.data.util.ConnectivityManagerNetworkMonitor
+import com.football.data.util.NetworkMonitor
+import com.football.data.util.TimeZoneBroadcastMonitor
+import com.football.data.util.TimeZoneMonitor
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class DataModule {
+    @Binds
+    internal abstract fun bindMatchRepository(
+        matchRepositoryImp: MatchRepositoryImp
+    ): MatchRepository
+
+    @Binds
+    internal abstract fun bineLeagueRepository(
+        leagueRepositoryImp: LeagueRepositoryImp
+    ): LeagueRepository
+
+    @Binds
+    internal abstract fun bindTeamRepository(
+        teamRepositoryImp: TeamRepositoryImp
+    ): TeamRepository
+
+    @Binds
+    internal abstract fun bindStandingRepository(
+        standingRepository: StandingsRepositoryImp
+    ): StandingRepository
+
+    @Binds
+    internal abstract fun bindVenueRepository(
+        venueRepository: VenueRepositoryImp
+    ): VenueRepository
+
+    @Binds
+    internal abstract fun bindPlayerRepository(
+        playerRepository: PlayerRepositoryImp
+    ): PlayerRepository
+
+
+    @Binds
+    internal abstract fun bindsNetworkMonitor(
+        networkMonitor: ConnectivityManagerNetworkMonitor,
+    ): NetworkMonitor
+
+    @Binds
+    internal abstract fun binds(impl: TimeZoneBroadcastMonitor): TimeZoneMonitor
+}

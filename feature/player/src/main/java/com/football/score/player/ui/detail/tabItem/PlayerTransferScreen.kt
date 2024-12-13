@@ -1,0 +1,246 @@
+package com.football.score.player.ui.detail.tabItem
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
+import com.football.common.R
+import com.football.common.extensions.toCustomDateFormat
+import com.football.common.extensions.toDateFormat
+import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
+import com.football.model.Transfers
+import com.football.score.player.ui.detail.PlayerDetailViewModel
+import com.football.ui.Error
+import designsystem.component.CommonPullToRefresh
+import designsystem.component.NiaFilterChip
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+@Composable
+fun PlayerTransferScreen(
+    modifier: Modifier = Modifier,
+    teamId: Int,
+    onPlayerClick: (String,String) -> Unit,
+
+    teamDetailViewModel: PlayerDetailViewModel = hiltViewModel()
+) {
+    var isRefreshing by remember { mutableStateOf(false) }
+
+    var transfersResult by remember { mutableStateOf<Result<Transfers>>(Result.Loading()) }
+    val coroutineScope = rememberCoroutineScope()
+    val onRefresh: () -> Unit = {
+        isRefreshing = true
+        coroutineScope.launch {
+            teamDetailViewModel.getPlayerTransfers(teamId).collectLatest {
+                transfersResult = it
+                delay(1000)
+                isRefreshing = false
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        teamDetailViewModel.getPlayerTransfers(teamId).collectLatest {
+            transfersResult=it
+        }
+    }
+
+    CommonPullToRefresh(
+        isRefreshing,
+        onRefresh,
+    ) {
+        when (transfersResult) {
+            is Result.Error -> {
+                Error()
+            }
+
+            is Result.Success -> {
+                val schedule = (transfersResult as Result.Success).data.response
+                if (schedule?.isNotEmpty() == true) {
+                    PlayerTransferList(transfers = schedule, onPlayerClick = onPlayerClick)
+                } else {
+                    Error()
+                }
+            }
+
+            is Result.Loading -> {
+                CircularProgressIndicator()
+            }
+        }
+    }
+}
+
+@Composable
+fun PlayerTransferList(modifier: Modifier = Modifier, transfers: List<Transfers.Response?>?, onPlayerClick: (String, String) -> Unit,
+) {
+    var tabIndex by remember { mutableIntStateOf(0) }
+    val tabs = listOf(
+        stringResource(id = R.string.players_in),
+        stringResource(id = R.string.players_out),
+    )
+    val pagerState = rememberPagerState {
+        tabs.size
+    }
+    LaunchedEffect(tabIndex) {
+        pagerState.animateScrollToPage(tabIndex)
+    }
+    LaunchedEffect(key1 = pagerState.currentPage) {
+        tabIndex = pagerState.currentPage
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        var firstChecked by rememberSaveable { mutableStateOf(false) }
+        Row(Modifier.padding(start = 5.dp)) {
+            NiaFilterChip(
+                selected = firstChecked,
+                onSelectedChange = { firstChecked = it },
+                modifier = Modifier.padding(start = 5.dp, end = 5.dp),
+                label = { Text(text = stringResource(id = R.string.players_in), fontSize = 16.sp, fontWeight = FontWeight.Bold) })
+            NiaFilterChip(
+                selected = !firstChecked,
+                onSelectedChange = { firstChecked = !it },
+                label = { Text(text = stringResource(id = R.string.players_out),fontSize = 16.sp, fontWeight = FontWeight.Bold) })
+        }
+        TeamPlayerTransferList(transfers = transfers, isIN = firstChecked, onPlayerClick = onPlayerClick)
+
+    }
+}
+
+@Composable
+fun TeamPlayerTransferList(
+    modifier: Modifier = Modifier,
+    transfers: List<Transfers.Response?>?,
+    isIN: Boolean,
+    onPlayerClick: (String,String) -> Unit,
+
+    ) {
+    LazyColumn(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
+        items(transfers ?: listOf()) { transfer ->
+            if (transfer != null) {
+                TeamPlayerTransferItem(transfer = transfer, isIN = isIN, onPlayerClick = onPlayerClick)
+            }
+        }
+    }
+}
+
+@Composable
+fun TeamPlayerTransferItem(
+    modifier: Modifier = Modifier,
+    transfer: Transfers.Response,
+    isIN: Boolean,
+    onPlayerClick: (String,String) -> Unit,
+
+    ) {
+    Card(
+        Modifier
+            .padding(5.dp)
+            .clickable {
+                if (isIN) {
+                    onPlayerClick.invoke(
+                        transfer.player?.id.toStringOrEmpty(),
+                        transfer.transfers?.first()?.teams?.inX?.name.toStringOrEmpty()
+                    )
+
+                } else {
+                    onPlayerClick.invoke(
+                        transfer.player?.id.toStringOrEmpty(),
+                        transfer.transfers?.first()?.teams?.out?.name.toStringOrEmpty()
+                    )
+
+                }
+            }) {
+        Column(Modifier.padding(8.dp)) {
+            Text(
+                text = transfer.update?.toDateFormat().toStringOrEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End, fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.size(5.dp))
+            Text(
+                text = transfer.player?.name?.toStringOrEmpty().toStringOrEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = androidx.compose.ui.text.TextStyle(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 23.sp
+                )
+            )
+            Spacer(modifier = Modifier.size(5.dp))
+            transfer.transfers?.forEach { transferItem ->
+                Row(Modifier.align(Alignment.CenterHorizontally)) {
+
+                    if (isIN) {
+                        Text(
+                            text = stringResource(id = R.string.from),
+                            textAlign = TextAlign.Center
+                        )
+                    } else {
+                        Text(text = stringResource(id = R.string.to), textAlign = TextAlign.Center)
+                    }
+                    Spacer(modifier = Modifier.size(5.dp))
+                    if (isIN) {
+                        AsyncImage(
+                            model = transferItem?.teams?.inX?.logo,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.size(5.dp))
+                        Text(
+                            text = transferItem?.teams?.inX?.name.toStringOrEmpty(),
+                            textAlign = TextAlign.Center
+                        )
+                    } else {
+                        AsyncImage(
+                            model = transferItem?.teams?.out?.logo,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.size(5.dp))
+                        Text(
+                            text = transferItem?.teams?.out?.name.toStringOrEmpty(),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(modifier = Modifier.size(5.dp))
+
+                    Text(
+                        text = transferItem?.date?.toCustomDateFormat()
+                            .toStringOrEmpty(), textAlign = TextAlign.Start
+                    )
+
+                }
+
+            }
+        }
+    }
+}

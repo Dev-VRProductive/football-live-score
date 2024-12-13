@@ -1,0 +1,396 @@
+{
+  "get": "fixtures/lineups",
+  "parameters": {
+    "fixture": "1212539"
+  },
+  "errors": [],
+  "results": 2,
+  "paging": {
+    "current": 1,
+    "total": 1
+  },
+  "response": [
+    {
+      "team": {
+        "id": 99,
+        "name": "Clermont Foot",
+        "logo": "https://media.api-sports.io/football/teams/99.png",
+        "colors": {
+          "player": {
+            "primary": "FF9C281F",
+            "number": "0f3a6c",
+            "border": "ffffff"
+          },
+          "goalkeeper": {
+            "primary": "ffb000",
+            "number": "0a0a0a",
+            "border": "ffb000"
+          }
+        }
+      },
+      "formation": "4-1-4-1",
+      "startXI": [
+        {
+          "player": {
+            "id": 328447,
+            "name": "Massamba Ndiaye",
+            "number": 1,
+            "pos": "G",
+            "grid": "1:1"
+          }
+        },
+        {
+          "player": {
+            "id": 406591,
+            "name": "Cheick Konate",
+            "number": 15,
+            "pos": "D",
+            "grid": "2:4"
+          }
+        },
+        {
+          "player": {
+            "id": 2196,
+            "name": "Damien Da Silva",
+            "number": 12,
+            "pos": "D",
+            "grid": "2:3"
+          }
+        },
+        {
+          "player": {
+            "id": 367636,
+            "name": "Jérémy Jacquet",
+            "number": 97,
+            "pos": "D",
+            "grid": "2:2"
+          }
+        },
+        {
+          "player": {
+            "id": 275959,
+            "name": "Baïla Diallo",
+            "number": 31,
+            "pos": "D",
+            "grid": "2:1"
+          }
+        },
+        {
+          "player": {
+            "id": 20776,
+            "name": "Johan Gastien",
+            "number": 25,
+            "pos": "M",
+            "grid": "3:1"
+          }
+        },
+        {
+          "player": {
+            "id": 22347,
+            "name": "Mons Bassouamina",
+            "number": 26,
+            "pos": "M",
+            "grid": "4:4"
+          }
+        },
+        {
+          "player": {
+            "id": 286660,
+            "name": "Habib Keita",
+            "number": 6,
+            "pos": "M",
+            "grid": "4:3"
+          }
+        },
+        {
+          "player": {
+            "id": 50237,
+            "name": "Henri Saivet",
+            "number": 10,
+            "pos": "M",
+            "grid": "4:2"
+          }
+        },
+        {
+          "player": {
+            "id": 274271,
+            "name": "Maidine Douane",
+            "number": 11,
+            "pos": "M",
+            "grid": "4:1"
+          }
+        },
+        {
+          "player": {
+            "id": 19278,
+            "name": "Famara Diédhiou",
+            "number": 18,
+            "pos": "F",
+            "grid": "5:1"
+          }
+        }
+      ],
+      "substitutes": [
+        {
+          "player": {
+            "id": 438699,
+            "name": "Ousmane Diop",
+            "number": 17,
+            "pos": "F",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 352800,
+            "name": "Allan Ackra",
+            "number": 44,
+            "pos": "M",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 175137,
+            "name": "Mehdi Baaloudj",
+            "number": 77,
+            "pos": "F",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 21630,
+            "name": "Yoël Armougom",
+            "number": 22,
+            "pos": "D",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 20778,
+            "name": "Yohann Magnin",
+            "number": 7,
+            "pos": "M",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 24212,
+            "name": "Théo Guivarch",
+            "number": 30,
+            "pos": "G",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 407199,
+            "name": "Josue Isala",
+            "number": 20,
+            "pos": "D",
+            "grid": null
+          }
+        }
+      ],
+      "coach": {
+        "id": 23836,
+        "name": "E. Gas",
+        "photo": "https://media.api-sports.io/football/coachs/23836.png"
+      }
+    },
+    {
+      "team": {
+        "id": 97,
+        "name": "Lorient",
+        "logo": "https://media.api-sports.io/football/teams/97.png",
+        "colors": {
+          "player": {
+            "primary": "ffffff",
+            "number": "000000",
+            "border": "ffffff"
+          },
+          "goalkeeper": {
+            "primary": "0f8b57",
+            "number": "ffffff",
+            "border": "0f8b57"
+          }
+        }
+      },
+      "formation": "4-4-2",
+      "startXI": [
+        {
+          "player": {
+            "id": 1142,
+            "name": "Yvon Mvogo",
+            "number": 38,
+            "pos": "G",
+            "grid": "1:1"
+          }
+        },
+        {
+          "player": {
+            "id": 402225,
+            "name": "Isaac James",
+            "number": 66,
+            "pos": "D",
+            "grid": "2:4"
+          }
+        },
+        {
+          "player": {
+            "id": 214310,
+            "name": "Nathaniel Adjei",
+            "number": 32,
+            "pos": "D",
+            "grid": "2:3"
+          }
+        },
+        {
+          "player": {
+            "id": 50030,
+            "name": "Montassar Talbi",
+            "number": 3,
+            "pos": "D",
+            "grid": "2:2"
+          }
+        },
+        {
+          "player": {
+            "id": 20766,
+            "name": "Julien Laporte",
+            "number": 15,
+            "pos": "D",
+            "grid": "2:1"
+          }
+        },
+        {
+          "player": {
+            "id": 158551,
+            "name": "Joel Mugisha Mvuka",
+            "number": 93,
+            "pos": "M",
+            "grid": "3:4"
+          }
+        },
+        {
+          "player": {
+            "id": 22171,
+            "name": "Jean-Victor Makengo",
+            "number": 17,
+            "pos": "M",
+            "grid": "3:3"
+          }
+        },
+        {
+          "player": {
+            "id": 20917,
+            "name": "Laurent Abergel",
+            "number": 6,
+            "pos": "M",
+            "grid": "3:2"
+          }
+        },
+        {
+          "player": {
+            "id": 384112,
+            "name": "Panos Katseris",
+            "number": 77,
+            "pos": "M",
+            "grid": "3:1"
+          }
+        },
+        {
+          "player": {
+            "id": 144319,
+            "name": "Sambou Soumano",
+            "number": 28,
+            "pos": "F",
+            "grid": "4:2"
+          }
+        },
+        {
+          "player": {
+            "id": 72457,
+            "name": "Aiyegun Tosin",
+            "number": 27,
+            "pos": "F",
+            "grid": "4:1"
+          }
+        }
+      ],
+      "substitutes": [
+        {
+          "player": {
+            "id": 276662,
+            "name": "Pablo Pagis",
+            "number": 10,
+            "pos": "F",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 200873,
+            "name": "Mohamed Bamba",
+            "number": 9,
+            "pos": "F",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 20641,
+            "name": "Julien Ponceau",
+            "number": 21,
+            "pos": "M",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 152669,
+            "name": "Darlin Yongwa",
+            "number": 44,
+            "pos": "D",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 402265,
+            "name": "Arthur Avom",
+            "number": 62,
+            "pos": "M",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 20936,
+            "name": "Benjamin Leroy",
+            "number": 1,
+            "pos": "G",
+            "grid": null
+          }
+        },
+        {
+          "player": {
+            "id": 1031,
+            "name": "Igor Silva",
+            "number": 2,
+            "pos": "D",
+            "grid": null
+          }
+        }
+      ],
+      "coach": {
+        "id": 1466,
+        "name": "O. Pantaloni",
+        "photo": "https://media.api-sports.io/football/coachs/1466.png"
+      }
+    }
+  ]
+}
