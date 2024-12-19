@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.toStringOrEmpty
+import designsystem.component.Space
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
@@ -36,7 +37,7 @@ fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:S
     // Timer that updates every second
     LaunchedEffect(Unit) {
         // Keep updating the remaining time every second
-        while (remainingTime != "Time's up!") {
+        while (remainingTime != "") {
             remainingTime = getTimeDifference(futureTimestamp,timeZone)
             kotlinx.coroutines.delay(1000)  // Update every second
         }
@@ -52,6 +53,12 @@ fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:S
             text = remainingTime,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold
+        )
+        Space()
+        Text(
+            text = futureTimestamp.formatTimeStamp().lowercase(),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Light
         )
        /* if (timeLeftInMillis > 0) {
             Text(
@@ -93,7 +100,7 @@ fun getTimeDifference(futureTimestamp: Long,timeZone:String): String {
 
     // If the duration is negative, the timestamp is in the past
     if (duration.isNegative) {
-        return "Time's up!"
+        return ""
     }
 
     // Extract hours, minutes, and seconds

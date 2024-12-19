@@ -1,13 +1,20 @@
 package com.football.score.league.detail
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.StandingUseCase
+import com.football.model.Leagues
+import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -15,11 +22,14 @@ class LeagueDetailViewModel @Inject constructor(
     private val leagueUseCase: LeagueUseCase,
     private val matchesUseCase: MatchUseCase,
     private val standingUseCase: StandingUseCase,
-    private val playerUseCase: PlayerUseCase
+    private val playerUseCase: PlayerUseCase,
+    private val followingUseCase: FollowingUseCase
 ) : ViewModel() {
 
     private var _selectedYear: MutableStateFlow<Int> = MutableStateFlow(0)
     var selectedYear: MutableStateFlow<Int> = _selectedYear
+    private var _isFollowing:MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isTeamFollowing: Flow<Boolean> get() = _isFollowing
 
     fun getLeagueById(leagueId: Int) = leagueUseCase.getLeagueById(leagueId)
     fun getInjuries(leagueId: Int, season: Int) =
@@ -40,5 +50,23 @@ class LeagueDetailViewModel @Inject constructor(
     }
 
     fun getLeagueTabs() = leagueUseCase.getLeagueTabs()
+    fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
+        followingUseCase.isLeagueFollowing(teamId).collectLatest {
+            if (it!=null && it.leagueId!=null){
+                _isFollowing.emit(true)
+            }else{
+                _isFollowing.emit(false)
 
+            }
+        }
+    }
+    fun addLeagueToFollowing(team: Leagues.Response.League) = viewModelScope.launch {
+        followingUseCase.addLeagueToFollowing(team)
+        _isFollowing.emit(true)
+    }
+
+    fun removeLeagueToFollowing(team: Leagues.Response.League) = viewModelScope.launch {
+        followingUseCase.removeLeagueToFollowing(team)
+        _isFollowing.emit(false)
+    }
 }

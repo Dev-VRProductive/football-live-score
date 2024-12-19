@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import designsystem.icon.NiaIcons
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 
 /**
@@ -177,7 +177,7 @@ fun NiaNavigationPreview() {
         NiaIcons.Account,
     )
 
-    SplitHubTheme {
+    FootballTheme {
         NiaNavigationBar {
             items.forEachIndexed { index, item ->
                 if (index==2){

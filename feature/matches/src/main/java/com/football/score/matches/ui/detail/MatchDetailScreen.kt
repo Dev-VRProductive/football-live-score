@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Podcasts
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,9 +55,11 @@ import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.score.matches.ui.detail.tabItem.*
 import com.football.ui.Error
 import com.football.ui.TimerWithFutureTimestamp
+import designsystem.component.NiaBackground
 
 import designsystem.component.NiaScrollableTabRow
 import designsystem.icon.NiaIcons
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -81,31 +84,34 @@ fun MatchDetailScreen(
             fixtureDetail = it
         }
     }
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        when (fixtureDetail) {
-            is Result.Error -> {
-                Error()
-            }
+    NiaBackground {
 
-            is Result.Loading -> {
-                CircularProgressIndicator()
-            }
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            when (fixtureDetail) {
+                is Result.Error -> {
+                    Error()
+                }
 
-            is Result.Success -> {
-                val response = fixtureDetail as Result.Success
+                is Result.Loading -> {
+                    CircularProgressIndicator()
+                }
 
-                FixtureDetailScreen(
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    fixture = response.data,
-                    onFlagClick = onFlagClick,
-                    onBack = onBack,
-                    onFixtureClick = onFixtureClick,
-                    onPlayerClick = onPlayerClick
-                )
+                is Result.Success -> {
+                    val response = fixtureDetail as Result.Success
+
+                    FixtureDetailScreen(
+                        modifier = Modifier.align(Alignment.TopCenter),
+                        fixture = response.data,
+                        onFlagClick = onFlagClick,
+                        onBack = onBack,
+                        onFixtureClick = onFixtureClick,
+                        onPlayerClick = onPlayerClick
+                    )
+                }
             }
         }
-    }
 
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -190,6 +196,7 @@ fun FixtureDetailScreen(
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
+
     CenterAlignedTopAppBar(
         title = { },
         navigationIcon = {
@@ -274,13 +281,16 @@ private fun FixtureHeader(
             if (fixture.fixture?.status?.short.toStringOrEmpty() == "NS") {
                 fixture.fixture?.timestamp?.let {
 
-                    if (it.isTimestampToday()){
+                    if (it.isTimestampToday()) {
                         TimerWithFutureTimestamp(
-                            modifier = Modifier.fillMaxWidth(), it, timeZone = fixture.fixture?.timezone.toStringOrEmpty()
+                            modifier = Modifier.fillMaxWidth(),
+                            it,
+                            timeZone = fixture.fixture?.timezone.toStringOrEmpty()
                         )
-                    }else{
-                        Text(text = fixture.fixture?.timestamp?.formatTimeStamp()
-                            .toStringOrEmpty(),
+                    } else {
+                        Text(
+                            text = fixture.fixture?.timestamp?.formatTimeStamp()
+                                .toStringOrEmpty(),
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -294,6 +304,13 @@ private fun FixtureHeader(
                     }
                 }
             } else if (fixture.goals != null && fixture.goals?.home != null && fixture.goals?.away != null) {
+                if (fixture.fixture?.status?.short.toStringOrEmpty()=="LIVE"){
+                    Text(
+                        text = stringResource(id = R.string.live),
+                        color = Color.White,
+                        textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    Icon(imageVector = Icons.Filled.Podcasts, contentDescription = "Live", tint = Color.Red , modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
                 Text(
                     text = "${fixture.goals?.home.toStringOrEmpty()} - ${fixture.goals?.away.toStringOrEmpty()}",
                     color = Color.White, textAlign = TextAlign.Center,
@@ -322,7 +339,9 @@ private fun FixtureHeader(
 
         }
         Spacer(modifier = Modifier.size(15.dp))
-        Column(modifier = (Modifier.weight(0.5f))) {
+        Column(modifier = (Modifier
+            .weight(0.5f)
+            .padding(end = 5.dp))) {
             AsyncImage(model = fixture.teams?.home?.logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier

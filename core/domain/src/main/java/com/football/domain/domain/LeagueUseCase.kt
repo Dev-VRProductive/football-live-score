@@ -2,13 +2,16 @@ package com.football.domain.domain
 
 import android.util.Log
 import com.football.common.extensions.execute
+import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toTeams
 import com.football.common.result.Result
 import com.football.data.repository.league.LeagueRepository
 import com.football.data.util.LeagueSeasonItem
 import com.football.model.FixtureEvents
 import com.football.model.Injuries
 import com.football.model.Leagues
+import com.football.model.Teams
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -89,6 +92,5 @@ class LeagueUseCase @Inject constructor(private val leagueRepository: LeagueRepo
         }
         emit(Result.Success(response))
     }
-
 
 }

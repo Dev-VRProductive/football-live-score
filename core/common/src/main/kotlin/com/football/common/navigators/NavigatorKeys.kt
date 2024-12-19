@@ -14,3 +14,5 @@ const val MATCHES_ROUTE = "matches_route"
 const val HOME = "home"
 const val MATCH_DETAIL = "$BASE_MATCHES_DETAILS/{groupId}"
 const val LEAGUE_DETAIL = "$BASE_LEAGUE_DETAILS/{leagueId}"
+
+const val SEARCH = "search"

@@ -5,10 +5,13 @@ import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.network.retrofit.endpoint.RetrofitNiaNetworkApi
+import com.football.score.database.FootKickDatabase
+import com.football.score.database.model.Player
+import kotlinx.coroutines.flow.Flow
 import java.util.HashMap
 import javax.inject.Inject
 
-class PlayerRepositoryImp @Inject constructor( private val demoApi: NiaNetworkDataSource, private val api: RetrofitNiaNetwork) :
+class PlayerRepositoryImp @Inject constructor( private val demoApi: NiaNetworkDataSource, private val api: RetrofitNiaNetwork, private val footKickDatabase: FootKickDatabase) :
     PlayerRepository {
     override suspend fun getPlayerSeason(player: Int) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersSeason(player) else api.getPlayersSeason(player)
@@ -45,4 +48,6 @@ class PlayerRepositoryImp @Inject constructor( private val demoApi: NiaNetworkDa
 
     override suspend fun getPlayerTopRedCard(hashMap: HashMap<String, Any>)=
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerTopRedCard(hashMap) else api.getPlayerTopRedCard(hashMap)
+
+
 }

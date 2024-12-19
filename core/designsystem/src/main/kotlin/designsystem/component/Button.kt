@@ -20,7 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import designsystem.icon.NiaIcons
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 
 /**
@@ -256,7 +256,7 @@ private fun NiaButtonContent(
 @ThemePreviews
 @Composable
 fun NiaButtonPreview() {
-    SplitHubTheme {
+    FootballTheme {
         NiaBackground(modifier = Modifier.size(150.dp, 50.dp)) {
             SplitHubButton(onClick = {}, text = { Text("Test button") })
         }
@@ -266,7 +266,7 @@ fun NiaButtonPreview() {
 @ThemePreviews
 @Composable
 fun NiaOutlinedButtonPreview() {
-    SplitHubTheme {
+    FootballTheme {
         NiaBackground(modifier = Modifier.size(150.dp, 50.dp)) {
             SplitOutlinedButton(onClick = {}, text = { Text("Test button") })
         }
@@ -276,7 +276,7 @@ fun NiaOutlinedButtonPreview() {
 @ThemePreviews
 @Composable
 fun NiaButtonPreview2() {
-    SplitHubTheme {
+    FootballTheme {
         NiaBackground(modifier = Modifier.size(150.dp, 50.dp)) {
             SplitHubButton(onClick = {}, text = { Text("Test button") })
         }
@@ -286,7 +286,7 @@ fun NiaButtonPreview2() {
 @ThemePreviews
 @Composable
 fun NiaButtonLeadingIconPreview() {
-    SplitHubTheme {
+    FootballTheme {
         NiaBackground(modifier = Modifier.size(150.dp, 50.dp)) {
             SplitHubButton(
                 onClick = {},

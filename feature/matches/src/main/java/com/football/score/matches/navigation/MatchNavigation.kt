@@ -15,7 +15,7 @@ import com.football.common.navigators.MATCHES_ROUTE
 import com.football.model.Fixtures
 import com.football.score.matches.ui.detail.MatchDetailScreen
 import com.football.score.matches.ui.list.MatchesScreen
-
+import com.football.score.matches.ui.search.SearchScreen
 
 
 fun NavController.navigateToMatches(navOptions: NavOptions) = navigate(MATCHES_ROUTE, navOptions)
@@ -33,6 +33,13 @@ fun NavGraphBuilder.matchDetailScreen(navController: NavController){
         backStackEntry.arguments?.getString("groupId")?.let { fixtureId ->
             MatchDetailScreen(fixture =  fixtureId, onBack = navController::onBack, onFlagClick = navController::navigateToTeamDetail, onPlayerClick = navController::navigateToPlayerDetail, onFixtureClick = navController::navigateToMatchDetail)
         }
+    }
+
+}
+
+fun NavGraphBuilder.searchScreen(navController: NavController){
+    composable(route = SEARCH) { backStackEntry->
+        SearchScreen(onBack = navController::onBack, onLeagueClick = navController::navigateToLeagueDetail, onTeamClick = navController::navigateToTeamDetail, onPlayerClick = navController::navigateToPlayerDetail)
     }
 
 }

@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import designsystem.icon.NiaIcons
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 
 /**
@@ -61,7 +61,7 @@ fun NiaIconToggleButton(
 @ThemePreviews
 @Composable
 fun IconButtonPreview() {
-    SplitHubTheme {
+    FootballTheme {
         NiaIconToggleButton(
             checked = true,
             onCheckedChange = { },
@@ -84,7 +84,7 @@ fun IconButtonPreview() {
 @ThemePreviews
 @Composable
 fun IconButtonPreviewUnchecked() {
-    SplitHubTheme {
+    FootballTheme {
         NiaIconToggleButton(
             checked = false,
             onCheckedChange = { },

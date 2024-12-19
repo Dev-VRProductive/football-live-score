@@ -279,7 +279,7 @@ private fun TeamInfo(
                             modifier = Modifier
                                 .align(Alignment.Center),
                             textAlign = TextAlign.Center,
-                            style = TextStyle(fontWeight = FontWeight.Bold)
+                            style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
                         )
                     }
                     Spacer(modifier = Modifier.size(8.dp))
@@ -296,7 +296,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
             .fillMaxWidth()
             .padding(start = 10.dp, end = 10.dp, top = 10.dp)
             .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-            .background(MaterialTheme.colorScheme.surface)
+            .background(MaterialTheme.colorScheme.onBackground)
 
     ) {
         Text(
@@ -434,7 +434,7 @@ enum class StandingType(val string: Int) {
 
 @Composable
 fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
-    Text(text = title, modifier = modifier, style = TextStyle(color = Color.LightGray))
+    Text(text = title, modifier = modifier, style = TextStyle())
 
 }
 
@@ -447,7 +447,7 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
         Row(
             Modifier
                 .background(
-                    MaterialTheme.colorScheme.onSurface, shape = RoundedCornerShape(16.dp)
+                    MaterialTheme.colorScheme.background, shape = RoundedCornerShape(16.dp)
                 )
                 .padding(4.dp)
                 .clickable {
@@ -512,7 +512,7 @@ fun SegmentedControl(
     Row(
         modifier = modifier
             .background(
-                MaterialTheme.colorScheme.onSurface, shape = RoundedCornerShape(16.dp)
+                MaterialTheme.colorScheme.onBackground, shape = RoundedCornerShape(16.dp)
             )
             .padding(4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

@@ -22,7 +22,7 @@
       },
       "seasons": [
         {
-          "year": 2008,
+          "year": "2008",
           "start": "2008-06-07",
           "end": "2008-06-29",
           "current": false,

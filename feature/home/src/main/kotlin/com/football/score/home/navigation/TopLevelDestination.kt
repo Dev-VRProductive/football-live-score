@@ -31,8 +31,8 @@ enum class TopLevelDestination(
         actionString = R.string.matches
     ),
     FOLLOWING(
-        selectedIcon = R.drawable.baseline_favorite_24,
-        unselectedIcon = R.drawable.baseline_favorite_border_24,
+        selectedIcon = R.drawable.baseline_star_24,
+        unselectedIcon = R.drawable.baseline_star_outline_24,
         iconTextId = R.string.following,
         titleTextId = R.string.following,
         actionString = R.string.following

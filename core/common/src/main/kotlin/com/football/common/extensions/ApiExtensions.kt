@@ -3,8 +3,10 @@ package com.football.common.extensions
 import android.util.Log
 import com.football.common.result.Result
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
@@ -22,3 +24,23 @@ fun <T : Any> Flow<Result<T>>.execute(
             emit(Result.Error(it))
 
         }
+
+
+fun <T : Any> callApiEveryMinute(apiCall: suspend () -> Result<T>): Flow<Result<T>> {
+    return flow {
+        while (true) {
+            try {
+                val result = apiCall() // Make the API call
+                emit(result) // Emit the API result
+            } catch (e: Exception) {
+                Log.e("ApiCallError", "Error occurred: ${e.localizedMessage}")
+                emit(Result.Error(e)) // Emit an error result if API fails
+            }
+            delay(60 * 1000L) // Wait for 1 minute before the next call
+        }
+    }.flowOn(Dispatchers.IO) // Use IO dispatcher for the API calls
+        .catch { exception ->
+            Log.e("FlowError", "Caught an error: ${exception.localizedMessage}")
+            emit(Result.Error(exception)) // Emit error in case of failure in flow
+        }
+}

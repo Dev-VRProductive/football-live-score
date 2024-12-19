@@ -7,6 +7,8 @@ import com.football.model.TeamCoach
 import com.football.model.TeamStats
 import com.football.model.Teams
 import com.football.model.Transfers
+import com.football.score.database.model.Team
+import kotlinx.coroutines.flow.Flow
 import retrofit2.Call
 
 interface TeamRepository {
@@ -16,4 +18,5 @@ interface TeamRepository {
     suspend fun getTeamCoachs(teamId: Int): Result<List<TeamCoach>>
     suspend fun getTeamTransfers(map:HashMap<String, Any>): Transfers
     suspend fun getSquads(map:HashMap<String, Any>): PlayerSquad
+
 }

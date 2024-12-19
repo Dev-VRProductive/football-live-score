@@ -193,7 +193,7 @@ fun TeamPlayerTransferItem(
                 textAlign = TextAlign.Center,
                 style = androidx.compose.ui.text.TextStyle(
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp
+                    fontSize = 18.sp
                 )
             )
             Spacer(modifier = Modifier.size(5.dp))
@@ -202,11 +202,11 @@ fun TeamPlayerTransferItem(
 
                     if (isIN) {
                         Text(
-                            text = stringResource(id = R.string.from),
+                            text = stringResource(id = R.string.from), fontSize = 14.sp,
                             textAlign = TextAlign.Center
                         )
                     } else {
-                        Text(text = stringResource(id = R.string.to), textAlign = TextAlign.Center)
+                        Text(text = stringResource(id = R.string.to), fontSize = 14.sp, textAlign = TextAlign.Center)
                     }
                     Spacer(modifier = Modifier.size(5.dp))
                     if (isIN) {
@@ -218,7 +218,7 @@ fun TeamPlayerTransferItem(
                         Spacer(modifier = Modifier.size(5.dp))
                         Text(
                             text = transferItem?.teams?.inX?.name.toStringOrEmpty(),
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center, fontSize = 14.sp
                         )
                     } else {
                         AsyncImage(
@@ -229,14 +229,14 @@ fun TeamPlayerTransferItem(
                         Spacer(modifier = Modifier.size(5.dp))
                         Text(
                             text = transferItem?.teams?.out?.name.toStringOrEmpty(),
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center, fontSize = 14.sp
                         )
                     }
                     Spacer(modifier = Modifier.size(5.dp))
 
                     Text(
                         text = transferItem?.date?.toCustomDateFormat()
-                            .toStringOrEmpty(), textAlign = TextAlign.Start
+                            .toStringOrEmpty(), textAlign = TextAlign.Start, fontSize = 14.sp
                     )
 
                 }

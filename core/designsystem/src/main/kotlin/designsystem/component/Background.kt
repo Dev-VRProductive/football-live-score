@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import designsystem.theme.GradientColors
 import designsystem.theme.LocalBackgroundTheme
 import designsystem.theme.LocalGradientColors
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 import kotlin.math.tan
 
@@ -137,7 +137,7 @@ annotation class ThemePreviews
 @ThemePreviews
 @Composable
 fun BackgroundDefault() {
-    SplitHubTheme() {
+    FootballTheme() {
         NiaBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -145,7 +145,7 @@ fun BackgroundDefault() {
 @ThemePreviews
 @Composable
 fun BackgroundDynamic() {
-    SplitHubTheme() {
+    FootballTheme() {
         NiaBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -153,7 +153,7 @@ fun BackgroundDynamic() {
 @ThemePreviews
 @Composable
 fun BackgroundAndroid() {
-    SplitHubTheme() {
+    FootballTheme() {
         NiaBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -161,7 +161,7 @@ fun BackgroundAndroid() {
 @ThemePreviews
 @Composable
 fun GradientBackgroundDefault() {
-    SplitHubTheme() {
+    FootballTheme() {
         NiaGradientBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -169,7 +169,7 @@ fun GradientBackgroundDefault() {
 @ThemePreviews
 @Composable
 fun GradientBackgroundDynamic() {
-    SplitHubTheme() {
+    FootballTheme() {
         NiaGradientBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -177,7 +177,7 @@ fun GradientBackgroundDynamic() {
 @ThemePreviews
 @Composable
 fun GradientBackgroundAndroid() {
-    SplitHubTheme() {
+    FootballTheme() {
         NiaGradientBackground(Modifier.size(100.dp), content = {})
     }
 }

@@ -155,7 +155,7 @@ fun NiaTopAppBar(
 @Preview("Top Icons App Bar")
 
 @Composable
-fun MyTopAppBarWithNavigation(titleTextId: Int= com.football.common.R.string.app_name) {
+fun MyTopAppBarWithNavigation(titleTextId: Int= com.football.common.R.string.app_name,onSearch:(()->Unit)?=null) {
     TopAppBar(
         title = {
             Text(
@@ -171,15 +171,30 @@ fun MyTopAppBarWithNavigation(titleTextId: Int= com.football.common.R.string.app
 
         },
         actions = { /*ActionItems() */
-            Icon(
-                imageVector = NiaIcons.MoreVert,
-                modifier = Modifier
-                    .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                    .clickable {
+            Row {
 
-                    },
-                contentDescription = ""
-            )
+
+                if (titleTextId==com.football.common.R.string.matches){
+                    Icon(
+                        imageVector = NiaIcons.Search,
+                        modifier = Modifier
+                            .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                            .clickable {
+                            onSearch?.invoke()
+                            },
+                        contentDescription = ""
+                    )
+                }
+                Icon(
+                    imageVector = NiaIcons.MoreVert,
+                    modifier = Modifier
+                        .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                        .clickable {
+
+                        },
+                    contentDescription = ""
+                )
+            }
         },
 
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(),

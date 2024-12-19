@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,20 +45,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.ui.Error
 import designsystem.icon.NiaIcons
 import com.football.common.R
-import com.football.model.Fixtures
 import com.football.model.PlayerProfile
+import com.football.model.Teams
+import com.football.network.BuildConfig
+import com.football.score.database.model.Player
 import com.football.score.player.ui.detail.tabItem.PlayerCareerScreen
 import com.football.score.player.ui.detail.tabItem.PlayerMatchesScreen
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
+import com.football.ui.FollowingBtn
 import designsystem.component.NiaScrollableTabRow
+import designsystem.component.SmallSpace
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +75,14 @@ fun PlayerDetailScreen(
     onPlayerClick: ((String, String) -> Unit),
     onFixtureClick: (String) -> Unit,
     onLeagueClick: (String) -> Unit,
-    matchDetailViewModel: PlayerDetailViewModel = hiltViewModel()
+    viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
+
+    var response by remember {
+        mutableStateOf<PlayerProfile.Response?>(PlayerProfile.Response())
+    }
+    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR=="demo") "276" else playerId)
+    val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
     Column {
         CenterAlignedTopAppBar(
             title = { },
@@ -87,30 +99,25 @@ fun PlayerDetailScreen(
             },
             actions = {
                 Row {
-                    Icon(
-                        imageVector = Icons.Outlined.StarOutline,
-                        modifier = Modifier
-                            .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                            .clickable {
 
-                            },
-                        contentDescription = ""
-                    )
-
+                    FollowingBtn(onFollowClick = {
+                        if (it) {
+                            response?.player?.let { viewModel.removePlayerToFollowing(it) }
+                        } else {
+                            response?.player?.let { viewModel.addPlayerToFollowing(it) }
+                        }
+                    }, isFollowing = isFollowing)
+                    SmallSpace()
                 }
 
             },
             modifier = modifier.testTag("niaTopAppBar"),
         )
-        val fixtures by matchDetailViewModel.getProfile(playerId.toInt())
+        val fixtures by viewModel.getProfile(playerId.toInt())
             .collectAsState(initial = Result.Loading())
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             when (fixtures) {
                 is Result.Error -> {
-                    Log.e(
-                        "Tab1Content: ",
-                        (fixtures as Result.Error).exception?.localizedMessage.toStringOrEmpty()
-                    )
                     Error(modifier = Modifier.align(Alignment.Center))
                 }
 
@@ -120,8 +127,9 @@ fun PlayerDetailScreen(
                         Error()
 
                     } else {
+                        response=(fixtures as Result.Success).data.response?.first()
                         PlayerHeader(
-                            teamItem = (fixtures as Result.Success).data.response?.first(),
+                            teamItem =response ,
                             teamName = teamName,
                             onFixtureClick = onFixtureClick,
                             onPlayerClick = onPlayerClick,

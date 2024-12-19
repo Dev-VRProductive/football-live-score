@@ -28,7 +28,7 @@
         },
         "status": {
           "long": "Not Started",
-          "short": "NS",
+          "short": "LIVE",
           "elapsed": null,
           "extra": null
         }

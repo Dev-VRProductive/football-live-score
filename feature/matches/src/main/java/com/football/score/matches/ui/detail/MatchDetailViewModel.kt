@@ -30,9 +30,19 @@ class MatchDetailViewModel @Inject constructor(
         viewModelScope.launch {
             matchUseCase.getFixtureDetail(
                 hashMapOf(
-                    "id" to fixtureId,
-                    "timezone" to ZoneId.systemDefault()
-                )
+                    "id" to fixtureId)
+            ).collectLatest {
+                Log.e("loadMatchDetails: ", it.toString())
+                _matchDetail.emit(it)
+            }
+        }
+    }
+
+    fun loadMatchDetailsOnce(fixtureId: String) {
+        viewModelScope.launch {
+            matchUseCase.getFixtureDetailOnce(
+                hashMapOf(
+                    "id" to fixtureId)
             ).collectLatest {
                 Log.e("loadMatchDetails: ", it.toString())
                 _matchDetail.emit(it)

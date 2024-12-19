@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import designsystem.icon.NiaIcons
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 
 /**
@@ -99,7 +99,7 @@ private fun NiaViewToggleButtonContent(
 @ThemePreviews
 @Composable
 fun ViewTogglePreviewExpanded() {
-    SplitHubTheme {
+    FootballTheme {
         Surface {
             NiaViewToggleButton(
                 expanded = true,
@@ -114,7 +114,7 @@ fun ViewTogglePreviewExpanded() {
 @Preview
 @Composable
 fun ViewTogglePreviewCompact() {
-    SplitHubTheme {
+    FootballTheme {
         Surface {
             NiaViewToggleButton(
                 expanded = false,

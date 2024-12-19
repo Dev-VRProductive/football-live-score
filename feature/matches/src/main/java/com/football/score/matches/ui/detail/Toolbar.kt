@@ -43,7 +43,7 @@ import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import designsystem.icon.NiaIcons
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 private val ContentPadding = 8.dp
 private val Elevation = 4.dp

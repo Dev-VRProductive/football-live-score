@@ -1,13 +1,16 @@
 package com.football.domain.domain
 
 import com.football.common.extensions.execute
+import com.football.common.extensions.toPlayer
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toTeams
 import com.football.common.result.Result
 import com.football.data.repository.player.PlayerRepository
 import com.football.model.Fixtures
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
+import com.football.model.Teams
 import com.football.model.Transfers
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
@@ -68,4 +71,6 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
 
     suspend fun getPlayerTopRedCard(hashMap: HashMap<String, Any>) =
         playerRepository.getPlayerTopRedCard(hashMap)
+
+
 }

@@ -28,7 +28,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(project(":feature:matches"))
     kapt(libs.androidx.hilt.compiler)
-    implementation(libs.gson.gson)
+    implementation(libs.gson)
     implementation(project(":core:ui"))
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)

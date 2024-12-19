@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import designsystem.icon.NiaIcons
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 
 /**
@@ -165,7 +165,7 @@ fun NiaFilterChip(
 @ThemePreviews
 @Composable
 fun ChipPreview() {
-    SplitHubTheme {
+    FootballTheme {
         NiaBackground(modifier = Modifier.size(80.dp, 20.dp)) {
             NiaFilterChip(selected = true, onSelectedChange = {}) {
                 Text("Chip")

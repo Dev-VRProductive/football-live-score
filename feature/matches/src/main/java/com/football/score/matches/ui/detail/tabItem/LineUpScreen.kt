@@ -77,7 +77,7 @@ fun LineUpScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.loadMatchDetails(fixtureId.toStringOrEmpty())
+            matchDetailViewModel.loadMatchDetailsOnce(fixtureId.toStringOrEmpty())
             delay(1000)
             isRefreshing = false
         }
@@ -619,9 +619,10 @@ fun PlayerItem(
                     text = player.player?.number.toStringOrEmpty(),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(4.dp)
                         .clip(CircleShape)
-                        .background(Color(android.graphics.Color.parseColor("#${playerColor?.player?.number.defaultPersonColor()}"))),
+                        .background(Color(android.graphics.Color.parseColor("#${playerColor?.player?.number.defaultPersonColor()}")))
+                        .padding(4.dp)
+                        ,
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,

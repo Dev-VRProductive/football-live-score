@@ -11,7 +11,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 @Composable
 fun NiaTopicTag(
@@ -50,7 +50,7 @@ fun NiaTopicTag(
 @ThemePreviews
 @Composable
 fun TagPreview() {
-    SplitHubTheme {
+    FootballTheme {
         NiaTopicTag(followed = true, onClick = {}) {
             Text("Topic".uppercase())
         }

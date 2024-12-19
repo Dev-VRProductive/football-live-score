@@ -563,6 +563,112 @@ fun TeamStatList(response: TeamStats.Response) {
                 style = TextStyle(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             )
         }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .background(Color.Gray),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        )
+        {
+            Text(
+                text = stringResource(id = R.string.discipline),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 5.dp)
+                    .align(Alignment.CenterVertically),
+                style = TextStyle(fontWeight = FontWeight.Medium, textAlign = TextAlign.Start),
+
+                )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+            )
+
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        )
+        {
+            Text(
+                text = stringResource(id = R.string.yellow_cards),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically)
+                    .padding(start = 5.dp),
+                style = TextStyle(fontWeight = FontWeight.Medium, textAlign = TextAlign.Start),
+
+                )
+            Text(
+                text = response.goals?.forX?.average?.home.toStringOrHypen(),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically),
+                style = TextStyle(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+
+                )
+            Text(
+                text = response.goals?.forX?.average?.away.toStringOrHypen(),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically),
+                style = TextStyle(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            )
+            Text(
+                text = response.goals?.forX?.average?.total.toStringOrHypen(),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically),
+                style = TextStyle(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            )
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        )
+        {
+            Text(
+                text = stringResource(id = R.string.goals_against),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically)
+                    .padding(start = 5.dp),
+                style = TextStyle(fontWeight = FontWeight.Medium, textAlign = TextAlign.Start),
+
+                )
+
+            Text(
+                text = response.goals?.against?.average?.home.toStringOrHypen(),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically),
+                style = TextStyle(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+
+                )
+            Text(
+                text = response.goals?.against?.average?.away.toStringOrHypen(),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically),
+                style = TextStyle(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            )
+            Text(
+                text = response.goals?.against?.average?.total.toStringOrHypen(),
+                modifier = Modifier
+                    .weight(1f)
+                    .align(Alignment.CenterVertically),
+                style = TextStyle(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            )
+        }
     }
 }
 

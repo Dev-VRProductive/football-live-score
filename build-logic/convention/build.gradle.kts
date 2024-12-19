@@ -84,5 +84,9 @@ gradlePlugin {
             id = "football.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"
         }
+        register("androidRoom") {
+            id = "football.room"
+            implementationClass = "AndroidRoomConventionPlugin"
+        }
     }
 }

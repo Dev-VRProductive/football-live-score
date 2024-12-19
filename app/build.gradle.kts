@@ -74,7 +74,7 @@ dependencies {
     implementation(libs.androidx.metrics.performance)
     implementation(libs.androidx.navigation.compose)
     kapt(libs.androidx.hilt.compiler)
-    implementation(libs.gson.gson)
+    implementation(libs.gson)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
 

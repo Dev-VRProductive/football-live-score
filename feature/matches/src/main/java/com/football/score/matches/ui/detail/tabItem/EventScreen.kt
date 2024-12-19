@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -67,7 +69,7 @@ fun EventScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.loadMatchDetails(fixtureId.toStringOrEmpty())
+            matchDetailViewModel.loadMatchDetailsOnce(fixtureId.toStringOrEmpty())
             delay(1000)
             isRefreshing = false
         }
@@ -117,7 +119,7 @@ fun FixtureEventList(
     matchDetailViewModel: MatchDetailViewModel,
     lineUps: List<FixtureDetail.Response.Event?>?
 ) {
-    LazyColumn(modifier = Modifier) {
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
         item {
             // Text(text = matchDetailViewModel.getTeam1()+" " + matchDetailViewModel.getTeam2(), modifier = Modifier.padding(15.dp), style = TextStyle(color = Color.Black))
 
@@ -219,7 +221,8 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
         Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
             contentDescription = "",
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            colorFilter = ColorFilter.tint(Color.White)
         )
 
         Text(

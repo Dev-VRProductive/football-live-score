@@ -34,9 +34,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
+import com.football.common.extensions.navigateToLeagueDetail
+import com.football.common.extensions.navigateToSearch
 import com.football.data.util.NetworkMonitor
 import com.football.score.home.navigation.NiaNavHost
 import com.football.score.home.navigation.TopLevelDestination
+import com.football.score.profile.navigation.navigateToNews
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaBackground
 import designsystem.component.NiaGradientBackground
@@ -105,7 +108,9 @@ fun NiaApp(
                     // Show the top app bar on top level destinations.
                     val destination = appState.currentTopLevelDestination
                     if (destination != null) {
-                        MyTopAppBarWithNavigation(destination.titleTextId)
+                        MyTopAppBarWithNavigation(destination.titleTextId, onSearch = {
+                            navController.navigateToSearch()
+                        })
                     }
 
 

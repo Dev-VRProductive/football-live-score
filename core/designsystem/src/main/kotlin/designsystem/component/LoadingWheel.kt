@@ -33,7 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.launch
 
 @Composable
@@ -138,7 +138,7 @@ fun NiaOverlayLoadingWheel(
 @ThemePreviews
 @Composable
 fun NiaLoadingWheelPreview() {
-    SplitHubTheme {
+    FootballTheme {
         Surface {
             NiaLoadingWheel(contentDesc = "LoadingWheel")
         }
@@ -148,7 +148,7 @@ fun NiaLoadingWheelPreview() {
 @ThemePreviews
 @Composable
 fun NiaOverlayLoadingWheelPreview() {
-    SplitHubTheme {
+    FootballTheme {
         Surface {
             NiaOverlayLoadingWheel(contentDesc = "LoadingWheel")
         }

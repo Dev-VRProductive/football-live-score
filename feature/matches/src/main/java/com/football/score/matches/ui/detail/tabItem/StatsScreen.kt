@@ -54,7 +54,7 @@ fun StatsScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.loadMatchDetails(fixtureId.toStringOrEmpty())
+            matchDetailViewModel.loadMatchDetailsOnce(fixtureId.toStringOrEmpty())
             delay(1000)
             isRefreshing = false
         }

@@ -27,8 +27,8 @@
           "city": "Mendoza, Provincia de Mendoza"
         },
         "status": {
-          "long": "Match Finished",
-          "short": "FT",
+          "long": "In Progress",
+          "short": "LIVE",
           "elapsed": 90,
           "extra": 9
         }

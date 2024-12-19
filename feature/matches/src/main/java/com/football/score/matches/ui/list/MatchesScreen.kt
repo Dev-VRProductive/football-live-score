@@ -98,17 +98,13 @@ fun MatchesScreen(
     var name by remember {
         mutableStateOf("")
     }
-    Log.e("MatchesScreen: ", "")
-    var tabIndex by remember { mutableIntStateOf(0) }
     val tabs = matchViewModel.dates
+    var tabIndex by remember { mutableIntStateOf(tabs.size.div(2)) }
     val pagerState = rememberPagerState {
         tabs.size
     }
     LaunchedEffect(tabIndex) {
         pagerState.animateScrollToPage(tabIndex)
-    }
-    LaunchedEffect(key1 = pagerState.currentPage) {
-        tabIndex = pagerState.currentPage
     }
     Column(modifier = Modifier.fillMaxWidth()) {
 
@@ -253,10 +249,10 @@ fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean)
     ) {
 
         if (isHidden) {
-            Text(text = stringResource(id = R.string.expand_all))
+            Text(text = stringResource(id = R.string.expand_all), modifier = Modifier.padding(5.dp))
 
         } else {
-            Text(text = stringResource(id = R.string.hide_all))
+            Text(text = stringResource(id = R.string.hide_all), modifier = Modifier.padding(5.dp))
 
         }
     }
@@ -457,7 +453,6 @@ fun FixtureItemByLeagues(
                                             ) {
                                                 Text(
                                                     text = "${goals?.home.toStringOrEmpty()} - ${goals?.away.toStringOrEmpty()}",
-                                                    color = Color.White,
                                                     textAlign = TextAlign.Center, fontSize = 14.sp
                                                 )
                                             }
@@ -468,7 +463,7 @@ fun FixtureItemByLeagues(
                                                     Box(
                                                         modifier = Modifier
                                                             .fillMaxWidth()
-                                                            .height(1.dp)
+                                                            .height(1.dp).align(Alignment.Center)
                                                             .drawBehind {
                                                                 val yPosition =
                                                                     size.height / 2 // Center of the text
@@ -485,11 +480,13 @@ fun FixtureItemByLeagues(
                                                                     strokeWidth = 1f
                                                                 )
                                                             }
-                                                    )
+                                                    ){
+
+                                                    }
                                                 }
                                                 Text(
                                                     text = fixture?.date?.toTimeFormat()
-                                                        .toStringOrEmpty(),
+                                                        .toStringOrEmpty(), modifier = Modifier.align(Alignment.Center),
                                                     textAlign = TextAlign.Center, fontSize = 14.sp
                                                 )
 

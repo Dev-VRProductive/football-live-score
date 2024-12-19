@@ -12,26 +12,26 @@ data class Teams(
     @Serializable
     data class Response(
         @SerializedName("team")
-        val team: Team?,
+        val team: Team?=null,
         @SerializedName("venue")
-        val venue: Venue?
+        val venue: Venue?=null
     ) {
         @Serializable
         data class Team(
             @SerializedName("code")
-            val code: String?,
+            val code: String?="",
             @SerializedName("country")
-            val country: String?,
+            val country: String?="",
             @SerializedName("founded")
-            val founded: Int?,
+            val founded: Int?=-1,
             @SerializedName("id")
-            val id: Int?,
+            val id: Int?=-1,
             @SerializedName("logo")
-            val logo: String?,
+            val logo: String?="",
             @SerializedName("name")
-            val name: String?,
+            val name: String?="",
             @SerializedName("national")
-            val national: Boolean?
+            val national: Boolean?=false
         )
         @Serializable
         data class Venue(

@@ -14,6 +14,7 @@ import com.football.score.league.navigation.leagueDetailScreen
 import com.football.score.league.navigation.leagueScreen
 import com.football.score.matches.navigation.matchDetailScreen
 import com.football.score.matches.navigation.matchesScreen
+import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
@@ -44,6 +45,7 @@ fun MainNiaNavHost(
         teamDetailScreen(navController)
         playerDetailScreen(navController)
         leagueDetailScreen(navController)
+        searchScreen(navController)
 
     }
 }

@@ -2,6 +2,7 @@ package com.football.domain.domain
 
 import com.football.common.extensions.execute
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toTeams
 import com.football.common.result.Result
 import com.football.data.repository.team.TeamRepository
 import com.football.model.Fixtures
@@ -9,6 +10,7 @@ import com.football.model.PlayerSquad
 import com.football.model.TeamStats
 import com.football.model.Teams
 import com.football.model.Transfers
+import com.football.score.database.model.Team
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -57,4 +59,6 @@ class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository
         val response = teamRepository.getSquads(hashMap)
         emit(Result.Success(response))
     }
+
+
 }

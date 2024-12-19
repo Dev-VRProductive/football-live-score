@@ -23,7 +23,7 @@ dependencies {
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-    implementation(libs.gson.gson)
+    implementation(libs.gson)
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))
     implementation(project(":feature:matches"))

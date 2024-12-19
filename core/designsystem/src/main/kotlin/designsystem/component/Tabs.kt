@@ -23,7 +23,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 /**
  * Now in Android tab. Wraps Material 3 [Tab] and shifts text label down.
@@ -120,7 +120,7 @@ fun NiaScrollableTabRow(
 @ThemePreviews
 @Composable
 fun TabsPreview() {
-    SplitHubTheme {
+    FootballTheme {
         val titles = listOf("Topics", "People")
         NiaTabRow(selectedTabIndex = 0) {
             titles.forEachIndexed { index, title ->

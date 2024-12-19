@@ -110,7 +110,7 @@ fun LeagueItem(modifier: Modifier = Modifier, fixture: Leagues.Response,onLeague
                 Spacer(modifier = Modifier.size(20.dp))
                 AsyncImage(model =  fixture.league?.logo.toStringOrEmpty(),modifier=Modifier.size(30.dp), contentDescription = "League" )
                 Spacer(modifier = Modifier.size(10.dp))
-                Text(text = fixture.league?.name.toStringOrEmpty())
+                Text(text = "${fixture.country?.name.toStringOrEmpty()} - ${fixture.league?.name.toStringOrEmpty()}")
             }
 
         }

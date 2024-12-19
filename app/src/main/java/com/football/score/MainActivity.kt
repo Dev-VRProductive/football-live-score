@@ -37,7 +37,7 @@ import com.football.score.home.ui.NiaApp
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
 import designsystem.component.NiaBackground
-import designsystem.theme.SplitHubTheme
+import designsystem.theme.FootballTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
             val snackbarHostState = remember { SnackbarHostState() }
             CompositionLocalProvider() {
 
-                SplitHubTheme(darkTheme) {
+                FootballTheme(darkTheme) {
                     val appState: NiaAppState = rememberNiaAppState(
                         networkMonitor = networkMonitor,
                         windowSizeClass = calculateWindowSizeClass(this@MainActivity),

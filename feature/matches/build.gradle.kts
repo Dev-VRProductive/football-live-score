@@ -30,13 +30,12 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
     kapt(libs.androidx.hilt.compiler)
-    implementation(libs.gson.gson)
+    implementation(libs.gson)
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)
-    implementation("io.coil-kt:coil-svg:2.6.0")
-
+    implementation(libs.coil.kt.svg)
 
 
 

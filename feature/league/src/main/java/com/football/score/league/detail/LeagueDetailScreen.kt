@@ -17,12 +17,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -55,12 +51,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.util.LeagueSeasonItem
-import com.football.model.Fixtures
 import com.football.model.Leagues
+import com.football.model.Teams
+import com.football.network.BuildConfig
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayersScreen
@@ -70,11 +66,11 @@ import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
-import com.football.score.matches.ui.list.FixtureItems
 import com.football.ui.Error
+import com.football.ui.FollowingBtn
 import designsystem.component.NiaScrollableTabRow
+import designsystem.component.SmallSpace
 import designsystem.icon.NiaIcons
-import kotlinx.coroutines.flow.collectLatest
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,11 +81,16 @@ fun LeagueDetailScreen(
     onBack: (() -> Unit)? = null,
     onPlayerClick: ((String, String) -> Unit),
     onFixtureClick: (String) -> Unit,
-    leagueDetailViewModel: LeagueDetailViewModel = hiltViewModel()
+    viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     var leagueExpand by remember { mutableStateOf(false) }
-    val selectedYear = leagueDetailViewModel.selectedYear.collectAsStateWithLifecycle(0)
+    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(0)
+    viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR=="demo") "39" else leagueId)
+    val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
 
+    var response by remember {
+        mutableStateOf<Leagues.Response?>(Leagues.Response())
+    }
     val items = arrayListOf<Int>()
     Column {
         TopAppBar(
@@ -118,7 +119,7 @@ fun LeagueDetailScreen(
                         items.forEach { item ->
                             DropdownMenuItem(onClick = {
                                 leagueExpand = false
-                                leagueDetailViewModel.updateSelectedYear(item)
+                                viewModel.updateSelectedYear(item)
                             }, text = {
                                 Text(text = item.toStringOrEmpty())
                             })
@@ -138,11 +139,20 @@ fun LeagueDetailScreen(
                 }
             },
             actions = {
-
+                Row {
+                    FollowingBtn(onFollowClick = {
+                        if (it) {
+                            response?.league?.let { viewModel.removeLeagueToFollowing(it) }
+                        } else {
+                            response?.league?.let { viewModel.addLeagueToFollowing(it) }
+                        }
+                    }, isFollowing = isFollowing)
+                    SmallSpace()
+                }
             },
             modifier = modifier.testTag("niaTopAppBar"),
         )
-        val fixtures by leagueDetailViewModel.getLeagueById(leagueId.toInt())
+        val fixtures by viewModel.getLeagueById(leagueId.toInt())
             .collectAsState(initial = Result.Loading())
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             when (fixtures) {
@@ -161,13 +171,14 @@ fun LeagueDetailScreen(
 
                     } else {
                         val league = leagues?.first()
+                        response=league
                         if (league?.seasons?.isEmpty() == true) {
                             return
                         }
                         league?.seasons?.map {
                             items.add(it?.year ?: 0)
                         }
-                        leagueDetailViewModel.updateSelectedYear(
+                        viewModel.updateSelectedYear(
                             league?.seasons?.first()?.year ?: 0
                         )
 
@@ -176,7 +187,7 @@ fun LeagueDetailScreen(
                             leagueItem = league,
                             onFixtureClick = onFixtureClick,
                             onPlayerClick = onPlayerClick,
-                            leagueDetailViewModel = leagueDetailViewModel
+                            leagueDetailViewModel = viewModel
                         )
                     }
                     //}

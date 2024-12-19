@@ -2,6 +2,7 @@ package com.football.domain.domain
 
 import android.util.Log
 import com.football.common.Utils
+import com.football.common.extensions.callApiEveryMinute
 import com.football.common.extensions.execute
 import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toStringOrEmpty
@@ -91,12 +92,11 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
         emit(Result.Success(listItems))
     }
-
-    fun getFixtureDetail(hashMap: HashMap<String, Any>) = flow {
-        mapFixtureDetail(hashMap)
+    fun getFixtureDetailOnce(hashMap: HashMap<String, Any>) = flow {
+        mapFixtureDetailOnce(hashMap)
     }.execute()
 
-    private suspend fun FlowCollector<Result.Success<FixtureDetail.Response>>.mapFixtureDetail(
+    private suspend fun FlowCollector<Result.Success<FixtureDetail.Response>>.mapFixtureDetailOnce(
         hashMap: HashMap<String, Any>
     ) {
         matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()?.apply {
@@ -113,7 +113,36 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             emit(Result.Success(this))
         }
     }
+    //
+    fun getFixtureDetail(hashMap: HashMap<String, Any>) = callApiEveryMinute {
+        mapFixtureDetail(hashMap)
+    }
 
+    private suspend fun mapFixtureDetail(
+        hashMap: HashMap<String, Any>
+    ): Result<FixtureDetail.Response> {
+        val response = matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()
+
+        // If response is null, emit an error
+        if (response == null) {
+            return Result.Error(Exception("No fixture details found"))
+        }
+
+        // Map and transform data
+        response.apply {
+            teamName1 = this.teams?.home?.id ?: 0
+
+            this.lineups?.forEach { lineup ->
+                val player = players?.firstOrNull { player ->
+                    player?.team?.id == lineup?.team?.id
+                }
+                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players)
+            }
+        }
+
+        // Emit the transformed response
+        return Result.Success(response)
+    }
     private fun mapLineupPlayers(
         startXI: List<StartXI?>?,
         players: List<FixtureDetail.Response.Player.Player?>?
