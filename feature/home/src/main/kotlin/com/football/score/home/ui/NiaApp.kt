@@ -2,8 +2,11 @@ package com.football.score.home.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -24,6 +27,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,6 +49,8 @@ import designsystem.component.NiaBackground
 import designsystem.component.NiaGradientBackground
 import designsystem.component.NiaNavigationBar
 import designsystem.component.NiaNavigationBarItem
+import designsystem.component.Space
+import designsystem.theme.FootballTheme
 import designsystem.theme.GradientColors
 
 @OptIn(
@@ -62,72 +68,74 @@ fun NiaApp(
         mainNavController = navController
     ),
 ) {
-
+FootballTheme {
     NiaBackground {
-        NiaGradientBackground(
-            gradientColors = GradientColors(),
-        ) {
-            val snackbarHostState = remember { SnackbarHostState() }
+        val snackbarHostState = remember { SnackbarHostState() }
 
-            val isOffline by appState.isOffline.collectAsStateWithLifecycle()
+        val isOffline by appState.isOffline.collectAsStateWithLifecycle()
 
-            // If user is not connected to the internet show a snack bar to inform them.
-            val notConnectedMessage = "Not Connected"
-            LaunchedEffect(isOffline) {
-                if (isOffline) {
-                    snackbarHostState.showSnackbar(
-                        message = notConnectedMessage,
-                        duration = Indefinite,
-                    )
-                }
-            }
-
-
-
-            Scaffold(
-                modifier = Modifier.semantics {
-                    testTagsAsResourceId = true
-                },
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onBackground,
-                contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                snackbarHost = { SnackbarHost(snackbarHostState) },
-                bottomBar = {
-                    Column {
-                        NiaBottomBar(
-                            destinations = appState.topLevelDestinations,
-                            onNavigateToDestination = appState::navigateToTopLevelDestination,
-                            currentDestination = appState.currentDestination,
-                            modifier = Modifier.testTag("NiaBottomBar"),
-                        )
-                    }
-                },
-            ) { padding ->
-
-                Column(Modifier.fillMaxSize()) {
-                    // Show the top app bar on top level destinations.
-                    val destination = appState.currentTopLevelDestination
-                    if (destination != null) {
-                        MyTopAppBarWithNavigation(destination.titleTextId, onSearch = {
-                            navController.navigateToSearch()
-                        })
-                    }
-
-
-
-                    NiaNavHost(appState = appState, onShowSnackbar = { message, action ->
-                        snackbarHostState.showSnackbar(
-                            message = message,
-                            actionLabel = action,
-                            duration = Short,
-                        ) == ActionPerformed
-                    }, mainController = navController)
-                }
-
-
+        // If user is not connected to the internet show a snack bar to inform them.
+        val notConnectedMessage = "Not Connected"
+        LaunchedEffect(isOffline) {
+            if (isOffline) {
+                snackbarHostState.showSnackbar(
+                    message = notConnectedMessage,
+                    duration = Indefinite,
+                )
             }
         }
+
+
+
+        Scaffold(
+            modifier = Modifier.semantics {
+                testTagsAsResourceId = true
+            },
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                Column {
+                    NiaBottomBar(
+                        destinations = appState.topLevelDestinations,
+                        onNavigateToDestination = appState::navigateToTopLevelDestination,
+                        currentDestination = appState.currentDestination,
+                        modifier = Modifier.testTag("NiaBottomBar"),
+                    )
+                }
+            },
+        ) { padding ->
+
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    ) {
+                // Show the top app bar on top level destinations.
+                val destination = appState.currentTopLevelDestination
+                if (destination != null) {
+                    MyTopAppBarWithNavigation(destination.titleTextId, onSearch = {
+                        navController.navigateToSearch("Leagues")
+                    })
+                }
+
+
+
+                NiaNavHost(appState = appState, onShowSnackbar = { message, action ->
+                    snackbarHostState.showSnackbar(
+                        message = message,
+                        actionLabel = action,
+                        duration = Short,
+                    ) == ActionPerformed
+                }, mainController = navController)
+                Spacer(modifier = Modifier.height(100.dp))
+            }
+
+
+        }
+
     }
+}
 }
 
 
@@ -151,13 +159,15 @@ private fun NiaBottomBar(
                     Image(
                         painterResource(id = destination.unselectedIcon),
                         contentDescription = null,
-                    )
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                        )
                 },
                 selectedIcon = {
                     Image(
                         painterResource(id = destination.selectedIcon),
                         contentDescription = null,
-                    )
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                        )
                 },
                 label = { Text(stringResource(destination.iconTextId)) },
                 modifier = Modifier,

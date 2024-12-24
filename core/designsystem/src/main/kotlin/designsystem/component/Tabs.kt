@@ -2,24 +2,37 @@
 
 package designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.SecondaryIndicator
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,7 +54,7 @@ fun NiaTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    text: @Composable () -> Unit,
+    text: String,
 ) {
     Tab(
         selected = selected,
@@ -53,8 +66,17 @@ fun NiaTab(
             ProvideTextStyle(
                 value = style,
                 content = {
-                    Box(modifier = Modifier.padding(top = NiaTabDefaults.TabTopPadding)) {
-                        text()
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = text,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2 ,
+                            style = TextStyle(
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            ))
                     }
                 },
             )
@@ -79,18 +101,22 @@ fun NiaTabRow(
     TabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier,
-        containerColor = Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         indicator = { tabPositions ->
-            TabRowDefaults.Indicator(
-                modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                height = 2.dp,
-                color = MaterialTheme.colorScheme.onSurface,
+            val currentTabWidth = tabPositions[selectedTabIndex].width
+            SecondaryIndicator(
+                modifier = Modifier
+                    .width(currentTabWidth).tabIndicatorOffset(tabPositions[selectedTabIndex])
+                ,
+                height = 3.dp,
+                color = Color.White,
             )
         },
         tabs = tabs,
     )
 }
+
 
 @Composable
 fun NiaScrollableTabRow(
@@ -102,15 +128,17 @@ fun NiaScrollableTabRow(
     ScrollableTabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier,
-        edgePadding = ((-11).dp),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        edgePadding = 0.dp,
         indicator = { tabPositions ->
-            TabRowDefaults.SecondaryIndicator(
-                modifier = Modifier.width(5.dp).tabIndicatorOffset(tabPositions[selectedTabIndex])
+            val currentTabWidth = tabPositions[selectedTabIndex].width
+            SecondaryIndicator(
+                modifier = Modifier
+                    .width(currentTabWidth).tabIndicatorOffset(tabPositions[selectedTabIndex])
                 ,
-                height = 2.dp,
-                color = MaterialTheme.colorScheme.onSurface,
+                height = 3.dp,
+                color = Color.White,
             )
         },
         tabs = tabs,
@@ -121,13 +149,13 @@ fun NiaScrollableTabRow(
 @Composable
 fun TabsPreview() {
     FootballTheme {
-        val titles = listOf("Topics", "People")
-        NiaTabRow(selectedTabIndex = 0) {
+        val titles = listOf("Topics", "People","Topics", "People","Topics", "People")
+        NiaScrollableTabRow(selectedTabIndex = 0) {
             titles.forEachIndexed { index, title ->
                 NiaTab(
                     selected = index == 0,
                     onClick = { },
-                    text = { Text(text = title) },
+                    text = title,
                 )
             }
         }

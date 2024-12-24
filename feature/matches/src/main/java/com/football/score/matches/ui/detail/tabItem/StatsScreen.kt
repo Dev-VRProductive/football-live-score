@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun StatsScreen(
     modifier: Modifier = Modifier,
-    fixtureId: Int,
+    fixtureId: String,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }

@@ -3,30 +3,72 @@ package com.football.score.player.ui.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.football.domain.domain.FollowingUseCase
-import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
-import com.football.model.PlayerProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.football.common.result.Result
+import com.football.model.PlayerStatistics
+import kotlinx.coroutines.Dispatchers
 
 @HiltViewModel
 class PlayerDetailViewModel @Inject constructor(
     private val playerUseCase: PlayerUseCase,
-    private val matchUseCase: MatchUseCase,
     private val followingUseCase: FollowingUseCase
 ) : ViewModel() {
+    private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
+    var selectedYear: MutableStateFlow<Int?> = _selectedYear
 
+
+    private var _seasons:MutableStateFlow<List<Int?>?> = MutableStateFlow(arrayListOf())
+
+    val seasons: Flow<List<Int?>?> get() =  _seasons
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isPlayerFollowing: Flow<Boolean> get() = _isFollowing
-    fun getMatches(teamId: Int) = matchUseCase.getFixtures(hashMapOf("player" to teamId))
 
-    fun getProfile(playerId: Int) = playerUseCase.getProfile(hashMapOf("id" to playerId))
-    fun getPlayerStats(playerId: Int) =
-        playerUseCase.getPlayerStatistics(hashMapOf("id" to playerId))
+    private val _profileState = MutableStateFlow<PlayerStatistics.Response?>(null)
+    val profileState: Flow<PlayerStatistics.Response?> get() = _profileState
+
+
+    fun loadPlayerSeasons(playerId: Int){
+        viewModelScope.launch(Dispatchers.IO) {
+            playerUseCase.getPlayerSeason(playerId).collectLatest {
+                when(it){
+                    is Result.Error -> {
+
+                    }
+                    is Result.Loading ->{
+
+                    }
+                    is Result.Success -> {
+                        _seasons.emit(it.data.response)
+                        _selectedYear.emit(it.data.response?.firstOrNull())
+                    }
+                }
+            }
+        }
+    }
+
+    fun loadProfileStats(playerId: Int, season: Int){
+        viewModelScope.launch(Dispatchers.IO) {
+            playerUseCase.getPlayerStatistics(hashMapOf("id" to playerId,"season" to season)).collectLatest {
+                when(it){
+                    is Result.Error -> {
+                        }
+                    is Result.Loading ->{
+
+                    }
+                    is Result.Success -> {
+                        it.data.response?.firstOrNull()?.let { it1 -> _profileState.emit(it1) }
+                    }
+                }
+            }
+        }
+    }
+
 
     fun getPlayerTransfers(teamId: Int) =
         playerUseCase.getPlayerTransfers(hashMapOf("player" to teamId))
@@ -43,14 +85,20 @@ class PlayerDetailViewModel @Inject constructor(
         }
     }
 
-    fun addPlayerToFollowing(player: PlayerProfile.Response.Player) = viewModelScope.launch {
+    fun addPlayerToFollowing(player: PlayerStatistics.Response.Player) = viewModelScope.launch {
         followingUseCase.addPlayerToFollowing(player)
         _isFollowing.emit(true)
     }
 
-    fun removePlayerToFollowing(player: PlayerProfile.Response.Player) = viewModelScope.launch {
+    fun removePlayerToFollowing(player: PlayerStatistics.Response.Player) = viewModelScope.launch {
         followingUseCase.removePlayerToFollowing(player)
         _isFollowing.emit(false)
+    }
+
+    fun updateSelectedYear(item: Int) {
+        viewModelScope.launch {
+            _selectedYear.emit(item)
+        }
     }
 
 }

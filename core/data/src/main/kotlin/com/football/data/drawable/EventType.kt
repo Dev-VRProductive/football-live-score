@@ -10,7 +10,7 @@ enum class EventType( val eventType: String,detail:String, @DrawableRes val draw
     PENALTY("Goal","Penalty", R.drawable.goal),
     RED_CARD("Card","Red Card", R.drawable.baseline_red_card),
     YELLOW_CARD("Card","Yellow Card", R.drawable.baseline_yellow_card),
-    SUBSTITUTION("subst","Substitution", R.drawable.baseline_yellow_card)
+    SUBSTITUTION("subst","Substitution", R.drawable.ic_transfer)
 
 }
 
@@ -19,9 +19,9 @@ fun String?.handleEvent(): Int {
         EventType.GOAL.eventType,EventType.OWN_GOAL.eventType,EventType.MISSED_PENALTY.eventType,EventType.PENALTY.eventType -> EventType.GOAL.drawable
         EventType.RED_CARD.eventType -> EventType.RED_CARD.drawable
         EventType.YELLOW_CARD.eventType -> EventType.YELLOW_CARD.drawable
-        EventType.SUBSTITUTION.eventType -> EventType.YELLOW_CARD.drawable
+        EventType.SUBSTITUTION.eventType -> EventType.SUBSTITUTION.drawable
         else -> {
-            EventType.YELLOW_CARD.drawable
+            EventType.GOAL.drawable
         }
     }
 }

@@ -39,13 +39,9 @@ fun MainNiaNavHost(
                 windowSizeClass = appState.windowSizeClass,
                 navController = navController
             )
-        }
+            searchScreen(mainController)
 
-        matchDetailScreen(navController)
-        teamDetailScreen(navController)
-        playerDetailScreen(navController)
-        leagueDetailScreen(navController)
-        searchScreen(navController)
+        }
 
     }
 }

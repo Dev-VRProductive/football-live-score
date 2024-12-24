@@ -1,8 +1,6 @@
 package com.football.data.repository.league
 
-import com.football.common.extensions.toLeague
 import com.football.model.Injuries
-import com.football.model.Leagues
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork

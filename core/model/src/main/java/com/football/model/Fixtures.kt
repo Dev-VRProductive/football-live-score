@@ -77,23 +77,7 @@ data class Fixtures(
             val home: Int?
         )
 
-        @Serializable
-        data class League(
-            @SerializedName("country")
-            val country: String?,
-            @SerializedName("flag")
-            val flag: String?,
-            @SerializedName("id")
-            val id: Int?,
-            @SerializedName("logo")
-            val logo: String?,
-            @SerializedName("name")
-            val name: String?,
-            @SerializedName("round")
-            val round: String?,
-            @SerializedName("season")
-            val season: Int?
-        )
+
         @Serializable
         data class Score(
             @SerializedName("extratime")
@@ -141,3 +125,20 @@ data class Fixtures(
         }
     }
 }
+@Serializable
+data class League(
+    @SerializedName("country")
+    val country: String? ="",
+    @SerializedName("flag")
+    val flag: String?="",
+    @SerializedName("id")
+    val id: Int?=1,
+    @SerializedName("logo")
+    val logo: String?="",
+    @SerializedName("name")
+    val name: String?="",
+    @SerializedName("round")
+    val round: String?="",
+    @SerializedName("season")
+    val season: Int?=-1
+)

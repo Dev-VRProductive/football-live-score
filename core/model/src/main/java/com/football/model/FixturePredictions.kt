@@ -267,7 +267,7 @@ data class FixturePredictions(
             @SerializedName("percent")
             val percent: Percent? = Percent(),
             @SerializedName("under_over")
-            val underOver: UnderOver? = UnderOver(),
+            val underOver: String? = null,
             @SerializedName("win_or_draw")
             val winOrDraw: Boolean? = false,
             @SerializedName("winner")

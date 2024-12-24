@@ -25,7 +25,7 @@ data class PlayerProfile(
             @SerializedName("height")
             val height: String? = "",
             @SerializedName("id")
-            val id: Int? = 0,
+            val id: Int? = null,
             @SerializedName("lastname")
             val lastname: String? = "",
             @SerializedName("name")

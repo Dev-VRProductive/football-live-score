@@ -18,13 +18,16 @@ object Utils {
             .takeWhile { it <= tenDaysAfter }
             .map {
                 Pair(
-                    if (it == LocalDate.now()) "Today" else if (it == LocalDate.now()
-                            .minusDays(1)
-                    ) "Yesterday" else if (it == LocalDate.now()
-                            .plusDays(1)
-                    ) "Tomorrow" else it.formatDate(
-                        "EEE dd MMM"
-                    ), it.formatDate("YYYY-MM-dd")
+                    when (it) {
+                        LocalDate.now() -> "Today"
+                        LocalDate.now()
+                            .minusDays(1) -> "Yesterday"
+                        LocalDate.now()
+                            .plusDays(1) -> "Tomorrow"
+                        else -> it.formatDate(
+                            "EEE dd MMM"
+                        )
+                    }, it.formatDate("YYYY-MM-dd")
                 )
             }
             .toList()

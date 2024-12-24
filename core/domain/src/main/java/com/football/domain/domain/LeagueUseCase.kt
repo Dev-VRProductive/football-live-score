@@ -53,10 +53,15 @@ class LeagueUseCase @Inject constructor(private val leagueRepository: LeagueRepo
 
     private fun getTabsToBeActive(coverage: Leagues.Response.Season.Coverage?): List<LeagueSeasonItem> {
         val tabs = arrayListOf<LeagueSeasonItem>()
+        if (coverage?.standings == true) {
+            tabs.add(LeagueSeasonItem.TABLE)
+        }
         tabs.add(LeagueSeasonItem.FIXTURES)
+
         if (coverage?.players == true) {
             tabs.add(LeagueSeasonItem.PLAYERS)
         }
+
         /*if (coverage?.predictions == true) {
             tabs.add(LeagueSeasonItem.PREDICTIONS)
         }*/
@@ -76,9 +81,7 @@ class LeagueUseCase @Inject constructor(private val leagueRepository: LeagueRepo
         if (coverage?.injuries == true) {
             tabs.add(LeagueSeasonItem.INJURIES)
         }
-        if (coverage?.standings == true) {
-            tabs.add(LeagueSeasonItem.STANDINGS)
-        }
+
         return tabs
     }
 

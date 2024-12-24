@@ -5,6 +5,7 @@ package designsystem.component
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -111,51 +113,37 @@ fun NiaTopAppBar(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NiaTopAppBar(
-    @StringRes titleRes: Int?,
-    @StringRes navigationRes: Int?,
-    navigationIconContentDescription: String,
-    actionString: Int?,
-    actionIconContentDescription: String,
+fun FootballTopAppBar(
+    title: @Composable () -> Unit = {},
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
     modifier: Modifier = Modifier,
-    colors: TopAppBarColors = TopAppBarDefaults.centerAlignedTopAppBarColors(),
+    colors: TopAppBarColors = TopAppBarColors(
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        scrolledContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        navigationIconContentColor = Color.White,
+        titleContentColor = Color.White,
+        actionIconContentColor = Color.White
+    ),
     onNavigationClick: () -> Unit = {},
     onActionClick: () -> Unit = {}
 ) {
-    CenterAlignedTopAppBar(
-        title = { titleRes?.let { Text(text = stringResource(id = it)) } },
-        navigationIcon = {
-            navigationRes?.let {
-                Text(text = stringResource(id = it), modifier = Modifier.clickable {
-                    onNavigationClick.invoke()
-                })
-            }
-
-        },
-        actions = {
-            actionString?.let {
-                Text(
-                    text = stringResource(id = it),
-                    style = TextStyle(
-                        color = MaterialTheme.colorScheme.tertiary,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    modifier = Modifier
-                        .padding(6.dp)
-                        .clickable {
-                            onActionClick.invoke()
-                        })
-            }
-
-        },
+    TopAppBar(
+        title = title,
+        navigationIcon = navigationIcon,
+        actions = actions,
         colors = colors,
         modifier = modifier.testTag("niaTopAppBar"),
     )
 }
+
 @Preview("Top Icons App Bar")
 
 @Composable
-fun MyTopAppBarWithNavigation(titleTextId: Int= com.football.common.R.string.app_name,onSearch:(()->Unit)?=null) {
+fun MyTopAppBarWithNavigation(
+    titleTextId: Int = com.football.common.R.string.app_name,
+    onSearch: (() -> Unit)? = null
+) {
     TopAppBar(
         title = {
             Text(
@@ -164,7 +152,7 @@ fun MyTopAppBarWithNavigation(titleTextId: Int= com.football.common.R.string.app
                     .fillMaxWidth()
                     .wrapContentWidth(Alignment.Start),
                 fontSize = 22.sp,
-                style = TextStyle(fontWeight = FontWeight.Bold)
+                style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
             )
         },
         navigationIcon = {
@@ -174,13 +162,13 @@ fun MyTopAppBarWithNavigation(titleTextId: Int= com.football.common.R.string.app
             Row {
 
 
-                if (titleTextId==com.football.common.R.string.matches){
+                if (titleTextId == com.football.common.R.string.leagues) {
                     Icon(
                         imageVector = NiaIcons.Search,
                         modifier = Modifier
                             .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
                             .clickable {
-                            onSearch?.invoke()
+                                onSearch?.invoke()
                             },
                         contentDescription = ""
                     )
@@ -192,23 +180,28 @@ fun MyTopAppBarWithNavigation(titleTextId: Int= com.football.common.R.string.app
                         .clickable {
 
                         },
-                    contentDescription = ""
+                    contentDescription = "", tint = Color.White
                 )
             }
         },
 
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(),
+        colors = TopAppBarColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            scrolledContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            navigationIconContentColor = Color.White,
+            titleContentColor = Color.White,
+            actionIconContentColor = Color.White
+        ),
 
-    )
+        )
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NiaTopAppBar(
     @StringRes titleRes: Int?,
-    @StringRes navigationRes: Int?,
-    navigationIconContentDescription: String,
+    navigationIcon: @Composable () -> Unit = {},
     actionString: Int?,
-    actionIconContentDescription: String,
     modifier: Modifier = Modifier,
     colors: TopAppBarColors = TopAppBarDefaults.centerAlignedTopAppBarColors(),
     isLoading: Boolean,
@@ -217,18 +210,7 @@ fun NiaTopAppBar(
 ) {
     TopAppBar(
         title = { titleRes?.let { Text(text = stringResource(id = it), fontSize = 16.sp) } },
-        navigationIcon = {
-            navigationRes?.let {
-                Text(text = stringResource(id = it), modifier = Modifier
-                    .padding(horizontal = 10.dp)
-                    .clickable {
-                        onNavigationClick.invoke()
-                    },style = TextStyle(
-                    color = MaterialTheme.colorScheme.tertiary,
-                    fontWeight = FontWeight.Bold
-                ))
-            }
-        },
+        navigationIcon = navigationIcon,
         actions = {
             if (isLoading) {
                 CircularProgressIndicator(
@@ -257,6 +239,7 @@ fun NiaTopAppBar(
         modifier = modifier.testTag("niaTopAppBar"),
     )
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NiaTopAppBar(
@@ -310,6 +293,7 @@ fun NiaTopAppBar(
         modifier = modifier.testTag("niaTopAppBar"),
     )
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NiaTopAppBar(
@@ -373,18 +357,7 @@ private fun NiaTopAppBarPreview() {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview("Top Multiple Text App Bar")
-@Composable
-private fun NiaTopMultipleTextAppBarPreview() {
-    NiaTopAppBar(
-        titleRes = android.R.string.untitled,
-        navigationRes = android.R.string.untitled,
-        navigationIconContentDescription = "Navigation icon",
-        actionString = com.football.common.R.string.matches,
-        actionIconContentDescription = "Action icon",
-    )
-}
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview("Top Multiple App Bar")
@@ -398,6 +371,7 @@ private fun NiaTopMultipleAppBarPreview() {
         actionIconContentDescription = "Action icon",
     )
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview("Top Icons App Bar")
 @Composable

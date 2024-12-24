@@ -50,12 +50,13 @@ import kotlinx.coroutines.launch
 fun InjuriesScreen(
     modifier: Modifier = Modifier,
     leagueId: String,
-    season: String,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var injuries by remember { mutableStateOf<Result<Injuries>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
+    val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
+
     LaunchedEffect(Unit) {
         // Initial fetch
         viewModel.getInjuries(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
@@ -127,7 +128,7 @@ fun InjuryItem(modifier: Modifier = Modifier, injuryItem: Injuries.Response?) {
         Card(modifier = Modifier
             .fillMaxWidth()
             .clickable {
-
+                injuryItem.player
             }
             .padding(5.dp)) {
             Column(Modifier.padding(8.dp)) {

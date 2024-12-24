@@ -11,7 +11,7 @@
     <string name="stats">Stats</string>
     <string name="h2h">H2H</string>
     <string name="rounds">Rounds</string>
-    <string name="events">Commentary</string>
+    <string name="events">Events</string>
     <string name="coach">Coach</string>
     <string name="starting_xi">Starting XI</string>
     <string name="substitutes">Substitutes</string>
@@ -85,7 +85,7 @@
     <string name="no_h2h_found">No h2h available</string>
     <string name="no_injury_found">No injuries available</string>
     <string name="no_matches_found">No matches available</string>
-    <string name="something_went_wrong">something went wrong.</string>
+    <string name="something_went_wrong">no result.</string>
     <string name="no_players_found">no players available</string>
     <string name="no_squad_found">no squad available</string>
     <string name="no_transfer_found">no transfers available</string>
@@ -96,4 +96,23 @@
     <string name="cancel">Cancel</string>
     <string name="no_result_found_for">No results found for "%s"</string>
     <string name="live">Live</string>
+    <string name="signin">Sign in</string>
+    <string name="keep_your_info_safe">We can keep your favourites and settings safe, Sign in now?</string>
+    <string name="not_now">Not now</string>
+    <string name="filter">Filter:</string>
+    <string name="we_can_keep_your_settings_safe">We can keep your settings safe so you can safe sync them across the devices or retrieve them when you get a new device</string>
+    <string name="app_plus">FootKick+</string>
+    <string name="remove_ads_exclusive">Remove ads and get exclusive benefits</string>
+    <string name="settings">Settings</string>
+    <string name="who_will_win">Who will win?</string>
+    <string name="height">Height</string>
+    <string name="country">Country</string>
+    <string name="shirt">Shirt</string>
+    <string name="weight">Weight</string>
+    <string name="birth_place">Birth place</string>
+    <string name="saved_penalties">Saved penalties</string>
+    <string name="position">Position</string>
+    <string name="primary">Primary</string>
+    <string name="free_transfer">Free transfer</string>
+    <string name="fee_amount">Fee %s</string>
 </resources>

@@ -180,7 +180,9 @@ private fun PlayerList(
                         Spacer(modifier = Modifier.size(15.dp))
                         Column {
                             Text(text = name.toStringOrEmpty())
-                            Text(text = "$age yrs", fontSize = 14.sp)
+                            age?.let {
+                                Text(text = "$age yrs", fontSize = 14.sp)
+                            }
                         }
                     }
                 }

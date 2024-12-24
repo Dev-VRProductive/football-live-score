@@ -13,14 +13,14 @@ import com.football.common.navigators.BASE_LEAGUE_DETAILS
 import com.football.common.navigators.BASE_MATCHES_DETAILS
 import com.football.common.navigators.LEAGUE_DETAIL
 import com.football.common.navigators.LEAGUE_ROUTE
+import com.football.model.navigation.LeagueNav
 import com.football.score.league.LeagueScreen
 import com.football.score.league.detail.LeagueDetailScreen
 
 
 
 fun NavGraphBuilder.leagueScreen(
-    navController: NavController
-) {
+    navController: NavController) {
     composable(route = LEAGUE_ROUTE) {
         LeagueScreen(onLeagueClick = navController::navigateToLeagueDetail)
     }
@@ -34,8 +34,11 @@ fun NavController.navigateToLeague(navOptions: NavOptions) = navigate(LEAGUE_ROU
 fun NavGraphBuilder.leagueDetailScreen(navController: NavController) {
     composable(route = LEAGUE_DETAIL) { backStackEntry ->
         val itemId = backStackEntry.arguments?.getString("leagueId")
+        val name = backStackEntry.arguments?.getString("name")
+        val logo = backStackEntry.arguments?.getString("logo")
+        val leagueNav= LeagueNav(id = itemId.toStringOrEmpty(), name = name.toStringOrEmpty(), logo = logo.toStringOrEmpty())
         LeagueDetailScreen(
-            leagueId = itemId.toStringOrEmpty(),
+            leagueNav = leagueNav,
             onBack = navController::onBack,
             onPlayerClick = navController::navigateToPlayerDetail,
             onFixtureClick = navController::navigateToMatchDetail

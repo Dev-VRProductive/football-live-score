@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +35,7 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -49,18 +51,22 @@ fun FollowingTeam(
             response = it
         }
     }
-    Box(modifier = Modifier.fillMaxSize()){
-        if (response.isEmpty()){
-            Error(modifier = Modifier.align(Alignment.Center), errorType = ErrorType.FOLLOWING)
-        }else{
-            LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = modifier.fillMaxSize()) {
-                items(response) {
-                    FollowingTeamItem(team = it)
-                }
+    FootballTheme {
+        Surface {
 
+            Box(modifier = Modifier.fillMaxSize()){
+                if (response.isEmpty()){
+                    Error(modifier = Modifier.align(Alignment.Center), errorType = ErrorType.FOLLOWING)
+                }else{
+                    LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = modifier.fillMaxSize()) {
+                        items(response) {
+                            FollowingTeamItem(team = it)
+                        }
+
+                    }
+                }
             }
-        }
-    }
+        }}
 
 }
 
@@ -85,7 +91,6 @@ private fun FollowingTeamItem(modifier: Modifier = Modifier, team: Team) {
                     text = name.toStringOrEmpty(),
                     style = TextStyle(
                         fontSize = 25.sp,
-                        color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
                 )

@@ -10,9 +10,12 @@ import com.football.common.extensions.navigateToMatchDetail
 import com.football.common.extensions.navigateToPlayerDetail
 import com.football.common.extensions.navigateToTeamDetail
 import com.football.common.extensions.onBack
+import com.football.common.extensions.toIntOrDefault
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.navigators.*
 import com.football.common.navigators.MATCHES_ROUTE
 import com.football.model.Fixtures
+import com.football.model.navigation.MatchNav
 import com.football.score.matches.ui.detail.MatchDetailScreen
 import com.football.score.matches.ui.list.MatchesScreen
 import com.football.score.matches.ui.search.SearchScreen
@@ -22,24 +25,46 @@ fun NavController.navigateToMatches(navOptions: NavOptions) = navigate(MATCHES_R
 
 fun NavGraphBuilder.matchesScreen(navController: NavController) {
     composable(route = MATCHES_ROUTE) {
-        MatchesScreen(onFixtureClick = navController::navigateToMatchDetail, onLeagueClick = navController::navigateToLeagueDetail)
+        MatchesScreen(
+            onFixtureClick = navController::navigateToMatchDetail,
+            onLeagueClick = navController::navigateToLeagueDetail
+        )
     }
 }
 
 
+fun NavGraphBuilder.matchDetailScreen(navController: NavController) {
+    composable(route = MATCH_DETAIL) { backStackEntry ->
+        val matchId = backStackEntry.arguments?.getString("matchId").toStringOrEmpty()
+        val team1Name = backStackEntry.arguments?.getString("team1Name").toStringOrEmpty()
+        val team1Logo = backStackEntry.arguments?.getString("team1Logo").toStringOrEmpty()
+        val team2Name = backStackEntry.arguments?.getString("team2Name").toStringOrEmpty()
+        val team2Logo = backStackEntry.arguments?.getString("team2Logo").toStringOrEmpty()
+        val matchNav =
+            MatchNav(matchId, team1Name, team1Logo, team2Name, team2Logo)
+        MatchDetailScreen(
+            fixture = matchNav,
+            onBack = navController::onBack,
+            onFlagClick = navController::navigateToTeamDetail,
+            onPlayerClick = navController::navigateToPlayerDetail,
+            onFixtureClick = navController::navigateToMatchDetail
+        )
 
-fun NavGraphBuilder.matchDetailScreen(navController: NavController){
-    composable(route = MATCH_DETAIL) { backStackEntry->
-        backStackEntry.arguments?.getString("groupId")?.let { fixtureId ->
-            MatchDetailScreen(fixture =  fixtureId, onBack = navController::onBack, onFlagClick = navController::navigateToTeamDetail, onPlayerClick = navController::navigateToPlayerDetail, onFixtureClick = navController::navigateToMatchDetail)
+    }
+
+}
+
+fun NavGraphBuilder.searchScreen(navController: NavController) {
+    composable(route = SEARCH) { backStackEntry ->
+        backStackEntry.arguments?.getString("type")?.let { type ->
+            SearchScreen(
+                onBack = navController::onBack,
+                type = type,
+                onLeagueClick = navController::navigateToLeagueDetail,
+                onTeamClick = navController::navigateToTeamDetail,
+                onPlayerClick = navController::navigateToPlayerDetail
+            )
         }
-    }
-
-}
-
-fun NavGraphBuilder.searchScreen(navController: NavController){
-    composable(route = SEARCH) { backStackEntry->
-        SearchScreen(onBack = navController::onBack, onLeagueClick = navController::navigateToLeagueDetail, onTeamClick = navController::navigateToTeamDetail, onPlayerClick = navController::navigateToPlayerDetail)
     }
 
 }

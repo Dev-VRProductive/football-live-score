@@ -2,16 +2,16 @@ package com.football.score.league.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.common.result.Result
 import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.StandingUseCase
+import com.football.model.League
 import com.football.model.Leagues
-import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -26,12 +26,46 @@ class LeagueDetailViewModel @Inject constructor(
     private val followingUseCase: FollowingUseCase
 ) : ViewModel() {
 
-    private var _selectedYear: MutableStateFlow<Int> = MutableStateFlow(0)
-    var selectedYear: MutableStateFlow<Int> = _selectedYear
-    private var _isFollowing:MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
+    var selectedYear: MutableStateFlow<Int?> = _selectedYear
+
+    private var _seasons: MutableStateFlow<List<Int>?> = MutableStateFlow(null)
+    val seasons: MutableStateFlow<List<Int>?> = _seasons
+    private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isTeamFollowing: Flow<Boolean> get() = _isFollowing
 
-    fun getLeagueById(leagueId: Int) = leagueUseCase.getLeagueById(leagueId)
+    private var _leagues: MutableStateFlow<Leagues.Response?> = MutableStateFlow(null)
+    val leagueItem: Flow<Leagues.Response?> get() = _leagues
+
+    fun getLeagueById(leagueId: Int) {
+        viewModelScope.launch {
+            leagueUseCase.getLeagueById(leagueId).collectLatest {
+                when (it) {
+                    is Result.Error -> {
+                        _leagues.emit(null)
+                    }
+
+                    is Result.Loading -> {
+
+                    }
+
+                    is Result.Success -> {
+                        val items = mutableListOf<Int>()
+                        _leagues.emit(it.data.response?.firstOrNull())
+                        val league = it.data.response?.firstOrNull()
+                        league?.seasons?.map {
+                            items.add(it?.year ?: 0)
+                        }
+                        _seasons.emit(items)
+                        updateSelectedYear(
+                            league?.seasons?.firstOrNull()?.year ?: 0
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     fun getInjuries(leagueId: Int, season: Int) =
         leagueUseCase.getInjuries(hashMapOf("league" to leagueId, "season" to season))
 
@@ -52,20 +86,21 @@ class LeagueDetailViewModel @Inject constructor(
     fun getLeagueTabs() = leagueUseCase.getLeagueTabs()
     fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
         followingUseCase.isLeagueFollowing(teamId).collectLatest {
-            if (it!=null && it.leagueId!=null){
+            if (it != null && it.leagueId != null) {
                 _isFollowing.emit(true)
-            }else{
+            } else {
                 _isFollowing.emit(false)
 
             }
         }
     }
-    fun addLeagueToFollowing(team: Leagues.Response.League) = viewModelScope.launch {
+
+    fun addLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.addLeagueToFollowing(team)
         _isFollowing.emit(true)
     }
 
-    fun removeLeagueToFollowing(team: Leagues.Response.League) = viewModelScope.launch {
+    fun removeLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.removeLeagueToFollowing(team)
         _isFollowing.emit(false)
     }

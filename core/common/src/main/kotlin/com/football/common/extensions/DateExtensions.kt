@@ -35,7 +35,7 @@ fun Long.isTimestampToday(): Boolean {
     return timestampDate == today
 }
 
-fun String.toDayDateFormat(): String = try {
+fun String.toDayDateFormatYear(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val localDateTime = LocalDateTime.parse(this, formatter)
     // Format to different patterns
@@ -51,11 +51,18 @@ fun String.toDateFormat(): String = try {
 } catch (e: Exception) {
     ""
 }
+fun String.toDayDateFormat(): String = try {
+    val formatter = DateTimeFormatter.ISO_DATE_TIME
+    val localDateTime = LocalDateTime.parse(this, formatter)
+    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd"))
+} catch (e: Exception) {
+    ""
+}
 
 fun String.toTimeFormat(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val localDateTime = LocalDateTime.parse(this, formatter)
-    localDateTime.format(DateTimeFormatter.ofPattern("hh:mm a"))
+    localDateTime.format(DateTimeFormatter.ofPattern("hh:mm\na"))
 } catch (e: Exception) {
     ""
 }

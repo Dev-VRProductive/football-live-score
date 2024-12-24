@@ -15,17 +15,17 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Podcasts
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,10 +36,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.toStringOrEmpty
@@ -47,19 +50,18 @@ import com.football.model.Fixtures
 import com.football.ui.DevicePreviews
 import com.football.common.R
 import com.football.common.extensions.isTimestampToday
-import com.football.common.extensions.toIntOrDefault
 import com.football.common.result.Result
+import com.football.data.util.MatchItem
 import com.football.model.FixtureDetail
-import com.football.model.ListItem
-import com.football.score.ads.ui.AdmobAdaptiveInline
+import com.football.model.navigation.MatchNav
 import com.football.score.matches.ui.detail.tabItem.*
-import com.football.ui.Error
 import com.football.ui.TimerWithFutureTimestamp
+import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaBackground
 
 import designsystem.component.NiaScrollableTabRow
+import designsystem.component.NiaTab
 import designsystem.icon.NiaIcons
-import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -68,47 +70,32 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun MatchDetailScreen(
     modifier: Modifier = Modifier,
-    fixture: String,
+    fixture: MatchNav,
     onBack: (() -> Unit)? = null,
-    onFlagClick: ((String) -> Unit)? = null,
-    onFixtureClick: (String) -> Unit,
+    onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
+    onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (String, String) -> Unit,
-    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
+    viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
-    var fixtureDetail by remember {
-        mutableStateOf<Result<FixtureDetail.Response>>(Result.Loading())
-    }
-    matchDetailViewModel.loadMatchDetails(fixture)
-    LaunchedEffect(Unit) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            fixtureDetail = it
+
+    viewModel.loadMatchDetails(fixture.id)
+
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.stopPolling()
         }
     }
     NiaBackground {
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            when (fixtureDetail) {
-                is Result.Error -> {
-                    Error()
-                }
-
-                is Result.Loading -> {
-                    CircularProgressIndicator()
-                }
-
-                is Result.Success -> {
-                    val response = fixtureDetail as Result.Success
-
-                    FixtureDetailScreen(
-                        modifier = Modifier.align(Alignment.TopCenter),
-                        fixture = response.data,
-                        onFlagClick = onFlagClick,
-                        onBack = onBack,
-                        onFixtureClick = onFixtureClick,
-                        onPlayerClick = onPlayerClick
-                    )
-                }
-            }
+            FixtureDetailScreen(
+                matchNav = fixture,
+                modifier = Modifier.align(Alignment.TopCenter),
+                onFlagClick = onFlagClick,
+                onBack = onBack,
+                onFixtureClick = onFixtureClick,
+                onPlayerClick = onPlayerClick,
+            )
         }
 
     }
@@ -117,24 +104,40 @@ fun MatchDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FixtureDetailScreen(
+    matchNav: MatchNav,
     modifier: Modifier = Modifier,
-    fixture: FixtureDetail.Response,
-    onFlagClick: ((String) -> Unit)? = null,
+    onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
     onBack: (() -> Unit)?,
-    onFixtureClick: (String) -> Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (String, String) -> Unit,
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 
+) {
+    val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle(arrayListOf())
+
+
+    Column(
+        modifier = modifier
     ) {
+        FixtureDetailAppBar(onBack, Modifier)
+        FixtureHeader( matchNav,onFlagClick)
+        if (tabs.value.size>1){
+            FixturePage(matchDetailViewModel, matchNav, onPlayerClick, onFixtureClick,tabs.value)
+        }
 
+    }
+}
+
+@Composable
+private fun FixturePage(
+    matchDetailViewModel: MatchDetailViewModel,
+    matchNav: MatchNav,
+    onPlayerClick: (String, String) -> Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    tabs: List<MatchItem>
+) {
     var tabIndex by remember { mutableIntStateOf(0) }
-    val tabs = listOf(
-        stringResource(id = R.string.events),
-        stringResource(id = R.string.predictions),
-        stringResource(id = R.string.lineup),
-        stringResource(id = R.string.table),
-        stringResource(id = R.string.stats),
-        stringResource(id = R.string.h2h)
-    )
+
     val pagerState = rememberPagerState {
         tabs.size
     }
@@ -144,51 +147,44 @@ fun FixtureDetailScreen(
     LaunchedEffect(key1 = pagerState.currentPage) {
         tabIndex = pagerState.currentPage
     }
-
-
-    Column(
-        modifier = modifier
-    ) {
-        FixtureDetailAppBar(onBack, Modifier)
-        FixtureHeader(fixture, onFlagClick)
-        Column(Modifier) {
-            NiaScrollableTabRow(
-                modifier = Modifier, selectedTabIndex = tabIndex
-            ) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(
-                        text = { Text(title) },
-                        selected = tabIndex == index,
-                        onClick = { tabIndex = index },
-
-                        )
-                }
+    Column(Modifier) {
+        NiaScrollableTabRow(
+            modifier = Modifier, selectedTabIndex = tabIndex
+        ) {
+            tabs.forEachIndexed { index, title ->
+                NiaTab(
+                    selected = tabIndex == index,
+                    onClick = { tabIndex = index },
+                    text = stringResource(
+                        id = title.res
+                    )
+                )
             }
-            HorizontalPager(
-                state = pagerState, modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) { index ->
-                when (index) {
-                    0 -> EventScreen(fixtureId = fixture.fixture?.id.toIntOrDefault())
-                    1 -> PredictionScreen(fixtureId = fixture.fixture?.id.toIntOrDefault())
-                    2 -> LineUpScreen(
-                        fixtureId = fixture.fixture?.id.toIntOrDefault(),
+        }
+        HorizontalPager(
+            state = pagerState, modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) { index ->
+            matchNav.id.apply {
+
+                when (tabs[index]) {
+                    MatchItem.EVENTS -> EventScreen(fixtureId = this)
+                    MatchItem.PREDICTIONS -> PredictionScreen(fixtureId = this)
+                    MatchItem.LINEUP -> LineUpScreen(
+                        fixtureId = this,
                         onPlayerClick = onPlayerClick
                     )
 
-                    3 -> TableScreen(fixture = fixture)
-                    4 -> StatsScreen(fixtureId = fixture.fixture?.id.toIntOrDefault())
-                    5 -> H2HScreen(
-                        h2h = "${fixture.teams?.home?.id.toStringOrEmpty()}-${fixture.teams?.away?.id.toStringOrEmpty()}",
+                    MatchItem.TABLE -> TableScreen()
+                    MatchItem.STATS -> StatsScreen(fixtureId = this)
+                    MatchItem.H2H -> H2HScreen(
                         onFixtureClick = onFixtureClick
                     )
 
                 }
             }
         }
-
-
     }
 }
 
@@ -197,8 +193,7 @@ fun FixtureDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
 
-    CenterAlignedTopAppBar(
-        title = { },
+    FootballTopAppBar(
         navigationIcon = {
             IconButton(onClick = {
                 onBack?.invoke()
@@ -206,20 +201,20 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
                 Icon(
                     imageVector = NiaIcons.ArrowBack,
                     contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    tint = Color.White,
                 )
             }
         },
         actions = {
             Row {
                 Icon(
-                    imageVector = Icons.Outlined.StarOutline, modifier = Modifier
+                    imageVector = Icons.Default.PushPin, modifier = Modifier
                         .padding(
                             start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
                         )
                         .clickable {
 
-                        }, contentDescription = ""
+                        }, contentDescription = "", tint = Color.White
                 )
 
                 Icon(
@@ -229,7 +224,8 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
                         )
                         .clickable {
 
-                        }, contentDescription = ""
+                        }, contentDescription = "", tint = Color.White
+
                 )
             }
 
@@ -240,13 +236,34 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
 
 @Composable
 private fun FixtureHeader(
-    fixture: FixtureDetail.Response, onFlagClick: ((String) -> Unit)?
+    matchNav: MatchNav,
+    onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)?,
+    matchDetailViewModel: MatchDetailViewModel= hiltViewModel()
 ) {
+    var fixture by remember {
+        mutableStateOf<FixtureDetail.Response?>(null)
+    }
+    LaunchedEffect(fixture) {
+        matchDetailViewModel.matchDetails.collectLatest {
+            when(it){
+                is Result.Error -> {
+
+                }
+                is Result.Loading -> {
+
+                }
+                is Result.Success -> {
+                    fixture = it.data
+
+                }
+            }
+        }
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .wrapContentHeight()
     ) {
 
@@ -255,22 +272,24 @@ private fun FixtureHeader(
                 .weight(0.5f)
                 .padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)
         ) {
-            AsyncImage(model = fixture.teams?.away?.logo.toStringOrEmpty(),
+            AsyncImage(model = matchNav.team1Logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
                     .size(40.dp)
                     .align(Alignment.CenterHorizontally)
                     .clickable {
-                        onFlagClick?.invoke(fixture.teams?.away?.id.toStringOrEmpty())
+                        onFlagClick?.invoke(fixture?.teams?.away)
                     })
-            Spacer(modifier = Modifier.size(5.dp))
+            Spacer(modifier = Modifier.size(10.dp))
             Text(
-                text = fixture?.teams?.away?.name.toStringOrEmpty(),
+                text =  matchNav.team1Name.toStringOrEmpty(),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
                 fontSize = 14.sp,
-
+                style = TextStyle(
+                    color = Color.White, fontWeight = FontWeight.Bold
                 )
+            )
         }
 
 
@@ -278,84 +297,106 @@ private fun FixtureHeader(
         Column(
             modifier = Modifier.weight(0.5f)
         ) {
-            if (fixture.fixture?.status?.short.toStringOrEmpty() == "NS") {
-                fixture.fixture?.timestamp?.let {
 
-                    if (it.isTimestampToday()) {
-                        TimerWithFutureTimestamp(
-                            modifier = Modifier.fillMaxWidth(),
-                            it,
-                            timeZone = fixture.fixture?.timezone.toStringOrEmpty()
+            if(fixture!=null){
+                fixture?.apply {
+
+                    if (this.fixture?.status?.short.toStringOrEmpty() == "NS") {
+                        this.fixture?.timestamp?.let {
+
+                            if (it.isTimestampToday()) {
+                                TimerWithFutureTimestamp(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    it,
+                                    timeZone = this.fixture?.timezone.toStringOrEmpty()
+                                )
+                            } else {
+                                Text(
+                                    text = this.fixture?.timestamp?.formatTimeStamp().toStringOrEmpty(),
+                                    textAlign = TextAlign.Center,
+                                    color = Color.White, // Text color
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Text(
+                                    text = this.fixture?.status?.long.toStringOrEmpty(),
+                                    color = Color.White, // Text color
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                    } else if (this.goals != null && this.goals?.home != null && this.goals?.away != null) {
+                        if (this.fixture?.status?.short.toStringOrEmpty() == "LIVE") {
+                            Text(
+                                text = stringResource(id = R.string.live),
+                                color = Color.White,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+                            Icon(
+                                imageVector = Icons.Filled.Podcasts,
+                                contentDescription = "Live",
+                                tint = Color.Red,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            )
+                        }
+                        Text(
+                            text = "${this.goals?.home.toStringOrEmpty()} - ${this.goals?.away.toStringOrEmpty()}",
+                            color = Color.White, textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.CenterHorizontally),
+                            style = TextStyle(fontSize = 48.sp)
+                        )
+                        Spacer(modifier = Modifier.size(20.dp))
+                        Text(
+                            text = this.fixture?.status?.long.toStringOrEmpty(),
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 10.dp),
+                            fontSize = 14.sp
                         )
                     } else {
                         Text(
-                            text = fixture.fixture?.timestamp?.formatTimeStamp()
-                                .toStringOrEmpty(),
+                            text = this.fixture?.status?.long.toStringOrEmpty(),
                             textAlign = TextAlign.Center,
+                            color = Color.White, // Text color
                             modifier = Modifier.fillMaxWidth()
-                        )
-                        Text(
-                            text = fixture.fixture?.status?.long.toStringOrEmpty(),
-                            color = Color.LightGray,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                            fontSize = 14.sp
                         )
                     }
                 }
-            } else if (fixture.goals != null && fixture.goals?.home != null && fixture.goals?.away != null) {
-                if (fixture.fixture?.status?.short.toStringOrEmpty()=="LIVE"){
-                    Text(
-                        text = stringResource(id = R.string.live),
-                        color = Color.White,
-                        textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.CenterHorizontally))
-                    Icon(imageVector = Icons.Filled.Podcasts, contentDescription = "Live", tint = Color.Red , modifier = Modifier.align(Alignment.CenterHorizontally))
-                }
-                Text(
-                    text = "${fixture.goals?.home.toStringOrEmpty()} - ${fixture.goals?.away.toStringOrEmpty()}",
-                    color = Color.White, textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.CenterHorizontally),
-                    fontSize = 28.sp,
-                )
-                Spacer(modifier = Modifier.size(20.dp))
-                Text(
-                    text = fixture.fixture?.status?.long.toStringOrEmpty(),
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 10.dp),
-                    fontSize = 14.sp
-                )
-            } else {
-                Text(
-                    text = fixture.fixture?.status?.long.toStringOrEmpty(),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+            }else{
+                CircularProgressIndicator(modifier = Modifier.size(5.dp).align(Alignment.CenterHorizontally))
             }
 
         }
         Spacer(modifier = Modifier.size(15.dp))
-        Column(modifier = (Modifier
-            .weight(0.5f)
-            .padding(end = 5.dp))) {
-            AsyncImage(model = fixture.teams?.home?.logo.toStringOrEmpty(),
+        Column(
+            modifier = (Modifier
+                .weight(0.5f)
+                .padding(end = 5.dp))
+        ) {
+            AsyncImage(model = matchNav.team2Logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
                     .size(40.dp)
                     .align(Alignment.CenterHorizontally)
                     .clickable {
-                        onFlagClick?.invoke(fixture.teams?.home?.id.toStringOrEmpty())
+                        onFlagClick?.invoke(fixture?.teams?.home)
                     })
-            Spacer(modifier = Modifier.size(5.dp))
+            Spacer(modifier = Modifier.size(10.dp))
             Text(
-                text = fixture.teams?.home?.name.toStringOrEmpty(),
+                text = matchNav.team2Name.toStringOrEmpty(),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
                 fontSize = 14.sp,
+                style = TextStyle(
+                    color = Color.White, fontWeight = FontWeight.Bold
+                )
+
             )
         }
 

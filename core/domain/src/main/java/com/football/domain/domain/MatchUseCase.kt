@@ -4,20 +4,30 @@ import android.util.Log
 import com.football.common.Utils
 import com.football.common.extensions.callApiEveryMinute
 import com.football.common.extensions.execute
+import com.football.common.extensions.shouldShowEventsTab
+import com.football.common.extensions.shouldShowLineupTab
+import com.football.common.extensions.shouldShowPredictionsTab
 import com.football.common.extensions.toDateFormat
+import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.repository.match.MatchRepository
+import com.football.data.util.LeagueSeasonItem
+import com.football.data.util.MatchItem
 import com.football.data.util.sumIfExist
 import com.football.model.AdItem
+import com.football.model.Filter
 import com.football.model.FixtureDetail
 import com.football.model.FixtureDetail.Response.Lineup.StartXI
 import com.football.model.FixtureH2H
 import com.football.model.FixturePredictions
+import com.football.model.Fixtures
 import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
+import com.football.model.Leagues
 import com.football.model.ListItem
+import com.football.model.SignIn
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -26,7 +36,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
     private var teamName1: Int = 0
 
-    val matchStatsSum = hashMapOf<String, Pair<Int, ArrayList<Int>>>()
+    private val matchStatsSum = hashMapOf<String, Pair<Int, ArrayList<Int>>>()
 
     fun getTeam1Id() = teamName1
     fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): HashMap<String, Pair<Int, ArrayList<Int>>> {
@@ -61,11 +71,36 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         mapResponse(hashMap)
     }.execute()
 
+    fun getTabsToBeActive(match: FixtureDetail.Response?): List<MatchItem> {
+        val tabs = arrayListOf<MatchItem>()
+        if (match?.fixture?.status?.short?.shouldShowEventsTab() == true) {
+            tabs.add(MatchItem.EVENTS)
+        }
+        if (match?.fixture?.status?.short?.shouldShowPredictionsTab() == true) {
+        }
+        tabs.add(MatchItem.PREDICTIONS)
+
+
+        if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true) {
+            tabs.add(MatchItem.LINEUP)
+        }
+        tabs.add(MatchItem.TABLE)
+
+
+        tabs.add(MatchItem.STATS)
+        tabs.add(MatchItem.H2H)
+
+        return tabs
+    }
+
     private suspend fun FlowCollector<Result.Success<List<ListItem>>>.mapResponse(hashMap: HashMap<String, Any>) {
         val listItems = arrayListOf<ListItem>()
-        val isSingleMatch = hashMap.contains("id")
         matchRepository.getFixtures(hashMap).response.apply {
-            if (hashMap.contains("id")) {
+            if (!isSingleMatch(hashMap)) {
+                listItems.add(SignIn())
+                listItems.add(Filter())
+            }
+            if (hashMap.contains("id") || hashMap.contains("team") || hashMap.contains("season")) {
                 teamName1 = this[0].teams?.home?.id ?: 0
                 listItems.addAll(this)
             } else if (hashMap.contains("league")) {
@@ -84,14 +119,18 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             }
         }
 
-        if (!isSingleMatch) {
-            listItems.add(5, AdItem(-1))
+        if (!isSingleMatch(hashMap)) {
             listItems.add(4, HideAll(-1))
-
         }
+        listItems.add(5, AdItem(-1))
 
         emit(Result.Success(listItems))
     }
+
+    private fun isSingleMatch(
+        hashMap: HashMap<String, Any>
+    ) = hashMap.contains("id") || hashMap.contains("teams") || hashMap.contains("season")
+
     fun getFixtureDetailOnce(hashMap: HashMap<String, Any>) = flow {
         mapFixtureDetailOnce(hashMap)
     }.execute()
@@ -104,7 +143,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
             this.lineups?.forEach { lineup ->
                 val player = players?.firstOrNull { player ->
-                    player?.team?.id==lineup?.team?.id
+                    player?.team?.id == lineup?.team?.id
                 }
                 lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players)
 
@@ -113,6 +152,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             emit(Result.Success(this))
         }
     }
+
     //
     fun getFixtureDetail(hashMap: HashMap<String, Any>) = callApiEveryMinute {
         mapFixtureDetail(hashMap)
@@ -143,9 +183,10 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         // Emit the transformed response
         return Result.Success(response)
     }
+
     private fun mapLineupPlayers(
         startXI: List<StartXI?>?,
-        players: List<FixtureDetail.Response.Player.Player?>?
+        players: List<FixtureDetail.Response.MatchPlayer.PlayerItem?>?
     ): List<StartXI?>? {
         if (startXI == null || players == null) {
             Log.e("mapFixtureDetail", "Missing data: startXI or players is null")
@@ -199,12 +240,12 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     }
 
 
-    fun getPredictions(fixtureId: Int) = flow {
+    fun getPredictions(fixtureId: String) = flow {
         mapFixturePredictions(fixtureId)
     }.execute()
 
     private suspend fun FlowCollector<Result.Success<FixturePredictions>>.mapFixturePredictions(
-        fixtureId: Int
+        fixtureId: String
     ) {
         val response = matchRepository.getPredictions(fixtureId)
         Log.e(

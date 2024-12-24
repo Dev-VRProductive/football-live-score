@@ -21,7 +21,6 @@ fun NavGraphBuilder.playerDetailScreen(navController: NavController) {
             playerId = itemId.toStringOrEmpty(),
             teamName = teamName.toStringOrEmpty(),
             onBack = navController::onBack,
-            onFixtureClick = navController::navigateToMatchDetail,
             onPlayerClick = navController::navigateToPlayerDetail,
             onLeagueClick = navController::navigateToLeagueDetail
         )

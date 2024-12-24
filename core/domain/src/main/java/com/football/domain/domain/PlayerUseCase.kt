@@ -8,8 +8,10 @@ import com.football.common.result.Result
 import com.football.data.repository.player.PlayerRepository
 import com.football.model.Fixtures
 import com.football.model.PlayerProfile
+import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
+import com.football.model.PlayerTeams
 import com.football.model.Teams
 import com.football.model.Transfers
 import kotlinx.coroutines.flow.FlowCollector
@@ -18,7 +20,16 @@ import java.util.HashMap
 import javax.inject.Inject
 
 class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepository) {
-    suspend fun getPlayerSeason(player: Int) = playerRepository.getPlayerSeason(player)
+
+     fun getPlayerSeason(player: Int)= flow{
+         mapPlayerSeason(player)
+     }.execute()
+
+
+    private suspend fun FlowCollector<Result.Success<PlayerSeasons>>.mapPlayerSeason(player: Int) {
+        val response = playerRepository.getPlayerSeason(player)
+        emit(Result.Success(response))
+    }
 
 
     fun getProfile(hashMap: HashMap<String, Any>) = flow {
@@ -57,8 +68,15 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         emit(Result.Success(response))
     }
 
-    suspend fun getPlayerTeams(hashMap: HashMap<String, Any>) =
-        playerRepository.getPlayerTeam(hashMap)
+    fun getPlayerTeams(hashMap: HashMap<String, Any>) = flow {
+        mapPlayerTeams(hashMap)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<PlayerTeams>>.mapPlayerTeams(hashMap: HashMap<String, Any>) {
+        val response = playerRepository.getPlayerTeam(hashMap)
+        emit(Result.Success(response))
+    }
+
 
     suspend fun getPlayerTopScores(hashMap: HashMap<String, Any>) =
         playerRepository.getPlayerTopScores(hashMap)

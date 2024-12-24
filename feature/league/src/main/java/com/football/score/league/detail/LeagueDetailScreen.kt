@@ -1,6 +1,5 @@
 package com.football.score.league.detail
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,19 +18,15 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,24 +46,26 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.Result
 import com.football.data.util.LeagueSeasonItem
+import com.football.model.Fixtures
 import com.football.model.Leagues
-import com.football.model.Teams
+import com.football.model.navigation.LeagueNav
 import com.football.network.BuildConfig
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayersScreen
 import com.football.score.league.detail.tabItem.OddsScreen
-import com.football.score.league.detail.tabItem.StandingScreen
+import com.football.score.league.detail.tabItem.LeagueTableScreen
 import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
-import com.football.ui.Error
 import com.football.ui.FollowingBtn
+import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
+import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import designsystem.icon.NiaIcons
 
@@ -77,52 +74,58 @@ import designsystem.icon.NiaIcons
 @Composable
 fun LeagueDetailScreen(
     modifier: Modifier = Modifier,
-    leagueId: String,
+    leagueNav: LeagueNav,
     onBack: (() -> Unit)? = null,
     onPlayerClick: ((String, String) -> Unit),
-    onFixtureClick: (String) -> Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     var leagueExpand by remember { mutableStateOf(false) }
-    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(0)
-    viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR=="demo") "39" else leagueId)
+    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
+    val seasons = viewModel.seasons.collectAsStateWithLifecycle(null)
+    viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "39" else leagueNav.id.toStringOrEmpty())
     val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
+    val leagueItem = viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
 
-    var response by remember {
-        mutableStateOf<Leagues.Response?>(Leagues.Response())
+    LaunchedEffect(leagueNav) {
+        leagueNav.id?.toInt()?.let {
+            viewModel.getLeagueById(it)
+        }
     }
-    val items = arrayListOf<Int>()
-    Column {
-        TopAppBar(
-            title = {
-                Box(Modifier.padding(8.dp)) {
-                    Row(modifier = Modifier.clickable {
-                        leagueExpand = !leagueExpand
-                    }) {
-                        Text(selectedYear.value.toStringOrEmpty(), color = Color.White)
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Image(
-                            imageVector = Icons.Outlined.KeyboardArrowDown,
-                            colorFilter = ColorFilter.tint(Color.White),
-                            contentDescription = "League",
-                            modifier = Modifier
-                                .size(15.dp)
-                                .align(Alignment.CenterVertically)
-                        )
-                    }
 
-                    DropdownMenu(
-                        expanded = leagueExpand,
-                        onDismissRequest = { leagueExpand = false },
-                        modifier = Modifier.width(200.dp)
-                    ) {
-                        items.forEach { item ->
-                            DropdownMenuItem(onClick = {
-                                leagueExpand = false
-                                viewModel.updateSelectedYear(item)
-                            }, text = {
-                                Text(text = item.toStringOrEmpty())
-                            })
+    Column {
+        FootballTopAppBar(
+            title = {
+                if (selectedYear.value!=null){
+                    Box(Modifier.padding(8.dp)) {
+                        Row(modifier = Modifier.clickable {
+                            leagueExpand = !leagueExpand
+                        }) {
+                            Text(selectedYear.value.toStringOrEmpty(), color = Color.White)
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Image(
+                                imageVector = Icons.Outlined.KeyboardArrowDown,
+                                colorFilter = ColorFilter.tint(Color.White),
+                                contentDescription = "League",
+                                modifier = Modifier
+                                    .size(15.dp)
+                                    .align(Alignment.CenterVertically)
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = leagueExpand,
+                            onDismissRequest = { leagueExpand = false },
+                            modifier = Modifier.width(200.dp)
+                        ) {
+                            seasons.value?.forEach { item ->
+                                DropdownMenuItem(onClick = {
+                                    leagueExpand = false
+                                    viewModel.updateSelectedYear(item)
+                                }, text = {
+                                    Text(text = item.toStringOrEmpty())
+                                })
+                            }
                         }
                     }
                 }
@@ -134,7 +137,7 @@ fun LeagueDetailScreen(
                     Icon(
                         imageVector = NiaIcons.ArrowBack,
                         contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = Color.White,
                     )
                 }
             },
@@ -142,9 +145,9 @@ fun LeagueDetailScreen(
                 Row {
                     FollowingBtn(onFollowClick = {
                         if (it) {
-                            response?.league?.let { viewModel.removeLeagueToFollowing(it) }
+                            leagueItem.value?.league?.let { viewModel.removeLeagueToFollowing(it) }
                         } else {
-                            response?.league?.let { viewModel.addLeagueToFollowing(it) }
+                            leagueItem.value?.league?.let { viewModel.addLeagueToFollowing(it) }
                         }
                     }, isFollowing = isFollowing)
                     SmallSpace()
@@ -152,51 +155,14 @@ fun LeagueDetailScreen(
             },
             modifier = modifier.testTag("niaTopAppBar"),
         )
-        val fixtures by viewModel.getLeagueById(leagueId.toInt())
-            .collectAsState(initial = Result.Loading())
+
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            when (fixtures) {
-                is Result.Error -> {
-                    Log.e(
-                        "Tab1Content: ",
-                        (fixtures as Result.Error).exception?.localizedMessage.toStringOrEmpty()
-                    )
-                    Error(modifier = Modifier.align(Alignment.Center))
-                }
-
-                is Result.Success -> {
-                    val leagues = (fixtures as Result.Success).data.response
-                    if ((leagues)?.isEmpty() == true) {
-                        Error()
-
-                    } else {
-                        val league = leagues?.first()
-                        response=league
-                        if (league?.seasons?.isEmpty() == true) {
-                            return
-                        }
-                        league?.seasons?.map {
-                            items.add(it?.year ?: 0)
-                        }
-                        viewModel.updateSelectedYear(
-                            league?.seasons?.first()?.year ?: 0
-                        )
-
-                        LeagueHeader(
-                            leagueId = leagueId,
-                            leagueItem = league,
-                            onFixtureClick = onFixtureClick,
-                            onPlayerClick = onPlayerClick,
-                            leagueDetailViewModel = viewModel
-                        )
-                    }
-                    //}
-                }
-
-                is Result.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-            }
+            LeagueHeader(
+                leagueNav = leagueNav,
+                onFixtureClick = onFixtureClick,
+                onPlayerClick = onPlayerClick,
+                leagueDetailViewModel = viewModel
+            )
         }
     }
 }
@@ -204,36 +170,36 @@ fun LeagueDetailScreen(
 @Composable
 fun LeagueHeader(
     modifier: Modifier = Modifier,
-    leagueId: String,
-    leagueItem: Leagues.Response?,
-    onFixtureClick: (String) -> Unit,
+    leagueNav: LeagueNav,
+    onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (String, String) -> Unit,
     leagueDetailViewModel: LeagueDetailViewModel
 ) {
     var tabs by remember {
         mutableStateOf(listOf<LeagueSeasonItem>())
     }
-    val selectedYear = leagueDetailViewModel.selectedYear.collectAsStateWithLifecycle(0)
+    val selectedYear = leagueDetailViewModel.selectedYear.collectAsStateWithLifecycle(null)
+    val leagueItem = leagueDetailViewModel.leagueItem.collectAsStateWithLifecycle(null)
 
     LaunchedEffect(key1 = selectedYear.value) {
         leagueDetailViewModel.getLeagueTabs()?.let {
             tabs = it
         }
     }
-    Column {
+    Column(Modifier.padding(bottom = 50.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.primaryContainer)
                 .padding(bottom = 10.dp, top = 10.dp, start = 20.dp)
                 .wrapContentHeight()
         ) {
-            leagueItem?.apply {
+            leagueNav?.apply {
 
                 AsyncImage(
-                    model = league?.logo.toStringOrEmpty(),
+                    model = logo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier
                         .size(50.dp)
@@ -243,105 +209,119 @@ fun LeagueHeader(
                 Spacer(modifier = Modifier.size(15.dp))
                 Column(modifier = (Modifier.weight(0.5f))) {
                     Text(
-                        text = league?.name.toStringOrEmpty(),
+                        text = name.toStringOrEmpty(),
                         textAlign = TextAlign.Center,
-                        fontSize = 22.sp
+                        fontSize = 22.sp,
+                        color = Color.White
                     )
-                    Spacer(modifier = Modifier.size(5.dp))
+
+                }
+                Spacer(modifier = Modifier.size(5.dp))
+                if (leagueItem.value!=null){
                     Text(
-                        text = country?.name.toStringOrEmpty(),
+                        text = leagueItem.value?.league?.country.toStringOrEmpty(),
                         textAlign = TextAlign.Center,
                         modifier = Modifier
                             .padding(2.dp),
-                        style = TextStyle(fontSize = 13.sp, color = Color.White)
+                        style = TextStyle(fontSize = 14.sp, color = Color.White)
                     )
-                    Spacer(modifier = Modifier.size(5.dp))
 
                 }
+                Spacer(modifier = Modifier.size(5.dp))
+
+
+
             }
 
 
         }
 
-        var tabIndex by remember { mutableIntStateOf(0) }
+        if (leagueItem.value!=null){
 
-        val pagerState = rememberPagerState {
-            tabs.size
-        }
-        LaunchedEffect(tabIndex) {
-            pagerState.animateScrollToPage(tabIndex)
-        }
-        LaunchedEffect(key1 = pagerState.currentPage) {
-            tabIndex = pagerState.currentPage
-        }
-        if (tabs.isNotEmpty()) {
+            var tabIndex by remember { mutableIntStateOf(0) }
+            val pagerState = rememberPagerState {
+                tabs.size
+            }
+            LaunchedEffect(tabIndex) {
+                pagerState.animateScrollToPage(tabIndex)
+            }
+            LaunchedEffect(key1 = pagerState.currentPage) {
+                tabIndex = pagerState.currentPage
+            }
+            if (tabs.isNotEmpty()) {
 
-            Column(modifier = Modifier.fillMaxWidth()) {
-                NiaScrollableTabRow(selectedTabIndex = tabIndex) {
-                    tabs.forEachIndexed { index, title ->
-                        Tab(
-                            text = { Text(stringResource(id = title.res), fontSize = 14.sp) },
-                            selected = tabIndex == index,
-                            onClick = { tabIndex = index },
-
-                            )
-                    }
-                }
-                HorizontalPager(
-                    state = pagerState, modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                ) { index ->
-                    when (tabs.get(index)) {
-                        LeagueSeasonItem.FIXTURES -> {
-                            LeagueMatchesScreen(
-                                leagueId = leagueId,
-                                season = selectedYear.value.toStringOrEmpty(),
-                                onFixtureClick = onFixtureClick
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    NiaScrollableTabRow(selectedTabIndex = tabIndex) {
+                        tabs.forEachIndexed { index, title ->
+                            NiaTab(
+                                selected = tabIndex == index,
+                                onClick = { tabIndex = index },
+                                text = stringResource(
+                                    id = title.res
+                                )
                             )
 
                         }
+                    }
+                    HorizontalPager(
+                        state = pagerState, modifier = Modifier
+                            .fillMaxWidth()
 
-                        LeagueSeasonItem.STANDINGS -> StandingScreen(
-                            leagueId = leagueId, season = selectedYear.value.toStringOrEmpty()
-                        )
+                            .weight(1f)
+                    ) { index ->
+                        when (tabs.get(index)) {
+                            LeagueSeasonItem.FIXTURES -> {
+                                LeagueMatchesScreen(
+                                    leagueId = leagueNav.id.toStringOrEmpty(),
+                                    onFixtureClick = onFixtureClick
+                                )
 
-                        LeagueSeasonItem.PLAYERS -> {
-                            LeaguePlayersScreen(
-                                leagueId = leagueId,
-                                season = selectedYear.value.toStringOrEmpty(),
-                                onPlayerClick = onPlayerClick
+                            }
+
+                            LeagueSeasonItem.TABLE -> LeagueTableScreen(
+                                leagueId = leagueNav.id.toStringOrEmpty(),
+                            )
+
+                            LeagueSeasonItem.PLAYERS -> {
+                                LeaguePlayersScreen(
+                                    leagueId = leagueNav.id.toStringOrEmpty(),
+                                    onPlayerClick = onPlayerClick
+                                )
+                            }
+
+                            LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen(
+                                leagueId = leagueNav.id.toStringOrEmpty(),
+                            )
+
+                            LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen(
+                                leagueId = leagueNav.id.toStringOrEmpty(),
+                            )
+
+                            LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen(
+                                leagueId = leagueNav.id.toStringOrEmpty(),
+                            )
+
+                            LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen(
+                                leagueId = leagueNav.id.toStringOrEmpty(),
+                            )
+
+                            LeagueSeasonItem.INJURIES -> InjuriesScreen(
+                                leagueId = leagueNav.id.toStringOrEmpty(),
+                            )
+
+                            LeagueSeasonItem.PREDICTIONS -> {}
+                            LeagueSeasonItem.ODDS -> OddsScreen(
+                                leagueId = leagueNav.id.toStringOrEmpty(),
                             )
                         }
-                        LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen(
-                            leagueId = leagueId, season = selectedYear.value.toStringOrEmpty()
-                        )
-
-                        LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen(
-                            leagueId = leagueId, season = selectedYear.value.toStringOrEmpty()
-                        )
-
-                        LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen(
-                            leagueId = leagueId, season = selectedYear.value.toStringOrEmpty()
-                        )
-
-                        LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen(
-                            leagueId = leagueId, season = selectedYear.value.toStringOrEmpty()
-                        )
-
-                        LeagueSeasonItem.INJURIES -> InjuriesScreen(
-                            leagueId = leagueId, season = selectedYear.value.toStringOrEmpty()
-                        )
-
-                        LeagueSeasonItem.PREDICTIONS -> {}
-                        LeagueSeasonItem.ODDS -> OddsScreen(
-                            leagueId = leagueId, season = selectedYear.value.toStringOrEmpty()
-                        )
                     }
-                }
 
+                }
             }
         }
+
+
+
     }
 }
 

@@ -16,6 +16,7 @@ import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.PlayerProfile
+import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.PlayerTeams
@@ -87,7 +88,7 @@ interface RetrofitNiaNetworkApi {
 
     @Headers("x-rapidapi-key: $TOKEN","x-rapidapi-host: v3.football.api-sports.io")
     @GET(value = "players/seasons")
-    suspend fun getPlayersSeason(@Query("player") teamId:Int): Result<List<Int>>
+    suspend fun getPlayersSeason(@Query("player") teamId:Int): PlayerSeasons
 
     @Headers("x-rapidapi-key: $TOKEN","x-rapidapi-host: v3.football.api-sports.io")
     @GET(value = "players/profiles")
@@ -136,7 +137,7 @@ interface RetrofitNiaNetworkApi {
 
     @Headers("x-rapidapi-key: $TOKEN","x-rapidapi-host: v3.football.api-sports.io")
     @GET(value = "predictions")
-    suspend fun getPredictions(@Query ("fixture") fixture:Int):FixturePredictions
+    suspend fun getPredictions(@Query ("fixture") fixture:String):FixturePredictions
 
     @Headers("x-rapidapi-key: $TOKEN","x-rapidapi-host: v3.football.api-sports.io")
     @GET(value = "fixtures/statistics")
@@ -207,7 +208,7 @@ class RetrofitNiaNetwork @Inject constructor(
 
     override suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>> = networkApi.getCoachs(teamId)
 
-    override suspend fun getPlayersSeason(teamId: Int): Result<List<Int>> = networkApi.getPlayersSeason(teamId)
+    override suspend fun getPlayersSeason(teamId: Int) = networkApi.getPlayersSeason(teamId)
 
     override suspend fun getPlayersProfile(map: HashMap<String, Any>) = networkApi.getPlayersProfile(map)
 
@@ -229,7 +230,7 @@ class RetrofitNiaNetwork @Inject constructor(
     override suspend fun getVenues(map: HashMap<String, Any>): Result<List<Venue>> = networkApi.getVenues(map)
 
     override suspend fun getStandings(map: HashMap<String, Any>) = networkApi.getStandings(map)
-    override suspend fun getPredictions(fixture: Int) = networkApi.getPredictions(fixture)
+    override suspend fun getPredictions(fixture: String) = networkApi.getPredictions(fixture)
     override suspend fun getTransfers(map: HashMap<String, Any>): Transfers = networkApi.getTransfers(map)
     override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries = networkApi.getInjuries(hashMap)
 }

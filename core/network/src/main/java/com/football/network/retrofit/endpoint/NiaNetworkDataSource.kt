@@ -11,6 +11,7 @@ import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.PlayerProfile
+import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.PlayerTeams
@@ -46,7 +47,7 @@ interface NiaNetworkDataSource {
 
     suspend fun getCoachs(teamId:Int): Result<List<TeamCoach>>
 
-    suspend fun getPlayersSeason(teamId:Int): Result<List<Int>>
+    suspend fun getPlayersSeason(teamId:Int): PlayerSeasons
 
     suspend fun getPlayersProfile(map: HashMap<String, Any>): PlayerProfile
 
@@ -74,7 +75,7 @@ interface NiaNetworkDataSource {
 
     suspend fun getStandings(map: HashMap<String, Any>):Standings
 
-    suspend fun getPredictions(fixture:Int): FixturePredictions
+    suspend fun getPredictions(fixture:String): FixturePredictions
     suspend fun getTransfers(map: HashMap<String, Any>): Transfers
 
     suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries

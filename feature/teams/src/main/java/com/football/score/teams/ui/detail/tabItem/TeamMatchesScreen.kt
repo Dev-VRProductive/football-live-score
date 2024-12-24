@@ -19,7 +19,9 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
+import com.football.model.League
 import com.football.model.ListItem
+import com.football.model.navigation.MatchNav
 import com.football.score.matches.ui.list.FixtureItems
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
@@ -31,26 +33,22 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun TeamMatchesScreen(
-    modifier: Modifier = Modifier, teamId: Int, onFixtureClick: ((String) -> Unit),onLeagueClick: (String) -> Unit, teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
+    modifier: Modifier = Modifier, teamId: Int, onFixtureClick: ((Fixtures.Response) -> Unit),onLeagueClick: (League) -> Unit, teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
 
     var teamMatchesResult by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
-        isRefreshing = true
-        coroutineScope.launch {
-            teamDetailViewModel.getMatches(teamId).collectLatest {
-                teamMatchesResult = it
-                delay(1000)
-                isRefreshing = false
-            }
-        }
+        isRefreshing = false
+
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(teamId) {
         // Initial fetch
-        teamDetailViewModel.getMatches(teamId).collectLatest {
-            teamMatchesResult = it
+        teamDetailViewModel.selectedYear.collectLatest {
+            teamDetailViewModel.getMatches(teamId,it).collectLatest {
+                teamMatchesResult = it
+            }
         }
     }
 
@@ -69,7 +67,8 @@ fun TeamMatchesScreen(
                 if (teamMatches.isNotEmpty()) {
                     FixtureItems(
                         fixtures = teamMatches,
-                        onFixtureClick =onFixtureClick, teamId = teamId, onLeagueClick = onLeagueClick
+                        onFixtureClick =onFixtureClick, teamId = teamId, onLeagueClick = onLeagueClick,
+                        canShowDatesLeague = true
                     )
                 }else{
                     Error( errorType = ErrorType.MATCHES)

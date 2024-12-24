@@ -3,7 +3,7 @@ package com.football.data.util
 import com.football.common.R
 enum class LeagueSeasonItem(val res:Int) {
     FIXTURES(R.string.matches),
-    STANDINGS(R.string.standings),
+    TABLE(R.string.table),
     PLAYERS(R.string.players),
     TOP_SCORERS(R.string.top_scores),
     TOP_ASSISTS(R.string.top_assists),

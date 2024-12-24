@@ -21,7 +21,7 @@ class MatchRepositoryImp @Inject constructor(
     override suspend fun getFixtureDetail(hashMap: HashMap<String, Any>): FixtureDetail =
         if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixtureDetail(hashMap) else networkApi.getFixtureDetail(hashMap)
 
-    override suspend fun getPredictions(id: Int) =
+    override suspend fun getPredictions(id: String) =
         if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getPredictions(id) else networkApi.getPredictions(id)
 
     override suspend fun getHeadToHead(hashMap: HashMap<String, Any>) =

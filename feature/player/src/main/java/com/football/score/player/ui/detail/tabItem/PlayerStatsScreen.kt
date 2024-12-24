@@ -15,14 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,66 +35,48 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
 import com.football.common.R
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.LineSeparator
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
 fun PlayerStatsScreen(
+    teamid:Int,
     modifier: Modifier = Modifier,
-    teamId: Int,
-    teamDetailViewModel: PlayerDetailViewModel = hiltViewModel()
+    viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
+    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(2024)
+    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
 
-    var playerStatisticsResult by remember { mutableStateOf<Result<PlayerStatistics>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            teamDetailViewModel.getPlayerStats(teamId).collectLatest {
-                playerStatisticsResult = it
-                delay(1000)
+            selectedYear.value?.let {
+                viewModel.loadProfileStats(teamid, it)
                 isRefreshing = false
+
             }
         }
     }
 
-    LaunchedEffect(Unit) {
-        teamDetailViewModel.getPlayerStats(teamId).collectLatest {
-            playerStatisticsResult = it
-        }
-    }
     CommonPullToRefresh(
         isRefreshing,
         onRefresh,
     ) {
-        when (playerStatisticsResult) {
-            is Result.Error -> {
-                Error()
-            }
-
-            is Result.Success -> {
-                val schedule = (playerStatisticsResult as Result.Success).data.response
-                if (schedule?.isNotEmpty() == true){
-                    TeamStats(modifier = modifier, schedule.first())
-                }else{
-                    Error()
-                }
-            }
-
-            is Result.Loading -> {
-                CircularProgressIndicator()
-            }
+        isRefreshing = false
+        if(profileState.value!=null) {
+            TeamStats(modifier = modifier, profileState.value)
+        }else{
+            Error()
         }
     }
 }

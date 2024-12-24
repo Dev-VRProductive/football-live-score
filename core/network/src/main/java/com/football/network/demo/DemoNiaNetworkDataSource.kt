@@ -13,6 +13,7 @@ import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.PlayerProfile
+import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.Standings
@@ -133,7 +134,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
         TODO("Not yet implemented")
     }
 
-    override suspend fun getPlayersSeason(teamId: Int): Result<List<Int>> {
+    override suspend fun getPlayersSeason(teamId: Int):PlayerSeasons {
         TODO("Not yet implemented")
     }
 
@@ -199,7 +200,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getPredictions(fixture: Int): FixturePredictions=
+    override suspend fun getPredictions(fixture: String): FixturePredictions=
         withContext(ioDispatcher) {
             assets.open(PREDICTIONS).use(networkJson::decodeFromStream)
         }

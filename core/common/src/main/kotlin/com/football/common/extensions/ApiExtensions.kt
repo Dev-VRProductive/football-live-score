@@ -26,9 +26,9 @@ fun <T : Any> Flow<Result<T>>.execute(
         }
 
 
-fun <T : Any> callApiEveryMinute(apiCall: suspend () -> Result<T>): Flow<Result<T>> {
+fun <T : Any> callApiEveryMinute(canCall: Boolean = true,apiCall: suspend () -> Result<T>): Flow<Result<T>> {
     return flow {
-        while (true) {
+        while (canCall) {
             try {
                 val result = apiCall() // Make the API call
                 emit(result) // Emit the API result

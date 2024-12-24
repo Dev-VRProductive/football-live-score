@@ -64,6 +64,8 @@ internal val Teal40 = Color(0xFF3A656F)
 internal val Teal80 = Color(0xFFA2CED9)
 internal val Teal90 = Color(0xFFBEEAF6)
 
+val RedColor= Color(0xFF93000A)
+val GreenColor= Color(0xFF005227)
 
 
 

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class FixtureH2H(
-    @SerializedName("response") val response: List<Response> = listOf(),
+    @SerializedName("response") val response: List<Fixtures.Response> = listOf(),
     @SerializedName("header") val header: TopHeader = TopHeader()
 ) {
 

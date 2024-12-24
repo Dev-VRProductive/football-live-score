@@ -1,6 +1,5 @@
 package com.football.model
 
-import com.football.model.Fixtures.Response.League
 import kotlinx.serialization.Serializable
 
 

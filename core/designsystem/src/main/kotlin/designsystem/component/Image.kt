@@ -83,7 +83,7 @@ fun NiaImage(@DrawableRes drawableRes: Int,
 }
 
 @Composable
-fun SmallTeamIcon(modifier: Modifier=Modifier,url:String,contentDescription: String?,){
+fun SmallTeamIcon(modifier: Modifier=Modifier,url:String,contentDescription: String?="TeamIcon",){
     AsyncImage(
         model = url,
         contentDescription = contentDescription,

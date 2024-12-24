@@ -1,0 +1,16 @@
+package com.football.model.navigation
+
+data class MatchNav(
+    val id: String="",
+    val team1Name:String?,
+    val team1Logo:String?,
+    val team2Name: String?,
+    val team2Logo: String?
+)
+
+data class LeagueNav(
+    val id:String?,
+    val name:String?,
+    val logo:String?
+
+)

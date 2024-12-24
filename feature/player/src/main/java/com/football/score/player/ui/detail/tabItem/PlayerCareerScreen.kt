@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -98,6 +99,7 @@ fun TeamSquadList(modifier: Modifier = Modifier, squad: PlayerSquad.Response?) {
     val forwards = squad?.players?.filter { it?.position == "Attacker" }
     Column(
         Modifier
+            .fillMaxSize()
             .padding(5.dp)
             .verticalScroll(rememberScrollState())
     ) {

@@ -47,14 +47,13 @@ import kotlinx.coroutines.launch
 fun LeaguePlayersScreen(
     modifier: Modifier = Modifier,
     leagueId: String,
-    season: String,
     viewModel: LeagueDetailViewModel = hiltViewModel(),
     onPlayerClick: (String, String) -> Unit
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var players by remember { mutableStateOf<Result<PlayerStatistics>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
-
+    val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {

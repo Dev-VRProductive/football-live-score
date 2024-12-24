@@ -1,18 +1,23 @@
 package com.football.score.matches.ui.detail.tabItem
 
 import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -59,7 +64,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun EventScreen(
     modifier: Modifier = Modifier,
-    fixtureId: Int,
+    fixtureId: String,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -162,9 +167,16 @@ fun FixtureEventItem(
 ) {
     Box(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
     ) {
-
+        VerticalDivider(
+            color = Color.LightGray,
+            thickness = 1.dp, modifier = Modifier
+                .fillMaxHeight()
+                .width(1.dp)
+                .align(Alignment.Center)
+        )
         Row(modifier = Modifier.fillMaxWidth()) {
 
             if (fixtureEvent.team?.id == matchDetailViewModel.getTeam1()) {
@@ -192,22 +204,24 @@ fun FixtureEventItem(
         Box(
             modifier = Modifier
                 .align(Alignment.Center)
-                .background(color = Color.Gray, shape = CircleShape)
-                .padding(horizontal = 2.dp)
+                .background(Color.White, shape = CircleShape)
+                .border(
+                    BorderStroke(1.dp, Color.LightGray), // Border width and color
+                    shape = CircleShape // Circular border
+                )
                 .sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
         ) {
             Text(
-                text = fixtureEvent.time?.elapsed.toStringOrEmpty(),
-                fontSize = 14.sp,
-                color = Color.White,
+                text = "${fixtureEvent.time?.elapsed.toStringOrEmpty()}'",
+                fontSize = 16.sp,
+                color = Color.Black,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .padding (6.dp)
+
             )
         }
-        VerticalDivider(
-            color = Color.LightGray,
-            thickness = 4.dp, modifier = Modifier
-                .fillMaxHeight(1f)
-                .align(Alignment.Center)
-        )
+
 
     }
 }
@@ -221,9 +235,7 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
         Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
             contentDescription = "",
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            colorFilter = ColorFilter.tint(Color.White)
-        )
+            modifier = Modifier.align(Alignment.CenterHorizontally))
 
         Text(
             text = fixtureEvent.player?.name.toStringOrEmpty(),

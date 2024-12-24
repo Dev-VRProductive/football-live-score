@@ -18,7 +18,7 @@ enum class TopLevelDestination(
 
     LEAGUES(
         selectedIcon = R.drawable.ic_league_selected,
-        unselectedIcon = R.drawable.ic_league_selected,
+        unselectedIcon = R.drawable.ic_league_unselected,
         iconTextId = R.string.leagues,
         titleTextId = R.string.leagues,
         actionString = R.string.leagues

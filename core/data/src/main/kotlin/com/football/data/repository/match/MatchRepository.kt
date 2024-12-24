@@ -9,7 +9,7 @@ import com.football.model.Fixtures
 interface MatchRepository {
     suspend fun getFixtures(hashMap: HashMap<String, Any>): Fixtures
     suspend fun getFixtureDetail(hashMap: HashMap<String, Any>): FixtureDetail
-    suspend fun getPredictions(id:Int): FixturePredictions
+    suspend fun getPredictions(id:String): FixturePredictions
     suspend fun getHeadToHead(hashMap: HashMap<String, Any>):FixtureH2H
 
 }

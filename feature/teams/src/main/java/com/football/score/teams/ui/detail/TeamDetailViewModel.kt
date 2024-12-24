@@ -29,20 +29,72 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
     private var _isFollowing:MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isTeamFollowing:Flow<Boolean> get() = _isFollowing
 
+    private var _seasons:MutableStateFlow<List<Int>> = MutableStateFlow(arrayListOf(2024))
+    val seasons: Flow<List<Int>> get() = _seasons
+
+    private var _selectedYear:MutableStateFlow<Int> = MutableStateFlow(2024)
+    val selectedYear: Flow<Int> get() = _selectedYear
+
+    private var _teamInfo:MutableStateFlow<Teams.Response?> = MutableStateFlow(null)
+    val teamInfo: Flow<Teams.Response?> get() = _teamInfo
+
+
     fun loadTeamLeagues(teamId: String) {
         viewModelScope.launch {
+            Log.e("loadTeamLeagues: ","" )
             leagueUseCase.getLeagues(
                 hashMapOf(
                     "team" to teamId,
                 )
             ).collectLatest {
                 _teamLeagueSeasons.emit(it)
+                when(it){
+                    is Result.Error -> {
+
+                    }
+                    is Result.Loading -> {
+
+                    }
+                    is Result.Success ->{
+                        val uniqueSeasons = mutableSetOf<Int>()
+                        val league = it.data.response
+                        league?.forEach {
+                            it?.seasons?.forEach {
+                                uniqueSeasons.add(it?.year?:0)
+                            }
+                        }
+                        _seasons.emit(uniqueSeasons.toList())
+                        _selectedYear.emit(uniqueSeasons.toList().first())
+                        tesmUseCase.getTeams(hashMapOf("id" to teamId)).collectLatest {
+                            when(it){
+                                is Result.Success -> {
+                                    _teamInfo.emit(it.data.response.firstOrNull())
+                                }
+
+                                is Result.Error -> {
+
+                                }
+                                is Result.Loading ->{
+
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-    fun getMatches(teamId:Int)= matchUseCase.getFixtures(hashMapOf("team" to teamId))
+    fun getLeagueTabs() = leagueUseCase.getLeagueTabs()
 
-    fun getTeam(fixtureId: String) = tesmUseCase.getTeams(hashMapOf("id" to fixtureId))
+    fun updateSelectedYear(year: Int) {
+        viewModelScope.launch {
+            _selectedYear.emit(year)
+            leagueUseCase.updateSelectYear(year)
+        }
+    }
+
+    fun getMatches(teamId:Int,season: Int)= matchUseCase.getFixtures(hashMapOf("team" to teamId,"season" to season))
+
     fun getTeamStats(teamId: Int,league:Int,season:Int) = tesmUseCase.getTeamStats(hashMapOf("team" to teamId,"league" to league,"season" to season))
 
     fun getTeamTransfers(teamId: Int) = tesmUseCase.getTeamTransfers(hashMapOf("team" to teamId))

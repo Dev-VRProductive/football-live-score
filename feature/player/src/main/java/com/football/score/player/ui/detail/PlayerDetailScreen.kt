@@ -1,6 +1,6 @@
 package com.football.score.player.ui.detail
 
-import android.util.Log
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -11,24 +11,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,9 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,21 +49,19 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.Result
-import com.football.ui.Error
 import designsystem.icon.NiaIcons
 import com.football.common.R
-import com.football.model.PlayerProfile
-import com.football.model.Teams
+import com.football.common.extensions.toIntOrDefault
+import com.football.model.League
 import com.football.network.BuildConfig
-import com.football.score.database.model.Player
 import com.football.score.player.ui.detail.tabItem.PlayerCareerScreen
-import com.football.score.player.ui.detail.tabItem.PlayerMatchesScreen
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
 import com.football.ui.FollowingBtn
+import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
+import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,19 +72,64 @@ fun PlayerDetailScreen(
     teamName: String = "",
     onBack: (() -> Unit)? = null,
     onPlayerClick: ((String, String) -> Unit),
-    onFixtureClick: (String) -> Unit,
-    onLeagueClick: (String) -> Unit,
+    onLeagueClick: (League) -> Unit,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
 
-    var response by remember {
-        mutableStateOf<PlayerProfile.Response?>(PlayerProfile.Response())
+    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+    val selectedSeason= viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
+    LaunchedEffect(playerId) {
+        viewModel.loadPlayerSeasons(playerId.toInt())
     }
-    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR=="demo") "276" else playerId)
+    if (selectedSeason.value!=null){
+        viewModel.loadProfileStats(playerId.toInt(),selectedSeason.value.toIntOrDefault())
+
+    }
+    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else playerId)
     val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
+    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
+    val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
+    var leagueExpand by remember { mutableStateOf(false) }
+
     Column {
-        CenterAlignedTopAppBar(
-            title = { },
+        FootballTopAppBar(
+            title = {
+                if (selectedYear.value!=null){
+                    Box(Modifier.padding(8.dp)) {
+                        Row(modifier = Modifier.clickable {
+                            leagueExpand = !leagueExpand
+                        }) {
+                            Text(selectedYear.value.toStringOrEmpty(), color = Color.White)
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Image(
+                                imageVector = Icons.Outlined.KeyboardArrowDown,
+                                colorFilter = ColorFilter.tint(Color.White),
+                                contentDescription = "League",
+                                modifier = Modifier
+                                    .size(15.dp)
+                                    .align(Alignment.CenterVertically)
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = leagueExpand,
+                            onDismissRequest = { leagueExpand = false },
+                            modifier = Modifier.width(200.dp)
+                        ) {
+                            items.value?.forEach { item ->
+                                DropdownMenuItem(onClick = {
+                                    leagueExpand = false
+                                    if (item != null) {
+                                        viewModel.updateSelectedYear(item)
+                                    }
+                                }, text = {
+                                    Text(text = item.toStringOrEmpty())
+                                })
+                            }
+                        }
+                    }
+                }
+            },
             navigationIcon = {
                 IconButton(onClick = {
                     onBack?.invoke()
@@ -93,7 +137,7 @@ fun PlayerDetailScreen(
                     Icon(
                         imageVector = NiaIcons.ArrowBack,
                         contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = Color.White,
                     )
                 }
             },
@@ -101,11 +145,14 @@ fun PlayerDetailScreen(
                 Row {
 
                     FollowingBtn(onFollowClick = {
-                        if (it) {
-                            response?.player?.let { viewModel.removePlayerToFollowing(it) }
-                        } else {
-                            response?.player?.let { viewModel.addPlayerToFollowing(it) }
+                        profileState.value?.player?.apply {
+                            if (it) {
+                                viewModel.removePlayerToFollowing(this)
+                            } else {
+                                viewModel.addPlayerToFollowing(this)
+                            }
                         }
+
                     }, isFollowing = isFollowing)
                     SmallSpace()
                 }
@@ -113,36 +160,14 @@ fun PlayerDetailScreen(
             },
             modifier = modifier.testTag("niaTopAppBar"),
         )
-        val fixtures by viewModel.getProfile(playerId.toInt())
-            .collectAsState(initial = Result.Loading())
+
+
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            when (fixtures) {
-                is Result.Error -> {
-                    Error(modifier = Modifier.align(Alignment.Center))
-                }
-
-                is Result.Success -> {
-                    val schedule = (fixtures as Result.Success).data
-                    if ((schedule).response?.isEmpty() == true) {
-                        Error()
-
-                    } else {
-                        response=(fixtures as Result.Success).data.response?.first()
-                        PlayerHeader(
-                            teamItem =response ,
-                            teamName = teamName,
-                            onFixtureClick = onFixtureClick,
-                            onPlayerClick = onPlayerClick,
-                            onLeagueClick = onLeagueClick
-                        )
-                    }
-                    //}
-                }
-
-                is Result.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-            }
+            PlayerHeader(
+                teamName = teamName,
+                onPlayerClick = onPlayerClick,
+                onLeagueClick = onLeagueClick
+            )
         }
     }
 }
@@ -151,24 +176,25 @@ fun PlayerDetailScreen(
 fun PlayerHeader(
     modifier: Modifier = Modifier,
     teamName: String,
-    teamItem: PlayerProfile.Response?,
-    onFixtureClick: (String) -> Unit,
-    onLeagueClick: (String) -> Unit,
-    onPlayerClick: (String, String) -> Unit
+    onLeagueClick: (League) -> Unit,
+    onPlayerClick: (String, String) -> Unit,
+    viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
+    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically, modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.primaryContainer)
                 .padding(bottom = 10.dp, top = 10.dp, start = 20.dp)
                 .wrapContentHeight()
         ) {
-            teamItem?.player?.apply {
+            profileState.value?.player?.apply {
 
                 AsyncImage(
-                    model = teamItem?.player?.photo.toStringOrEmpty(),
+                    model = photo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier
                         .size(50.dp)
@@ -180,18 +206,20 @@ fun PlayerHeader(
                     Text(
                         text = name.toStringOrEmpty(),
                         textAlign = TextAlign.Center,
-                        fontSize = 22.sp
+                        fontSize = 22.sp,
+                        style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
+
                     )
                     Spacer(modifier = Modifier.size(5.dp))
                     Text(
                         text = teamName.toStringOrEmpty(),
                         textAlign = TextAlign.Center, modifier = Modifier
-                            .padding(2.dp)
+                            .padding(4.dp)
                             .background(
                                 Color.Gray,
                                 RoundedCornerShape(2.dp)
                             ),
-                        style = TextStyle(fontSize = 13.sp, color = Color.White)
+                        style = TextStyle(fontSize = 14.sp, color = Color.White)
                     )
                     Spacer(modifier = Modifier.size(5.dp))
 
@@ -204,7 +232,6 @@ fun PlayerHeader(
         var tabIndex by remember { mutableIntStateOf(0) }
         val tabs = listOf(
             stringResource(id = R.string.profile),
-            stringResource(id = R.string.matches),
             stringResource(id = R.string.stats),
             stringResource(id = R.string.career),
             stringResource(id = R.string.transfers),
@@ -221,31 +248,26 @@ fun PlayerHeader(
         Column(modifier = Modifier.fillMaxWidth()) {
             NiaScrollableTabRow(selectedTabIndex = tabIndex) {
                 tabs.forEachIndexed { index, title ->
-                    Tab(
-                        text = { Text(title, fontSize = 14.sp) },
+                    NiaTab(
                         selected = tabIndex == index,
                         onClick = { tabIndex = index },
+                        text = title
+                    )
 
-                        )
                 }
             }
+            val id=profileState.value?.player?.id.toIntOrDefault()
             HorizontalPager(
                 state = pagerState, modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
             ) { index ->
                 when (index) {
-                    0 -> PlayerProfileScreen(teamId = teamItem?.player?.id ?: -1)
-                    1 -> PlayerMatchesScreen(
-                        teamId = teamItem?.player?.id ?: -1,
-                        onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick
-                    )
-
-                    2 -> PlayerStatsScreen(teamId = teamItem?.player?.id ?: -1)
-                    3 -> PlayerCareerScreen(teamId = teamItem?.player?.id ?: -1)
-                    4 -> PlayerTransferScreen(
-                        teamId = teamItem?.player?.id ?: -1,
+                    0 -> PlayerProfileScreen()
+                    1 -> PlayerStatsScreen(id)
+                    2 -> PlayerCareerScreen(teamId = id)
+                    3 -> PlayerTransferScreen(
+                        teamId = id,
                         onPlayerClick = onPlayerClick
                     )
 

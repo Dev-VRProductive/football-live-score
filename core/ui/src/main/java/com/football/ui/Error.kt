@@ -3,9 +3,12 @@ package com.football.ui
 import android.graphics.drawable.Icon
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -29,35 +32,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.football.common.R
 
 @Composable
+@DevicePreviews
 fun Error(modifier: Modifier = Modifier, errorType: ErrorType = ErrorType.COMMON, message: String? = null) {
 
-    Column(modifier, verticalArrangement = Arrangement.Center) {
+    Box(modifier) {
         Image(
-            errorType.icon,
+            painterResource(id = R.drawable.ic_no_result),
             contentDescription = "Error",
             modifier = Modifier
-                .size(100.dp)
-                .align(Alignment.CenterHorizontally),
-            colorFilter = ColorFilter.tint(
-                MaterialTheme.colorScheme.primary
-            )
-        )
-        Spacer(modifier = Modifier.size(5.dp))
+                .size(100.dp).align(Alignment.Center)
 
+        )
         Text(
             text =if (message!= null) message else stringResource(id = errorType.message),
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-        Spacer(modifier = Modifier.size(5.dp))
+            modifier = Modifier.width(90.dp).align(Alignment.Center)
 
-        /* Button(onClick = { }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-             Text(text = "Retry", color = Color.White)
-         }*/
+        )
     }
 }
 

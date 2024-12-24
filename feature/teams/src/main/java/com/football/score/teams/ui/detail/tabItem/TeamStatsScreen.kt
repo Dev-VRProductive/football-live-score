@@ -1,5 +1,6 @@
 package com.football.score.teams.ui.detail.tabItem
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,10 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +46,9 @@ import com.football.model.TeamStats
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import designsystem.component.NiaBackground
 import designsystem.component.SmallFlagIcon
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 
@@ -64,7 +71,11 @@ fun TeamStatsScreen(
 
     when (teamLeagueDetail) {
         is Result.Success -> {
-            TeamStatList(teamId = teamId, teamLeagues = (teamLeagueDetail as Result.Success<Leagues>).data)
+            FootballTheme {
+                Surface {
+                    TeamStatList(teamId = teamId, teamLeagues = (teamLeagueDetail as Result.Success<Leagues>).data)
+                }
+            }
         }
 
         is Result.Error -> {
@@ -124,24 +135,26 @@ fun TeamStatList(modifier: Modifier = Modifier,teamId: Int, teamLeagues: Leagues
                 teamStatsResult=it
             }
         }
-        Box(modifier = Modifier.fillMaxSize()){
-            when(teamStatsResult){
-                is Result.Error -> {
-                    Error(modifier = Modifier.align(Alignment.Center),errorType = ErrorType.STATS)
-                }
-                is Result.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center),)
-                }
-                is Result.Success -> {
-                    val data= (teamStatsResult as Result.Success).data?.response
-                    if (data!=null){
-                         TeamStatList(data)
-                    }else{
+
+            Box(modifier = Modifier.fillMaxSize()){
+                when(teamStatsResult){
+                    is Result.Error -> {
                         Error(modifier = Modifier.align(Alignment.Center),errorType = ErrorType.STATS)
+                    }
+                    is Result.Loading -> {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center),)
+                    }
+                    is Result.Success -> {
+                        val data= (teamStatsResult as Result.Success).data?.response
+                        if (data!=null){
+                            TeamStatList(data)
+                        }else{
+                            Error(modifier = Modifier.align(Alignment.Center),errorType = ErrorType.STATS)
+                        }
                     }
                 }
             }
-        }
+
 
 
         /*  */
@@ -680,7 +693,7 @@ private fun SelectLeagueItem(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(5.dp)
+            .padding(8.dp)
             ) {
         Spacer(modifier = Modifier.size(10.dp))
         SmallFlagIcon(
@@ -691,11 +704,15 @@ private fun SelectLeagueItem(
                 .align(Alignment.CenterVertically),
         )
         Spacer(modifier = Modifier.size(10.dp))
-        Text(text = selectedLeague?.league?.name.toStringOrEmpty())
-        Text(text = "-")
-        Text(
-            text = selectedSeason?.year?.minus(1)
-                .toStringOrEmpty() + "-" + selectedSeason?.year.toStringOrEmpty()
+        Text(text = "${selectedLeague?.league?.name.toStringOrEmpty()} (${selectedSeason?.year?.minus(1)
+            .toStringOrEmpty() + "-" + selectedSeason?.year.toStringOrEmpty()})")
+        Image(
+            imageVector = Icons.Outlined.KeyboardArrowDown,
+            colorFilter = ColorFilter.tint(Color.White),
+            contentDescription = "League",
+            modifier = Modifier
+                .size(15.dp)
+                .align(Alignment.CenterVertically)
         )
     }
 }
@@ -722,11 +739,7 @@ private fun SelectLeagueItem(
                 .align(Alignment.CenterVertically),
         )
         Spacer(modifier = Modifier.size(10.dp))
-        Text(text = selectedLeague?.league?.name.toStringOrEmpty())
-        Text(text = "-")
-        Text(
-            text = selectedSeason?.year?.minus(1)
-                .toStringOrEmpty() + "-" + selectedSeason?.year.toStringOrEmpty()
-        )
+        Text(text = "${selectedLeague?.league?.name.toStringOrEmpty()} (${selectedSeason?.year?.minus(1)
+            .toStringOrEmpty() + "-" + selectedSeason?.year.toStringOrEmpty()})")
     }
 }

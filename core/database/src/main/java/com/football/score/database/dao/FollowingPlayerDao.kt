@@ -9,7 +9,7 @@ import com.football.score.database.model.Player
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface PlayerDao {
+interface FollowingPlayerDao {
     @Query("SELECT * FROM following_players WHERE playerId = :id")
     fun getPlayerById(id: String): Flow<Player>
 

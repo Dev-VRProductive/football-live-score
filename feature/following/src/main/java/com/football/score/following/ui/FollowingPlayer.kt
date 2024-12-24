@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +33,7 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -45,15 +47,25 @@ fun FollowingPlayer(modifier: Modifier = Modifier,followingViewModel: FollowingV
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()){
-        if (response.isEmpty()){
-            Error(modifier = Modifier.align(Alignment.Center), errorType = ErrorType.FOLLOWING)
-        }else{
-            LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = modifier.fillMaxSize()) {
-                items(response) {
-                    FollowingPlayerItem(player = it)
-                }
+    FootballTheme {
+        Surface {
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (response.isEmpty()) {
+                    Error(
+                        modifier = Modifier.align(Alignment.Center),
+                        errorType = ErrorType.FOLLOWING
+                    )
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = modifier.fillMaxSize()
+                    ) {
+                        items(response) {
+                            FollowingPlayerItem(player = it)
+                        }
 
+                    }
+                }
             }
         }
     }
@@ -75,7 +87,7 @@ private fun FollowingPlayerItem(modifier: Modifier = Modifier, player: Player) {
                     modifier = Modifier.size(40.dp)
                 )
                 Space()
-                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 25.sp, color = Color.White, fontWeight = FontWeight.Bold))
+                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 25.sp, fontWeight = FontWeight.Bold))
             }
         }
     }

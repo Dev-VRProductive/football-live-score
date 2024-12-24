@@ -1,6 +1,5 @@
 package com.football.score.matches.ui.detail.tabItem
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.extensions.formatTimeStamp
-import com.football.common.extensions.toDayDateFormat
+import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureH2H
@@ -45,7 +44,10 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import designsystem.component.LineSeparator
 import com.football.common.R
+import com.football.model.FixtureDetail
 import com.football.model.Fixtures
+import com.football.model.navigation.MatchNav
+import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.NiaFilterChip
@@ -57,12 +59,30 @@ import kotlinx.coroutines.launch
 @Composable
 fun H2HScreen(
     modifier: Modifier = Modifier,
-    h2h: String,
-    onFixtureClick:(String) ->Unit,
+    onFixtureClick:(Fixtures.Response) ->Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
+    var fixture by remember {
+        mutableStateOf<FixtureDetail.Response?>(null)
+    }
+    val h2h = fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
+    LaunchedEffect(fixture) {
+        matchDetailViewModel.matchDetails.collectLatest {
+            when(it){
+                is Result.Error -> {
 
+                }
+                is Result.Loading -> {
+
+                }
+                is Result.Success -> {
+                    fixture = it.data
+
+                }
+            }
+        }
+    }
     var fixtureH2HResult by remember { mutableStateOf<Result<FixtureH2H>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
@@ -76,10 +96,13 @@ fun H2HScreen(
         }
     }
 
-    LaunchedEffect (Unit){
-        matchDetailViewModel.getHead2Head(h2h).collectLatest {
-            fixtureH2HResult = it
+    LaunchedEffect (fixture){
+        if (fixture!=null){
+            matchDetailViewModel.getHead2Head(h2h).collectLatest {
+                fixtureH2HResult = it
+            }
         }
+
     }
 
     CommonPullToRefresh(
@@ -115,14 +138,10 @@ fun H2HScreen(
 @Composable
 fun H2HListScreen(
     modifier: Modifier = Modifier,
-    lineUps: List<FixtureH2H.Response>,
+    lineUps: List<Fixtures.Response>,
     header: FixtureH2H.TopHeader,
-    onFixtureClick: (String) -> Unit
+    onFixtureClick: (Fixtures.Response) -> Unit
 ) {
-    Log.e(
-        "H2HListScreen: ",
-        lineUps.toStringOrEmpty()
-    )
     var firstChecked by rememberSaveable { mutableStateOf(true) }
 
     Column(Modifier.fillMaxSize()) {
@@ -147,7 +166,7 @@ fun H2HListScreen(
                 }
             }
             items(lineUps) { lineUp ->
-                H2HItem(h2hItem = lineUp, onFixtureClick = onFixtureClick)
+                MatchItem(lineUp, onFixtureClick = onFixtureClick, teamId = -1,true)
             }
         }
     }
@@ -185,9 +204,9 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color.Gray)
+                    .background(Color.LightGray)
                     .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                , textAlign = TextAlign.Center, fontSize = 18.sp
+                , textAlign = TextAlign.Center, fontSize = 18.sp, color = Color.White
 
             )
             SmallSpace()
@@ -225,83 +244,4 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
     }
 }
 
-@Composable
-fun H2HItem(modifier: Modifier = Modifier, h2hItem: FixtureH2H.Response, onFixtureClick: (String) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp)
-            .clickable {
-                //onFixtureClick.invoke(h2hItem)
-            }
-    ) {
-        LineSeparator()
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = h2hItem.fixture?.date?.toDayDateFormat().toStringOrEmpty(),
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(4.dp), fontSize = 12.sp
-            )
-            Text(
-                text = h2hItem.league?.name.toStringOrEmpty(),
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .clip(RoundedCornerShape(20.dp))
-                    .padding(4.dp), fontSize = 12.sp
-            )
-        }
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically, modifier = Modifier
-                .padding(8.dp)
-                .align(Alignment.CenterHorizontally)
-        ) {
-
-            AsyncImage(
-                model = h2hItem.teams?.away?.logo.toStringOrEmpty(),
-                contentDescription = "Away",
-                modifier = Modifier.size(25.dp)
-            )
-            Spacer(modifier = Modifier.size(5.dp))
-            Text(
-                text = h2hItem?.teams?.away?.name.toStringOrEmpty(),
-                modifier = Modifier.weight(0.5f)
-            )
-
-            Spacer(modifier = Modifier.size(15.dp))
-            if (h2hItem.fixture?.status?.short.toStringOrEmpty() == "NS") {
-                Text(
-                    text = h2hItem.fixture?.timestamp?.formatTimeStamp().toStringOrEmpty(),
-                )
-
-            } else if (h2hItem.goals != null && h2hItem.goals?.home != null && h2hItem.goals?.away != null) {
-                Text(
-                    text = "${h2hItem.goals?.home.toStringOrEmpty()} - ${h2hItem.goals?.away.toStringOrEmpty()}",
-                )
-            } else {
-
-                Text(
-                    text = h2hItem?.fixture?.status?.long.toStringOrEmpty(),
-                )
-            }
-            Spacer(modifier = Modifier.size(15.dp))
-            AsyncImage(
-                model = h2hItem.teams?.home?.logo.toStringOrEmpty(),
-                modifier = Modifier.size(25.dp),
-                contentDescription = "Home"
-            )
-            Spacer(modifier = Modifier.size(5.dp))
-
-            Text(
-                text = h2hItem?.teams?.home?.name.toStringOrEmpty(),
-                modifier = Modifier.weight(0.5f)
-            )
-            Spacer(modifier = Modifier.size(5.dp))
-
-
-        }
-
-    }
-
-}

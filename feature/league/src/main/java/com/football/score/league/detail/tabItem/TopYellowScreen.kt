@@ -4,6 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun TopYellowScreen(modifier: Modifier = Modifier,leagueId:String,season:String) {
+fun TopYellowScreen(modifier: Modifier = Modifier,leagueId:String) {
 
 }

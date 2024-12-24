@@ -1,9 +1,11 @@
 package com.football.score.following
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +22,9 @@ import com.football.score.following.ui.FollowingLeague
 import com.football.score.following.ui.FollowingPlayer
 import com.football.score.following.ui.FollowingTeam
 import designsystem.component.NiaScrollableTabRow
+import designsystem.component.NiaTab
+import designsystem.component.NiaTabRow
+import designsystem.theme.FootballTheme
 
 @Composable
 fun FollowingScreen(modifier: Modifier = Modifier) {
@@ -38,15 +43,15 @@ fun FollowingScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(key1 = pagerState.currentPage) {
         tabIndex = pagerState.currentPage
     }
-    Column(modifier = Modifier.fillMaxWidth()) {
-        NiaScrollableTabRow(selectedTabIndex = tabIndex) {
+
+    Column(modifier = Modifier.fillMaxSize()) {
+         NiaTabRow(selectedTabIndex = tabIndex) {
             tabs.forEachIndexed { index, title ->
-                Tab(
-                    text = { Text(title, fontSize = 14.sp) },
+                NiaTab(
                     selected = tabIndex == index,
                     onClick = { tabIndex = index },
-
-                    )
+                    text = title
+                )
             }
         }
         HorizontalPager(
@@ -61,6 +66,7 @@ fun FollowingScreen(modifier: Modifier = Modifier) {
 
             }
         }
+
 
     }
 }

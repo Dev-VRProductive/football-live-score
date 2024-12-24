@@ -23,7 +23,7 @@ data class FixtureDetail(
         @SerializedName("lineups")
         val lineups: List<Lineup?>? = listOf(),
         @SerializedName("players")
-        val players: List<Player?>? = listOf(),
+        val players: List<MatchPlayer?>? = listOf(),
         @SerializedName("score")
         val score: Score? = Score(),
         @SerializedName("statistics")
@@ -155,7 +155,7 @@ data class FixtureDetail(
             @SerializedName("coach")
             val coach: Coach? = Coach(),
             @SerializedName("formation")
-            val formation: String? = "",
+            val formation: String? = null,
             @SerializedName("startXI")
             var startXI: List<StartXI?>? = listOf(),
             @SerializedName("substitutes")
@@ -244,28 +244,20 @@ data class FixtureDetail(
             }
         }
         @Serializable
-        data class Player(
+        data class MatchPlayer(
             @SerializedName("players")
-            var players: List<Player?>? = listOf(),
+            var players: List<PlayerItem?>? = listOf(),
             @SerializedName("team")
             val team: Team? = Team()
         ) {
             @Serializable
-            data class Player(
+            data class PlayerItem(
                 @SerializedName("player")
                 var player: Player? = Player(),
                 @SerializedName("statistics")
                 val statistics: List<Statistic?>? = listOf()
             ) {
-                @Serializable
-                data class Player(
-                    @SerializedName("id")
-                    val id: Int? = 0,
-                    @SerializedName("name")
-                    val name: String? = "",
-                    @SerializedName("photo")
-                    val photo: String? = ""
-                )
+
                 @Serializable
                 data class Statistic(
                     @SerializedName("cards")

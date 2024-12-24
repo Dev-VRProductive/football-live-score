@@ -7,12 +7,13 @@ const val BASE_PLAYER_DETAILS = "player_detail"
 
 const val BASE_LEAGUE_DETAILS = "league_detail"
 
-const val TEAM_DETAIL = "$BASE_TEAM_DETAILS/{teamId}"
+const val TEAM_DETAIL = "$BASE_TEAM_DETAILS/{teamId}/{teamName}/{logo}"
 const val TEAM_PLAYER = "$BASE_PLAYER_DETAILS/{playerId}/{teamName}"
 
 const val MATCHES_ROUTE = "matches_route"
 const val HOME = "home"
-const val MATCH_DETAIL = "$BASE_MATCHES_DETAILS/{groupId}"
-const val LEAGUE_DETAIL = "$BASE_LEAGUE_DETAILS/{leagueId}"
+const val MATCH_DETAIL = "$BASE_MATCHES_DETAILS/{matchId}/{team1Name}/{team1Logo}/{team2Name}/{team2Logo}"
+const val LEAGUE_DETAIL = "$BASE_LEAGUE_DETAILS/{leagueId}/{name}/{logo}"
 
-const val SEARCH = "search"
+const val BASE_SEARCH = "search"
+const val SEARCH = "$BASE_SEARCH/{type}"

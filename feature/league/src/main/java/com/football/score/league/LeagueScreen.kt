@@ -28,6 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.model.League
 import com.football.model.Leagues
 import com.football.ui.Error
 import designsystem.component.CommonPullToRefresh
@@ -37,7 +38,7 @@ import kotlinx.coroutines.launch
 
 
 @Composable
-fun LeagueScreen(modifier: Modifier = Modifier,onLeagueClick:(String)->Unit,leagueViewModel: LeagueViewModel =  hiltViewModel()) {
+fun LeagueScreen(modifier: Modifier = Modifier, onLeagueClick:(League)->Unit, leagueViewModel: LeagueViewModel =  hiltViewModel()) {
 
     var isRefreshing by remember { mutableStateOf(false) }
 
@@ -87,7 +88,7 @@ fun LeagueScreen(modifier: Modifier = Modifier,onLeagueClick:(String)->Unit,leag
 }
 
 @Composable
-fun LeaguesItems(modifier: Modifier = Modifier, leagues: List<Leagues.Response?>?,onLeagueClick: (String) -> Unit) {
+fun LeaguesItems(modifier: Modifier = Modifier, leagues: List<Leagues.Response?>?,onLeagueClick: (League) -> Unit) {
     leagues?.let {
 
         LazyColumn (Modifier.fillMaxSize()){
@@ -101,8 +102,8 @@ fun LeaguesItems(modifier: Modifier = Modifier, leagues: List<Leagues.Response?>
     }
 }
 @Composable
-fun LeagueItem(modifier: Modifier = Modifier, fixture: Leagues.Response,onLeagueClick: (String) -> Unit) {
-    Card(onClick = { onLeagueClick.invoke(fixture.league?.id.toStringOrEmpty())}, modifier = Modifier.padding(10.dp)) {
+fun LeagueItem(modifier: Modifier = Modifier, fixture: Leagues.Response,onLeagueClick: (League) -> Unit) {
+    Card(onClick = { fixture.league?.let { onLeagueClick.invoke(it) } }, modifier = Modifier.padding(10.dp)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier
                 .fillMaxWidth()

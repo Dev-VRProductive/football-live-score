@@ -42,6 +42,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
+import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.PlayerProfile
 import com.football.model.Teams
@@ -54,8 +55,9 @@ import designsystem.component.NiaFilterChip
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
-    onLeagueClick: (String) -> Unit,
-    onTeamClick: (String) -> Unit,
+    type:String,
+    onLeagueClick: (League) -> Unit,
+    onTeamClick: (Teams.Response.Team?) -> Unit,
     onPlayerClick: (String) -> Unit,
     onBack: () -> Unit, viewModel: SearchViewModel = hiltViewModel()
 ) {
@@ -70,20 +72,19 @@ fun SearchScreen(
     }
 
     val chipItems = listOf(
-        stringResource(id = R.string.all),
         stringResource(id = R.string.teams),
         stringResource(id = R.string.leagues),
         stringResource(id = R.string.players),
-        stringResource(id = R.string.matches)
     )
-    var selectedChip by remember { mutableStateOf(chipItems.first()) }
+    val defaultType= viewModel.getType(type,chipItems)
+    var selectedChip by remember { mutableStateOf(defaultType) }
     val result by viewModel.items.collectAsState(initial = emptyList())
     val error by viewModel.error.collectAsState(initial = false)
-    if (selectedChip == chipItems[1]) {
+    if (selectedChip == chipItems[0]) {
         viewModel.searchTeam(query)
-    } else if (selectedChip == chipItems[2]) {
+    } else if (selectedChip == chipItems[1]) {
         viewModel.searchLeague(query)
-    } else if (selectedChip == chipItems[3]) {
+    } else if (selectedChip == chipItems[2]) {
         viewModel.searchPlayer(query)
     }
     Scaffold {
@@ -178,11 +179,11 @@ fun SearchScreen(
 
 @Composable
 fun LeagueItem(
-    modifier: Modifier = Modifier, fixture: Leagues.Response, onLeagueClick: (String) -> Unit
+    modifier: Modifier = Modifier, fixture: Leagues.Response, onLeagueClick: (League) -> Unit
 ) {
     Log.e("LeagueItem: ", fixture.league.toStringOrEmpty())
     Card(
-        onClick = { onLeagueClick.invoke(fixture.league?.id.toStringOrEmpty()) },
+        onClick = { fixture.league?.let { onLeagueClick.invoke(it) } },
         modifier = Modifier
             .fillMaxWidth()
             .padding(10.dp)
@@ -243,10 +244,10 @@ fun PlayerItem(
 
 @Composable
 fun TeamItem(
-    modifier: Modifier = Modifier, team: Teams.Response.Team?, onTeamClick: (String) -> Unit
+    modifier: Modifier = Modifier, team: Teams.Response.Team?, onTeamClick: (Teams.Response.Team?) -> Unit
 ) {
     Card(
-        onClick = { onTeamClick.invoke(team?.id.toStringOrEmpty()) },
+        onClick = { onTeamClick.invoke(team) },
         modifier = Modifier.padding(10.dp)
     ) {
         Column {

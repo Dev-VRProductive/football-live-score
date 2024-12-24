@@ -2,6 +2,7 @@ package com.football.common.extensions
 
 import com.football.model.Leagues
 import com.football.model.PlayerProfile
+import com.football.model.PlayerStatistics
 import com.football.model.Teams
 import com.football.score.database.model.League
 import com.football.score.database.model.Player
@@ -19,22 +20,22 @@ fun Teams.Response.Team.toTeams(): Team =
     )
 
 
-fun PlayerProfile.Response.Player.toPlayer(): Player =
+fun PlayerStatistics.Response.Player.toPlayer(): Player =
     Player(
         age = age.toIntOrDefault(),
         playerId = id.toIntOrDefault(),
         name = name.toStringOrEmpty(),
-        number = number.toIntOrDefault(),
+        number = 0,
         photo = photo.toStringOrEmpty(),
-        position = position.toStringOrEmpty()
+        position = ""
     )
 
-fun Leagues.Response.League.toLeague(): League =
+fun com.football.model.League.toLeague(): League =
     League(
         leagueId = id.toIntOrDefault(),
         logo = logo.toStringOrEmpty(),
         name = name.toStringOrEmpty(),
-        type = type.toStringOrEmpty()
+        type = ""
     )
 
 

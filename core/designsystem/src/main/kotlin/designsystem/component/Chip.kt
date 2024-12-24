@@ -101,13 +101,12 @@ fun NiaFilterChip(
 }
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun NiaFilterChip(
+fun NiaChip(
     selected: Boolean,
     onSelectedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    label: @Composable () -> Unit,
-    icon:ImageVector
+    label: @Composable () -> Unit
 ) {
     FilterChip(
         selected = selected,
@@ -119,12 +118,6 @@ fun NiaFilterChip(
         },
         modifier = modifier,
         enabled = enabled,
-        leadingIcon = {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-            )
-        },
         shape = CircleShape,
         border = FilterChipDefaults.filterChipBorder(
             borderColor = MaterialTheme.colorScheme.onBackground,

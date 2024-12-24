@@ -22,6 +22,7 @@ class AndroidApplicationFirebaseConventionPlugin : Plugin<Project> {
                 add("implementation", platform(bom))
                 "implementation"(libs.findLibrary("firebase.analytics").get())
                 "implementation"(libs.findLibrary("firebase.performance").get())
+                "implementation"(libs.findLibrary("firebase.auth").get())
                 "implementation"(libs.findLibrary("firebase.crashlytics").get())
             }
 

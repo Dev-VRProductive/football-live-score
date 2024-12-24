@@ -11,8 +11,11 @@ class MatchViewModel @Inject constructor(private val matchUseCase: MatchUseCase)
     val dates = matchUseCase.get20Dates()
 
 
-   fun getMatches(date:String)= matchUseCase.getFixtures(hashMapOf("date" to date,"timezone" to ZoneId.systemDefault()
-   ))
+    fun getMatches(date: String) = matchUseCase.getFixtures(
+        hashMapOf(
+            "date" to date, "timezone" to ZoneId.systemDefault()
+        )
+    )
 
 
 }

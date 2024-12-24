@@ -5,12 +5,11 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
 import com.football.score.database.model.Team
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface TeamDao {
+interface FollowingTeamDao {
     @Query("SELECT * FROM following_teams WHERE teamId = :id")
     fun getTeamById(id: String): Flow<Team>
 

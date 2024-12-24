@@ -131,4 +131,11 @@ class SearchViewModel @Inject constructor(
 
     }
 
+    fun getType(type: String, chipItems: List<String>):String{
+        return when(type){
+            "Teams"-> chipItems.first()
+            "Leagues"->chipItems[1]
+            else -> chipItems[2]
+        }
+    }
 }

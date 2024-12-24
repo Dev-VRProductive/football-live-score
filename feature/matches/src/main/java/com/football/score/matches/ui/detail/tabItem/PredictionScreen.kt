@@ -1,6 +1,19 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,7 +23,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
 import com.football.common.result.Result
 import com.football.model.FixturePredictions
 import com.football.score.matches.ui.detail.MatchDetailViewModel
@@ -20,11 +36,18 @@ import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import com.football.common.R
+import com.football.common.extensions.toIntOrDefault
+import com.football.common.extensions.toStringOrEmpty
+import com.football.model.FixtureDetail
+import designsystem.component.SmallSpace
+import designsystem.component.SmallTeamIcon
+import designsystem.component.Space
 
 @Composable
 fun PredictionScreen(
     modifier: Modifier = Modifier,
-    fixtureId: Int,
+    fixtureId: String,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -42,7 +65,7 @@ fun PredictionScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(fixtureId) {
         matchDetailViewModel.getPredictions(fixtureId).collectLatest {
             fixturePredictionsResult = it
         }
@@ -54,14 +77,14 @@ fun PredictionScreen(
     ) {
         when (fixturePredictionsResult) {
             is Result.Error -> {
-                Error(errorType= ErrorType.PREDICTION,)
+                Error(errorType = ErrorType.PREDICTION)
 
             }
 
             is Result.Success -> {
                 val schedule = (fixturePredictionsResult as Result.Success).data.response
                 if (schedule?.isEmpty() == true) {
-                    Error(errorType= ErrorType.PREDICTION,)
+                    Error(errorType = ErrorType.PREDICTION)
                 } else {
                     PredictionListing(predictions = (fixturePredictionsResult as Result.Success).data.response)
                 }
@@ -75,6 +98,133 @@ fun PredictionScreen(
 }
 
 @Composable
-fun PredictionListing(modifier: Modifier = Modifier,predictions:List<FixturePredictions.Response?>?) {
+fun PredictionListing(
+    modifier: Modifier = Modifier,
+    predictions: List<FixturePredictions.Response?>?
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        predictions?.firstOrNull {
+            it?.predictions?.let { predictions ->
+                PredictionsUI(predictions = predictions)
+            }
+            true
+        }
+    }
+}
 
+@Composable
+fun PredictionsUI(
+    predictions: FixturePredictions.Response.Predictions,
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
+) {
+
+    var fixtureEventsResult by remember {
+        mutableStateOf<FixtureDetail.Response?>(
+            null
+        )
+    }
+
+    LaunchedEffect(predictions) {
+        matchDetailViewModel.matchDetails.collectLatest {
+            if (it is Result.Success) {
+                fixtureEventsResult = it.data
+            } else if (it is Result.Loading) {
+                fixtureEventsResult = null
+            }
+        }
+    }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            // Winner Section
+            Text(
+                text = "Winner Prediction",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            predictions.winner?.let { winner ->
+                Text(text = "Winner: ${winner.name}", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = "Comment: ${winner.comment}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Win or Draw Section
+            Text(
+                text = "Win or Draw: ${if (predictions.winOrDraw == true) "Yes" else "No"}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Goals Section
+            Text(
+                text = "Goals Prediction",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = "Home Goals: ${predictions.goals?.home.toStringOrEmpty()}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "Away Goals: ${predictions.goals?.away.toStringOrEmpty()}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Advice Section
+            Text(
+                text = "Advice: ${predictions.advice}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.secondary
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Row (verticalAlignment = Alignment.CenterVertically){
+                Row(Modifier.weight(10f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    SmallTeamIcon(
+                        url = fixtureEventsResult?.teams?.away?.logo.toStringOrEmpty(),
+                        contentDescription = null,
+                        modifier = Modifier.size(25.dp)
+                    )
+                    SmallSpace()
+                    Text(
+                        text = predictions.percent?.away.toStringOrEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Row(Modifier.weight(10f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    Text(
+                        text = "Draw ${predictions.percent?.draw}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                }
+                Row(Modifier.weight(10f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    SmallTeamIcon(
+                        url = fixtureEventsResult?.teams?.home?.logo.toStringOrEmpty(),
+                        contentDescription = null,
+                        modifier = Modifier.size(25.dp)
+                    )
+                    SmallSpace()
+                    Text(
+                        text = predictions.percent?.home.toStringOrEmpty(),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+
+        }
+    }
 }

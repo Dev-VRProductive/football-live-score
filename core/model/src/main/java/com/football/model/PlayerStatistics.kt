@@ -162,7 +162,7 @@ data class PlayerStatistics(
                 @SerializedName("name")
                 val name: String? = "",
                 @SerializedName("season")
-                val season: Int? = 0
+                val season: String? = ""
             )
 
             @Serializable
