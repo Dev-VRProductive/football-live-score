@@ -115,4 +115,8 @@
     <string name="primary">Primary</string>
     <string name="free_transfer">Free transfer</string>
     <string name="fee_amount">Fee %s</string>
+    <string name="assists">Assists</string>
+    <string name="rating">Rating</string>
+    <string name="points">Points</string>
+    <string name="last_5_matches">Last 5 matches</string>
 </resources>

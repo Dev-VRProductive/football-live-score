@@ -1,6 +1,7 @@
 package com.football.score.matches.ui.detail.tabItem
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,9 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardElevation
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,23 +29,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
+import com.football.common.R
+import com.football.common.extensions.toIntOrDefault
+import com.football.common.extensions.toIntOrZero
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.model.FixtureDetail
 import com.football.model.FixturePredictions
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.HeaderItem
 import designsystem.component.CommonPullToRefresh
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import com.football.common.R
-import com.football.common.extensions.toIntOrDefault
-import com.football.common.extensions.toStringOrEmpty
-import com.football.model.FixtureDetail
+import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun PredictionScreen(
@@ -99,12 +104,11 @@ fun PredictionScreen(
 
 @Composable
 fun PredictionListing(
-    modifier: Modifier = Modifier,
-    predictions: List<FixturePredictions.Response?>?
+    modifier: Modifier = Modifier, predictions: List<FixturePredictions.Response?>?
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         predictions?.firstOrNull {
-            it?.predictions?.let { predictions ->
+            it?.let { predictions ->
                 PredictionsUI(predictions = predictions)
             }
             true
@@ -114,7 +118,7 @@ fun PredictionListing(
 
 @Composable
 fun PredictionsUI(
-    predictions: FixturePredictions.Response.Predictions,
+    predictions: FixturePredictions.Response,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
 
@@ -133,10 +137,208 @@ fun PredictionsUI(
             }
         }
     }
+
+    LazyColumn {
+
+        item {
+            predictions.predictions?.let { WinnerPredictions(it, fixtureEventsResult) }
+        }
+        item {
+            predictions.predictions?.let { HomeLast5Matches(it, fixtureEventsResult) }
+        }
+        item { 
+            predictions?.let {
+            Last5Matches(it, fixtureEventsResult)
+            }
+        }
+
+        item {
+            PredicLeagueStats(predictions, fixtureEventsResult)
+        }
+
+    }
+}
+
+@Composable
+fun Last5Matches(
+    predictions: FixturePredictions.Response,
+    fixtureEventsResult: FixtureDetail.Response?
+) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+    ){
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ){
+            Text(text = stringResource(id = R.string.last_n_matches))
+            Space()
+            Row {
+                SmallFlagIcon(
+                    url = predictions.teams?.home?.logo.toStringOrEmpty(),
+                    contentDescription = "League",
+                    modifier = Modifier.size(35.dp)
+                )
+                Spacer(modifier = Modifier.padding(4.dp))
+                Text(
+                    text = predictions.teams?.home?.name.toStringOrEmpty(),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PredicLeagueStats(
+    predictions: FixturePredictions.Response, fixtureEventsResult: FixtureDetail.Response?
+) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+    ) {
+
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Row {
+                SmallFlagIcon(
+                    url = predictions.league?.logo.toStringOrEmpty(),
+                    contentDescription = "League",
+                    modifier = Modifier.size(35.dp)
+                )
+                Spacer(modifier = Modifier.padding(4.dp))
+                Text(
+                    text = predictions.league?.name.toStringOrEmpty(),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+            Space()
+            Text(text = stringResource(id = R.string.position))
+            HorizontalDivider()
+            Row(Modifier.align(Alignment.End)) {
+                HeaderItem(title = "Pl")
+                HeaderItem(title = "W")
+                HeaderItem(title = "D")
+                HeaderItem(title = "L")
+                HeaderItem(title = "Gd")
+                HeaderItem(title = "Pts")
+            }
+            predictions.teams?.home?.apply {
+
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.align(Alignment.CenterStart)) {
+                        SmallFlagIcon(
+                            modifier = Modifier.size(35.dp),
+                            logo.toStringOrEmpty(),
+                            contentDescription = "Home"
+                        )
+                        SmallSpace()
+                        Text(
+                            text = name.toStringOrEmpty(), modifier = Modifier.padding(start = 5.dp)
+                        )
+                    }
+                    Row(Modifier.align(Alignment.CenterEnd)) {
+                        league?.let { FullForm(item = it, it.goals, true) }
+                    }
+                }
+
+            }
+            predictions.teams?.away?.apply {
+
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.align(Alignment.CenterStart)) {
+                        SmallFlagIcon(
+                            modifier = Modifier.size(35.dp),
+                            logo.toStringOrEmpty(),
+                            contentDescription = "Home"
+                        )
+                        SmallSpace()
+                        Text(
+                            text = name.toStringOrEmpty(), modifier = Modifier.padding(start = 5.dp)
+                        )
+                    }
+                    Row(Modifier.align(Alignment.CenterEnd)) {
+                        league?.let { FullForm(item = it, it.goals, true) }
+                    }
+                }
+
+            }
+        }
+    }
+}
+
+@Composable
+private fun FullForm(
+    item: FixturePredictions.Response.Teams.Away.LeaguePrediction,
+    goalDiff: FixturePredictions.Response.Teams.Away.LeaguePrediction.Goals?,
+    isHome: Boolean = false
+) {
+    item.fixtures?.apply {
+        val points =
+            if (isHome) wins?.home.toIntOrDefault() * 3 + draws?.home.toIntOrDefault() else wins?.away.toIntOrDefault() * 3 + draws?.away.toIntOrDefault()
+
+        HeaderItem(
+            modifier = Modifier.padding(3.dp),
+            if (isHome) played?.home.toIntOrDefault()
+                .toStringOrEmpty() else played?.away.toIntOrDefault().toStringOrEmpty()
+        )
+        Spacer(modifier = Modifier.size(6.dp))
+        HeaderItem(
+            modifier = Modifier.padding(3.dp),
+            if (isHome) wins?.home.toIntOrDefault()
+                .toStringOrEmpty() else wins?.away.toIntOrDefault().toStringOrEmpty()
+        )
+        Spacer(modifier = Modifier.size(6.dp))
+        HeaderItem(
+            modifier = Modifier.padding(3.dp),
+            if (isHome) draws?.home.toIntOrDefault()
+                .toStringOrEmpty() else draws?.away.toIntOrDefault().toStringOrEmpty()
+        )
+        Spacer(modifier = Modifier.size(6.dp))
+        HeaderItem(
+            modifier = Modifier.padding(3.dp),
+            if (isHome) loses?.home.toIntOrDefault()
+                .toStringOrEmpty() else loses?.away.toIntOrDefault().toStringOrEmpty()
+        )
+        Spacer(modifier = Modifier.size(6.dp))
+        HeaderItem(
+            modifier = Modifier.padding(3.dp),
+            if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
+                .minus(goalDiff?.against?.total?.home.toIntOrZero())
+                .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()
+                .minus(goalDiff?.against?.total?.away.toIntOrZero()).toStringOrEmpty()
+        )
+        Spacer(modifier = Modifier.size(6.dp))
+        HeaderItem(
+            modifier = Modifier.padding(3.dp), points.toStringOrEmpty()
+        )
+        Spacer(modifier = Modifier.size(6.dp))
+    }
+}
+
+@Composable
+fun HomeLast5Matches(
+    predictions: FixturePredictions.Response.Predictions,
+    fixtureEventsResult: FixtureDetail.Response?
+) {
+
+}
+
+@Composable
+private fun WinnerPredictions(
+    predictions: FixturePredictions.Response.Predictions,
+    fixtureEventsResult: FixtureDetail.Response?
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(16.dp),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
     ) {
 
         Column(
@@ -149,10 +351,11 @@ fun PredictionsUI(
                 color = MaterialTheme.colorScheme.primary
             )
             predictions.winner?.let { winner ->
-                Text(text = "Winner: ${winner.name}", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    text = "Comment: ${winner.comment}",
-                    style = MaterialTheme.typography.bodySmall
+                    text = "Winner: ${winner.name}", style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "Comment: ${winner.comment}", style = MaterialTheme.typography.bodySmall
                 )
             }
 
@@ -187,12 +390,16 @@ fun PredictionsUI(
             Text(
                 text = "Advice: ${predictions.advice}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-            Row (verticalAlignment = Alignment.CenterVertically){
-                Row(Modifier.weight(10f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.weight(10f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
                     SmallTeamIcon(
                         url = fixtureEventsResult?.teams?.away?.logo.toStringOrEmpty(),
                         contentDescription = null,
@@ -204,14 +411,22 @@ fun PredictionsUI(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                Row(Modifier.weight(10f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Row(
+                    Modifier.weight(10f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
                     Text(
                         text = "Draw ${predictions.percent?.draw}",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.align(Alignment.CenterVertically)
                     )
                 }
-                Row(Modifier.weight(10f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                Row(
+                    Modifier.weight(10f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
                     SmallTeamIcon(
                         url = fixtureEventsResult?.teams?.home?.logo.toStringOrEmpty(),
                         contentDescription = null,

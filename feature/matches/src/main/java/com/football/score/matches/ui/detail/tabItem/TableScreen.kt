@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -64,6 +67,7 @@ import com.football.model.Team
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.HeaderItem
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -175,7 +179,7 @@ fun TableListing(
         Modifier
             .fillMaxSize()
     ) {
-        stickyHeader {
+        item {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -195,23 +199,43 @@ fun TableListing(
             }
         }
         item {
-            standing?.forEach { item ->
-                LeagueHeader(item?.league?.name.toStringOrEmpty())
-            }
-        }
-        stickyHeader {
-            TopHeader(selectedOption, standingTypeSelected)
-        }
-        standing?.onEach { leagueStanding ->
-            leagueStanding?.league?.standings?.forEach { standingItem ->
-                items(standingItem) { item ->
-                    TeamInfo(fixture, item, selectedOption, standingTypeSelected, onTeamClick)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 10.dp, end = 10.dp),
+                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+
+
+            ) {
+                Column {
+                    standing?.forEach { item ->
+                        LeagueHeader(item?.league?.name.toStringOrEmpty())
+                    }
+                    TopHeader(selectedOption, standingTypeSelected)
+                    standing?.firstOrNull { leagueStanding ->
+                        leagueStanding?.league?.standings?.forEach { standingItem ->
+                            standingItem.forEach {
+
+                                TeamInfo(
+                                    fixture,
+                                    it,
+                                    selectedOption,
+                                    standingTypeSelected,
+                                    onTeamClick
+                                )
+                            }
+
+
+                        }
+                        true
+
+                    }
                 }
-
-
             }
 
         }
+
 
     }
 }
@@ -224,10 +248,7 @@ private fun TeamInfo(
     standingTypeSelected: Int,
     onTeamClick: (Team) -> Unit
 ) {
-    Card(
-        modifier = Modifier.padding(start = 10.dp, end = 10.dp),
-        shape = RectangleShape
-    ) {
+
 
         Row(
             Modifier
@@ -336,34 +357,22 @@ private fun TeamInfo(
                 }
             }
         }
-    }
+
 }
 
 @Composable
 private fun LeagueHeader(league: String?) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp),
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-    ) {
 
-        Text(
-            modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-            text = league.toStringOrEmpty()
-        )
-    }
+
+    Text(
+        modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+        text = league.toStringOrEmpty()
+    )
+
 }
 
 @Composable
 private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp),
-        shape = RectangleShape, // No rounded corners
-
-    ) {
 
 
         Box(
@@ -431,7 +440,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                 }
             }
 
-        }
+
     }
 }
 
@@ -478,7 +487,7 @@ private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int
             .padding(3.dp),
         points.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(2.dp))
+    Spacer(modifier = Modifier.size(6.dp))
 
 }
 
@@ -501,25 +510,24 @@ private fun ShortForm(item: Standings.Response.League.Standing.All, goalDiff: In
             .padding(3.dp),
         points.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(2.dp))
+    Spacer(modifier = Modifier.size(8.dp))
 }
 
 enum class StandingType(val string: Int) {
     OVERALL(R.string.overall), HOME(R.string.home), AWAY(R.string.away)
 }
 
-@Composable
-fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
-    Text(text = title, modifier = modifier, style = TextStyle())
-
-}
 
 @Composable
 fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit) {
     var standingTypeExpanded by remember { mutableStateOf(false) }
     var standingTypeSelected by remember { mutableIntStateOf(StandingType.OVERALL.string) }
     val standingType = StandingType.entries
-    Card(modifier = modifier) {
+    Card(
+        modifier = modifier,
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+
+    ) {
         Row(
             Modifier
                 .padding(4.dp)
@@ -582,32 +590,34 @@ fun SegmentedControl(
     selectedOption: String,
     onOptionSelected: (String) -> Unit
 ) {
-    Row(
-        modifier = modifier
-            .background(
-                MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(16.dp)
-            )
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        options.forEach { option ->
-            val isSelected = option == selectedOption
-            Button(
-                modifier = Modifier.height(30.dp),
-                onClick = { onOptionSelected(option) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isSelected) Color.Gray else Color.Transparent,
-                    contentColor = Color.White
-                ),
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
-            ) {
-                Text(
-                    text = option,
-                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodySmall
+    Card {
+        Row(
+            modifier = modifier
+                .background(
+                    MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(16.dp)
                 )
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            options.forEach { option ->
+                val isSelected = option == selectedOption
+                Button(
+                    modifier = Modifier.height(30.dp),
+                    onClick = { onOptionSelected(option) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isSelected) Color.Gray else Color.Transparent,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
+                ) {
+                    Text(
+                        text = option,
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
     }
