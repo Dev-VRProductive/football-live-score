@@ -81,16 +81,6 @@ data class Standings(
                 }
 
 
-
-                @Serializable
-                data class Team(
-                    @SerializedName("id")
-                    val id: Int? = 0,
-                    @SerializedName("logo")
-                    val logo: String? = "",
-                    @SerializedName("name")
-                    val name: String? = ""
-                )
             }
         }
     }

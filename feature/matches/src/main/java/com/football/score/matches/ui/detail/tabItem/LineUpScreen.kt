@@ -1,6 +1,5 @@
 package com.football.score.matches.ui.detail.tabItem
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,13 +42,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.Result
-import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.ui.Error
 import com.football.common.R
 import com.football.common.extensions.defaultPersonColor
+import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
 import com.football.model.FixtureDetail
+import com.football.model.navigation.PlayerNav
+import com.football.score.matches.ui.detail.MatchDetailViewModel
+import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -64,7 +64,7 @@ import kotlinx.coroutines.launch
 fun LineUpScreen(
     modifier: Modifier = Modifier,
     fixtureId: String,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -127,7 +127,7 @@ fun LineUpScreen(
 fun LineUpListScreen(
     modifier: Modifier = Modifier,
     lineUps: List<FixtureDetail.Response.Lineup?>?,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 ) {
 
     LazyColumn(modifier = Modifier.padding(bottom = 40.dp)) {
@@ -251,7 +251,7 @@ fun LineUpListScreen(
 private fun Ground(
     modifier: Modifier,
     lineUps: List<FixtureDetail.Response.Lineup?>,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 ) {
     Box(
         modifier = modifier
@@ -295,7 +295,7 @@ private fun Ground(
 private fun FirstTeamPositioning(
     modifier: Modifier = Modifier,
     lineup: FixtureDetail.Response.Lineup,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 ) {
     val goalkeeper = lineup.startXI?.firstOrNull { it?.player?.grid == "1:1" }
     GoalKeeperLayout(
@@ -368,7 +368,7 @@ private fun FirstTeamPositioning(
 private fun SecondTeamPositioning(
     modifier: Modifier = Modifier,
     lineup: FixtureDetail.Response.Lineup,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 ) {
     Row(modifier) {
         lineup.startXI?.filter {
@@ -489,12 +489,20 @@ fun PlayerLayout(
     player: FixtureDetail.Response.Lineup.StartXI?,
     playerColor: FixtureDetail.Response.Lineup.Team.Colors?,
     teamName: String?,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 
     ) {
     player?.player?.apply {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.clickable {
-            onPlayerClick.invoke(id.toStringOrEmpty(), teamName.toStringOrEmpty())
+            onPlayerClick.invoke(
+                PlayerNav(
+                    id = id.toStringOrEmpty(),
+                    teamName = teamName.toStringOrEmpty(),
+                    name = name.toStringOrEmpty(),
+                    logo = photo.toStringOrEmpty()
+                )
+            )
+
         }) {
             Box {
                 if (!photo.isNullOrBlank()) {
@@ -510,7 +518,7 @@ fun PlayerLayout(
                     )
                 } else {
                     Image(
-                        modifier=Modifier.size(30.dp),
+                        modifier = Modifier.size(30.dp),
                         painter = painterResource(id = R.drawable.t_shirt),
                         contentDescription = "Shirt",
                         colorFilter = ColorFilter.tint(
@@ -559,12 +567,19 @@ fun GoalKeeperLayout(
     player: FixtureDetail.Response.Lineup.StartXI?,
     playerColor: FixtureDetail.Response.Lineup.Team.Colors?,
     teamName: String?,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 
     ) {
     player?.player?.apply {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.clickable {
-            onPlayerClick.invoke(id.toStringOrEmpty(), teamName.toStringOrEmpty())
+            onPlayerClick.invoke(
+                PlayerNav(
+                    id = id.toStringOrEmpty(),
+                    teamName = teamName.toStringOrEmpty(),
+                    name = name.toStringOrEmpty(),
+                    logo = photo.toStringOrEmpty()
+                )
+            )
         }) {
             Box {
                 if (!photo.isNullOrBlank()) {
@@ -580,7 +595,7 @@ fun GoalKeeperLayout(
                     )
                 } else {
                     Image(
-                        modifier=Modifier.size(40.dp),
+                        modifier = Modifier.size(40.dp),
                         painter = painterResource(id = R.drawable.t_shirt),
                         contentDescription = "Shirt",
                         colorFilter = ColorFilter.tint(
@@ -628,14 +643,20 @@ fun PlayerItem(
     modifier: Modifier = Modifier,
     player: FixtureDetail.Response.Lineup.Substitute?,
     playerColor: FixtureDetail.Response.Lineup.Team.Colors?,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     teamName: String?
 ) {
     player?.let {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.clickable {
             onPlayerClick.invoke(
-                player.player?.id.toStringOrEmpty(), teamName.toStringOrEmpty()
+                PlayerNav(
+                    id = it.player?.id.toStringOrEmpty(),
+                    teamName = teamName.toStringOrEmpty(),
+                    name = it.player?.name.toStringOrEmpty(),
+                    logo = ""
+                )
             )
+
         }) {
             Box {
                 Icon(

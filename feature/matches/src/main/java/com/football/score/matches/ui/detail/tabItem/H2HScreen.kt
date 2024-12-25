@@ -166,7 +166,7 @@ fun H2HListScreen(
                 }
             }
             items(lineUps) { lineUp ->
-                MatchItem(lineUp, onFixtureClick = onFixtureClick, teamId = -1,true)
+                MatchItem(lineUp, onFixtureClick = onFixtureClick, canShowDatesLeague = true)
             }
         }
     }

@@ -5,10 +5,8 @@ import com.football.common.extensions.toPlayer
 import com.football.common.extensions.toTeams
 import com.football.data.repository.following.FollowingRepository
 import com.football.model.League
-import com.football.model.Leagues
-import com.football.model.PlayerProfile
 import com.football.model.PlayerStatistics
-import com.football.model.Teams
+import com.football.model.Team
 import javax.inject.Inject
 
 class FollowingUseCase @Inject constructor(private val followingRepository: FollowingRepository) {
@@ -20,8 +18,11 @@ class FollowingUseCase @Inject constructor(private val followingRepository: Foll
     suspend fun removePlayerToFollowing(team: PlayerStatistics.Response.Player) = followingRepository.removePlayerToFollowing(team.toPlayer())
     suspend fun isPlayerFollowing(teamId: String)= followingRepository.isPlayerFollowing(teamId)
 
-    suspend fun addTeamToFollowing(team: Teams.Response.Team) = followingRepository.addTeamToFollowing(team.toTeams())
-    suspend fun removeTeamToFollowing(team: Teams.Response.Team) = followingRepository.removeTeamToFollowing(team.toTeams())
+    suspend fun addTeamToFollowing(team: Team) =
+        followingRepository.addTeamToFollowing(team.toTeams())
+
+    suspend fun removeTeamToFollowing(team: Team) =
+        followingRepository.removeTeamToFollowing(team.toTeams())
     suspend fun isTeamFollowing(teamId: String)= followingRepository.isTeamFollowing(teamId)
 
     suspend fun getAllLeagues()= followingRepository.getAllLeagues()

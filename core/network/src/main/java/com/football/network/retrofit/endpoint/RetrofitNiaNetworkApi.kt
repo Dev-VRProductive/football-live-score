@@ -8,10 +8,6 @@ import com.football.model.FixtureH2H
 import com.football.model.FixtureLineup
 import com.football.model.FixturePredictions
 import com.football.model.FixtureStats
-import com.football.model.Standings
-import com.football.model.TeamCoach
-import com.football.model.Teams
-import com.football.model.Venue
 import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
@@ -24,16 +20,17 @@ import com.football.model.PlayerTopAssists
 import com.football.model.PlayerTopRedCard
 import com.football.model.PlayerTopScores
 import com.football.model.PlayerTopYellowCard
+import com.football.model.Standings
+import com.football.model.TeamCoach
 import com.football.model.TeamStats
+import com.football.model.Teams
 import com.football.model.Transfers
+import com.football.model.Venue
 import com.football.network.BuildConfig
-import com.football.network.retrofit.ResultCallAdapterFactory
 import com.google.gson.Gson
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Call
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -88,7 +85,7 @@ interface RetrofitNiaNetworkApi {
 
     @Headers("x-rapidapi-key: $TOKEN","x-rapidapi-host: v3.football.api-sports.io")
     @GET(value = "players/seasons")
-    suspend fun getPlayersSeason(@Query("player") teamId:Int): PlayerSeasons
+    suspend fun getPlayersSeason(@Query("player") teamId: String): PlayerSeasons
 
     @Headers("x-rapidapi-key: $TOKEN","x-rapidapi-host: v3.football.api-sports.io")
     @GET(value = "players/profiles")
@@ -208,7 +205,7 @@ class RetrofitNiaNetwork @Inject constructor(
 
     override suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>> = networkApi.getCoachs(teamId)
 
-    override suspend fun getPlayersSeason(teamId: Int) = networkApi.getPlayersSeason(teamId)
+    override suspend fun getPlayersSeason(teamId: String) = networkApi.getPlayersSeason(teamId)
 
     override suspend fun getPlayersProfile(map: HashMap<String, Any>) = networkApi.getPlayersProfile(map)
 

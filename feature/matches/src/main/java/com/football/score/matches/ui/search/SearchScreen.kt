@@ -45,6 +45,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.PlayerProfile
+import com.football.model.Team
 import com.football.model.Teams
 import com.football.ui.Error
 import com.football.ui.ErrorType
@@ -57,7 +58,7 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
     type:String,
     onLeagueClick: (League) -> Unit,
-    onTeamClick: (Teams.Response.Team?) -> Unit,
+    onTeamClick: (Team?) -> Unit,
     onPlayerClick: (String) -> Unit,
     onBack: () -> Unit, viewModel: SearchViewModel = hiltViewModel()
 ) {
@@ -105,10 +106,12 @@ fun SearchScreen(
                         trailingIcon = {
                             Text(
                                 text = stringResource(id = R.string.cancel),
-                                modifier = Modifier.padding(end = 5.dp).clickable {
-                                    query = ""
-                                    onBack.invoke()
-                                }
+                                modifier = Modifier
+                                    .padding(end = 5.dp)
+                                    .clickable {
+                                        query = ""
+                                        onBack.invoke()
+                                    }
                             )
                         },
                         colors = SearchBarDefaults.colors().inputFieldColors
@@ -244,7 +247,7 @@ fun PlayerItem(
 
 @Composable
 fun TeamItem(
-    modifier: Modifier = Modifier, team: Teams.Response.Team?, onTeamClick: (Teams.Response.Team?) -> Unit
+    modifier: Modifier = Modifier, team: Team?, onTeamClick: (Team?) -> Unit
 ) {
     Card(
         onClick = { onTeamClick.invoke(team) },

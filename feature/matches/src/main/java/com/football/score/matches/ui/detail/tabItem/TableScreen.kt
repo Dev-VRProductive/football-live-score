@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -53,16 +52,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.Result
-import com.football.model.Standings
-import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.ui.Error
 import com.football.common.R
 import com.football.common.extensions.standingFormColor
 import com.football.common.extensions.toIntOrDefault
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toTableStatus
+import com.football.common.result.Result
 import com.football.model.FixtureDetail
+import com.football.model.Standings
+import com.football.model.Team
+import com.football.score.matches.ui.detail.MatchDetailViewModel
+import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
@@ -72,6 +72,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun TableScreen(
     modifier: Modifier = Modifier,
+    onTeamClick: (Team) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
 
@@ -135,7 +136,7 @@ fun TableScreen(
                 if (schedule.response?.isEmpty() == true) {
                     Error(errorType = ErrorType.TABLES)
                 } else {
-                    TableListing(standing = schedule.response)
+                    TableListing(standing = schedule.response, onTeamClick = onTeamClick)
                 }
             }
 
@@ -151,6 +152,7 @@ fun TableScreen(
 fun TableListing(
     modifier: Modifier = Modifier,
     standing: List<Standings.Response?>? = listOf(),
+    onTeamClick: (Team) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var selectedOption by remember { mutableStateOf("Short") }
@@ -203,7 +205,7 @@ fun TableListing(
         standing?.onEach { leagueStanding ->
             leagueStanding?.league?.standings?.forEach { standingItem ->
                 items(standingItem) { item ->
-                    TeamInfo(fixture, item, selectedOption, standingTypeSelected)
+                    TeamInfo(fixture, item, selectedOption, standingTypeSelected, onTeamClick)
                 }
 
 
@@ -219,7 +221,8 @@ private fun TeamInfo(
     fixture: FixtureDetail.Response,
     item: Standings.Response.League.Standing,
     selectedOption: String,
-    standingTypeSelected: Int
+    standingTypeSelected: Int,
+    onTeamClick: (Team) -> Unit
 ) {
     Card(
         modifier = Modifier.padding(start = 10.dp, end = 10.dp),
@@ -229,6 +232,9 @@ private fun TeamInfo(
         Row(
             Modifier
                 .fillMaxWidth()
+                .clickable {
+                    item.team?.let { onTeamClick.invoke(it) }
+                }
                 .height(IntrinsicSize.Min)
                 .background(if (fixture.teams?.home?.id == item.team?.id || fixture.teams?.away?.id == item.team?.id) MaterialTheme.colorScheme.surface else Color.Transparent)
         ) {

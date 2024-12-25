@@ -47,7 +47,7 @@ interface NiaNetworkDataSource {
 
     suspend fun getCoachs(teamId:Int): Result<List<TeamCoach>>
 
-    suspend fun getPlayersSeason(teamId:Int): PlayerSeasons
+    suspend fun getPlayersSeason(teamId: String): PlayerSeasons
 
     suspend fun getPlayersProfile(map: HashMap<String, Any>): PlayerProfile
 

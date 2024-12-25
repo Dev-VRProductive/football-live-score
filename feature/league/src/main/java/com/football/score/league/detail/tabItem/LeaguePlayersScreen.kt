@@ -1,8 +1,6 @@
 package com.football.score.league.detail.tabItem
 
-import android.util.Log
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
@@ -33,8 +30,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.model.ListItem
 import com.football.model.PlayerStatistics
+import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
@@ -48,7 +45,7 @@ fun LeaguePlayersScreen(
     modifier: Modifier = Modifier,
     leagueId: String,
     viewModel: LeagueDetailViewModel = hiltViewModel(),
-    onPlayerClick: (String, String) -> Unit
+    onPlayerClick: (PlayerNav) -> Unit
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var players by remember { mutableStateOf<Result<PlayerStatistics>>(Result.Loading()) }
@@ -57,17 +54,18 @@ fun LeaguePlayersScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            viewModel.getPlayers(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
-                players = it
-                delay(1000)
-                isRefreshing = false
-            }
+            viewModel.getPlayers(leagueId = leagueId.toInt(), season = season.toInt())
+                .collectLatest {
+                    players = it
+                    delay(1000)
+                    isRefreshing = false
+                }
         }
     }
 
     LaunchedEffect(Unit) {
         viewModel.getPlayers(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
-            players=it
+            players = it
         }
     }
     CommonPullToRefresh(
@@ -76,19 +74,19 @@ fun LeaguePlayersScreen(
     ) {
         when (players) {
             is Result.Error -> {
-                Error(errorType= ErrorType.PLAYER)
+                Error(errorType = ErrorType.PLAYER)
 
             }
 
             is Result.Success -> {
                 val playersResponse = (players as Result.Success).data.response
-                if (playersResponse?.isNotEmpty() == true){
+                if (playersResponse?.isNotEmpty() == true) {
                     LeaguePlayersListing(
                         injuries = playersResponse,
                         onPlayerClick = onPlayerClick
                     )
-                }else{
-                    Error(errorType= ErrorType.PLAYER)
+                } else {
+                    Error(errorType = ErrorType.PLAYER)
                 }
             }
 
@@ -103,7 +101,7 @@ fun LeaguePlayersScreen(
 fun LeaguePlayersListing(
     modifier: Modifier = Modifier,
     injuries: List<PlayerStatistics.Response?>?,
-    onPlayerClick: (String, String) -> Unit
+    onPlayerClick: (PlayerNav) -> Unit
 ) {
     injuries?.let {
 
@@ -119,7 +117,7 @@ fun LeaguePlayersListing(
 fun LeaguePlayerItem(
     modifier: Modifier = Modifier,
     players: PlayerStatistics.Response?,
-    onPlayerClick: ((String, String) -> Unit)? = null
+    onPlayerClick: ((PlayerNav) -> Unit)? = null
 ) {
     players?.player?.apply {
         Card(Modifier.padding(5.dp)) {
@@ -129,8 +127,12 @@ fun LeaguePlayerItem(
                         .fillMaxWidth()
                         .clickable {
                             onPlayerClick?.invoke(
-                                id.toStringOrEmpty(),
-                                players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty()
+                                PlayerNav(
+                                    id = id.toStringOrEmpty(),
+                                    teamName = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
+                                    logo = photo.toStringOrEmpty(),
+                                    name = name.toStringOrEmpty()
+                                )
                             )
                         }
                         .padding(top = 5.dp)) {

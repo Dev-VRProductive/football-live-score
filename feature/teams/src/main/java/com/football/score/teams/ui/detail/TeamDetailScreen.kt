@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,21 +16,15 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -52,14 +44,12 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.Result
-import designsystem.icon.NiaIcons
 import com.football.common.R
-import com.football.model.FixtureDetail
+import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.League
 import com.football.model.Teams
+import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.teams.ui.detail.tabItem.TeamMatchesScreen
 import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
@@ -70,7 +60,7 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
-import kotlinx.coroutines.flow.collectLatest
+import designsystem.icon.NiaIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,7 +73,7 @@ fun TeamDetailScreen(
     onFlagClick: ((String) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     onTeamSearch: (String) -> Unit,
     viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
@@ -124,7 +114,7 @@ fun TeamDetailScreen(
                         onDismissRequest = { leagueExpand = false },
                         modifier = Modifier.width(200.dp)
                     ) {
-                        items.value.forEach { item ->
+                        items.value?.forEach { item ->
                             DropdownMenuItem(onClick = {
                                 leagueExpand = false
                                 viewModel.updateSelectedYear(item)
@@ -153,7 +143,8 @@ fun TeamDetailScreen(
                         modifier = Modifier
                             .padding(
                                 start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
-                            ).align(Alignment.CenterVertically)
+                            )
+                            .align(Alignment.CenterVertically)
                             .clickable {
                                 onTeamSearch.invoke("Teams")
                             },
@@ -176,6 +167,7 @@ fun TeamDetailScreen(
         TeamHeader(
             name = name,
             logo = logo,
+            teamId = teamId,
             onFixtureClick = onFixtureClick,
             onPlayerClick = onPlayerClick,
             onLeagueClick = onLeagueClick
@@ -186,15 +178,15 @@ fun TeamDetailScreen(
 @Composable
 fun TeamHeader(
     modifier: Modifier = Modifier,
+    teamId: String,
     name:String,
     logo: String,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     onLeagueClick: (League) -> Unit,
     viewModel: TeamDetailViewModel= hiltViewModel()
 ) {
-    val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
-
+    val teamInfo = viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = null)
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -222,8 +214,9 @@ fun TeamHeader(
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
                 )
                 Spacer(modifier = Modifier.size(5.dp))
+
                 Text(
-                    text = teamInfo?.team?.country.toStringOrEmpty(), textAlign = TextAlign.Center
+                    text = teamInfo.value?.team?.country.toStringOrEmpty(), textAlign = TextAlign.Center
                     , color = Color.White
                 )
                 Spacer(modifier = Modifier.size(5.dp))
@@ -265,20 +258,19 @@ fun TeamHeader(
                     .weight(1f)
             ) { index ->
                 when (index) {
-                    // 0 -> TeamOverviewScreen(teamId = teamItem.team?.id?:-1)
                     0 -> TeamMatchesScreen(
-                        teamId = teamInfo?.team?.id ?: -1,
+                        teamId = teamId,
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick
                     )
 
-                    1 -> TeamStatsScreen(teamId = teamInfo?.team?.id ?: -1)
+                    1 -> TeamStatsScreen(teamId = teamId)
                     2 -> TeamTransferScreen(
-                        teamId = teamInfo?.team?.id ?: -1, onPlayerClick = onPlayerClick
+                        teamId = teamId, onPlayerClick = onPlayerClick
                     )
 
                     3 -> TeamSquadScreen(
-                        teamId = teamInfo?.team?.id ?: -1, onPlayerClick = onPlayerClick
+                        teamId = teamId, onPlayerClick = onPlayerClick
                     )
 
                 }

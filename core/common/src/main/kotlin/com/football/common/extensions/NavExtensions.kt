@@ -2,22 +2,24 @@ package com.football.common.extensions
 
 import android.net.Uri
 import androidx.navigation.NavController
-import androidx.navigation.NavOptions
 import com.football.common.navigators.BASE_LEAGUE_DETAILS
 import com.football.common.navigators.BASE_MATCHES_DETAILS
 import com.football.common.navigators.BASE_PLAYER_DETAILS
 import com.football.common.navigators.BASE_SEARCH
 import com.football.common.navigators.BASE_TEAM_DETAILS
-import com.football.common.navigators.LEAGUE_ROUTE
-import com.football.common.navigators.SEARCH
 import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.League
-import com.football.model.Leagues
-import com.football.model.Teams
+import com.football.model.Team
+import com.football.model.navigation.PlayerNav
 
-fun NavController.navigateToPlayerDetail(playerId: String, teamName: String) =
-    navigate("$BASE_PLAYER_DETAILS/$playerId/$teamName")
+fun NavController.navigateToPlayerDetail(player: PlayerNav) {
+    val playerName = Uri.encode(player.name)
+    val playerLogo = Uri.encode(player.logo)
+    val playerId = Uri.encode(player.id)
+    val teamName = Uri.encode(player.teamName)
+    navigate("$BASE_PLAYER_DETAILS/${playerId}/${playerName}/$teamName/$playerLogo")
+}
 
 fun NavController.navigateToPlayerDetail(playerId: String) =
     navigate("$BASE_PLAYER_DETAILS/$playerId/")
@@ -34,7 +36,7 @@ fun NavController.navigateToMatchDetail(
     navigate("$BASE_MATCHES_DETAILS/${match.fixture?.id}/${team1Name}/$team1Logo/$team2Name/$team2Logo")
 }
 
-fun NavController.navigateToTeamDetail(team: Teams.Response.Team?) {
+fun NavController.navigateToTeamDetail(team: Team?) {
     val teamName = Uri.encode(team?.name)
     val teamLogo = Uri.encode(team?.logo)
     navigate("$BASE_TEAM_DETAILS/${team?.id}/${teamName}/${teamLogo}")

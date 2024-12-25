@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,13 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,18 +42,16 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.toCustomDateFormat
-import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Transfers
+import com.football.model.navigation.PlayerNav
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
-import designsystem.component.NiaFilterChip
 import designsystem.component.SmallSpace
-import designsystem.component.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -65,8 +59,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun TeamTransferScreen(
     modifier: Modifier = Modifier,
-    teamId: Int,
-    onPlayerClick: (String, String) -> Unit,
+    teamId: String,
+    onPlayerClick: (PlayerNav) -> Unit,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -118,7 +112,7 @@ fun TeamTransferScreen(
 fun TeamTransferList(
     modifier: Modifier = Modifier,
     transfers: List<Transfers.Response?>?,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 ) {
     var selectedOption by remember { mutableStateOf("Players in") }
 
@@ -191,7 +185,7 @@ fun TeamPlayerTransferList(
     modifier: Modifier = Modifier,
     transfers: List<Transfers.Response?>?,
     isIN: Boolean,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 
     ) {
     LazyColumn(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
@@ -210,7 +204,7 @@ fun TeamPlayerTransferItem(
     modifier: Modifier = Modifier,
     transfer: Transfers.Response,
     isIN: Boolean,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
 
     ) {
     transfer.transfers?.forEach { transferItem ->
@@ -221,16 +215,30 @@ fun TeamPlayerTransferItem(
                 .padding(5.dp)
                 .clickable {
                     if (isIN) {
-                        onPlayerClick.invoke(
-                            transfer.player?.id.toStringOrEmpty(),
-                            transfer.transfers?.first()?.teams?.inX?.name.toStringOrEmpty()
-                        )
+                        transfer.player?.apply {
+
+                            onPlayerClick.invoke(
+                                PlayerNav(
+                                    id = id.toStringOrEmpty(),
+                                    teamName = transfer.transfers?.first()?.teams?.inX?.name.toStringOrEmpty(),
+                                    name = name.toStringOrEmpty(),
+                                    logo = photo.toStringOrEmpty()
+                                )
+                            )
+                        }
+
 
                     } else {
-                        onPlayerClick.invoke(
-                            transfer.player?.id.toStringOrEmpty(),
-                            transfer.transfers?.first()?.teams?.out?.name.toStringOrEmpty()
-                        )
+                        transfer.player?.apply {
+                            onPlayerClick.invoke(
+                                PlayerNav(
+                                    id = id.toStringOrEmpty(),
+                                    teamName = transfer.transfers?.first()?.teams?.out?.name.toStringOrEmpty(),
+                                    name = name.toStringOrEmpty(),
+                                    logo = photo.toStringOrEmpty()
+                                )
+                            )
+                        }
                     }
                 }) {
             Column(

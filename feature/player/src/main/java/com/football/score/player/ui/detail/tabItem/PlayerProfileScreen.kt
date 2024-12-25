@@ -16,24 +16,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
-import com.football.common.extensions.toStringOrHypen
-import com.football.common.result.Result
-import com.football.model.PlayerProfile
-import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.common.R
-import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toStringOrHypen
 import com.football.model.PlayerStatistics
+import com.football.score.player.ui.detail.PlayerDetailViewModel
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
@@ -90,11 +84,10 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                 ) {
                     Box {
                         Image(
-                            painter = painterResource(id = R.drawable.football_ground),
+                            painter = painterResource(id = R.drawable.football_ground_grey),
                             contentDescription = "",
                             modifier = Modifier.height(150.dp),
-                            contentScale = ContentScale.Crop,
-                            colorFilter = ColorFilter.tint(color = Color.LightGray)
+                            contentScale = ContentScale.Crop
                         )
                     }
                 }

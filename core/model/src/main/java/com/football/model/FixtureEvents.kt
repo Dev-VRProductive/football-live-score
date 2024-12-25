@@ -33,22 +33,7 @@ data class FixtureEvents(
             @SerializedName("name")
             val name: String?
         )
-        @Serializable
-        data class Player(
-            @SerializedName("id")
-            val id: Int?,
-            @SerializedName("name")
-            val name: String?
-        )
-        @Serializable
-        data class Team(
-            @SerializedName("id")
-            val id: Int?,
-            @SerializedName("logo")
-            val logo: String?,
-            @SerializedName("name")
-            val name: String?
-        )
+
         @Serializable
         data class Time(
             @SerializedName("elapsed")

@@ -56,7 +56,7 @@ import java.util.Locale
 @Composable
 fun TeamStatsScreen(
     modifier: Modifier = Modifier,
-    teamId: Int,
+    teamId: String,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     var teamLeagueDetail by remember {
@@ -89,7 +89,7 @@ fun TeamStatsScreen(
 }
 
 @Composable
-fun TeamStatList(modifier: Modifier = Modifier,teamId: Int, teamLeagues: Leagues,teamDetailViewModel: TeamDetailViewModel= hiltViewModel()) {
+fun TeamStatList(modifier: Modifier = Modifier,teamId: String, teamLeagues: Leagues,teamDetailViewModel: TeamDetailViewModel= hiltViewModel()) {
     var leagueExpand by remember { mutableStateOf(false) }
     var selectedLeague by remember { mutableStateOf(teamLeagues.response?.firstOrNull()) }
     var selectedSeason by remember { mutableStateOf(teamLeagues.response?.firstOrNull()?.seasons?.firstOrNull()) }

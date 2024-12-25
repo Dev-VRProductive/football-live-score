@@ -12,14 +12,5 @@ data class PlayerTeams(
         val seasons: List<Int> = arrayListOf(),
         @SerializedName("team")
         val team: Team? = Team()
-    ) {
-        data class Team(
-            @SerializedName("id")
-            val id: Int? = 0,
-            @SerializedName("logo")
-            val logo: String? = "",
-            @SerializedName("name")
-            val name: String? = null
-        )
-    }
+    )
 }

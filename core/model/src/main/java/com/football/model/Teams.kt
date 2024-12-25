@@ -16,23 +16,7 @@ data class Teams(
         @SerializedName("venue")
         val venue: Venue?=null
     ) {
-        @Serializable
-        data class Team(
-            @SerializedName("code")
-            val code: String?="",
-            @SerializedName("country")
-            val country: String?="",
-            @SerializedName("founded")
-            val founded: Int?=-1,
-            @SerializedName("id")
-            val id: Int?=-1,
-            @SerializedName("logo")
-            val logo: String?="",
-            @SerializedName("name")
-            val name: String?="",
-            @SerializedName("national")
-            val national: Boolean?=false
-        )
+
         @Serializable
         data class Venue(
             @SerializedName("address")
@@ -52,3 +36,21 @@ data class Teams(
         )
     }
 }
+
+@Serializable
+data class Team(
+    @SerializedName("code")
+    val code: String? = "",
+    @SerializedName("country")
+    val country: String? = "",
+    @SerializedName("founded")
+    val founded: Int? = -1,
+    @SerializedName("id")
+    val id: Int? = -1,
+    @SerializedName("logo")
+    val logo: String? = "",
+    @SerializedName("name")
+    val name: String? = "",
+    @SerializedName("national")
+    val national: Boolean? = false
+)

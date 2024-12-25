@@ -8,7 +8,7 @@ const val BASE_PLAYER_DETAILS = "player_detail"
 const val BASE_LEAGUE_DETAILS = "league_detail"
 
 const val TEAM_DETAIL = "$BASE_TEAM_DETAILS/{teamId}/{teamName}/{logo}"
-const val TEAM_PLAYER = "$BASE_PLAYER_DETAILS/{playerId}/{teamName}"
+const val TEAM_PLAYER = "$BASE_PLAYER_DETAILS/{playerId}/{playerName}/{teamName}/{playerImage}"
 
 const val MATCHES_ROUTE = "matches_route"
 const val HOME = "home"

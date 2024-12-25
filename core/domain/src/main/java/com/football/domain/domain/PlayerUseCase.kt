@@ -1,32 +1,26 @@
 package com.football.domain.domain
 
 import com.football.common.extensions.execute
-import com.football.common.extensions.toPlayer
-import com.football.common.extensions.toStringOrEmpty
-import com.football.common.extensions.toTeams
 import com.football.common.result.Result
 import com.football.data.repository.player.PlayerRepository
-import com.football.model.Fixtures
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.PlayerTeams
-import com.football.model.Teams
 import com.football.model.Transfers
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
-import java.util.HashMap
 import javax.inject.Inject
 
 class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepository) {
 
-     fun getPlayerSeason(player: Int)= flow{
+    fun getPlayerSeason(player: String) = flow {
          mapPlayerSeason(player)
      }.execute()
 
 
-    private suspend fun FlowCollector<Result.Success<PlayerSeasons>>.mapPlayerSeason(player: Int) {
+    private suspend fun FlowCollector<Result.Success<PlayerSeasons>>.mapPlayerSeason(player: String) {
         val response = playerRepository.getPlayerSeason(player)
         emit(Result.Success(response))
     }

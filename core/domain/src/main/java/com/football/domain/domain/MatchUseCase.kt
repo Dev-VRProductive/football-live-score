@@ -8,24 +8,19 @@ import com.football.common.extensions.shouldShowEventsTab
 import com.football.common.extensions.shouldShowLineupTab
 import com.football.common.extensions.shouldShowPredictionsTab
 import com.football.common.extensions.toDateFormat
-import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.repository.match.MatchRepository
-import com.football.data.util.LeagueSeasonItem
 import com.football.data.util.MatchItem
 import com.football.data.util.sumIfExist
 import com.football.model.AdItem
-import com.football.model.Filter
 import com.football.model.FixtureDetail
 import com.football.model.FixtureDetail.Response.Lineup.StartXI
 import com.football.model.FixtureH2H
 import com.football.model.FixturePredictions
-import com.football.model.Fixtures
 import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
-import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.model.SignIn
 import kotlinx.coroutines.flow.FlowCollector
@@ -98,7 +93,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         matchRepository.getFixtures(hashMap).response.apply {
             if (!isSingleMatch(hashMap)) {
                 listItems.add(SignIn())
-                listItems.add(Filter())
+                // listItems.add(Filter())
             }
             if (hashMap.contains("id") || hashMap.contains("team") || hashMap.contains("season")) {
                 teamName1 = this[0].teams?.home?.id ?: 0

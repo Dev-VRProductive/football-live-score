@@ -70,12 +70,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Size
-import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.ListItem
@@ -83,9 +81,8 @@ import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.ui.Error
 import designsystem.component.NiaScrollableTabRow
 import com.football.common.R
-import com.football.common.extensions.toDateFormat
-import com.football.common.extensions.toDayDateFormat
 import com.football.common.extensions.toDayDateFormatYear
+import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toTimeFormat
 import com.football.model.AdItem
 import com.football.model.Filter
@@ -94,14 +91,10 @@ import com.football.model.HideAll
 import com.football.model.League
 import com.football.model.LeagueResponse
 import com.football.model.SignIn
-import com.football.model.navigation.MatchNav
 import com.football.ui.DevicePreviews
 import com.football.ui.ErrorType
-import designsystem.component.AppTextField
-import designsystem.component.BottomBarSpace
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.NiaChip
-import designsystem.component.NiaFilterChip
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -228,7 +221,7 @@ fun FixtureItems(
     modifier: Modifier = Modifier,
     fixtures: List<ListItem>,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    teamId: Int? = -1,
+    teamId: String? = "",
     onLeagueClick: (League) -> Unit,
     canShowDatesLeague: Boolean = false
 
@@ -423,7 +416,7 @@ fun FixtureItemByLeagues(
     leagueItem: LeagueResponse,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
-    teamId: Int? = -1,
+    teamId: String? = null,
     hideAll: Boolean = false,
     canShowDatesLeague: Boolean = false
 
@@ -523,7 +516,7 @@ fun FixtureItemByLeagues(
 fun MatchItem(
     fixtureItem: Fixtures.Response,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    teamId: Int?,
+    teamId: String?=null,
     canShowDatesLeague: Boolean = false
 ) {
     fixtureItem.apply {
@@ -609,12 +602,12 @@ fun MatchItem(
                 ) {
 
                     if (goals != null && goals?.home != null && goals?.away != null) {
-                        val color = if (teamId != -1) {
+                        val color = if (teamId.toIntOrDefault() != -1) {
                             if (goals?.away == goals?.home) {
                                 Color.LightGray
-                            } else if ((teamId == teams?.away?.id && (goals?.away
+                            } else if ((teamId.toIntOrDefault() == teams?.away?.id && (goals?.away
                                     ?: 0) > (goals?.home
-                                    ?: 0)) || teamId == teams?.home?.id && (goals?.home
+                                    ?: 0)) || teamId.toIntOrDefault() == teams?.home?.id && (goals?.home
                                     ?: 0) > (goals?.away ?: 0)
                             ) {
                                 GreenColor
@@ -638,7 +631,7 @@ fun MatchItem(
                                 textAlign = TextAlign.Center,
                                 fontSize = 17.sp,
                                 style = TextStyle(fontWeight = FontWeight.Bold),
-                                color = if (teamId != -1) Color.White else MaterialTheme.colorScheme.primary
+                                color = if (teamId.toIntOrDefault() != -1) Color.White else MaterialTheme.colorScheme.primary
                             )
                         }
                     } else {

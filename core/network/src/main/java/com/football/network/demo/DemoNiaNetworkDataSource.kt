@@ -134,7 +134,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
         TODO("Not yet implemented")
     }
 
-    override suspend fun getPlayersSeason(teamId: Int):PlayerSeasons {
+    override suspend fun getPlayersSeason(teamId: String): PlayerSeasons {
         TODO("Not yet implemented")
     }
 

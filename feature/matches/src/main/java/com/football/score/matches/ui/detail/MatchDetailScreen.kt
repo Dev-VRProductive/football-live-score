@@ -25,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,21 +43,27 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.football.common.extensions.formatTimeStamp
-import com.football.common.extensions.toStringOrEmpty
-import com.football.model.Fixtures
-import com.football.ui.DevicePreviews
 import com.football.common.R
+import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.isTimestampToday
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.util.MatchItem
 import com.football.model.FixtureDetail
+import com.football.model.Fixtures
+import com.football.model.Team
 import com.football.model.navigation.MatchNav
-import com.football.score.matches.ui.detail.tabItem.*
+import com.football.model.navigation.PlayerNav
+import com.football.score.matches.ui.detail.tabItem.EventScreen
+import com.football.score.matches.ui.detail.tabItem.H2HScreen
+import com.football.score.matches.ui.detail.tabItem.LineUpScreen
+import com.football.score.matches.ui.detail.tabItem.PredictionScreen
+import com.football.score.matches.ui.detail.tabItem.StatsScreen
+import com.football.score.matches.ui.detail.tabItem.TableScreen
+import com.football.ui.DevicePreviews
 import com.football.ui.TimerWithFutureTimestamp
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaBackground
-
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.icon.NiaIcons
@@ -72,9 +77,10 @@ fun MatchDetailScreen(
     modifier: Modifier = Modifier,
     fixture: MatchNav,
     onBack: (() -> Unit)? = null,
+    onTeam: (Team) -> Unit,
     onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
 
@@ -95,6 +101,7 @@ fun MatchDetailScreen(
                 onBack = onBack,
                 onFixtureClick = onFixtureClick,
                 onPlayerClick = onPlayerClick,
+                onTeam = onTeam
             )
         }
 
@@ -109,7 +116,8 @@ fun FixtureDetailScreen(
     onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
     onBack: (() -> Unit)?,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
+    onTeam: (Team) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 
 ) {
@@ -122,7 +130,7 @@ fun FixtureDetailScreen(
         FixtureDetailAppBar(onBack, Modifier)
         FixtureHeader( matchNav,onFlagClick)
         if (tabs.value.size>1){
-            FixturePage(matchDetailViewModel, matchNav, onPlayerClick, onFixtureClick,tabs.value)
+            FixturePage(matchNav, onPlayerClick, onFixtureClick, onTeam, tabs.value)
         }
 
     }
@@ -130,11 +138,12 @@ fun FixtureDetailScreen(
 
 @Composable
 private fun FixturePage(
-    matchDetailViewModel: MatchDetailViewModel,
     matchNav: MatchNav,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    tabs: List<MatchItem>
+    onTeam: (Team) -> Unit,
+    tabs: List<MatchItem>,
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var tabIndex by remember { mutableIntStateOf(0) }
 
@@ -176,7 +185,7 @@ private fun FixturePage(
                         onPlayerClick = onPlayerClick
                     )
 
-                    MatchItem.TABLE -> TableScreen()
+                    MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
                     MatchItem.STATS -> StatsScreen(fixtureId = this)
                     MatchItem.H2H -> H2HScreen(
                         onFixtureClick = onFixtureClick
@@ -369,7 +378,11 @@ private fun FixtureHeader(
                     }
                 }
             }else{
-                CircularProgressIndicator(modifier = Modifier.size(5.dp).align(Alignment.CenterHorizontally))
+                CircularProgressIndicator(
+                    modifier = Modifier
+                        .size(5.dp)
+                        .align(Alignment.CenterHorizontally)
+                )
             }
 
         }

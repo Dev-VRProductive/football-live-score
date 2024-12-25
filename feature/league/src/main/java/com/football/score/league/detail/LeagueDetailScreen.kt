@@ -46,18 +46,18 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.LeagueSeasonItem
 import com.football.model.Fixtures
-import com.football.model.Leagues
+import com.football.model.Team
 import com.football.model.navigation.LeagueNav
+import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayersScreen
-import com.football.score.league.detail.tabItem.OddsScreen
 import com.football.score.league.detail.tabItem.LeagueTableScreen
+import com.football.score.league.detail.tabItem.OddsScreen
 import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
@@ -76,8 +76,9 @@ fun LeagueDetailScreen(
     modifier: Modifier = Modifier,
     leagueNav: LeagueNav,
     onBack: (() -> Unit)? = null,
-    onPlayerClick: ((String, String) -> Unit),
+    onPlayerClick: ((PlayerNav) -> Unit),
     onFixtureClick: (Fixtures.Response) -> Unit,
+    onTeamClick: (Team) -> Unit,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     var leagueExpand by remember { mutableStateOf(false) }
@@ -161,7 +162,7 @@ fun LeagueDetailScreen(
                 leagueNav = leagueNav,
                 onFixtureClick = onFixtureClick,
                 onPlayerClick = onPlayerClick,
-                leagueDetailViewModel = viewModel
+                onTeamClick = onTeamClick
             )
         }
     }
@@ -172,8 +173,9 @@ fun LeagueHeader(
     modifier: Modifier = Modifier,
     leagueNav: LeagueNav,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onPlayerClick: (String, String) -> Unit,
-    leagueDetailViewModel: LeagueDetailViewModel
+    onPlayerClick: (PlayerNav) -> Unit,
+    onTeamClick: (Team) -> Unit,
+    leagueDetailViewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     var tabs by remember {
         mutableStateOf(listOf<LeagueSeasonItem>())
@@ -280,6 +282,7 @@ fun LeagueHeader(
 
                             LeagueSeasonItem.TABLE -> LeagueTableScreen(
                                 leagueId = leagueNav.id.toStringOrEmpty(),
+                                onTeamClick = onTeamClick
                             )
 
                             LeagueSeasonItem.PLAYERS -> {

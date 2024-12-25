@@ -48,11 +48,11 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.football.common.extensions.toStringOrEmpty
-import designsystem.icon.NiaIcons
 import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
+import com.football.common.extensions.toStringOrEmpty
 import com.football.model.League
+import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.player.ui.detail.tabItem.PlayerCareerScreen
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
@@ -63,29 +63,30 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
+import designsystem.icon.NiaIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerDetailScreen(
     modifier: Modifier = Modifier,
-    playerId: String = "",
-    teamName: String = "",
+    playerNav: PlayerNav,
     onBack: (() -> Unit)? = null,
-    onPlayerClick: ((String, String) -> Unit),
+    onPlayerClick: ((PlayerNav) -> Unit),
     onLeagueClick: (League) -> Unit,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
 
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
-    val selectedSeason= viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
-    LaunchedEffect(playerId) {
-        viewModel.loadPlayerSeasons(playerId.toInt())
+    val selectedSeason = viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
+    LaunchedEffect(playerNav.id) {
+        viewModel.loadPlayerSeasons(playerNav.id)
     }
-    if (selectedSeason.value!=null){
-        viewModel.loadProfileStats(playerId.toInt(),selectedSeason.value.toIntOrDefault())
-
+    LaunchedEffect(selectedSeason.value) {
+        if (selectedSeason.value != null) {
+            viewModel.loadProfileStats(playerNav.id.toInt(), selectedSeason.value.toIntOrDefault())
+        }
     }
-    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else playerId)
+    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else playerNav.id)
     val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
@@ -94,7 +95,7 @@ fun PlayerDetailScreen(
     Column {
         FootballTopAppBar(
             title = {
-                if (selectedYear.value!=null){
+                if (selectedYear.value != null) {
                     Box(Modifier.padding(8.dp)) {
                         Row(modifier = Modifier.clickable {
                             leagueExpand = !leagueExpand
@@ -164,7 +165,7 @@ fun PlayerDetailScreen(
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             PlayerHeader(
-                teamName = teamName,
+                playerNav = playerNav,
                 onPlayerClick = onPlayerClick,
                 onLeagueClick = onLeagueClick
             )
@@ -175,9 +176,9 @@ fun PlayerDetailScreen(
 @Composable
 fun PlayerHeader(
     modifier: Modifier = Modifier,
-    teamName: String,
+    playerNav: PlayerNav,
     onLeagueClick: (League) -> Unit,
-    onPlayerClick: (String, String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
@@ -191,43 +192,45 @@ fun PlayerHeader(
                 .padding(bottom = 10.dp, top = 10.dp, start = 20.dp)
                 .wrapContentHeight()
         ) {
-            profileState.value?.player?.apply {
 
-                AsyncImage(
-                    model = photo.toStringOrEmpty(),
-                    contentDescription = "Away",
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .align(Alignment.CenterVertically)
+
+            AsyncImage(
+                model = playerNav.logo.toStringOrEmpty(),
+                contentDescription = "Away",
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(CircleShape)
+                    .align(Alignment.CenterVertically)
+            )
+            Spacer(modifier = Modifier.size(15.dp))
+            Column(modifier = (Modifier.weight(0.5f))) {
+                Text(
+                    text = playerNav.name.toStringOrEmpty(),
+                    textAlign = TextAlign.Center,
+                    fontSize = 22.sp,
+                    style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
+
                 )
-                Spacer(modifier = Modifier.size(15.dp))
-                Column(modifier = (Modifier.weight(0.5f))) {
-                    Text(
-                        text = name.toStringOrEmpty(),
-                        textAlign = TextAlign.Center,
-                        fontSize = 22.sp,
-                        style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
-
-                    )
-                    Spacer(modifier = Modifier.size(5.dp))
-                    Text(
-                        text = teamName.toStringOrEmpty(),
-                        textAlign = TextAlign.Center, modifier = Modifier
-                            .padding(4.dp)
-                            .background(
-                                Color.Gray,
-                                RoundedCornerShape(2.dp)
-                            ),
-                        style = TextStyle(fontSize = 14.sp, color = Color.White)
-                    )
-                    Spacer(modifier = Modifier.size(5.dp))
-
+                Spacer(modifier = Modifier.size(5.dp))
+                val playerHeader = playerNav.teamName.ifEmpty {
+                    profileState.value?.statistics?.firstOrNull()?.team?.name
                 }
+                Text(
+                    text = playerHeader.toStringOrEmpty(),
+                    textAlign = TextAlign.Center, modifier = Modifier
+                        .padding(4.dp)
+                        .background(
+                            Color.Gray,
+                            RoundedCornerShape(2.dp)
+                        ),
+                    style = TextStyle(fontSize = 14.sp, color = Color.White)
+                )
+
+                Spacer(modifier = Modifier.size(5.dp))
+
             }
-
-
         }
+
 
         var tabIndex by remember { mutableIntStateOf(0) }
         val tabs = listOf(
@@ -256,7 +259,7 @@ fun PlayerHeader(
 
                 }
             }
-            val id=profileState.value?.player?.id.toIntOrDefault()
+            val id = profileState.value?.player?.id.toIntOrDefault()
             HorizontalPager(
                 state = pagerState, modifier = Modifier
                     .fillMaxWidth()

@@ -8,15 +8,14 @@ import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.TeamUseCase
-import com.football.model.FixtureDetail
 import com.football.model.Leagues
+import com.football.model.Team
 import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,11 +28,11 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
     private var _isFollowing:MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isTeamFollowing:Flow<Boolean> get() = _isFollowing
 
-    private var _seasons:MutableStateFlow<List<Int>> = MutableStateFlow(arrayListOf(2024))
-    val seasons: Flow<List<Int>> get() = _seasons
+    private var _seasons:MutableStateFlow<List<Int>?> = MutableStateFlow(null)
+    val seasons: Flow<List<Int>?> get() = _seasons
 
-    private var _selectedYear:MutableStateFlow<Int> = MutableStateFlow(2024)
-    val selectedYear: Flow<Int> get() = _selectedYear
+    private var _selectedYear:MutableStateFlow<Int?> = MutableStateFlow(null)
+    val selectedYear: Flow<Int?> get() = _selectedYear
 
     private var _teamInfo:MutableStateFlow<Teams.Response?> = MutableStateFlow(null)
     val teamInfo: Flow<Teams.Response?> get() = _teamInfo
@@ -93,12 +92,12 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
         }
     }
 
-    fun getMatches(teamId:Int,season: Int)= matchUseCase.getFixtures(hashMapOf("team" to teamId,"season" to season))
+    fun getMatches(teamId:String,season: Int)= matchUseCase.getFixtures(hashMapOf("team" to teamId,"season" to season))
 
-    fun getTeamStats(teamId: Int,league:Int,season:Int) = tesmUseCase.getTeamStats(hashMapOf("team" to teamId,"league" to league,"season" to season))
+    fun getTeamStats(teamId: String,league:Int,season:Int) = tesmUseCase.getTeamStats(hashMapOf("team" to teamId,"league" to league,"season" to season))
 
-    fun getTeamTransfers(teamId: Int) = tesmUseCase.getTeamTransfers(hashMapOf("team" to teamId))
-    fun getTeamSquads(teamId: Int) = tesmUseCase.getTeamSquads(hashMapOf("team" to teamId))
+    fun getTeamTransfers(teamId: String) = tesmUseCase.getTeamTransfers(hashMapOf("team" to teamId))
+    fun getTeamSquads(teamId: String) = tesmUseCase.getTeamSquads(hashMapOf("team" to teamId))
 
     fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
         followingUseCase.isTeamFollowing(teamId).collectLatest {
@@ -110,12 +109,12 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
             }
         }
     }
-    fun addTeamToFollowing(team:Teams.Response.Team) = viewModelScope.launch {
+    fun addTeamToFollowing(team: Team) = viewModelScope.launch {
         followingUseCase.addTeamToFollowing(team)
         _isFollowing.emit(true)
     }
 
-    fun removeTeamToFollowing(team:Teams.Response.Team) = viewModelScope.launch {
+    fun removeTeamToFollowing(team: Team) = viewModelScope.launch {
         followingUseCase.removeTeamToFollowing(team)
         _isFollowing.emit(false)
     }

@@ -1,6 +1,5 @@
 package com.football.score.player.ui.detail.tabItem
 
-import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -29,12 +27,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.model.Player
 import com.football.model.PlayerSquad
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
-import com.football.common.R
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -60,7 +59,7 @@ fun PlayerCareerScreen(
             }
         }
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(teamId) {
         teamDetailViewModel.getTeamSquads(teamId).collectLatest {
             playerSquadResult = it
         }
@@ -121,7 +120,7 @@ fun TeamSquadList(modifier: Modifier = Modifier, squad: PlayerSquad.Response?) {
 
 
 @Composable
-private fun PlayerList(coaches: List<PlayerSquad.Response.Player?>?, headerName: String) {
+private fun PlayerList(coaches: List<Player?>?, headerName: String) {
     Card(Modifier.padding(5.dp)) {
         Column(Modifier.padding(10.dp)) {
             Text(text = headerName, fontSize = 16.sp)

@@ -20,13 +20,6 @@ data class Transfers(
         val update: String? = ""
     ) {
         @Serializable
-        data class Player(
-            @SerializedName("id")
-            val id: Int? = 0,
-            @SerializedName("name")
-            val name: String? = ""
-        )
-        @Serializable
         data class Transfer(
             @SerializedName("date")
             val date: String? = "",

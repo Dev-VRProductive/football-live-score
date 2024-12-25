@@ -1,14 +1,11 @@
 package com.football.common.extensions
 
-import com.football.model.Leagues
-import com.football.model.PlayerProfile
 import com.football.model.PlayerStatistics
-import com.football.model.Teams
 import com.football.score.database.model.League
 import com.football.score.database.model.Player
 import com.football.score.database.model.Team
 
-fun Teams.Response.Team.toTeams(): Team =
+fun com.football.model.Team.toTeams(): Team =
     Team(
         code = code.toStringOrEmpty(),
         country = country.toStringOrEmpty(),

@@ -33,12 +33,15 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun TeamMatchesScreen(
-    modifier: Modifier = Modifier, teamId: Int, onFixtureClick: ((Fixtures.Response) -> Unit),onLeagueClick: (League) -> Unit, teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
+    modifier: Modifier = Modifier,
+    teamId: String,
+    onFixtureClick: ((Fixtures.Response) -> Unit),
+    onLeagueClick: (League) -> Unit,
+    teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
 
     var teamMatchesResult by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
-    val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
         isRefreshing = false
 
@@ -46,8 +49,11 @@ fun TeamMatchesScreen(
     LaunchedEffect(teamId) {
         // Initial fetch
         teamDetailViewModel.selectedYear.collectLatest {
-            teamDetailViewModel.getMatches(teamId,it).collectLatest {
-                teamMatchesResult = it
+            it?.let {
+                teamDetailViewModel.getMatches(teamId, it).collectLatest {
+                    teamMatchesResult = it
+                }
+
             }
         }
     }
@@ -59,7 +65,7 @@ fun TeamMatchesScreen(
     ) {
         when (teamMatchesResult) {
             is Result.Error -> {
-                Error( errorType = ErrorType.MATCHES)
+                Error(errorType = ErrorType.MATCHES)
             }
 
             is Result.Success -> {
@@ -67,11 +73,13 @@ fun TeamMatchesScreen(
                 if (teamMatches.isNotEmpty()) {
                     FixtureItems(
                         fixtures = teamMatches,
-                        onFixtureClick =onFixtureClick, teamId = teamId, onLeagueClick = onLeagueClick,
+                        onFixtureClick = onFixtureClick,
+                        teamId = teamId,
+                        onLeagueClick = onLeagueClick,
                         canShowDatesLeague = true
                     )
-                }else{
-                    Error( errorType = ErrorType.MATCHES)
+                } else {
+                    Error(errorType = ErrorType.MATCHES)
                 }
             }
 

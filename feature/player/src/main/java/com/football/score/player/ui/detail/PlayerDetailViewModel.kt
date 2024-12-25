@@ -2,17 +2,17 @@ package com.football.score.player.ui.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.common.result.Result
 import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.PlayerUseCase
+import com.football.model.PlayerStatistics
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.football.common.result.Result
-import com.football.model.PlayerStatistics
-import kotlinx.coroutines.Dispatchers
 
 @HiltViewModel
 class PlayerDetailViewModel @Inject constructor(
@@ -33,7 +33,7 @@ class PlayerDetailViewModel @Inject constructor(
     val profileState: Flow<PlayerStatistics.Response?> get() = _profileState
 
 
-    fun loadPlayerSeasons(playerId: Int){
+    fun loadPlayerSeasons(playerId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             playerUseCase.getPlayerSeason(playerId).collectLatest {
                 when(it){

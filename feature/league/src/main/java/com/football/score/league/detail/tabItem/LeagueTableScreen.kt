@@ -14,6 +14,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Standings
+import com.football.model.Team
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.ui.Error
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 fun LeagueTableScreen(
     modifier: Modifier = Modifier,
     leagueId: String,
+    onTeamClick: (Team) -> Unit,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
 
@@ -63,7 +65,7 @@ fun LeagueTableScreen(
             is Result.Success -> {
                 val standing = (standingsResult as Result.Success).data.response
                 if (standing?.isNotEmpty() == true){
-                    TableListing(standing = standing)
+                    TableListing(standing = standing, onTeamClick = onTeamClick)
                 }else{
                     Error(errorType = ErrorType.TABLES)
                 }

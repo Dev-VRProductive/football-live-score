@@ -1,11 +1,9 @@
 package com.football.score.teams.ui.detail.tabItem
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,13 +15,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -31,12 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.model.Player
 import com.football.model.PlayerSquad
+import com.football.model.navigation.PlayerNav
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
-import com.football.common.R
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
@@ -46,8 +44,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun TeamSquadScreen(
     modifier: Modifier = Modifier,
-    teamId: Int,
-    onPlayerClick: ((String, String) -> Unit),
+    teamId: String,
+    onPlayerClick: ((PlayerNav) -> Unit),
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -101,7 +99,7 @@ fun TeamSquadScreen(
 fun TeamSquadList(
     modifier: Modifier = Modifier,
     squad: PlayerSquad.Response?,
-    onPlayerClick: ((String, String) -> Unit),
+    onPlayerClick: ((PlayerNav) -> Unit),
 ) {
     val keepers = squad?.players?.filter { it?.position == "Goalkeeper" }
     val defenders = squad?.players?.filter { it?.position == "Defender" }
@@ -152,10 +150,10 @@ fun TeamSquadList(
 
 @Composable
 private fun PlayerList(
-    playerItems: List<PlayerSquad.Response.Player?>?,
+    playerItems: List<Player?>?,
     headerName: String,
     teamName: String,
-    onPlayerClick: (String, String) -> Unit
+    onPlayerClick: (PlayerNav) -> Unit
 ) {
     Card(Modifier.padding(5.dp)) {
         Column(Modifier.padding(10.dp)) {
@@ -167,7 +165,14 @@ private fun PlayerList(
                         Modifier
                             .fillMaxWidth()
                             .clickable {
-                                onPlayerClick.invoke(id.toStringOrEmpty(), teamName)
+                                onPlayerClick.invoke(
+                                    PlayerNav(
+                                        id = id.toStringOrEmpty(),
+                                        teamName = teamName.toStringOrEmpty(),
+                                        name = name.toStringOrEmpty(),
+                                        logo = photo.toStringOrEmpty()
+                                    )
+                                )
                             }
                             .padding(top = 5.dp)) {
                         AsyncImage(
