@@ -150,7 +150,7 @@ fun H2HListScreen(
                 selected = firstChecked,
                 onSelectedChange = { firstChecked = it },
                 modifier = Modifier.padding(start = 5.dp, end = 5.dp),
-                label = { Text(text = stringResource(id = R.string.home)) })
+                label = { Text(text = stringResource(id = R.string.home), color = Color.White) })
 
         }
 
@@ -187,7 +187,8 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                 , textAlign = TextAlign.Center, fontSize = 18.sp
+                 , textAlign = TextAlign.Center, fontSize = 18.sp,
+                color = Color.White
             )
             SmallSpace()
             Text(
@@ -204,7 +205,7 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color.LightGray)
+                    .background(Color.Gray)
                     .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
                 , textAlign = TextAlign.Center, fontSize = 18.sp, color = Color.White
 
@@ -227,7 +228,9 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                , textAlign = TextAlign.Center, fontSize = 18.sp
+                , textAlign = TextAlign.Center, fontSize = 18.sp,
+                color = Color.White
+
 
             )
             SmallSpace()

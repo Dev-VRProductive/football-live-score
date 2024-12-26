@@ -188,7 +188,7 @@ fun LeagueHeader(
             tabs = it
         }
     }
-    Column(Modifier.padding(bottom = 50.dp)) {
+    Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

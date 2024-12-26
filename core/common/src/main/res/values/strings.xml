@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FootKick</string>
+    <string name="app_name">FGoalz</string>
     <string name="matches">Matches</string>
     <string name="following">Following</string>
     <string name="follow">Follow</string>

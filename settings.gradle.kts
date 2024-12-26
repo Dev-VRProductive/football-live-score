@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "footKick"
+rootProject.name = "FGoalz"
 include(":app")
 include(":lint")
 

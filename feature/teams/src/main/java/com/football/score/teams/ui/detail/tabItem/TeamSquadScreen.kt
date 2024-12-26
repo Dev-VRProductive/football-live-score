@@ -63,7 +63,7 @@ fun TeamSquadScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(teamId) {
         // Initial fetch
         teamDetailViewModel.getTeamSquads(teamId).collectLatest {
             playerSquadResult = it
@@ -112,36 +112,43 @@ fun TeamSquadList(
             .verticalScroll(rememberScrollState())
     ) {
 
-        PlayerList(
-            keepers,
-            stringResource(id = R.string.keepers),
-            teamName = teamName,
-            onPlayerClick
-        )
+        if (keepers?.isNotEmpty() == true){
+            PlayerList(
+                keepers,
+                stringResource(id = R.string.keepers),
+                teamName = teamName,
+                onPlayerClick
+            )
+        }
 
+        if (defenders?.isNotEmpty() == true){
 
-        PlayerList(
-            defenders,
-            stringResource(id = R.string.defenders),
-            teamName = teamName,
-            onPlayerClick
-        )
+            PlayerList(
+                defenders,
+                stringResource(id = R.string.defenders),
+                teamName = teamName,
+                onPlayerClick
+            )
+        }
 
+        if (midFielders?.isNotEmpty() == true){
+            PlayerList(
+                midFielders,
+                stringResource(id = R.string.midfielders),
+                teamName = teamName,
+                onPlayerClick
+            )
 
-        PlayerList(
-            midFielders,
-            stringResource(id = R.string.midfielders),
-            teamName = teamName,
-            onPlayerClick
-        )
+        }
 
-
-        PlayerList(
-            forwards,
-            stringResource(id = R.string.forwards),
-            teamName = teamName,
-            onPlayerClick
-        )
+        if (forwards?.isNotEmpty() == true){
+            PlayerList(
+                forwards,
+                stringResource(id = R.string.forwards),
+                teamName = teamName,
+                onPlayerClick
+            )
+        }
 
 
     }

@@ -13,8 +13,9 @@ import androidx.compose.ui.text.style.LineHeightStyle.Trim
 import designsystem.R
 
 val customFontFamily = FontFamily(
-    Font(R.font.manrope) // Replace with your actual font file
+    Font(R.font.manrope)
 )
+
 internal val Typography = Typography(
 
     displayLarge = TextStyle(

@@ -103,6 +103,7 @@ fun TeamSquadList(modifier: Modifier = Modifier, squad: PlayerSquad.Response?) {
             .verticalScroll(rememberScrollState())
     ) {
 
+
         PlayerList(keepers, stringResource(id = R.string.keepers))
 
 

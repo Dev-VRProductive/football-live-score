@@ -12,9 +12,10 @@ android {
 
 dependencies {
 
-    api(libs.androidx.dataStore.core)
     api(project(":core:model"))
     implementation(project(":core:common"))
+    api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.gson)
 
 }

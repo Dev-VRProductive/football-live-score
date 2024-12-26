@@ -1,19 +1,13 @@
 package com.football.data.repository.league
-
 import com.football.model.Injuries
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
-import com.football.network.retrofit.endpoint.RetrofitNiaNetworkApi
-import com.football.score.database.FootKickDatabase
-import com.football.score.database.model.League
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class LeagueRepositoryImp @Inject constructor(
     private val retrofitNiaNetworkApi: NiaNetworkDataSource,
-    private val api: RetrofitNiaNetwork,
-    private val footKickDatabase: FootKickDatabase
+    private val api: RetrofitNiaNetwork
 ) : LeagueRepository {
     override suspend fun getLeagues(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getLeagues(hashMap) else api.getLeagues(

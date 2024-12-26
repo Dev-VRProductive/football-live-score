@@ -1,9 +1,22 @@
 package com.football.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
@@ -11,4 +24,44 @@ import androidx.compose.ui.unit.dp
 fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
     Text(text = title, modifier = modifier, style = TextStyle())
 
+}
+
+@Composable
+fun SegmentedControl(
+    modifier: Modifier,
+    options: List<String>,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit
+) {
+    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)) {
+        Row(
+            modifier = modifier
+                .background(
+                    MaterialTheme.colorScheme.inverseOnSurface
+                )
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            options.forEach { option ->
+                val isSelected = option == selectedOption
+                Button(
+                    modifier = Modifier.height(30.dp),
+                    onClick = { onOptionSelected(option) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isSelected) Color.Gray else Color.Transparent,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
+                ) {
+                    Text(
+                        text = option,
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+    }
 }

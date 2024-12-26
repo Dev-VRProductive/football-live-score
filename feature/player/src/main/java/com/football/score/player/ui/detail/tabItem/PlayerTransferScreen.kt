@@ -49,6 +49,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -140,45 +141,7 @@ fun TeamTransferList(
     }
 }
 
-@Composable
-fun SegmentedControl(
-    modifier: Modifier,
-    options: List<String>,
-    selectedOption: String,
-    onOptionSelected: (String) -> Unit
-) {
-    Row(
-        modifier = modifier
-            .background(
-                MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(16.dp)
-            )
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        options.forEach { option ->
-            val isSelected = option == selectedOption
-            Button(
-                modifier = Modifier
-                    .height(30.dp)
-                    .weight(1f),
-                onClick = { onOptionSelected(option) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isSelected) Color.Gray else Color.Transparent,
-                    contentColor = Color.White
-                ),
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
-            ) {
-                Text(
-                    text = option,
-                    color = if (isSelected) Color.Black else Color.LightGray,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-    }
-}
+
 
 @Composable
 fun TeamPlayerTransferList(

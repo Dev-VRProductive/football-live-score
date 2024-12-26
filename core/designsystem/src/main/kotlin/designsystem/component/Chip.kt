@@ -78,8 +78,8 @@ fun NiaFilterChip(
             selected = true
         ),
         colors = FilterChipDefaults.filterChipColors(
-            labelColor = MaterialTheme.colorScheme.onBackground,
-            iconColor = MaterialTheme.colorScheme.onBackground,
+            labelColor = if (selected)Color.White else MaterialTheme.colorScheme.onBackground,
+            iconColor = if (selected) Color.White else MaterialTheme.colorScheme.onBackground,
             disabledContainerColor = if (selected) {
                 MaterialTheme.colorScheme.onBackground.copy(
                     alpha = NiaChipDefaults.DISABLED_CHIP_CONTAINER_ALPHA,

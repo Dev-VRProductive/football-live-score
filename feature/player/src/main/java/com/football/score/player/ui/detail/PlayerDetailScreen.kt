@@ -236,7 +236,6 @@ fun PlayerHeader(
         val tabs = listOf(
             stringResource(id = R.string.profile),
             stringResource(id = R.string.stats),
-            stringResource(id = R.string.career),
             stringResource(id = R.string.transfers),
         )
         val pagerState = rememberPagerState {
@@ -268,8 +267,7 @@ fun PlayerHeader(
                 when (index) {
                     0 -> PlayerProfileScreen()
                     1 -> PlayerStatsScreen(id)
-                    2 -> PlayerCareerScreen(teamId = id)
-                    3 -> PlayerTransferScreen(
+                    2 -> PlayerTransferScreen(
                         teamId = id,
                         onPlayerClick = onPlayerClick
                     )

@@ -68,6 +68,7 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
+import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -583,42 +584,3 @@ fun SegmentedControlPreview() {
         onOptionSelected = { selectedOption = it })
 }
 
-@Composable
-fun SegmentedControl(
-    modifier: Modifier,
-    options: List<String>,
-    selectedOption: String,
-    onOptionSelected: (String) -> Unit
-) {
-    Card {
-        Row(
-            modifier = modifier
-                .background(
-                    MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(16.dp)
-                )
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            options.forEach { option ->
-                val isSelected = option == selectedOption
-                Button(
-                    modifier = Modifier.height(30.dp),
-                    onClick = { onOptionSelected(option) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) Color.Gray else Color.Transparent,
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
-                ) {
-                    Text(
-                        text = option,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        }
-    }
-}
