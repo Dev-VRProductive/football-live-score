@@ -18,6 +18,7 @@ data class FixtureH2H(
 
     @Serializable
     data class Header(
+        var matches: List<Fixtures.Response> = arrayListOf(),
         var totalWins: Int = 0,
         var totalLoss: Int = 0,
         var totalDraws: Int = 0,

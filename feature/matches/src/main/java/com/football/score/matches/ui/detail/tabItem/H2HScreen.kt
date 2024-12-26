@@ -49,6 +49,7 @@ import com.football.model.Fixtures
 import com.football.model.navigation.MatchNav
 import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.ErrorType
+import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.NiaFilterChip
 import designsystem.component.SmallSpace
@@ -59,23 +60,26 @@ import kotlinx.coroutines.launch
 @Composable
 fun H2HScreen(
     modifier: Modifier = Modifier,
-    onFixtureClick:(Fixtures.Response) ->Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var fixture by remember {
         mutableStateOf<FixtureDetail.Response?>(null)
     }
-    val h2h = fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
+    val h2h =
+        fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
     LaunchedEffect(fixture) {
         matchDetailViewModel.matchDetails.collectLatest {
-            when(it){
+            when (it) {
                 is Result.Error -> {
 
                 }
+
                 is Result.Loading -> {
 
                 }
+
                 is Result.Success -> {
                     fixture = it.data
 
@@ -96,8 +100,8 @@ fun H2HScreen(
         }
     }
 
-    LaunchedEffect (fixture){
-        if (fixture!=null){
+    LaunchedEffect(fixture) {
+        if (fixture != null) {
             matchDetailViewModel.getHead2Head(h2h).collectLatest {
                 fixtureH2HResult = it
             }
@@ -111,13 +115,13 @@ fun H2HScreen(
     ) {
         when (fixtureH2HResult) {
             is Result.Error -> {
-                Error(errorType= ErrorType.H2H,)
+                Error(errorType = ErrorType.H2H)
             }
 
             is Result.Success -> {
                 val schedule = (fixtureH2HResult as Result.Success).data.response
                 if (schedule.isEmpty()) {
-                    Error(errorType= ErrorType.H2H,)
+                    Error(errorType = ErrorType.H2H)
                 } else {
                     H2HListScreen(
                         lineUps = schedule,
@@ -142,33 +146,15 @@ fun H2HListScreen(
     header: FixtureH2H.TopHeader,
     onFixtureClick: (Fixtures.Response) -> Unit
 ) {
-    var firstChecked by rememberSaveable { mutableStateOf(true) }
+    LazyColumn(Modifier.fillMaxSize()) {
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(start = 5.dp)) {
-            NiaFilterChip(
-                selected = firstChecked,
-                onSelectedChange = { firstChecked = it },
-                modifier = Modifier.padding(start = 5.dp, end = 5.dp),
-                label = { Text(text = stringResource(id = R.string.home), color = Color.White) })
-
+        item {
+            header.home?.let { TopHeaderItem(it) }
+        }
+        items(lineUps) { lineUp ->
+            MatchItem(lineUp, onFixtureClick = onFixtureClick, h2h = true)
         }
 
-
-
-        LazyColumn(Modifier) {
-            item {
-                if (firstChecked) {
-                    header.home?.let { TopHeaderItem(it) }
-                }else{
-                    header.away?.let { TopHeaderItem(it) }
-
-                }
-            }
-            items(lineUps) { lineUp ->
-                MatchItem(lineUp, onFixtureClick = onFixtureClick, canShowDatesLeague = true)
-            }
-        }
     }
 
 }
@@ -176,8 +162,7 @@ fun H2HListScreen(
 @Composable
 private fun TopHeaderItem(header: FixtureH2H.Header) {
     Row(
-        Modifier
-            .fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
+        Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -186,8 +171,9 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                     .align(Alignment.CenterHorizontally)
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                 , textAlign = TextAlign.Center, fontSize = 18.sp,
+                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+                textAlign = TextAlign.Center,
+                fontSize = 18.sp,
                 color = Color.White
             )
             SmallSpace()
@@ -206,8 +192,10 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                     .align(Alignment.CenterHorizontally)
                     .clip(RoundedCornerShape(10.dp))
                     .background(Color.Gray)
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                , textAlign = TextAlign.Center, fontSize = 18.sp, color = Color.White
+                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+                textAlign = TextAlign.Center,
+                fontSize = 18.sp,
+                color = Color.White
 
             )
             SmallSpace()
@@ -216,7 +204,8 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                 text = stringResource(id = R.string.draws),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.CenterHorizontally), textAlign = TextAlign.Center
+                    .align(Alignment.CenterHorizontally),
+                textAlign = TextAlign.Center
 
             )
         }
@@ -227,8 +216,9 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                     .align(Alignment.CenterHorizontally)
                     .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                , textAlign = TextAlign.Center, fontSize = 18.sp,
+                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
+                textAlign = TextAlign.Center,
+                fontSize = 18.sp,
                 color = Color.White
 
 
@@ -239,7 +229,8 @@ private fun TopHeaderItem(header: FixtureH2H.Header) {
                 text = stringResource(id = R.string.wins),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .align(Alignment.CenterHorizontally), textAlign = TextAlign.Center
+                    .align(Alignment.CenterHorizontally),
+                textAlign = TextAlign.Center
 
             )
         }

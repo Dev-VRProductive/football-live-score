@@ -18,5 +18,6 @@ dependencies {
     api(project(":core:data"))
     api(project(":core:model"))
     implementation(libs.retrofit.core)
-
+    implementation (libs.androidx.paging.runtime )   // Core Paging library
+    implementation (libs.androidx.paging.compose)  // Compose integration
 }

@@ -2,6 +2,8 @@ package com.football.score.league.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.football.common.result.Result
 import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.LeagueUseCase
@@ -10,6 +12,7 @@ import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.League
 import com.football.model.Leagues
+import com.football.model.PlayerStatistics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,6 +80,10 @@ class LeagueDetailViewModel @Inject constructor(
 
     fun getPlayers(leagueId: Int, season: Int) =
         playerUseCase.getPlayerStatistics(hashMapOf("league" to leagueId, "season" to season))
+
+    fun getLeaguePlayers(leagueId: Int, season: Int): Flow<PagingData<PlayerStatistics.Response>> =
+        playerUseCase.loadPlayerStats(hashMapOf("league" to leagueId, "season" to season))
+            .cachedIn(viewModelScope)
 
     fun updateSelectedYear(year: Int) {
         _selectedYear.value = year

@@ -55,13 +55,14 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
 
                     }
                     is Result.Success ->{
-                        val uniqueSeasons = mutableSetOf<Int>()
+                        var uniqueSeasons = mutableSetOf<Int>()
                         val league = it.data.response
                         league?.forEach {
                             it?.seasons?.forEach {
                                 uniqueSeasons.add(it?.year?:0)
                             }
                         }
+                        uniqueSeasons.addAll(uniqueSeasons.sorted().sortedDescending())
                         _seasons.emit(uniqueSeasons.toList())
                         _selectedYear.emit(uniqueSeasons.toList().first())
                         tesmUseCase.getTeams(hashMapOf("id" to teamId)).collectLatest {

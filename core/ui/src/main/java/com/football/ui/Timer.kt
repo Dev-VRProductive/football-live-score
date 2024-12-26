@@ -42,19 +42,20 @@ fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:S
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = remainingTime,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
-        )
-        Space()
-        Text(
             text = futureTimestamp.formatTimeStamp().lowercase(),
-            fontSize = 18.sp,
+            fontSize = 32.sp,
             fontWeight = FontWeight.Light,
             color = Color.White
 
         )
+        Space()
+        Text(
+            text = remainingTime,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White
+        )
+
     }
 }
 

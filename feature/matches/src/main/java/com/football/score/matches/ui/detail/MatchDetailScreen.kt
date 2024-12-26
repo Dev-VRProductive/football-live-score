@@ -217,16 +217,6 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
         actions = {
             Row {
                 Icon(
-                    imageVector = Icons.Default.PushPin, modifier = Modifier
-                        .padding(
-                            start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
-                        )
-                        .clickable {
-
-                        }, contentDescription = "", tint = Color.White
-                )
-
-                Icon(
                     imageVector = NiaIcons.MoreVert, modifier = Modifier
                         .padding(
                             start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp

@@ -68,20 +68,16 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
     fun getTabsToBeActive(match: FixtureDetail.Response?): List<MatchItem> {
         val tabs = arrayListOf<MatchItem>()
+        if (match?.fixture?.status?.short?.shouldShowPredictionsTab() == true) {
+            tabs.add(MatchItem.PREDICTIONS)
+        }
         if (match?.fixture?.status?.short?.shouldShowEventsTab() == true) {
             tabs.add(MatchItem.EVENTS)
         }
-        if (match?.fixture?.status?.short?.shouldShowPredictionsTab() == true) {
-        }
-        tabs.add(MatchItem.PREDICTIONS)
-
-
         if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true) {
             tabs.add(MatchItem.LINEUP)
         }
         tabs.add(MatchItem.TABLE)
-
-
         tabs.add(MatchItem.STATS)
         tabs.add(MatchItem.H2H)
 
@@ -220,6 +216,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         val totalAwayLoss = response.response.filter { it.teams?.away?.winner == false }.size
         val totalAwayDraw = response.response.filter { it.teams?.away?.winner == null }.size
         response.header.home = FixtureH2H.Header(
+
             totalMatches = totalMatches,
             totalWins = totalHomeWins,
             totalLoss = totalHomeLoss,

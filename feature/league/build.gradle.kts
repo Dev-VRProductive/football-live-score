@@ -23,4 +23,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:matches"))
     implementation(project(":core:ads"))
+    implementation (libs.androidx.paging.runtime )   // Core Paging library
+    implementation (libs.androidx.paging.compose)  // Compose integration
+
 }

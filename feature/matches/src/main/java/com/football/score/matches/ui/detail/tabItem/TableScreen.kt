@@ -3,11 +3,9 @@ package com.football.score.matches.ui.detail.tabItem
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -16,17 +14,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CardElevation
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,13 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.R
@@ -70,6 +65,8 @@ import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
 import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.SmallSpace
+import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -211,7 +208,7 @@ fun TableListing(
             ) {
                 Column {
                     standing?.forEach { item ->
-                        LeagueHeader(item?.league?.name.toStringOrEmpty())
+                        LeagueHeader(item?.league)
                     }
                     TopHeader(selectedOption, standingTypeSelected)
                     standing?.firstOrNull { leagueStanding ->
@@ -251,124 +248,129 @@ private fun TeamInfo(
 ) {
 
 
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clickable {
-                    item.team?.let { onTeamClick.invoke(it) }
-                }
-                .height(IntrinsicSize.Min)
-                .background(if (fixture.teams?.home?.id == item.team?.id || fixture.teams?.away?.id == item.team?.id) MaterialTheme.colorScheme.surface else Color.Transparent)
-        ) {
-            VerticalDivider(
-                color = item.status.toTableStatus(),
-                thickness = 2.dp,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .align(Alignment.CenterVertically)
-                    .padding(bottom = 2.dp),
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable {
+                item.team?.let { onTeamClick.invoke(it) }
+            }
+            .height(IntrinsicSize.Min)
+            .background(if (fixture.teams?.home?.id == item.team?.id || fixture.teams?.away?.id == item.team?.id) MaterialTheme.colorScheme.surface else Color.Transparent)
+    ) {
+        VerticalDivider(
+            color = item.status.toTableStatus(),
+            thickness = 2.dp,
+            modifier = Modifier
+                .fillMaxHeight()
+                .align(Alignment.CenterVertically)
+                .padding(bottom = 2.dp),
 
+            )
+        Text(
+            text = item.rank.toStringOrEmpty(), modifier = Modifier
+                .padding(
+                    start = 5.dp, end = 15.dp, top = 10.dp, bottom = 10.dp
                 )
-            Text(
-                text = item.rank.toStringOrEmpty(), modifier = Modifier
-                    .padding(
-                        start = 15.dp, end = 15.dp, top = 10.dp, bottom = 10.dp
-                    )
-                    .align(Alignment.CenterVertically)
-            )
-            AsyncImage(
-                model = item.team?.logo.toStringOrEmpty(),
-                modifier = Modifier
-                    .size(25.dp)
-                    .align(Alignment.CenterVertically),
-                contentDescription = "TeamName"
-            )
-            Text(
-                text = item.team?.name.toStringOrEmpty(),
-                modifier = Modifier
-                    .padding(5.dp)
-                    .weight(.6f)
-                    .align(Alignment.CenterVertically)
-            )
-            when (selectedOption) {
-                "Short" -> {
-                    when (standingTypeSelected) {
-                        StandingType.OVERALL.string -> {
-                            Row(Modifier.align(Alignment.CenterVertically)) {
-                                item.all?.let { ShortForm(it, item.goalsDiff, item.points) }
-                            }
-                        }
-
-                        StandingType.HOME.string -> {
-                            Row(Modifier.align(Alignment.CenterVertically)) {
-                                item.home?.let { ShortForm(it, item.goalsDiff, item.points) }
-                            }
-                        }
-
-                        else -> {
-                            Row(Modifier.align(Alignment.CenterVertically)) {
-                                item.away?.let { ShortForm(it, item.goalsDiff, item.points) }
-                            }
+                .widthIn(min = 15.dp)
+                .align(Alignment.CenterVertically), textAlign = TextAlign.End
+        )
+        AsyncImage(
+            model = item.team?.logo.toStringOrEmpty(),
+            modifier = Modifier
+                .size(25.dp)
+                .align(Alignment.CenterVertically),
+            contentDescription = "TeamName"
+        )
+        Text(
+            text = item.team?.name.toStringOrEmpty(),
+            modifier = Modifier
+                .padding(5.dp)
+                .weight(.6f)
+                .align(Alignment.CenterVertically)
+        )
+        when (selectedOption) {
+            "Short" -> {
+                when (standingTypeSelected) {
+                    StandingType.OVERALL.string -> {
+                        Row(Modifier.align(Alignment.CenterVertically)) {
+                            item.all?.let { ShortForm(it, item.goalsDiff, item.points) }
                         }
                     }
-                }
 
-                "Full" -> {
-                    when (standingTypeSelected) {
-                        StandingType.OVERALL.string -> {
-                            Row(Modifier.align(Alignment.CenterVertically)) {
-                                item.all?.let { FullForm(it, item.goalsDiff, item.points) }
-                            }
-                        }
-
-                        StandingType.HOME.string -> {
-                            Row(Modifier.align(Alignment.CenterVertically)) {
-                                item.home?.let { FullForm(it, item.goalsDiff, item.points) }
-                            }
-                        }
-
-                        else -> {
-                            Row(Modifier.align(Alignment.CenterVertically)) {
-                                item.away?.let { FullForm(it, item.goalsDiff, item.points) }
-                            }
+                    StandingType.HOME.string -> {
+                        Row(Modifier.align(Alignment.CenterVertically)) {
+                            item.home?.let { ShortForm(it, item.goalsDiff, item.points) }
                         }
                     }
-                }
 
-                "Form" -> {
-                    val forms = item.form?.toCharArray()
-                    forms?.forEach {
-                        Box(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .align(Alignment.CenterVertically)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(it.standingFormColor())
-                        ) {
-                            Text(
-                                text = it.toString(),
-                                modifier = Modifier
-                                    .align(Alignment.Center),
-                                textAlign = TextAlign.Center,
-                                style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
-                            )
+                    else -> {
+                        Row(Modifier.align(Alignment.CenterVertically)) {
+                            item.away?.let { ShortForm(it, item.goalsDiff, item.points) }
                         }
-                        Spacer(modifier = Modifier.size(8.dp))
                     }
                 }
             }
+
+            "Full" -> {
+                when (standingTypeSelected) {
+                    StandingType.OVERALL.string -> {
+                        Row(Modifier.align(Alignment.CenterVertically)) {
+                            item.all?.let { FullForm(it, item.goalsDiff, item.points) }
+                        }
+                    }
+
+                    StandingType.HOME.string -> {
+                        Row(Modifier.align(Alignment.CenterVertically)) {
+                            item.home?.let { FullForm(it, item.goalsDiff, item.points) }
+                        }
+                    }
+
+                    else -> {
+                        Row(Modifier.align(Alignment.CenterVertically)) {
+                            item.away?.let { FullForm(it, item.goalsDiff, item.points) }
+                        }
+                    }
+                }
+            }
+
+            "Form" -> {
+                val forms = item.form?.toCharArray()
+                forms?.forEach {
+                    Box(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .align(Alignment.CenterVertically)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(it.standingFormColor())
+                    ) {
+                        Text(
+                            text = it.toString(),
+                            modifier = Modifier
+                                .align(Alignment.Center),
+                            textAlign = TextAlign.Center,
+                            style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
+                        )
+                    }
+                    Spacer(modifier = Modifier.size(8.dp))
+                }
+            }
         }
+    }
 
 }
 
 @Composable
-private fun LeagueHeader(league: String?) {
+private fun LeagueHeader(league: Standings.Response.League?) {
+    Row(modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp)) {
+        SmallTeamIcon(url = league?.flag.toStringOrEmpty(), modifier = Modifier.size(25.dp))
+        SmallSpace()
+        Text(
+            text = league?.name.toStringOrEmpty(),
+            modifier = Modifier.align(Alignment.CenterVertically),
+            style = TextStyle(fontWeight = FontWeight.Light, fontSize = 14.sp)
+        )
+    }
 
-
-    Text(
-        modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-        text = league.toStringOrEmpty()
-    )
 
 }
 
@@ -376,70 +378,70 @@ private fun LeagueHeader(league: String?) {
 private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
 
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 10.dp, end = 10.dp, top = 10.dp)
-        ) {
-            Text(
-                text = "#", modifier = Modifier
-                    .padding(10.dp)
-                    .align(Alignment.CenterStart)
-            )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 10.dp, end = 10.dp, top = 10.dp)
+    ) {
+        Text(
+            text = "#", modifier = Modifier
+                .padding(start = 5.dp)
+                .align(Alignment.CenterStart)
+        )
 
-            when (selectedOption) {
-                "Short" -> {
-                    Row(Modifier.align(Alignment.CenterEnd)) {
-                        HeaderItem(title = "Pl")
-                        HeaderItem(title = "Gd")
-                        HeaderItem(title = "Pts")
-                    }
+        when (selectedOption) {
+            "Short" -> {
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    HeaderItem(title = "Pl")
+                    HeaderItem(title = "Gd")
+                    HeaderItem(title = "Pts")
                 }
+            }
 
-                "Full" -> {
-                    Row(Modifier.align(Alignment.CenterEnd)) {
-                        HeaderItem(title = "Pl")
-                        HeaderItem(title = "W")
-                        HeaderItem(title = "D")
-                        HeaderItem(title = "L")
-                        HeaderItem(title = "+/-")
-                        HeaderItem(title = "Gd")
-                        HeaderItem(title = "Pts")
-                    }
+            "Full" -> {
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    HeaderItem(title = "Pl")
+                    HeaderItem(title = "W")
+                    HeaderItem(title = "D")
+                    HeaderItem(title = "L")
+                    HeaderItem(title = "+/-")
+                    HeaderItem(title = "Gd")
+                    HeaderItem(title = "Pts")
                 }
+            }
 
-                "Form" -> {
-                    when (standingTypeSelected) {
-                        StandingType.OVERALL.string -> {
-                            HeaderItem(
-                                modifier = Modifier
-                                    .padding(5.dp)
-                                    .align(Alignment.CenterEnd),
-                                stringResource(id = R.string.last_n_matches)
-                            )
+            "Form" -> {
+                when (standingTypeSelected) {
+                    StandingType.OVERALL.string -> {
+                        HeaderItem(
+                            modifier = Modifier
+                                .padding(5.dp)
+                                .align(Alignment.CenterEnd),
+                            stringResource(id = R.string.last_n_matches)
+                        )
 
-                        }
+                    }
 
-                        StandingType.HOME.string -> {
-                            HeaderItem(
-                                modifier = Modifier
-                                    .padding(5.dp)
-                                    .align(Alignment.CenterEnd),
-                                stringResource(id = R.string.last_home_matches)
-                            )
-                        }
+                    StandingType.HOME.string -> {
+                        HeaderItem(
+                            modifier = Modifier
+                                .padding(5.dp)
+                                .align(Alignment.CenterEnd),
+                            stringResource(id = R.string.last_home_matches)
+                        )
+                    }
 
-                        else -> {
-                            HeaderItem(
-                                modifier = Modifier
-                                    .padding(5.dp)
-                                    .align(Alignment.CenterEnd),
-                                stringResource(id = R.string.last_away_matches)
-                            )
-                        }
+                    else -> {
+                        HeaderItem(
+                            modifier = Modifier
+                                .padding(5.dp)
+                                .align(Alignment.CenterEnd),
+                            stringResource(id = R.string.last_away_matches)
+                        )
                     }
                 }
             }
+        }
 
 
     }

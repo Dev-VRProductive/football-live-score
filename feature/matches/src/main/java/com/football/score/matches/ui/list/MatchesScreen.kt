@@ -259,7 +259,10 @@ fun FixtureItems(
                             .padding(8.dp)
                     ) {
                         MatchItem(
-                            fixtureItem = fixture, onFixtureClick = onFixtureClick, teamId = teamId,canShowDatesLeague
+                            fixtureItem = fixture,
+                            onFixtureClick = onFixtureClick,
+                            teamId = teamId,
+                            canShowDatesLeague
                         )
                     }
                 }
@@ -516,8 +519,9 @@ fun FixtureItemByLeagues(
 fun MatchItem(
     fixtureItem: Fixtures.Response,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    teamId: String?=null,
-    canShowDatesLeague: Boolean = false
+    teamId: String? = null,
+    canShowDatesLeague: Boolean = false,
+    h2h: Boolean = false
 ) {
     fixtureItem.apply {
         Column(modifier = Modifier
@@ -526,19 +530,37 @@ fun MatchItem(
             .clickable {
                 onFixtureClick.invoke(fixtureItem)
             }) {
-            if (canShowDatesLeague) {
+            if (h2h) {
+                HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp)
+                ) {
+                    Text(
+                        text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
+                        modifier = Modifier.align(alignment = Alignment.CenterStart),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                    )
+
+                    Text(
+                        text = league?.name.toStringOrEmpty(),
+                        modifier = Modifier.align(alignment = Alignment.CenterEnd),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+
+                    )
+                }
+            } else if (canShowDatesLeague) {
 
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .padding(4.dp)) {
+                        .padding(4.dp)
+                ) {
                     Text(
                         text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
-                        modifier = Modifier.align(alignment = Alignment.CenterStart)
-                    )
-                    Text(
-                        text = league?.name.toStringOrEmpty(),
-                        modifier = Modifier.align(alignment = Alignment.CenterEnd)
+                        modifier = Modifier.align(alignment = Alignment.CenterStart),
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
                     )
                 }
                 HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
@@ -561,7 +583,8 @@ fun MatchItem(
 
 
                     Row(
-                        Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically
+                        Modifier.align(Alignment.CenterEnd),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = fixture?.status?.short.toStringOrEmpty(),

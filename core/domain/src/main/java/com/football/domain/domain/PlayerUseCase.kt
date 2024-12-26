@@ -1,5 +1,10 @@
 package com.football.domain.domain
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import com.football.common.extensions.execute
 import com.football.common.result.Result
 import com.football.data.repository.player.PlayerRepository
@@ -9,6 +14,7 @@ import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.PlayerTeams
 import com.football.model.Transfers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -38,6 +44,16 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
     fun getPlayerStatistics(hashMap: HashMap<String, Any>) = flow {
         mapPlayerStatistics(hashMap)
     }.execute()
+
+    fun loadPlayerStats(hashMap: HashMap<String, Any>): Flow<PagingData<PlayerStatistics.Response>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { PlayerStatisticsPagingSource(playerRepository, hashMap) }
+        ).flow
+    }
 
     private suspend fun FlowCollector<Result.Success<PlayerStatistics>>.mapPlayerStatistics(hashMap: HashMap<String, Any>) {
         val response = playerRepository.getPlayerStatistics(hashMap)
@@ -84,5 +100,33 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
     suspend fun getPlayerTopRedCard(hashMap: HashMap<String, Any>) =
         playerRepository.getPlayerTopRedCard(hashMap)
 
+    class PlayerStatisticsPagingSource(
+        private val playerRepository: PlayerRepository,
+        private val hashMap: HashMap<String, Any>
+    ) : PagingSource<Int, PlayerStatistics.Response>() {
 
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PlayerStatistics.Response> {
+            return try {
+                val page = params.key ?: 1
+                hashMap["page"] = page
+
+                val response = playerRepository.getPlayerStatistics(hashMap)
+                LoadResult.Page(
+                    data = response.response as List<PlayerStatistics.Response>,
+                    prevKey = if (page == 1) null else page - 1,
+                    nextKey = if (response.response?.isEmpty() == true) null else page + 1
+                )
+            } catch (e: Exception) {
+                LoadResult.Error(e)
+            }
+        }
+
+        override fun getRefreshKey(state: PagingState<Int, PlayerStatistics.Response>): Int? {
+            return state.anchorPosition?.let { position ->
+                state.closestPageToPosition(position)?.prevKey?.plus(1)
+                    ?: state.closestPageToPosition(position)?.nextKey?.minus(1)
+            }
+        }
+
+    }
 }
