@@ -4,11 +4,13 @@ import android.util.Log
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.common.extensions.shouldNotPollFixture
 import com.football.common.result.Result
 import com.football.data.util.MatchItem
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
+import com.football.model.FixtureEvents
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -54,6 +56,9 @@ class MatchDetailViewModel @Inject constructor(
                         is Result.Success -> {
                             _tabs.emit(matchUseCase.getTabsToBeActive(it.data))
                             _matchDetail.emit(it)
+                            if (it.data.fixture?.status?.short?.shouldNotPollFixture() == true){
+                                stopPolling()
+                            }
                         }
                     }
                 }
@@ -85,7 +90,7 @@ class MatchDetailViewModel @Inject constructor(
         matchUseCase.getMatchStatSum(stats)
 
     fun getHead2Head(h2h: String) =
-        matchUseCase.getHead2Head(hashMapOf("h2h" to h2h, "timezone" to ZoneId.systemDefault()))
+        matchUseCase.getHead2Head(hashMapOf("h2h" to h2h))
 
     fun getPredictions(fixtureId: String) = matchUseCase.getPredictions(fixtureId)
 

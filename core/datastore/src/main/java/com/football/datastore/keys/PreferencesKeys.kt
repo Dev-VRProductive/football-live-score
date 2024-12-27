@@ -14,13 +14,6 @@ object PreferencesKeys {
     val AGE = intPreferencesKey("age")
     val LEAGUES= stringPreferencesKey("leagues")
 
-    fun getJsonObject(context: Context): Flow<Leagues?> {
-        val gson = Gson()
-        val USER_KEY = stringPreferencesKey("user_data")
+    const val TEAM_INFO="TEAM_INFO_"
 
-        return context.dataStore.data.map { preferences ->
-            val jsonString = preferences[USER_KEY]
-            jsonString?.let { gson.fromJson(it, Leagues::class.java) }
-        }
-    }
 }

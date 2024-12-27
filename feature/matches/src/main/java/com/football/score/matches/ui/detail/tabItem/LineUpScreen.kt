@@ -9,13 +9,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GMobiledata
+import androidx.compose.material.icons.filled.SportsBaseball
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.defaultPersonColor
+import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
@@ -53,6 +62,7 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
+import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
 import designsystem.component.Space
 import designsystem.icon.NiaIcons
@@ -75,6 +85,7 @@ fun LineUpScreen(
         )
     }
 
+    var totalRows by remember { mutableIntStateOf(0) }
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
@@ -86,6 +97,7 @@ fun LineUpScreen(
     LaunchedEffect(Unit) {
         matchDetailViewModel.matchDetails.collectLatest {
             if (it is Result.Success) {
+                totalRows = it.data.totalGroundRow
                 fixtureLineupResult = Result.Success(it.data.lineups)
             } else if (it is Result.Loading) {
                 fixtureLineupResult = Result.Loading()
@@ -109,7 +121,8 @@ fun LineUpScreen(
                 } else {
                     LineUpListScreen(
                         lineUps = (fixtureLineupResult as Result.Success).data,
-                        onPlayerClick = onPlayerClick
+                        onPlayerClick = onPlayerClick,
+                        totalRows = totalRows
                     )
                 }
             }
@@ -128,10 +141,38 @@ fun LineUpListScreen(
     modifier: Modifier = Modifier,
     lineUps: List<FixtureDetail.Response.Lineup?>?,
     onPlayerClick: (PlayerNav) -> Unit,
+    totalRows: Int = 0
 ) {
 
-    LazyColumn(modifier = Modifier.padding(bottom = 40.dp)) {
+    val showType = mutableListOf(
+        stringResource(R.string.season_stats),
+        stringResource(R.string.team)
+    )
+    var selected by remember { mutableStateOf("") }
+    LazyColumn {
+
         item {
+            Row {
+                showType.forEach { item ->
+                    NiaChip(modifier = Modifier
+                        .wrapContentWidth()
+                        .wrapContentHeight()
+                        .padding(5.dp),
+                        selected = selected == item,
+                        onSelectedChange = {
+                            selected = if (it) {
+                                item
+                            } else {
+                                ""
+                            }
+                        }) {
+                        Text(text = item, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+        item {
+
             lineUps?.forEachIndexed { index, lineup ->
                 if (index == 0) {
                     lineup?.let {
@@ -144,7 +185,11 @@ fun LineUpListScreen(
         item {
             lineUps?.let {
                 Ground(
-                    modifier = Modifier.fillMaxSize(), lineUps, onPlayerClick = onPlayerClick
+                    modifier = Modifier.fillMaxSize(),
+                    lineUps,
+                    onPlayerClick = onPlayerClick,
+                    totalRows,
+                    selected
                 )
             }
         }
@@ -252,7 +297,10 @@ private fun Ground(
     modifier: Modifier,
     lineUps: List<FixtureDetail.Response.Lineup?>,
     onPlayerClick: (PlayerNav) -> Unit,
+    totalRows: Int,
+    selected: String
 ) {
+
     Box(
         modifier = modifier
 
@@ -260,7 +308,9 @@ private fun Ground(
         Image(
             painter = painterResource(id = R.drawable.football_ground),
             contentDescription = "",
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(125.dp * totalRows),
             contentScale = ContentScale.Crop
         )
 
@@ -271,7 +321,8 @@ private fun Ground(
                         FirstTeamPositioning(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             lineup,
-                            onPlayerClick
+                            onPlayerClick,
+                            selected
                         )
                     }
                 }
@@ -281,7 +332,8 @@ private fun Ground(
                         SecondTeamPositioning(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             lineup,
-                            onPlayerClick
+                            onPlayerClick,
+                            selected
                         )
                     }
                 }
@@ -296,25 +348,30 @@ private fun FirstTeamPositioning(
     modifier: Modifier = Modifier,
     lineup: FixtureDetail.Response.Lineup,
     onPlayerClick: (PlayerNav) -> Unit,
+    selected: String,
 ) {
     val goalkeeper = lineup.startXI?.firstOrNull { it?.player?.grid == "1:1" }
-    GoalKeeperLayout(
+    PlayerLayout(
         modifier = modifier,
         player = goalkeeper,
         lineup.team?.colors,
         teamName = lineup.team?.name.toStringOrEmpty(),
-        onPlayerClick = onPlayerClick
+        onPlayerClick = onPlayerClick,
+        selected,
+        isGoalKeeper = true
     )
-    SmallSpace()
+    Space()
     Row(modifier) {
         lineup.startXI?.filter {
             it?.player?.grid?.contains("2:") == true
         }?.map { defender ->
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected
             )
             SmallSpace()
         }
@@ -326,10 +383,12 @@ private fun FirstTeamPositioning(
             it?.player?.grid?.contains("3:") == true
         }?.map { defender ->
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected = selected
             )
             SmallSpace()
         }
@@ -340,10 +399,12 @@ private fun FirstTeamPositioning(
             it?.player?.grid?.contains("4:") == true
         }?.map { defender ->
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected = selected
             )
             SmallSpace()
         }
@@ -354,10 +415,12 @@ private fun FirstTeamPositioning(
             it?.player?.grid?.contains("5:") == true
         }?.map { defender ->
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected = selected
             )
             SmallSpace()
         }
@@ -369,6 +432,7 @@ private fun SecondTeamPositioning(
     modifier: Modifier = Modifier,
     lineup: FixtureDetail.Response.Lineup,
     onPlayerClick: (PlayerNav) -> Unit,
+    selected: String,
 ) {
     Row(modifier) {
         lineup.startXI?.filter {
@@ -376,10 +440,12 @@ private fun SecondTeamPositioning(
         }?.map { defender ->
             SmallSpace()
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected = selected
             )
             SmallSpace()
         }
@@ -390,10 +456,12 @@ private fun SecondTeamPositioning(
             it?.player?.grid?.contains("4:") == true
         }?.map { defender ->
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected = selected
             )
             SmallSpace()
         }
@@ -404,10 +472,12 @@ private fun SecondTeamPositioning(
             it?.player?.grid?.contains("3:") == true
         }?.map { defender ->
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected = selected
             )
             SmallSpace()
         }
@@ -418,23 +488,26 @@ private fun SecondTeamPositioning(
             it?.player?.grid?.contains("2:") == true
         }?.map { defender ->
             PlayerLayout(
+                modifier = Modifier.weight(1f),
                 player = defender,
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick
+                onPlayerClick = onPlayerClick,
+                selected = selected
             )
             SmallSpace()
         }
     }
-    SmallSpace()
-
+    Space()
     val goalkeeper = lineup.startXI?.firstOrNull { it?.player?.grid == "1:1" }
-    GoalKeeperLayout(
+    PlayerLayout(
         modifier = modifier,
         player = goalkeeper,
         lineup.team?.colors,
         teamName = lineup.team?.name.toStringOrEmpty(),
-        onPlayerClick = onPlayerClick
+        onPlayerClick = onPlayerClick,
+        selected,
+        isGoalKeeper = true
     )
 
 
@@ -490,6 +563,8 @@ fun PlayerLayout(
     playerColor: FixtureDetail.Response.Lineup.Team.Colors?,
     teamName: String?,
     onPlayerClick: (PlayerNav) -> Unit,
+    selected: String,
+    isGoalKeeper:Boolean=false
 
     ) {
     player?.player?.apply {
@@ -504,21 +579,25 @@ fun PlayerLayout(
             )
 
         }) {
-            Box {
+            Box(
+                Modifier
+                    .height(50.dp)
+                    .width(50.dp)
+            ) {
                 if (!photo.isNullOrBlank()) {
 
                     AsyncImage(
                         model = photo.toStringOrEmpty(), contentDescription = "",
                         // ,
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(45.dp)
                             .clip(CircleShape)
 
 
                     )
                 } else {
                     Image(
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(25.dp),
                         painter = painterResource(id = R.drawable.t_shirt),
                         contentDescription = "Shirt",
                         colorFilter = ColorFilter.tint(
@@ -531,112 +610,159 @@ fun PlayerLayout(
 
                     )
                 }
+
+                when (selected) {
+                    stringResource(R.string.season_stats) -> {
+                        if (!isGoalKeeper){
+                            goals?.let {
+
+                                if (it>0){
+
+                                    Row(
+                                        Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .clip(CircleShape)
+                                            .background(Color.Black)
+                                            .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.SportsBaseball,
+                                            modifier = Modifier
+                                                .size(8.dp)
+                                                .align(Alignment.CenterVertically),
+                                            contentDescription = "",
+                                            tint = Color.White
+
+                                        )
+                                        Text(
+                                            text = goals.toIntOrZero().toStringOrEmpty(), style = TextStyle(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 8.sp,
+                                                textAlign = TextAlign.Center,
+                                                color = Color.White
+                                            )
+
+                                        )
+                                    }
+                                }
+                            }
+
+                            defended?.let {
+
+                                if(it>0){
+                                    Row(
+                                        Modifier
+                                            .align(Alignment.BottomStart)
+                                            .clip(CircleShape)
+                                            .background(Color.Black)
+                                            .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.GMobiledata,
+                                            modifier = Modifier
+                                                .size(8.dp)
+                                                .align(Alignment.CenterVertically),
+                                            contentDescription = "",
+                                            tint = Color.White
+                                        )
+                                        Text(
+                                            text = defended.toIntOrZero().toStringOrEmpty(), style = TextStyle(
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 8.sp,
+                                                textAlign = TextAlign.Center,
+                                                color = Color.White
+
+                                            )
+
+                                        )
+                                    }
+                                }
+
+                            }
+                        }
+
+                    }
+
+
+                    stringResource(R.string.team) -> {
+                        AsyncImage(
+                            modifier = Modifier
+                                .size(15.dp)
+                                .align(Alignment.BottomEnd)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onBackground),
+                            model = country.toStringOrEmpty(), contentDescription = "",
+
+                            )
+                    }
+
+
+
+                }
                 if (!rating.isNullOrBlank()) {
                     Text(
                         text = rating.toStringOrEmpty(),
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .clip(CircleShape)
-                            .background(Color(android.graphics.Color.parseColor("#${playerColor?.goalkeeper?.primary.defaultPersonColor()}")))
+                            .background(Color(android.graphics.Color.parseColor("#${if (isGoalKeeper)playerColor?.goalkeeper?.primary.defaultPersonColor()else playerColor?.player?.primary.defaultPersonColor()}")))
                             .padding(4.dp),
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp,
-                            color = Color(android.graphics.Color.parseColor("#${playerColor?.goalkeeper?.number.defaultPersonColor()}"))
+                            color = Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.number.defaultPersonColor() else playerColor?.player?.number.defaultPersonColor()}"))
                         )
                     )
                 }
 
+                if (isCaptain) {
+                    Text(
+                        text = "C",
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .clip(CircleShape)
+                            .background(Color(android.graphics.Color.parseColor("#${if (isGoalKeeper)playerColor?.goalkeeper?.primary.defaultPersonColor()else playerColor?.player?.primary.defaultPersonColor()}")))
+                            .padding(4.dp),
+                        style = TextStyle(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp,
+                            color = Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.number.defaultPersonColor() else playerColor?.player?.number.defaultPersonColor()}"))
+                        )
+                    )
+                }
+                MinSpace()
+
+
             }
-            MinSpace()
-            Text(
-                text = number?.toStringOrEmpty().plus(" ").plus(name.toStringOrEmpty()),
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                style = TextStyle(
-                    fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White
-
-                ),
-            )
-        }
-    }
-}
-
-@Composable
-fun GoalKeeperLayout(
-    modifier: Modifier = Modifier,
-    player: FixtureDetail.Response.Lineup.StartXI?,
-    playerColor: FixtureDetail.Response.Lineup.Team.Colors?,
-    teamName: String?,
-    onPlayerClick: (PlayerNav) -> Unit,
-
-    ) {
-    player?.player?.apply {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.clickable {
-            onPlayerClick.invoke(
-                PlayerNav(
-                    id = id.toStringOrEmpty(),
-                    teamName = teamName.toStringOrEmpty(),
-                    name = name.toStringOrEmpty(),
-                    logo = photo.toStringOrEmpty()
+            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                if (injured == true) {
+                    Icon(
+                        Icons.Outlined.Add,
+                        contentDescription = "",
+                        tint = Color.Red,
+                        modifier = Modifier
+                            .size(15.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                    )
+                }
+                MinSpace()
+                Text(
+                    text = number.toStringOrEmpty(), style = TextStyle(
+                        fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White
+                    ), textAlign = TextAlign.Center
                 )
-            )
-        }) {
-            Box {
-                if (!photo.isNullOrBlank()) {
-
-                    AsyncImage(
-                        model = photo.toStringOrEmpty(), contentDescription = "",
-                        // ,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-
-
-                    )
-                } else {
-                    Image(
-                        modifier = Modifier.size(40.dp),
-                        painter = painterResource(id = R.drawable.t_shirt),
-                        contentDescription = "Shirt",
-                        colorFilter = ColorFilter.tint(
-                            color = Color(
-                                android.graphics.Color.parseColor(
-                                    "#${playerColor?.player?.primary}"
-                                )
-                            )
-                        )
-
-                    )
-                }
-                if (!rating.isNullOrBlank()) {
-                    Text(
-                        text = rating.toStringOrEmpty(),
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .clip(CircleShape)
-                            .background(Color(android.graphics.Color.parseColor("#${playerColor?.goalkeeper?.primary.defaultPersonColor()}")))
-                            .padding(4.dp),
-                        style = TextStyle(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp,
-                            color = Color(android.graphics.Color.parseColor("#${playerColor?.goalkeeper?.number.defaultPersonColor()}"))
-                        )
-                    )
-                }
-
-
+                MinSpace()
+                Text(
+                    text = name.toStringOrEmpty(), style = TextStyle(
+                        fontWeight = FontWeight.Light, fontSize = 12.sp, color = Color.White
+                    ), textAlign = TextAlign.Center
+                )
             }
-            MinSpace()
-            Text(
-                text = number?.toStringOrEmpty().plus(" ").plus(name.toStringOrEmpty()),
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                style = TextStyle(
-                    fontWeight = FontWeight.Bold, fontSize = 13.sp
-                ),
-            )
         }
     }
 }
+
 
 @Composable
 fun PlayerItem(
@@ -687,7 +813,7 @@ fun PlayerItem(
                 text = player?.player?.name.toStringOrEmpty(),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 style = TextStyle(
-                    fontWeight = FontWeight.Normal, fontSize = 12.sp
+                    fontWeight = FontWeight.Bold, fontSize = 10.sp
                 ),
             )
             Space()

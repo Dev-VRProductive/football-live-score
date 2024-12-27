@@ -7,9 +7,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Leagues(
     @SerializedName("response")
-    val response: List<Response?>? = listOf(),
+    var response: List<Response?>? = listOf(),
     @SerializedName("timeStamp")
-    val timeStamp: Long= System.currentTimeMillis()
+    var timeStamp: Long= 0
 ) {
     @Serializable
     data class Response(

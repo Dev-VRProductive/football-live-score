@@ -25,91 +25,79 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.League
 import com.football.model.Leagues
 import com.football.ui.Error
-import designsystem.component.CommonPullToRefresh
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 
 @Composable
-fun LeagueScreen(modifier: Modifier = Modifier, onLeagueClick:(League)->Unit, leagueViewModel: LeagueViewModel =  hiltViewModel()) {
+fun LeagueScreen(
+    modifier: Modifier = Modifier,
+    onLeagueClick: (League) -> Unit,
+    leagueViewModel: LeagueViewModel = hiltViewModel()
+) {
 
-    var isRefreshing by remember { mutableStateOf(false) }
-
-    var leaguesResult by remember { mutableStateOf<Result<Leagues>>(Result.Loading()) }
-    val coroutineScope = rememberCoroutineScope()
-    val onRefresh: () -> Unit = {
-        isRefreshing = true
-        coroutineScope.launch {
-            leagueViewModel.getLeagues().collectLatest {
-                leaguesResult = it
-                delay(1000)
-                isRefreshing = false
-            }
-        }
-    }
-    LaunchedEffect(Unit) {
-        leagueViewModel.getLeagues().collectLatest {
-            leaguesResult = it
-        }
-    }
-
-    CommonPullToRefresh(
-        isRefreshing,
-        onRefresh,
+    val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle(null)
+    Box(
+        modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center,
     ) {
-        when (leaguesResult) {
-            is Result.Error -> {
-                Error()
-            }
-
-            is Result.Success -> {
-                val schedule = (leaguesResult as Result.Success).data.response
-                if (schedule?.isEmpty() == true) {
-                    Error()
-                } else {
-                    LeaguesItems(leagues = schedule, onLeagueClick = onLeagueClick)
-                }
-            }
-
-            is Result.Loading -> {
-                CircularProgressIndicator()
-            }
+        val schedule = leaguesResult.value
+        if (schedule?.isEmpty() == true) {
+            Error()
+        } else {
+            LeaguesItems(leagues = schedule, onLeagueClick = onLeagueClick)
         }
+
     }
 
 
 }
 
 @Composable
-fun LeaguesItems(modifier: Modifier = Modifier, leagues: List<Leagues.Response?>?,onLeagueClick: (League) -> Unit) {
+fun LeaguesItems(
+    modifier: Modifier = Modifier,
+    leagues: List<Leagues.Response?>?,
+    onLeagueClick: (League) -> Unit
+) {
     leagues?.let {
 
-        LazyColumn (Modifier.fillMaxSize()){
+        LazyColumn(Modifier.fillMaxSize()) {
             items(leagues) { fixture ->
                 fixture?.let {
 
-                    LeagueItem(fixture = fixture,onLeagueClick = onLeagueClick)
+                    LeagueItem(fixture = fixture, onLeagueClick = onLeagueClick)
                 }
             }
         }
     }
 }
+
 @Composable
-fun LeagueItem(modifier: Modifier = Modifier, fixture: Leagues.Response,onLeagueClick: (League) -> Unit) {
-    Card(onClick = { fixture.league?.let { onLeagueClick.invoke(it) } }, modifier = Modifier.padding(10.dp)) {
+fun LeagueItem(
+    modifier: Modifier = Modifier,
+    fixture: Leagues.Response,
+    onLeagueClick: (League) -> Unit
+) {
+    Card(
+        onClick = { fixture.league?.let { onLeagueClick.invoke(it) } },
+        modifier = Modifier.padding(10.dp)
+    ) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp)){
+            Row(
+                verticalAlignment = Alignment.CenterVertically, modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp)
+            ) {
                 Spacer(modifier = Modifier.size(20.dp))
-                AsyncImage(model =  fixture.league?.logo.toStringOrEmpty(),modifier=Modifier.size(30.dp), contentDescription = "League" )
+                AsyncImage(
+                    model = fixture.league?.logo.toStringOrEmpty(),
+                    modifier = Modifier.size(30.dp),
+                    contentDescription = "League"
+                )
                 Spacer(modifier = Modifier.size(10.dp))
                 Text(text = "${fixture.country?.name.toStringOrEmpty()} - ${fixture.league?.name.toStringOrEmpty()}")
             }

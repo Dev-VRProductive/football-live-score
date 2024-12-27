@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toIntOrZero
@@ -68,34 +69,15 @@ fun TeamStatsScreen(
     teamId: String,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
-    var teamLeagueDetail by remember {
-        mutableStateOf<Result<Leagues>>(Result.Loading())
-    }
-
-    LaunchedEffect(Unit) {
-        teamDetailViewModel.teamLeagueSeasons.collectLatest {
-            teamLeagueDetail = it
-        }
-    }
-
-    when (teamLeagueDetail) {
-        is Result.Success -> {
-            FootballTheme {
-                Surface {
-                    TeamStatList(
-                        teamId = teamId,
-                        teamLeagues = (teamLeagueDetail as Result.Success<Leagues>).data
-                    )
-                }
+    var teamLeagueDetail = teamDetailViewModel.teamLeagueSeasons.collectAsStateWithLifecycle(null)
+    if (teamLeagueDetail.value!=null){
+        FootballTheme {
+            Surface {
+                TeamStatList(
+                    teamId = teamId,
+                    teamLeagues = teamLeagueDetail.value!!
+                )
             }
-        }
-
-        is Result.Error -> {
-
-        }
-
-        is Result.Loading -> {
-
         }
     }
 }

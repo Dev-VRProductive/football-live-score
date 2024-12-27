@@ -29,19 +29,8 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
             if (league.isNotEmpty() && league.length > 3) {
                 leagueUseCase.getLeagues(hashMapOf("search" to league)).collectLatest {
-                    when (it) {
-                        is Result.Success -> {
-                            val response = it.data.response
-                            if (response?.isEmpty() == true) {
-                                _error.emit(true)
 
-                            } else {
-                                _items.emit(response!!)
-                                _error.emit(false)
-                            }
-
-                        }
-
+                    when(it){
                         is Result.Error -> {
                             _error.emit(true)
                         }
@@ -49,7 +38,16 @@ class SearchViewModel @Inject constructor(
                         is Result.Loading -> {
 
                         }
+                        is Result.Success -> {
+                            it.data.response?.let {
+                                it1 -> _items.emit(it1)
+                                _error.emit(false)
+
+                            }
+                        }
                     }
+
+
                 }
             } else {
                 _items.emit(emptyList())

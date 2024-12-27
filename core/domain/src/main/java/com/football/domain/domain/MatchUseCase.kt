@@ -8,6 +8,7 @@ import com.football.common.extensions.shouldShowEventsTab
 import com.football.common.extensions.shouldShowLineupTab
 import com.football.common.extensions.shouldShowPredictionsTab
 import com.football.common.extensions.toDateFormat
+import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.repository.match.MatchRepository
@@ -22,7 +23,6 @@ import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
-import com.football.model.SignIn
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -87,10 +87,10 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     private suspend fun FlowCollector<Result.Success<List<ListItem>>>.mapResponse(hashMap: HashMap<String, Any>) {
         val listItems = arrayListOf<ListItem>()
         matchRepository.getFixtures(hashMap).response.apply {
-            if (!isSingleMatch(hashMap)) {
+            /*if (!isSingleMatch(hashMap)) {
                 listItems.add(SignIn())
                 // listItems.add(Filter())
-            }
+            }*/
             if (hashMap.contains("id") || hashMap.contains("team") || hashMap.contains("season")) {
                 teamName1 = this[0].teams?.home?.id ?: 0
                 listItems.addAll(this)
@@ -131,15 +131,16 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     ) {
         matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()?.apply {
             teamName1 = this.teams?.home?.id ?: 0
-
+            var totalRows=0
             this.lineups?.forEach { lineup ->
+                totalRows += lineup?.formation?.split("-")?.size?:0
                 val player = players?.firstOrNull { player ->
                     player?.team?.id == lineup?.team?.id
                 }
-                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players)
+                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players, player?.team)
 
             }
-
+            this.totalGroundRow= totalRows
             emit(Result.Success(this))
         }
     }
@@ -158,17 +159,20 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         if (response == null) {
             return Result.Error(Exception("No fixture details found"))
         }
+        var totalRows=0
 
         // Map and transform data
         response.apply {
             teamName1 = this.teams?.home?.id ?: 0
 
             this.lineups?.forEach { lineup ->
+                totalRows += lineup?.formation?.split("-")?.size?:0
                 val player = players?.firstOrNull { player ->
                     player?.team?.id == lineup?.team?.id
                 }
-                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players)
+                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players,player?.team)
             }
+            this.totalGroundRow= totalRows
         }
 
         // Emit the transformed response
@@ -177,7 +181,8 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
     private fun mapLineupPlayers(
         startXI: List<StartXI?>?,
-        players: List<FixtureDetail.Response.MatchPlayer.PlayerItem?>?
+        players: List<FixtureDetail.Response.MatchPlayer.PlayerItem?>?,
+        team: FixtureDetail.Response.MatchPlayer.Team?
     ): List<StartXI?>? {
         if (startXI == null || players == null) {
             Log.e("mapFixtureDetail", "Missing data: startXI or players is null")
@@ -192,14 +197,25 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
                 // Map player details
                 val rating = matchingPlayer?.statistics?.firstOrNull()?.games?.rating
+                val goals = matchingPlayer?.statistics?.firstOrNull()?.goals?.total
+                val dribbles = matchingPlayer?.statistics?.firstOrNull()?.dribbles?.success
+                val age = matchingPlayer?.player?.age
+                val captain=  matchingPlayer?.statistics?.firstOrNull()?.games?.captain
                 lineup.player = lineup.player?.copy(
                     photo = matchingPlayer?.player?.photo,
-                    rating = rating ?: "N/A"
+                    rating = rating ?: "N/A",
+                    name = matchingPlayer?.player?.name.toStringOrEmpty(),
+                    goals = goals,
+                    age = age.toIntOrZero(),
+                    defended = dribbles,
+                    country = team?.logo,
+                    isCaptain = captain?:false
                 )
             }
             lineupPlayer
         }
     }
+
 
     fun getHead2Head(hashMap: HashMap<String, Any>) = flow {
         mapHead2Head(hashMap)

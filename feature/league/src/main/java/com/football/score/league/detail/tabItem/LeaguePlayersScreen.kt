@@ -1,5 +1,6 @@
 package com.football.score.league.detail.tabItem
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +13,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +46,9 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
+import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import designsystem.component.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -73,7 +79,9 @@ fun LeaguePlayersListing(
 
     ) {
     val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
-    val lazyPagingItems = viewModel.getLeaguePlayers(leagueId = leagueId.toInt(), season = season.toInt()).collectAsLazyPagingItems()
+    val lazyPagingItems =
+        viewModel.getLeaguePlayers(leagueId = leagueId.toInt(), season = season.toInt())
+            .collectAsLazyPagingItems()
 
 
     LazyColumn(Modifier.fillMaxSize()) {
@@ -107,57 +115,82 @@ fun LeaguePlayerItem(
     onPlayerClick: ((PlayerNav) -> Unit)? = null
 ) {
 
-        Card(Modifier.padding(5.dp)) {
-            Column(Modifier.padding(10.dp)) {
-                players?.player?.apply {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onPlayerClick?.invoke(
-                                    PlayerNav(
-                                        id = id.toStringOrEmpty(),
-                                        teamName = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
-                                        logo = photo.toStringOrEmpty(),
-                                        name = name.toStringOrEmpty()
-                                    )
+    Card(Modifier.padding(8.dp)) {
+        Column(Modifier.padding(5.dp)) {
+            players?.player?.apply {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onPlayerClick?.invoke(
+                                PlayerNav(
+                                    id = id.toStringOrEmpty(),
+                                    teamName = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
+                                    logo = photo.toStringOrEmpty(),
+                                    name = name.toStringOrEmpty()
                                 )
-                            }
-                            .padding(top = 5.dp)) {
-                        Box(modifier = Modifier.size(60.dp)){
-                            AsyncImage(
-                                model = photo.toStringOrEmpty(),
-                                contentDescription = "Photo",
-                                modifier = Modifier
-                                    .size(50.dp)
-                                    .clip(CircleShape)
                             )
-                            players?.statistics?.firstOrNull()?.games?.number?.let {
-                                Text(text =it.toStringOrEmpty(), modifier = Modifier
+                        }
+                        .padding(top = 5.dp)) {
+                    Box(modifier = Modifier.size(55.dp)) {
+                        AsyncImage(
+                            model = photo.toStringOrEmpty(),
+                            contentDescription = "Photo",
+                            modifier = Modifier
+                                .size(50.dp)
+                                .clip(CircleShape)
+                        )
+                        players?.statistics?.firstOrNull()?.games?.number?.let {
+                            Text(
+                                text = it.toStringOrEmpty(), modifier = Modifier
                                     .size(10.dp)
                                     .align(Alignment.BottomEnd)
-                                    .clip(CircleShape))
-                            }
+                                    .clip(CircleShape)
+                            )
                         }
-                        Spacer(modifier = Modifier.size(15.dp))
-                        Column {
-                            Text(text = name.toStringOrEmpty())
-                            Row {
-                                SmallTeamIcon(url = players?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(), modifier = Modifier.size(25.dp))
-                                MinSpace()
-                                Text(text = players?.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(), fontSize = 14.sp)
-                            }
+
+                        if (injured == true) {
+                            Icon(
+                                Icons.Filled.Add,
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(
+                                        CircleShape
+                                    )
+                                    .background(Color.White)
+                                    .padding(5.dp)
+
+                                    .align(Alignment.BottomStart),
+                                contentDescription = ""
+                            )
+
+
+                        }
+
+                    }
+                    SmallSpace()
+                    Column {
+                        Text(text = name.toStringOrEmpty())
+                        Row (verticalAlignment = Alignment.CenterVertically){
+                            SmallTeamIcon(
+                                url = players?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            MinSpace()
+                            Text(
+                                text = players?.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
+
+                                fontSize = 12.sp
+                            )
                         }
                     }
                 }
-
-
-            }
-
             }
 
 
+        }
 
+    }
 
 
 }

@@ -1,5 +1,7 @@
 package com.football.data.di
 
+import com.football.data.repository.datastore.DataStoreRepository
+import com.football.data.repository.datastore.DataStoreRepositoryImp
 import com.football.data.repository.following.FollowingRepository
 import com.football.data.repository.following.FollowingRepositoryImp
 import com.football.data.repository.league.LeagueRepository
@@ -66,6 +68,11 @@ abstract class DataModule {
     internal abstract fun bindsNetworkMonitor(
         networkMonitor: ConnectivityManagerNetworkMonitor,
     ): NetworkMonitor
+
+    @Binds
+    internal abstract fun bindDataStoreRepository(
+        dataStoreRepositoryImp: DataStoreRepositoryImp
+    ): DataStoreRepository
 
     @Binds
     internal abstract fun binds(impl: TimeZoneBroadcastMonitor): TimeZoneMonitor

@@ -50,6 +50,8 @@ import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrHypen
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.LineSeparator
+import designsystem.component.MinSpace
+import designsystem.component.SmallSpace
 import kotlinx.coroutines.launch
 
 @Composable
@@ -96,42 +98,16 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
 
     LazyColumn(Modifier.fillMaxSize()) {
         stickyHeader {
-
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp)
-                    .background(MaterialTheme.colorScheme.background)
-                    .clickable {
-                        leagueExpand = !leagueExpand
-                    }) {
-                AsyncImage(
-                    model = playerStatByLeague?.league?.logo.toStringOrEmpty(),
-                    contentDescription = "Photo",
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .align(Alignment.CenterStart)
-                )
-                Spacer(modifier = Modifier.size(15.dp))
-                Text(
-                    text = playerStatByLeague?.league?.name.toStringOrEmpty().plus(" ")
-                        .plus(playerStatByLeague?.league?.season),
-                    modifier = Modifier.align(Alignment.Center)
-                )
-                Icon(
-                    Icons.Default.KeyboardArrowDown,
-                    contentDescription = "",
-                    modifier = Modifier.align(Alignment.CenterEnd)
-                )
-
-            }
+            MinSpace()
             Card(
                 Modifier
                     .fillMaxWidth()
                     .padding(10.dp),
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
             ) {
+                PlayerLeagueOption(playerStatByLeague, isDropMenuItem = false ){
+                    leagueExpand = !leagueExpand
+                }
                 DropdownMenu(
                     expanded = leagueExpand,
                     onDismissRequest = { leagueExpand = false },
@@ -142,24 +118,10 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                             leagueExpand = false
                             playerStatByLeague = item
                         }, modifier = Modifier
-                            .fillMaxWidth(), text = {
+                            .fillMaxWidth().padding(start = 10.dp, end = 10.dp), text = {
 
-
-                            Box(Modifier.fillMaxWidth()) {
-                                AsyncImage(
-                                    model = item?.league?.logo.toStringOrEmpty(),
-                                    contentDescription = "Photo",
-                                    modifier = Modifier
-                                        .size(50.dp)
-                                        .clip(CircleShape)
-                                        .align(Alignment.CenterStart)
-                                )
-                                Spacer(modifier = Modifier.size(15.dp))
-                                Text(
-                                    text = item?.league?.name.toStringOrEmpty().plus(" ")
-                                        .plus(item?.league?.season),
-                                    modifier = Modifier.align(Alignment.Center)
-                                )
+                            PlayerLeagueOption(playerStatByLeague){
+                                leagueExpand = !leagueExpand
                             }
 
                         })
@@ -725,4 +687,40 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
     }
 
 
+}
+
+@Composable
+private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Statistic?,isDropMenuItem:Boolean=true,onClick:()->Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(10.dp)
+            .clickable {
+                onClick.invoke()
+            }) {
+        SmallSpace()
+        AsyncImage(
+            model = playerStatByLeague?.league?.logo.toStringOrEmpty(),
+            contentDescription = "Photo",
+            modifier = Modifier
+                .size(25.dp)
+                .clip(CircleShape)
+                .align(Alignment.CenterStart)
+        )
+        Spacer(modifier = Modifier.size(15.dp))
+        Text(
+            text = playerStatByLeague?.league?.name.toStringOrEmpty().plus(" ")
+                .plus(playerStatByLeague?.league?.season),
+            modifier = Modifier.align(Alignment.Center)
+        )
+        if (!isDropMenuItem){
+
+            Icon(
+                Icons.Default.KeyboardArrowDown,
+                contentDescription = "",
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+            )
+        }
+
+    }
 }

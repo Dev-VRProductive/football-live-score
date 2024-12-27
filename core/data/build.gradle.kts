@@ -19,7 +19,11 @@ dependencies {
     api(project(":core:network"))
     api(project(":core:model"))
     api(project(":core:database"))
+    api(project(":core:datastore"))
     implementation(libs.kotlinx.datetime)
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)
+    api(libs.androidx.dataStore.core)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.gson)
 }

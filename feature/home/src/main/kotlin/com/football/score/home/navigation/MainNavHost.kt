@@ -39,9 +39,10 @@ fun MainNiaNavHost(
                 windowSizeClass = appState.windowSizeClass,
                 navController = navController
             )
-            searchScreen(mainController)
 
         }
+        searchScreen(navController)
+
 
     }
 }

@@ -84,7 +84,9 @@ fun MatchDetailScreen(
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
 
-    viewModel.loadMatchDetails(fixture.id)
+    LaunchedEffect(fixture) {
+        viewModel.loadMatchDetails(fixture.id)
+    }
 
     DisposableEffect(Unit) {
         onDispose {

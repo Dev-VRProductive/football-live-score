@@ -3,6 +3,7 @@ package com.football.score.teams.ui.detail
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.football.common.result.Result
 import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.LeagueUseCase
@@ -12,6 +13,7 @@ import com.football.model.Leagues
 import com.football.model.Team
 import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -21,9 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCase, private val matchUseCase: MatchUseCase,private val leagueUseCase: LeagueUseCase,private val followingUseCase: FollowingUseCase) :
     ViewModel() {
-    private var _teamLeagueSeasons: MutableStateFlow<Result<Leagues>> =
-        MutableStateFlow(Result.Loading())
-    val teamLeagueSeasons: Flow<Result<Leagues>> get() = _teamLeagueSeasons
+    private var _teamLeagueSeasons: MutableStateFlow<Leagues?> = MutableStateFlow(null)
+    val teamLeagueSeasons: Flow<Leagues?> get() = _teamLeagueSeasons
 
     private var _isFollowing:MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isTeamFollowing:Flow<Boolean> get() = _isFollowing
@@ -37,8 +38,31 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
     private var _teamInfo:MutableStateFlow<Teams.Response?> = MutableStateFlow(null)
     val teamInfo: Flow<Teams.Response?> get() = _teamInfo
 
+    init {
+
+
+    }
+     fun loadTeamInfo(teamId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            tesmUseCase.getTeamsById(hashMapOf("id" to teamId)).collectLatest {
+                when(it){
+                    is Result.Success -> {
+                        _teamInfo.emit(it.data.response.firstOrNull())
+                    }
+
+                    is Result.Error -> {
+
+                    }
+                    is Result.Loading ->{
+
+                    }
+                }
+            }
+        }
+    }
 
     fun loadTeamLeagues(teamId: String) {
+        loadTeamInfo(teamId)
         viewModelScope.launch {
             Log.e("loadTeamLeagues: ","" )
             leagueUseCase.getLeagues(
@@ -46,7 +70,6 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
                     "team" to teamId,
                 )
             ).collectLatest {
-                _teamLeagueSeasons.emit(it)
                 when(it){
                     is Result.Error -> {
 
@@ -55,7 +78,8 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
 
                     }
                     is Result.Success ->{
-                        var uniqueSeasons = mutableSetOf<Int>()
+                        _teamLeagueSeasons.emit(it.data)
+                        val uniqueSeasons = mutableSetOf<Int>()
                         val league = it.data.response
                         league?.forEach {
                             it?.seasons?.forEach {
@@ -65,26 +89,13 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
                         uniqueSeasons.addAll(uniqueSeasons.sorted().sortedDescending())
                         _seasons.emit(uniqueSeasons.toList())
                         _selectedYear.emit(uniqueSeasons.toList().first())
-                        tesmUseCase.getTeams(hashMapOf("id" to teamId)).collectLatest {
-                            when(it){
-                                is Result.Success -> {
-                                    _teamInfo.emit(it.data.response.firstOrNull())
-                                }
 
-                                is Result.Error -> {
-
-                                }
-                                is Result.Loading ->{
-
-                                }
-                            }
-                        }
                     }
                 }
+
             }
         }
     }
-    fun getLeagueTabs() = leagueUseCase.getLeagueTabs()
 
     fun updateSelectedYear(year: Int) {
         viewModelScope.launch {

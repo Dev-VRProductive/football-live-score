@@ -14,11 +14,11 @@ val Context.dataStore by preferencesDataStore(name = "settings")
 
 @Module
 @InstallIn(SingletonComponent::class)
-object DataStoreModule {
+internal object DataStoreModule {
 
     @Provides
     @Singleton
-    fun provideDataStore(context: Context): androidx.datastore.core.DataStore<Preferences> {
+   internal fun provideDataStore(context: Context): androidx.datastore.core.DataStore<Preferences> {
         return context.dataStore
 
     }

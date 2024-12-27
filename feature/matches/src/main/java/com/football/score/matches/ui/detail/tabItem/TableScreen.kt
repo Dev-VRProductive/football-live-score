@@ -533,6 +533,7 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
     ) {
         Row(
             Modifier
+                .wrapContentWidth()
                 .padding(4.dp)
                 .clickable {
                     standingTypeExpanded = !standingTypeExpanded
@@ -541,7 +542,8 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
                 text = stringResource(id = standingTypeSelected),
                 modifier = Modifier
                     .align(Alignment.CenterVertically)
-                    .padding(2.dp)
+                    .padding(2.dp),
+                fontSize = 11.sp
             )
             Icon(
                 Icons.Default.KeyboardArrowDown,
@@ -550,24 +552,25 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
             )
 
         }
-        DropdownMenu(
-            expanded = standingTypeExpanded,
-            onDismissRequest = { standingTypeExpanded = false },
-            modifier = modifier.wrapContentWidth()
-        ) {
-            standingType.forEach { item ->
-                DropdownMenuItem(onClick = {
-                    standingTypeExpanded = false
-                    standingTypeSelected = item.string
-                    onOptionSelected.invoke(item.string)
-                }, modifier = Modifier.fillMaxWidth(), text = {
-                    Text(
-                        text = stringResource(id = item.string)
-                    )
-                })
-            }
+    }
+    DropdownMenu(
+        expanded = standingTypeExpanded,
+        onDismissRequest = { standingTypeExpanded = false },
+        modifier = modifier.wrapContentWidth()
+    ) {
+        standingType.forEach { item ->
+            DropdownMenuItem(onClick = {
+                standingTypeExpanded = false
+                standingTypeSelected = item.string
+                onOptionSelected.invoke(item.string)
+            }, modifier = Modifier.fillMaxWidth(), text = {
+                Text(
+                    text = stringResource(id = item.string), fontSize = 11.sp
+                )
+            })
         }
     }
+
 }
 
 @Preview

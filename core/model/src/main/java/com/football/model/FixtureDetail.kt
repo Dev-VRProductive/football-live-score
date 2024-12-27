@@ -29,7 +29,8 @@ data class FixtureDetail(
         @SerializedName("statistics")
         val statistics: List<Statistic?>? = listOf(),
         @SerializedName("teams")
-        val teams: Teams? = Teams()
+        val teams: Teams? = Teams(),
+        var totalGroundRow:Int = 0
     ) {
         @Serializable
         data class Event(
@@ -190,7 +191,13 @@ data class FixtureDetail(
                     @SerializedName("pos")
                     val pos: String? = "",
                     var photo:String?= "",
-                    var rating:String?=""
+                    var rating:String?="",
+                    var injured:Boolean?=false,
+                    var goals:Int?=0,
+                    var defended:Int?=0,
+                    var age:Int?=34,
+                    var country:String?=null,
+                    var isCaptain:Boolean=false
                 )
             }
             @Serializable

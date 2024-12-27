@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 data class Teams(
     @SerializedName("response")
     val response: List<Response> = listOf(),
+    var timeStamp:Long =0
 ) {
     @Serializable
     data class Response(

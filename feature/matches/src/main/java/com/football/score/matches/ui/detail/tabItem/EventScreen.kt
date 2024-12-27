@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.data.drawable.EventType
 import com.football.data.drawable.handleEvent
 import com.football.model.FixtureDetail
 import com.football.model.FixtureEvents
@@ -57,6 +59,9 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.SmallSpace
+import designsystem.component.SmallTeamIcon
+import designsystem.component.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -200,6 +205,12 @@ fun FixtureEventItem(
             }
 
         }
+        val text = buildString {
+            append(fixtureEvent.time?.elapsed?.toStringOrEmpty() ?: "")
+            if (fixtureEvent.time?.extra != null) {
+                append(" + ${fixtureEvent.time?.extra}")
+            }
+        }
 
         Box(
             modifier = Modifier
@@ -212,8 +223,8 @@ fun FixtureEventItem(
                 .sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "${fixtureEvent.time?.elapsed.toStringOrEmpty()}'",
-                fontSize = 16.sp,
+                text,
+                fontSize = 14.sp,
                 color = Color.Black,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -235,8 +246,10 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
         Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
             contentDescription = "",
+            colorFilter = if (fixtureEvent.type!=EventType.RED_CARD.eventType &&fixtureEvent.type!=EventType.YELLOW_CARD.eventType) ColorFilter.tint(color = MaterialTheme.colorScheme.primary) else
+               null ,
             modifier = Modifier.align(Alignment.CenterHorizontally))
-
+        SmallSpace()
         Text(
             text = fixtureEvent.player?.name.toStringOrEmpty(),
             modifier = Modifier.fillMaxWidth(),
@@ -244,9 +257,15 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
             textAlign = TextAlign.Center,
             style = TextStyle(fontWeight = FontWeight.Bold)
         )
-        Text(
-            text = fixtureEvent.team?.name.toStringOrEmpty(), fontSize = 12.sp,
-            modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center
-        )
+        SmallSpace()
+        Row (Modifier.align(Alignment.CenterHorizontally)){
+            SmallTeamIcon(modifier = Modifier.size(20.dp), url = fixtureEvent.team?.logo.toStringOrEmpty())
+            SmallSpace()
+            Text(
+                text = fixtureEvent.team?.name.toStringOrEmpty(), fontSize = 12.sp,
+                modifier = Modifier.wrapContentWidth().align(Alignment.CenterVertically), textAlign = TextAlign.Center, style = TextStyle(fontWeight = FontWeight.Light)
+            )
+        }
+        Space()
     }
 }

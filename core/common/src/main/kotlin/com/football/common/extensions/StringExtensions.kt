@@ -40,6 +40,10 @@ fun String.shouldShowPredictionsTab(): Boolean {
     return this == "NS" || this in listOf("1H", "HT", "2H", "ET", "P")
 }
 
+fun String.shouldNotPollFixture():Boolean{
+    return this in listOf("TBD","NS","FT","AET","PEN","PST","CANC","ABD","AWD","WO")
+}
+
 fun String.shouldShowLineupTab( lineups: List<FixtureDetail.Response.Lineup?>?): Boolean {
     return when (this) {
         "NS", "1H", "HT", "2H", "ET", "FT", "AET", "PEN" -> !lineups.isNullOrEmpty()
