@@ -4,6 +4,7 @@ import androidx.core.app.PendingIntentCompat.send
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.football.common.extensions.stringToLongSafely
 import com.football.datastore.keys.PreferencesKeys.LEAGUES
 import com.football.datastore.keys.PreferencesKeys.TEAM_INFO
 import com.football.model.Leagues
@@ -16,8 +17,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-class DataStoreRepositoryImp @Inject constructor(private val context: androidx.datastore.core.DataStore<Preferences>):DataStoreRepository {
-    override suspend fun getLeagues(): Flow<Leagues?> = channelFlow{
+class DataStoreRepositoryImp @Inject constructor(private val context: androidx.datastore.core.DataStore<Preferences>) :
+    DataStoreRepository {
+    override suspend fun getLeagues(): Flow<Leagues?> = channelFlow {
         val gson = Gson()
         val jsonListFlow = context.data.map { preferences ->
             preferences[LEAGUES] ?: ""
@@ -34,11 +36,10 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     }
 
 
-
-    override suspend fun saveLeagues( leagues: Leagues) {
+    override suspend fun saveLeagues(leagues: Leagues) {
         val gson = Gson()
         val jsonList = gson.toJson(leagues)
-        leagues.timeStamp=System.currentTimeMillis()
+        leagues.timeStamp = System.currentTimeMillis()
         context.edit { preferences ->
             preferences[LEAGUES] = jsonList
         }
@@ -47,7 +48,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override suspend fun getTeamInfo(teamId: String): Flow<Teams?> = channelFlow {
         val gson = Gson()
         val jsonListFlow = context.data.map { preferences ->
-            preferences[stringPreferencesKey(TEAM_INFO+teamId)] ?: ""
+            preferences[stringPreferencesKey(TEAM_INFO + teamId)] ?: ""
         }
 
         jsonListFlow.collect { jsonList ->
@@ -63,10 +64,24 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override suspend fun saveTeamInfo(team: Teams) {
         val gson = Gson()
         val jsonList = gson.toJson(team)
-        team.timeStamp=System.currentTimeMillis()
+        team.timeStamp = System.currentTimeMillis()
         context.edit { preferences ->
-            preferences[stringPreferencesKey(TEAM_INFO+team.response.firstOrNull()?.team?.id)] = jsonList
+            preferences[stringPreferencesKey(TEAM_INFO + team.response.firstOrNull()?.team?.id)] =
+                jsonList
         }
+    }
+
+    override suspend fun getApiCallInterval(key: String): Flow<Long> {
+        return context.data.map {
+            it[stringPreferencesKey(key)].stringToLongSafely()
+        }
+    }
+
+    override suspend fun setApiCallInterval(key: String, value: Long) {
+        context.edit {
+            it[stringPreferencesKey(key)] = value.toString()
+        }
+
     }
 
 }

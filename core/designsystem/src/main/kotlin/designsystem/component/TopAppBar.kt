@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTimeFilled
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -142,7 +146,9 @@ fun FootballTopAppBar(
 @Composable
 fun MyTopAppBarWithNavigation(
     titleTextId: Int = com.football.common.R.string.app_name,
-    onSearch: (() -> Unit)? = null
+    onSearch: (() -> Unit)? = null,
+    live:(()->Unit)? = null,
+    isLive:Boolean=false
 ) {
     TopAppBar(
         title = {
@@ -169,6 +175,16 @@ fun MyTopAppBarWithNavigation(
                             .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
                             .clickable {
                                 onSearch?.invoke()
+                            },
+                        contentDescription = ""
+                    )
+                }else if (titleTextId == com.football.common.R.string.matches){
+                    Icon(
+                        imageVector = if (isLive) Icons.Filled.AccessTimeFilled else Icons.Filled.Schedule,
+                        modifier = Modifier
+                            .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                            .clickable {
+                                live?.invoke()
                             },
                         contentDescription = ""
                     )

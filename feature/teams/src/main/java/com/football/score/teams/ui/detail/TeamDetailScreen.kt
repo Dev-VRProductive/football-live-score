@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -97,14 +98,14 @@ fun TeamDetailScreen(
                     Row(modifier = Modifier.clickable {
                         leagueExpand = !leagueExpand
                     }) {
-                        Text(selectedYear.value.toStringOrEmpty(), color = Color.White)
+                        Text(selectedYear.value.toStringOrEmpty(), color = Color.White, fontSize = 16.sp, modifier = Modifier.align(Alignment.CenterVertically))
                         Spacer(modifier = Modifier.size(4.dp))
                         Image(
                             imageVector = Icons.Outlined.KeyboardArrowDown,
                             colorFilter = ColorFilter.tint(Color.White),
                             contentDescription = "League",
                             modifier = Modifier
-                                .size(15.dp)
+                                .size(10.dp)
                                 .align(Alignment.CenterVertically)
                         )
                     }
@@ -112,7 +113,7 @@ fun TeamDetailScreen(
                     DropdownMenu(
                         expanded = leagueExpand,
                         onDismissRequest = { leagueExpand = false },
-                        modifier = Modifier.width(200.dp)
+                        modifier = Modifier.wrapContentWidth()
                     ) {
                         items.value?.forEach { item ->
                             DropdownMenuItem(onClick = {
@@ -194,7 +195,7 @@ fun TeamHeader(
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(bottom = 10.dp, top = 10.dp, start = 20.dp)
+                .padding(bottom = 10.dp, start = 20.dp)
                 .wrapContentHeight()
         ) {
 
@@ -210,16 +211,15 @@ fun TeamHeader(
                 Text(
                     text = name,
                     textAlign = TextAlign.Center,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
                 )
                 Spacer(modifier = Modifier.size(5.dp))
 
                 Text(
                     text = teamInfo.value?.team?.country.toStringOrEmpty(), textAlign = TextAlign.Center
-                    , color = Color.White
+                    , color = Color.White, style = TextStyle(fontWeight = FontWeight.Light)
                 )
-                Spacer(modifier = Modifier.size(5.dp))
 
             }
 

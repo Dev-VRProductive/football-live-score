@@ -107,7 +107,7 @@ fun StatsListScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(bottom = 40.dp, top = 10.dp)
+            .padding( top = 10.dp)
             .verticalScroll(rememberScrollState())
     ) {
         statSumkey.map {

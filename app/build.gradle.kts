@@ -71,13 +71,16 @@ dependencies {
     implementation(project(":core:analytics"))
     implementation(project(":core:ads"))
     implementation(project(":core:ui"))
+    implementation(project(":core:datastore"))
     implementation(libs.androidx.metrics.performance)
     implementation(libs.androidx.navigation.compose)
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
-
+    implementation(libs.firebase.config.ktx)
+    implementation(libs.androidx.work.runtime.ktx.v281)
+    implementation(libs.androidx.hilt.work)
 
 }
 

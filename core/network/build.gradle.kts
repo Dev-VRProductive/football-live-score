@@ -53,7 +53,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:common"))
     implementation (libs.converter.gson)
-    implementation(libs.kotlinx.serialization.json )
+    implementation(libs.kotlinx.serialization.json)
 
 
 }

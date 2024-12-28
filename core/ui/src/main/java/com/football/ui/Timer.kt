@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.formatTimeStamp
 import designsystem.component.Space
@@ -43,9 +44,10 @@ fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:S
     ) {
         Text(
             text = futureTimestamp.formatTimeStamp().lowercase(),
-            fontSize = 32.sp,
+            fontSize = 30.sp,
             fontWeight = FontWeight.Light,
-            color = Color.White
+            color = Color.White,
+            textAlign = TextAlign.Center
 
         )
         Space()
@@ -53,7 +55,8 @@ fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:S
             text = remainingTime,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.White
+            color = Color.White,
+            textAlign = TextAlign.Center
         )
 
     }

@@ -59,6 +59,7 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
@@ -74,7 +75,11 @@ fun EventScreen(
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    var fixtureEventsResult by remember { mutableStateOf<Result<List<FixtureDetail.Response.Event?>?>>(Result.Loading()) }
+    var fixtureEventsResult by remember {
+        mutableStateOf<Result<List<FixtureDetail.Response.Event?>?>>(
+            Result.Loading()
+        )
+    }
 
     val onRefresh: () -> Unit = {
         isRefreshing = true
@@ -86,10 +91,10 @@ fun EventScreen(
     }
     LaunchedEffect(Unit) {
         matchDetailViewModel.matchDetails.collectLatest {
-            if (it is Result.Success){
+            if (it is Result.Success) {
                 fixtureEventsResult = Result.Success(it.data.events)
-            }else if (it is Result.Loading){
-                fixtureEventsResult= Result.Loading()
+            } else if (it is Result.Loading) {
+                fixtureEventsResult = Result.Loading()
             }
         }
     }
@@ -98,28 +103,27 @@ fun EventScreen(
         isRefreshing,
         onRefresh,
     ) {
-            when (fixtureEventsResult) {
-                is Result.Error -> {
-                    Error(errorType= ErrorType.COMMENTARY)
-                }
+        when (fixtureEventsResult) {
+            is Result.Error -> {
+                Error(errorType = ErrorType.COMMENTARY)
+            }
 
-                is Result.Success -> {
-                    val schedule = (fixtureEventsResult as Result.Success).data
-                    if (schedule?.isEmpty() == true) {
-                        Error(errorType= ErrorType.COMMENTARY)
-                    } else {
-                        FixtureEventList(
-                            lineUps = schedule,
-                            matchDetailViewModel = matchDetailViewModel
-                        )
-                    }
-                }
-
-                is Result.Loading -> {
-                    CircularProgressIndicator()
+            is Result.Success -> {
+                val schedule = (fixtureEventsResult as Result.Success).data
+                if (schedule?.isEmpty() == true) {
+                    Error(errorType = ErrorType.COMMENTARY)
+                } else {
+                    FixtureEventList(
+                        lineUps = schedule, matchDetailViewModel = matchDetailViewModel
+                    )
                 }
             }
+
+            is Result.Loading -> {
+                CircularProgressIndicator()
+            }
         }
+    }
 
 }
 
@@ -129,17 +133,16 @@ fun FixtureEventList(
     matchDetailViewModel: MatchDetailViewModel,
     lineUps: List<FixtureDetail.Response.Event?>?
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item {
-            // Text(text = matchDetailViewModel.getTeam1()+" " + matchDetailViewModel.getTeam2(), modifier = Modifier.padding(15.dp), style = TextStyle(color = Color.Black))
+    lineUps?.let {
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
 
-        }
-        lineUps?.let {
 
             items(lineUps) { event ->
 
                 if (event != null) {
-                    FixtureEventItem(fixtureEvent = event, matchDetailViewModel = matchDetailViewModel)
+                    FixtureEventItem(
+                        fixtureEvent = event, matchDetailViewModel = matchDetailViewModel
+                    )
                 }
             }
         }
@@ -147,22 +150,6 @@ fun FixtureEventList(
 
 }
 
-@Composable
-fun CommentaryItem(
-    modifier: Modifier = Modifier,
-    fixtureEvent: FixtureEvents.Response,
-    matchDetailViewModel: MatchDetailViewModel
-) {
-
-    Column(
-        Modifier
-            .padding(4.dp)
-            .clip(RoundedCornerShape(5.dp))
-            .background(Color.Gray)) {
-
-    }
-
-}
 
 @Composable
 fun FixtureEventItem(
@@ -171,25 +158,19 @@ fun FixtureEventItem(
     matchDetailViewModel: MatchDetailViewModel
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
     ) {
         VerticalDivider(
             color = Color.LightGray,
-            thickness = 1.dp, modifier = Modifier
-                .fillMaxHeight()
-                .width(1.dp)
-                .align(Alignment.Center)
+            thickness = 1.dp,
+            modifier = Modifier.fillMaxHeight().width(1.dp).align(Alignment.Center)
         )
         Row(modifier = Modifier.fillMaxWidth()) {
 
-            if (fixtureEvent.team?.id == matchDetailViewModel.getTeam1()) {
+            if (fixtureEvent.team?.id != matchDetailViewModel.getTeam1()) {
 
                 EventItem(
-                    fixtureEvent, Modifier
-                        .fillMaxWidth()
-                        .weight(0.5f)
+                    fixtureEvent, Modifier.fillMaxWidth().weight(0.5f)
                 )
                 Spacer(modifier = Modifier.weight(0.5f))
 
@@ -197,10 +178,7 @@ fun FixtureEventItem(
 
                 Spacer(modifier = Modifier.weight(0.5f))
                 EventItem(
-                    fixtureEvent, Modifier
-                        .fillMaxWidth()
-                        .weight(0.5f)
-                        .padding(start = 20.dp)
+                    fixtureEvent, Modifier.fillMaxWidth().weight(0.5f).padding(start = 20.dp)
                 )
             }
 
@@ -213,22 +191,18 @@ fun FixtureEventItem(
         }
 
         Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .background(Color.White, shape = CircleShape)
+            modifier = Modifier.align(Alignment.Center).background(Color.White, shape = CircleShape)
                 .border(
                     BorderStroke(1.dp, Color.LightGray), // Border width and color
                     shape = CircleShape // Circular border
-                )
-                .sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
+                ).sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
         ) {
             Text(
                 text,
                 fontSize = 14.sp,
                 color = Color.Black,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .padding (6.dp)
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 2.dp)
 
             )
         }
@@ -246,9 +220,11 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
         Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
             contentDescription = "",
-            colorFilter = if (fixtureEvent.type!=EventType.RED_CARD.eventType &&fixtureEvent.type!=EventType.YELLOW_CARD.eventType) ColorFilter.tint(color = MaterialTheme.colorScheme.primary) else
-               null ,
-            modifier = Modifier.align(Alignment.CenterHorizontally))
+            colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
+                color = MaterialTheme.colorScheme.primary
+            ) else null,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
         SmallSpace()
         Text(
             text = fixtureEvent.player?.name.toStringOrEmpty(),
@@ -258,12 +234,17 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
             style = TextStyle(fontWeight = FontWeight.Bold)
         )
         SmallSpace()
-        Row (Modifier.align(Alignment.CenterHorizontally)){
-            SmallTeamIcon(modifier = Modifier.size(20.dp), url = fixtureEvent.team?.logo.toStringOrEmpty())
-            SmallSpace()
+        Row(Modifier.align(Alignment.CenterHorizontally)) {
+            SmallTeamIcon(
+                modifier = Modifier.size(20.dp), url = fixtureEvent.team?.logo.toStringOrEmpty()
+            )
+            MinSpace()
             Text(
-                text = fixtureEvent.team?.name.toStringOrEmpty(), fontSize = 12.sp,
-                modifier = Modifier.wrapContentWidth().align(Alignment.CenterVertically), textAlign = TextAlign.Center, style = TextStyle(fontWeight = FontWeight.Light)
+                text = fixtureEvent.team?.name.toStringOrEmpty(),
+                fontSize = 12.sp,
+                modifier = Modifier.wrapContentWidth().align(Alignment.CenterVertically),
+                textAlign = TextAlign.Center,
+                style = TextStyle(fontWeight = FontWeight.Light)
             )
         }
         Space()

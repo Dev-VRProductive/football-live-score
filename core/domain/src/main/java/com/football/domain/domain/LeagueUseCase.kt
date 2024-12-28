@@ -2,7 +2,6 @@ package com.football.domain.domain
 
 import android.util.Log
 import com.football.common.extensions.execute
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.league.LeagueRepository
@@ -11,7 +10,6 @@ import com.football.model.Injuries
 import com.football.model.Leagues
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
@@ -30,39 +28,52 @@ class LeagueUseCase @Inject constructor(
     fun getLeagues(hashMap: HashMap<String, Any>) : Flow<Result<Leagues>> = flow {
         emit(Result.Loading())
         try {
-            if (hashMap.contains("team")){
+            val networkLeagues = leagueRepository.getLeagues(hashMap)
+            emit(Result.Success(networkLeagues))
+           /* if (hashMap.contains("team")){
                 val networkLeagues = leagueRepository.getLeagues(hashMap)
                 emit(Result.Success(networkLeagues))
             }else{
-                // Attempt to get leagues from DataStore
                 val cachedLeagues = dataStoreRepository.getLeagues()
-
-                // Check if cached leagues are available
-                cachedLeagues.firstOrNull()?.let {
-                    if (hashMap.isEmpty()){
-                        emit(Result.Success(it))
-                    }else if (hashMap.contains("search")){
-                        val searchLeagues= it.response?.filter { it?.league?.name?.contains(hashMap["search"].toString(),true)==true }
-                        it.response=searchLeagues
-                        Log.e("getLeagues: ", searchLeagues?.size.toStringOrEmpty())
-                        if (it.response.isNullOrEmpty()){
-                            emit(Result.Error(Exception()))
-                        }else{
+                val time = dataStoreRepository.getApiCallInterval(LEAGUES_LISTING_INTERVAL).firstOrNull()
+                if (time!=null && cachedLeagues.firstOrNull()!=null){
+                cachedLeagues.map {
+                    val timeStamp=it?.timeStamp
+                    if (timeStamp!=null && isApiCallExpired(timeStamp,time)){
+                        if (hashMap.isEmpty()){
                             emit(Result.Success(it))
+                        }else if (hashMap.contains("search")){
+                            val searchLeagues= it.response?.filter { it?.league?.name?.contains(hashMap["search"].toString(),true)==true }
+                            it.response=searchLeagues
+                            Log.e("getLeagues: ", searchLeagues?.size.toStringOrEmpty())
+                            if (it.response.isNullOrEmpty()){
+                                emit(Result.Error(Exception()))
+                            }else{
+                                emit(Result.Success(it))
+                            }
+                        }else{
+                            callLeagueApiAndSave(hashMap)
                         }
+                    }else{
+                        callLeagueApiAndSave(hashMap)
                     }
-                    return@flow
                 }
 
-                // Fetch leagues from network
-                val networkLeagues = leagueRepository.getLeagues(hashMap) // Assuming this returns Flow<Result<Leagues>>
-                dataStoreRepository.saveLeagues(networkLeagues)
-                emit(Result.Success(networkLeagues))
-            }
+                }else{
+                    callLeagueApiAndSave(hashMap)
+                }
+            }*/
 
         } catch (e: Exception) {
             emit(Result.Error(e))
         }
+    }
+
+    private suspend fun callLeagueApiAndSave(hashMap: HashMap<String, Any>): Leagues {
+        val networkLeagues =
+            leagueRepository.getLeagues(hashMap) // Assuming this returns Flow<Result<Leagues>>
+        dataStoreRepository.saveLeagues(networkLeagues)
+        return networkLeagues
     }
 
     fun getLeagueTabs() = leagueTabs[selectedYear]

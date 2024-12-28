@@ -11,4 +11,7 @@ interface DataStoreRepository {
 
     suspend fun getTeamInfo(teamId:String):Flow<Teams?>
     suspend fun saveTeamInfo(team:Teams)
+
+    suspend fun getApiCallInterval(key:String):Flow<Long>
+    suspend fun setApiCallInterval(key:String,value:Long)
 }

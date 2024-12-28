@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,7 +21,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +48,6 @@ import com.football.common.R
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrHypen
 import designsystem.component.CommonPullToRefresh
-import designsystem.component.LineSeparator
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.launch
@@ -116,12 +114,14 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                     response?.statistics?.forEach { item ->
                         DropdownMenuItem(onClick = {
                             leagueExpand = false
-                            playerStatByLeague = item
                         }, modifier = Modifier
-                            .fillMaxWidth().padding(start = 10.dp, end = 10.dp), text = {
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, end = 10.dp), text = {
 
-                            PlayerLeagueOption(playerStatByLeague){
+                            PlayerLeagueOption(item){
                                 leagueExpand = !leagueExpand
+                                playerStatByLeague = item
+
                             }
 
                         })
@@ -143,8 +143,9 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                                 .padding(5.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(text = playerStatByLeague?.goals?.total.toIntOrZero().toString())
-                            Text(text = stringResource(id = R.string.goals))
+                            Text(text = playerStatByLeague?.goals?.conceded.toIntOrZero().toString())
+                            StatHeaderItem(title = stringResource(id = R.string.goal_conceded))
+
                         }
                         Column(
                             Modifier
@@ -153,7 +154,7 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(text = playerStatByLeague?.goals?.assists.toIntOrZero().toString())
-                            Text(text = stringResource(id = R.string.assists))
+                            StatHeaderItem(title = stringResource(id = R.string.assists))
                         }
                         Column(
                             Modifier
@@ -164,13 +165,14 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                             Text(
                                 text = playerStatByLeague?.games?.rating.toStringOrHypen(),
                                 modifier = Modifier
+                                    .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
+                                    .clip(RoundedCornerShape(4.dp))
                                     .background(
-                                        color = MaterialTheme.colorScheme.background,
-                                        shape = RoundedCornerShape(2.dp)
+                                        color = Color(0xFF4CAF50),
                                     )
-                                    .padding(2.dp)
+
                             )
-                            Text(text = stringResource(id = R.string.rating))
+                            StatHeaderItem(title = stringResource(id = R.string.rating))
                         }
                     }
                     Row(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
@@ -184,7 +186,8 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                                 text = playerStatByLeague?.games?.appearences.toIntOrZero()
                                     .toString()
                             )
-                            Text(text = stringResource(id = R.string.matches))
+                            StatHeaderItem(title = stringResource(id = R.string.matches))
+
                         }
                         Column(
                             Modifier
@@ -193,7 +196,8 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(text = playerStatByLeague?.games?.minutes.toIntOrZero().toString())
-                            Text(text = stringResource(id = R.string.minutes_played))
+                            StatHeaderItem(title = stringResource(id = R.string.minutes_played))
+
                         }
                     }
                 }
@@ -687,6 +691,13 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
     }
 
 
+
+}
+
+@Composable
+fun StatHeaderItem(modifier: Modifier = Modifier, title:String) {
+    Text(text = title, style = TextStyle(fontWeight = FontWeight.Light, fontSize = 12.sp))
+
 }
 
 @Composable
@@ -718,7 +729,9 @@ private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Sta
             Icon(
                 Icons.Default.KeyboardArrowDown,
                 contentDescription = "",
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp)
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 10.dp)
             )
         }
 

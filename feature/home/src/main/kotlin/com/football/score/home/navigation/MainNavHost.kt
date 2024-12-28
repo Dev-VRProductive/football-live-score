@@ -6,18 +6,9 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.football.common.navigators.HOME
-import com.football.common.navigators.MATCHES_ROUTE
-import com.football.score.following.navigation.followingScreen
 import com.football.score.home.ui.NiaApp
 import com.football.score.home.ui.NiaAppState
-import com.football.score.league.navigation.leagueDetailScreen
-import com.football.score.league.navigation.leagueScreen
-import com.football.score.matches.navigation.matchDetailScreen
-import com.football.score.matches.navigation.matchesScreen
-import com.football.score.matches.navigation.searchScreen
-import com.football.score.more.navigation.moreScreen
-import com.football.score.player.navigation.playerDetailScreen
-import com.football.score.teams.navigation.teamDetailScreen
+
 
 @Composable
 fun MainNiaNavHost(
@@ -41,7 +32,7 @@ fun MainNiaNavHost(
             )
 
         }
-        searchScreen(navController)
+
 
 
     }

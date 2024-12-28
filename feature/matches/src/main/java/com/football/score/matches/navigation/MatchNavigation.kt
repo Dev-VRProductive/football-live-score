@@ -15,17 +15,19 @@ import com.football.common.navigators.MATCH_DETAIL
 import com.football.common.navigators.SEARCH
 import com.football.model.navigation.MatchNav
 import com.football.score.matches.ui.detail.MatchDetailScreen
+import com.football.score.matches.ui.list.MatchViewModel
 import com.football.score.matches.ui.list.MatchesScreen
 import com.football.score.matches.ui.search.SearchScreen
 
 
 fun NavController.navigateToMatches(navOptions: NavOptions) = navigate(MATCHES_ROUTE, navOptions)
 
-fun NavGraphBuilder.matchesScreen(navController: NavController) {
+fun NavGraphBuilder.matchesScreen(navController: NavController,matchViewModel: MatchViewModel) {
     composable(route = MATCHES_ROUTE) {
         MatchesScreen(
             onFixtureClick = navController::navigateToMatchDetail,
-            onLeagueClick = navController::navigateToLeagueDetail
+            onLeagueClick = navController::navigateToLeagueDetail,
+            matchViewModel = matchViewModel
         )
     }
 }

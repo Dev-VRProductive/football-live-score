@@ -64,6 +64,7 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
 import com.football.ui.SegmentedControl
+import com.football.ui.TableItem
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -449,43 +450,43 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
 
 @Composable
 private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         item?.played.toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         item?.win.toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         item?.draw.toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         item?.lose.toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         item.goals?.forX.toStringOrEmpty().plus("-").plus(item.goals?.against).toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         goalDiff.toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         points.toStringOrEmpty()
@@ -496,19 +497,19 @@ private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int
 
 @Composable
 private fun ShortForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         item?.played.toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(8.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         goalDiff.toStringOrEmpty()
     )
     Spacer(modifier = Modifier.size(8.dp))
-    HeaderItem(
+    TableItem(
         modifier = Modifier
             .padding(3.dp),
         points.toStringOrEmpty()

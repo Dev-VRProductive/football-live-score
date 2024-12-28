@@ -20,7 +20,9 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -34,24 +36,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
-import com.football.common.extensions.navigateToLeagueDetail
 import com.football.common.extensions.navigateToSearch
 import com.football.data.util.NetworkMonitor
 import com.football.score.home.navigation.NiaNavHost
 import com.football.score.home.navigation.TopLevelDestination
-import com.football.score.profile.navigation.navigateToNews
+import com.football.score.matches.ui.list.MatchViewModel
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaBackground
-import designsystem.component.NiaGradientBackground
 import designsystem.component.NiaNavigationBar
 import designsystem.component.NiaNavigationBarItem
-import designsystem.component.Space
 import designsystem.theme.FootballTheme
-import designsystem.theme.GradientColors
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -62,12 +61,15 @@ fun NiaApp(
     windowSizeClass: WindowSizeClass,
     networkMonitor: NetworkMonitor,
     navController: NavController,
+    matchViewModel:MatchViewModel= hiltViewModel(),
     appState: NiaAppState = rememberNiaAppState(
         networkMonitor = networkMonitor,
         windowSizeClass = windowSizeClass,
         mainNavController = navController
     ),
 ) {
+
+    var isLive by remember { mutableStateOf(false) }
     FootballTheme {
         NiaBackground {
             val snackbarHostState = remember { SnackbarHostState() }
@@ -84,7 +86,6 @@ fun NiaApp(
                     )
                 }
             }
-
 
 
             Scaffold(
@@ -116,8 +117,11 @@ fun NiaApp(
                     // Show the top app bar on top level destinations.
                     val destination = appState.currentTopLevelDestination
                     if (destination != null) {
-                        MyTopAppBarWithNavigation(destination.titleTextId, onSearch = {
-                            navController.navigateToSearch("Leagues")
+                        MyTopAppBarWithNavigation(destination.titleTextId, isLive = isLive, onSearch = {
+                            appState.navController.navigateToSearch("Leagues")
+                        }, live = {
+                            isLive = !isLive
+                            matchViewModel.toggleLive()
                         })
                     }
 
@@ -129,8 +133,7 @@ fun NiaApp(
                             actionLabel = action,
                             duration = Short,
                         ) == ActionPerformed
-                    }, mainController = navController)
-                    Spacer(modifier = Modifier.height(100.dp))
+                    }, mainController = navController, matchViewModel = matchViewModel)
                 }
 
 

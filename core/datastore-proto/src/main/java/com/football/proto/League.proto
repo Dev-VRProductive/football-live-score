@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package league_proto;
+option java_package = "com.football.datastore";
+option java_multiple_files = true;
+
+message League {
+  int32 id = 1;
+  string name = 2;
+  string type = 3;
+  string logo = 4;
+}
+
+message Country {
+  string name = 1;
+  string code = 2;
+  string flag = 3;
+}
+
+message Coverage {
+  bool fixtures_events = 1;
+  bool fixtures_lineups = 2;
+  bool fixtures_statistics_fixtures = 3;
+  bool fixtures_statistics_players = 4;
+  bool standings = 5;
+  bool players = 6;
+  bool top_scorers = 7;
+  bool top_assists = 8;
+  bool top_cards = 9;
+  bool injuries = 10;
+  bool predictions = 11;
+  bool odds = 12;
+}
+
+message Season {
+  int32 year = 1;
+  string start = 2;
+  string end = 3;
+  bool current = 4;
+  Coverage coverage = 5;
+}
+
+message LeaguesProto{
+  repeated LeagueResponse leagueResponse = 1;
+}
+message LeagueResponse {
+  League league = 1;
+  Country country = 2;
+  repeated Season seasons = 3;
+}

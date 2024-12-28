@@ -11,16 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,7 +20,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.Result
 import com.football.model.League
 import com.football.model.Leagues
 import com.football.ui.Error
@@ -42,6 +33,7 @@ fun LeagueScreen(
 ) {
 
     val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle(null)
+    leagueViewModel.fetchLeagues()
     Box(
         modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center,
     ) {
@@ -84,7 +76,7 @@ fun LeagueItem(
 ) {
     Card(
         onClick = { fixture.league?.let { onLeagueClick.invoke(it) } },
-        modifier = Modifier.padding(10.dp)
+        modifier = Modifier.padding(5.dp)
     ) {
         Column {
             Row(

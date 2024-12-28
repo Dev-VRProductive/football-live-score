@@ -44,9 +44,11 @@ import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.League
 import com.football.model.Leagues
+import com.football.model.Player
 import com.football.model.PlayerProfile
 import com.football.model.Team
 import com.football.model.Teams
+import com.football.model.navigation.PlayerNav
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.NiaFilterChip
@@ -59,7 +61,7 @@ fun SearchScreen(
     type:String,
     onLeagueClick: (League) -> Unit,
     onTeamClick: (Team?) -> Unit,
-    onPlayerClick: (String) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
     onBack: () -> Unit, viewModel: SearchViewModel = hiltViewModel()
 ) {
     var query by remember { mutableStateOf("") }
@@ -217,10 +219,10 @@ fun LeagueItem(
 fun PlayerItem(
     modifier: Modifier = Modifier,
     player: PlayerProfile.Response.Player?,
-    onPlayer: (String) -> Unit
+    onPlayer: (PlayerNav) -> Unit
 ) {
     Card(
-        onClick = { onPlayer.invoke(player?.id.toStringOrEmpty()) },
+        onClick = { onPlayer.invoke(PlayerNav(id = player?.id.toStringOrEmpty(), name = player?.name.toStringOrEmpty(), logo = player?.photo.toStringOrEmpty())) },
         modifier = Modifier.padding(10.dp)
     ) {
         Column {

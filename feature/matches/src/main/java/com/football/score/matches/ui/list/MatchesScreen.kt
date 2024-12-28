@@ -58,13 +58,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -74,6 +72,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Size
+import com.football.common.FixtureType
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.ListItem
@@ -83,6 +82,7 @@ import designsystem.component.NiaScrollableTabRow
 import com.football.common.R
 import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toIntOrDefault
+import com.football.common.extensions.toJson
 import com.football.common.extensions.toTimeFormat
 import com.football.model.AdItem
 import com.football.model.Filter
@@ -93,6 +93,7 @@ import com.football.model.LeagueResponse
 import com.football.model.SignIn
 import com.football.ui.DevicePreviews
 import com.football.ui.ErrorType
+import com.football.ui.ShortStatus
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.NiaChip
 import designsystem.component.NiaTab
@@ -112,7 +113,8 @@ fun MatchesScreen(
     matchViewModel: MatchViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
-) {
+
+    ) {
     val tabs = matchViewModel.dates
     var tabIndex by remember { mutableIntStateOf(tabs.size.div(2).plus(1)) }
     val pagerState = rememberPagerState {
@@ -129,9 +131,7 @@ fun MatchesScreen(
         NiaScrollableTabRow(selectedTabIndex = tabIndex) {
             tabs.forEachIndexed { index, title ->
                 NiaTab(
-                    selected = tabIndex == index,
-                    onClick = { tabIndex = index },
-                    text = title.first
+                    selected = tabIndex == index, onClick = { tabIndex = index }, text = title.first
                 )
             }
         }
@@ -144,7 +144,8 @@ fun MatchesScreen(
             MatchListing(
                 tabs[tabIndex].second,
                 onFixtureClick = onFixtureClick,
-                onLeagueClick = onLeagueClick
+                onLeagueClick = onLeagueClick,
+                matchViewModel = matchViewModel
             )
         }
 
@@ -165,10 +166,15 @@ fun MatchListing(
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(date) {
-        // Initial fetch
-        matchViewModel.getMatches(date).collectLatest {
-            fixtures = it
+        matchViewModel.live.collectLatest {
+            it?.let {
+                matchViewModel.getMatches(date, it).collectLatest {result->
+                    Log.e("MatchListing: ", result.toJson().toStringOrEmpty())
+                    fixtures = result
+                }
+            }
         }
+
     }
 
     val onRefresh: () -> Unit = {
@@ -197,7 +203,8 @@ fun MatchListing(
                     FixtureItems(
                         fixtures = schedule,
                         onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick
+                        onLeagueClick = onLeagueClick,
+                        fixtureType = FixtureType.LISTING
                     )
                 } else {
                     Error(
@@ -223,7 +230,7 @@ fun FixtureItems(
     onFixtureClick: (Fixtures.Response) -> Unit,
     teamId: String? = "",
     onLeagueClick: (League) -> Unit,
-    canShowDatesLeague: Boolean = false
+    fixtureType: FixtureType
 
 ) {
     var hideAll by remember {
@@ -262,7 +269,7 @@ fun FixtureItems(
                             fixtureItem = fixture,
                             onFixtureClick = onFixtureClick,
                             teamId = teamId,
-                            canShowDatesLeague
+                            fixtureType
                         )
                     }
                 }
@@ -274,7 +281,6 @@ fun FixtureItems(
                         teamId = teamId,
                         onLeagueClick = onLeagueClick,
                         hideAll = hideAll,
-                        canShowDatesLeague = canShowDatesLeague
                     )
                 }
             }
@@ -421,9 +427,8 @@ fun FixtureItemByLeagues(
     onLeagueClick: (League) -> Unit,
     teamId: String? = null,
     hideAll: Boolean = false,
-    canShowDatesLeague: Boolean = false
 
-) {
+    ) {
     var canShowFixtures by remember {
         mutableStateOf(true)
     }
@@ -520,8 +525,7 @@ fun MatchItem(
     fixtureItem: Fixtures.Response,
     onFixtureClick: (Fixtures.Response) -> Unit,
     teamId: String? = null,
-    canShowDatesLeague: Boolean = false,
-    h2h: Boolean = false
+    fixtureType: FixtureType = FixtureType.LISTING
 ) {
     fixtureItem.apply {
         Column(modifier = Modifier
@@ -530,40 +534,89 @@ fun MatchItem(
             .clickable {
                 onFixtureClick.invoke(fixtureItem)
             }) {
-            if (h2h) {
-                HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(4.dp)
-                ) {
-                    Text(
-                        text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
-                        modifier = Modifier.align(alignment = Alignment.CenterStart),
-                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                    )
+            when (fixtureType) {
+                FixtureType.H2H -> {
+                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(4.dp)
+                    ) {
+                        Text(
+                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
+                            modifier = Modifier.align(alignment = Alignment.CenterStart),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
 
-                    Text(
-                        text = league?.name.toStringOrEmpty(),
-                        modifier = Modifier.align(alignment = Alignment.CenterEnd),
-                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        Text(
+                            text = league?.name.toStringOrEmpty(),
+                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
 
-                    )
+                        )
+                    }
+
                 }
-            } else if (canShowDatesLeague) {
 
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(4.dp)
-                ) {
-                    Text(
-                        text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
-                        modifier = Modifier.align(alignment = Alignment.CenterStart),
-                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                    )
+                FixtureType.LISTING -> {
                 }
-                HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
+
+                FixtureType.LEAGUES -> {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(4.dp)
+                    ) {
+                        Text(
+                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
+                            modifier = Modifier.align(alignment = Alignment.CenterStart),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
+                    }
+                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
+                }
+
+                FixtureType.TEAMS -> {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(4.dp)
+                    ) {
+                        Text(
+                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
+                            modifier = Modifier.align(alignment = Alignment.CenterStart),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
+
+                        Text(
+                            text = league?.name.toStringOrEmpty(),
+                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+
+                        )
+                    }
+                }
+
+                FixtureType.PLAYERS -> {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(4.dp)
+                    ) {
+                        Text(
+                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
+                            modifier = Modifier.align(alignment = Alignment.CenterStart),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
+
+                        Text(
+                            text = league?.name.toStringOrEmpty(),
+                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+
+                        )
+                    }
+                }
             }
 
 
@@ -586,18 +639,11 @@ fun MatchItem(
                         Modifier.align(Alignment.CenterEnd),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = fixture?.status?.short.toStringOrEmpty(),
-                            modifier = Modifier
-                                .weight(0.1f)
-                                .clip(
-                                    CircleShape
-                                )
-                                .background(Color.Gray),
-                            fontSize = 8.sp,
-                            textAlign = TextAlign.Center,
-                            color = Color.White
+                        ShortStatus(
+                            modifier = Modifier.weight(0.1f),
+                            title = fixture?.status?.short.toStringOrEmpty()
                         )
+
                         Spacer(modifier = Modifier.size(3.dp))
                         Text(
                             text = teams?.away?.name.toStringOrEmpty(),
@@ -610,8 +656,7 @@ fun MatchItem(
                         SmallTeamIcon(
                             url = teams?.away?.logo.toStringOrEmpty(),
                             contentDescription = "Away",
-                            modifier = Modifier
-                                .size(25.dp)
+                            modifier = Modifier.size(25.dp)
                         )
 
                     }

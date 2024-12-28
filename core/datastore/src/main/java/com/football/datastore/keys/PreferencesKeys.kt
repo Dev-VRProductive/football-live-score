@@ -1,6 +1,7 @@
 package com.football.datastore.keys
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.football.datastore.di.dataStore
@@ -15,5 +16,6 @@ object PreferencesKeys {
     val LEAGUES= stringPreferencesKey("leagues")
 
     const val TEAM_INFO="TEAM_INFO_"
+
 
 }

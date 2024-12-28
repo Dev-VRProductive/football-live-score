@@ -122,4 +122,5 @@
     <string name="age">Age</string>
     <string name="season_stats">Season stats</string>
     <string name="team">Team</string>
+    <string name="goal_conceded">Goal conceded</string>
 </resources>

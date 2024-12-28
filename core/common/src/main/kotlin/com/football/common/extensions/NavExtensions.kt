@@ -21,9 +21,6 @@ fun NavController.navigateToPlayerDetail(player: PlayerNav) {
     navigate("$BASE_PLAYER_DETAILS/${playerId}/${playerName}/$teamName/$playerLogo")
 }
 
-fun NavController.navigateToPlayerDetail(playerId: String) =
-    navigate("$BASE_PLAYER_DETAILS/$playerId/")
-
 
 
 fun NavController.navigateToMatchDetail(

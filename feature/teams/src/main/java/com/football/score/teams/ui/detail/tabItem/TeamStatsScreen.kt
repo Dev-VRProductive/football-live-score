@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlightTakeoff
@@ -56,6 +57,9 @@ import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
+import com.football.ui.StatHeaderItem
+import com.football.ui.StatTableItem
+import com.football.ui.TableItem
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
@@ -98,7 +102,7 @@ fun TeamStatList(
     Column(
         Modifier
             .fillMaxSize()
-            .padding(top = 10.dp, bottom = 40.dp, start = 5.dp, end = 5.dp)
+            .padding(top = 10.dp, start = 5.dp, end = 5.dp)
     ) {
         Box(
             Modifier
@@ -199,15 +203,17 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
                         )
                     }
                     HorizontalDivider()
+                    SmallSpace()
                     Row(Modifier.align(Alignment.End)) {
-                        HeaderItem(title = "Pl")
-                        HeaderItem(title = "W")
-                        HeaderItem(title = "D")
-                        HeaderItem(title = "L")
-                        HeaderItem(title = "+/-")
-                        HeaderItem(title = "Gd")
-                        HeaderItem(title = "Pts")
+                        StatHeaderItem(title = "Pl")
+                        StatHeaderItem(title = "W")
+                        StatHeaderItem(title = "D")
+                        StatHeaderItem(title = "L")
+                        StatHeaderItem(title = "+/-")
+                        StatHeaderItem(title = "Gd")
+                        StatHeaderItem(title = "Pts")
                     }
+                    SmallSpace()
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.align(Alignment.CenterStart)) {
                             Icon(
@@ -224,6 +230,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
                             FullForm(item = response.fixtures, response.goals, true)
                         }
                     }
+                    SmallSpace()
 
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.align(Alignment.CenterStart)) {
@@ -282,41 +289,36 @@ private fun FullForm(
         .plus(goalDiff?.against?.total?.home.toStringOrEmpty()) else goalDiff?.forX?.total?.away.toStringOrEmpty()
         .plus("-").plus(goalDiff?.against?.total?.away.toStringOrEmpty())
 
-    HeaderItem(
+    StatTableItem(
         modifier = Modifier
             .padding(3.dp),
         if (isHome) item?.played?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.played?.away.toIntOrDefault().toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    StatTableItem(
         modifier = Modifier
             .padding(3.dp),
         if (isHome) item?.wins?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.wins?.away.toIntOrDefault().toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    StatTableItem(
         modifier = Modifier
             .padding(3.dp),
         if (isHome) item?.draws?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.draws?.away.toIntOrDefault().toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    StatTableItem(
         modifier = Modifier
             .padding(3.dp),
         if (isHome) item?.loses?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.loses?.away.toIntOrDefault().toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    StatTableItem(
         modifier = Modifier
             .padding(3.dp),
         plusMinus
     )
-    Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    StatTableItem(
         modifier = Modifier
             .padding(3.dp),
         if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
@@ -324,13 +326,11 @@ private fun FullForm(
             .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()
             .minus(goalDiff?.against?.total?.away.toIntOrZero()).toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
-    HeaderItem(
+    StatTableItem(
         modifier = Modifier
             .padding(3.dp),
         points.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(2.dp))
 
 }
 

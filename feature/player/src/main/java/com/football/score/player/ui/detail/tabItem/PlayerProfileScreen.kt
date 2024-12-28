@@ -1,6 +1,7 @@
 package com.football.score.player.ui.detail.tabItem
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,16 +11,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.R
@@ -71,9 +76,10 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
 
                     Text(text = stringResource(id = R.string.position))
                     Space()
-                    Text(text = stringResource(id = R.string.primary))
+                    Text(text = stringResource(id = R.string.primary), fontSize = 12.sp)
                     Space()
-                    Text(text = statistics?.firstOrNull()?.games?.position.toStringOrHypen())
+                    Text(text = statistics?.firstOrNull()?.games?.position.toStringOrHypen(), fontSize = 12.sp)
+
                 }
 
                 Column(
@@ -89,12 +95,54 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                             modifier = Modifier.height(150.dp),
                             contentScale = ContentScale.Crop
                         )
+                        val position = statistics?.firstOrNull()?.games?.position
+                        Column(Modifier.align(Alignment.BottomCenter)) {
+                            SmallSpace()
+                            if (position != null) {
+                                when (position.lowercase()) {
+                                    "goalkeeper" -> {
+                                        Position("GK")
+                                    }
+
+                                    "defender" -> {
+                                        Position("D")
+                                        Space()
+                                    }
+
+                                    "midfielder" -> {
+                                        Position("DM")
+                                        Space()
+                                        Space()
+                                    }
+
+                                    "forward" -> {
+                                        Position("F")
+                                        Space()
+                                        Space()
+                                        Space()
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
             }
         }
     }
+}
+
+@Composable
+private fun Position(s: String) {
+    Text(
+        s, modifier = Modifier
+            .padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 5.dp)
+            .clip(
+                RoundedCornerShape(10.dp)
+            )
+            .background(MaterialTheme.colorScheme.surface)
+            , fontSize = 11.sp
+    )
 }
 
 @Composable

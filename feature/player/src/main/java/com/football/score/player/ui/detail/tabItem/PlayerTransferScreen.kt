@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,6 +50,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.FillSegmentedControl
 import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -123,8 +125,8 @@ fun TeamTransferList(
     )
     Column(modifier = Modifier.fillMaxSize()) {
         SmallSpace()
-        Box(Modifier.padding(start = 5.dp)) {
-            SegmentedControl(
+        Box(Modifier.padding( 5.dp)) {
+            FillSegmentedControl(
                 Modifier
                     .fillMaxWidth()
                     .align(Alignment.CenterStart),
@@ -216,7 +218,8 @@ fun TeamPlayerTransferItem(
                             .wrapContentWidth()
                             .align(alignment = Alignment.TopEnd),
                         textAlign = TextAlign.End,
-                        fontSize = 14.sp,
+                        fontSize = 12.sp,
+                        style = TextStyle(fontWeight = FontWeight.Light)
                     )
                     Text(
                         text = transfer.player?.name?.toStringOrEmpty().toStringOrEmpty(),
@@ -235,7 +238,7 @@ fun TeamPlayerTransferItem(
                     if (isIN) {
                         Text(
                             text = stringResource(id = R.string.from),
-                            fontSize = 14.sp,
+                            fontSize = 12.sp,
                             textAlign = TextAlign.Center
                         )
                     } else {
@@ -262,7 +265,7 @@ fun TeamPlayerTransferItem(
                         AsyncImage(
                             model = transferItem?.teams?.out?.logo,
                             contentDescription = null,
-                            modifier = Modifier.size(25.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.size(5.dp))
                         Text(
@@ -283,7 +286,7 @@ fun TeamPlayerTransferItem(
                     ),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     textAlign = TextAlign.Center,
-                    fontSize = 11.sp
+                    fontSize = 13.sp
                 )
             }
         }

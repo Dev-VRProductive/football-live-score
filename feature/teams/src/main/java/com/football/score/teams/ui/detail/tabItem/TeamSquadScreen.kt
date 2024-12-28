@@ -1,6 +1,8 @@
 package com.football.score.teams.ui.detail.tabItem
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,14 +22,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.R
+import com.football.common.extensions.defaultPersonColor
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Player
@@ -76,7 +83,7 @@ fun TeamSquadScreen(
     ) {
         when (playerSquadResult) {
             is Result.Error -> {
-                Error( errorType = ErrorType.SQUADS)
+                Error(errorType = ErrorType.SQUADS)
             }
 
             is Result.Success -> {
@@ -84,7 +91,7 @@ fun TeamSquadScreen(
                 if (squad?.isNotEmpty() == true) {
                     TeamSquadList(squad = squad.firstOrNull(), onPlayerClick = onPlayerClick)
                 } else {
-                    Error( errorType = ErrorType.SQUADS)
+                    Error(errorType = ErrorType.SQUADS)
                 }
             }
 
@@ -112,7 +119,7 @@ fun TeamSquadList(
             .verticalScroll(rememberScrollState())
     ) {
 
-        if (keepers?.isNotEmpty() == true){
+        if (keepers?.isNotEmpty() == true) {
             PlayerList(
                 keepers,
                 stringResource(id = R.string.keepers),
@@ -121,7 +128,7 @@ fun TeamSquadList(
             )
         }
 
-        if (defenders?.isNotEmpty() == true){
+        if (defenders?.isNotEmpty() == true) {
 
             PlayerList(
                 defenders,
@@ -131,7 +138,7 @@ fun TeamSquadList(
             )
         }
 
-        if (midFielders?.isNotEmpty() == true){
+        if (midFielders?.isNotEmpty() == true) {
             PlayerList(
                 midFielders,
                 stringResource(id = R.string.midfielders),
@@ -141,7 +148,7 @@ fun TeamSquadList(
 
         }
 
-        if (forwards?.isNotEmpty() == true){
+        if (forwards?.isNotEmpty() == true) {
             PlayerList(
                 forwards,
                 stringResource(id = R.string.forwards),
@@ -162,11 +169,14 @@ private fun PlayerList(
     teamName: String,
     onPlayerClick: (PlayerNav) -> Unit
 ) {
+    if (playerItems.isNullOrEmpty()){
+        return
+    }
     Card(Modifier.padding(5.dp)) {
         Column(Modifier.padding(10.dp)) {
             Text(text = headerName, fontSize = 16.sp)
             Spacer(modifier = Modifier.size(5.dp))
-            playerItems?.forEach { playerItem ->
+            playerItems.forEach { playerItem ->
                 playerItem?.apply {
                     Row(
                         Modifier
@@ -182,13 +192,34 @@ private fun PlayerList(
                                 )
                             }
                             .padding(top = 5.dp)) {
-                        AsyncImage(
-                            model = photo.toStringOrEmpty(),
-                            contentDescription = "Photo",
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(CircleShape)
-                        )
+                        Box(Modifier.size(60.dp)) {
+                            AsyncImage(
+                                model = photo.toStringOrEmpty(),
+                                contentDescription = "Photo",
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .align(Alignment.Center)
+                                    .clip(CircleShape)
+                            )
+                            if (number != null) {
+
+                                Text(
+                                    text = number.toStringOrEmpty(),
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .clip(CircleShape)
+                                        .background(color = Color.Black)
+                                        .padding(start = 6.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
+                                    style = TextStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 10.sp,
+                                        color = Color.White
+                                    )
+                                )
+
+                            }
+
+                        }
                         Spacer(modifier = Modifier.size(15.dp))
                         Column {
                             Text(text = name.toStringOrEmpty())

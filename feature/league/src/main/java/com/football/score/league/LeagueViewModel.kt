@@ -8,6 +8,7 @@ import com.football.domain.domain.LeagueUseCase
 import com.football.model.League
 import com.football.model.Leagues
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -20,12 +21,8 @@ class LeagueViewModel @Inject constructor(private val leagueUseCase: LeagueUseCa
     private val _leagues = MutableStateFlow<List<Leagues.Response?>?>(emptyList())
     val leagues: StateFlow<List<Leagues.Response?>?> = _leagues
 
-    init {
-        fetchLeagues()
-    }
-
-    private fun fetchLeagues() {
-        viewModelScope.launch {
+     fun fetchLeagues() {
+        viewModelScope.launch(Dispatchers.IO) {
             try {
                 leagueUseCase.getLeagues(hashMapOf()).collectLatest {
                     when(it){

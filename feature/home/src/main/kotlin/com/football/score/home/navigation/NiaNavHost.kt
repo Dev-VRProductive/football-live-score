@@ -13,6 +13,7 @@ import com.football.score.following.navigation.followingScreen
 import com.football.score.league.navigation.leagueDetailScreen
 import com.football.score.matches.navigation.matchDetailScreen
 import com.football.score.matches.navigation.searchScreen
+import com.football.score.matches.ui.list.MatchViewModel
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
 
@@ -22,7 +23,7 @@ fun NiaNavHost(
     onShowSnackbar: suspend (String, String?) -> Boolean,
     modifier: Modifier = Modifier,
     startDestination: String = MATCHES_ROUTE,
-    mainController: NavController
+    mainController: NavController,matchViewModel: MatchViewModel
 ) {
     val navController = appState.navController
     NavHost(
@@ -31,8 +32,10 @@ fun NiaNavHost(
         modifier = modifier,
     ) {
         followingScreen()
-        matchesScreen(appState.navController)
+        matchesScreen(appState.navController, matchViewModel = matchViewModel)
         leagueScreen(appState.navController)
+        searchScreen(appState.navController)
+
         moreScreen()
         matchDetailScreen(navController)
         teamDetailScreen(navController)

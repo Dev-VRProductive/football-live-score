@@ -5,7 +5,7 @@ import com.football.model.FixtureDetail
 import com.google.gson.Gson
 
 fun Any?.toStringOrEmpty() = this?.toString() ?: ""
-fun Any?.toStringOrHypen() = this?.toString() ?: "-"
+fun Any?.toStringOrHypen() = this?.toString() ?: " - "
 
 
 fun String.isNumericRegex() :Boolean {
@@ -31,8 +31,8 @@ fun String?.defaultPersonColor()= this?:"ffffff"
 
 fun String.shouldShowEventsTab(): Boolean {
     return this in listOf(
-        "1H", "HT", "2H", "ET", "P", "BT", // Live statuses
-        "FT", "AET", "PEN"                // Completed statuses
+        "1H", "HT", "2H", "ET", "P", "BT","LIVE", // Live statuses
+        "FT", "AET", "PEN"               // Completed statuses
     )
 }
 
@@ -46,7 +46,15 @@ fun String.shouldNotPollFixture():Boolean{
 
 fun String.shouldShowLineupTab( lineups: List<FixtureDetail.Response.Lineup?>?): Boolean {
     return when (this) {
-        "NS", "1H", "HT", "2H", "ET", "FT", "AET", "PEN" -> !lineups.isNullOrEmpty()
+        "NS", "1H", "HT", "2H", "ET", "FT", "AET", "PEN","LIVE" -> !lineups.isNullOrEmpty()
         else -> false
+    }
+}
+
+fun String?.stringToLongSafely(): Long {
+    return try {
+        this?.toLong()?:0L
+    } catch (e: NumberFormatException) {
+        0L
     }
 }

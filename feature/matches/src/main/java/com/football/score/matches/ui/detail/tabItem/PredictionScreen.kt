@@ -40,6 +40,7 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
+import com.football.ui.TableItem
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
@@ -282,31 +283,31 @@ private fun FullForm(
         val points =
             if (isHome) wins?.home.toIntOrDefault() * 3 + draws?.home.toIntOrDefault() else wins?.away.toIntOrDefault() * 3 + draws?.away.toIntOrDefault()
 
-        HeaderItem(
+        TableItem(
             modifier = Modifier.padding(3.dp),
             if (isHome) played?.home.toIntOrDefault()
                 .toStringOrEmpty() else played?.away.toIntOrDefault().toStringOrEmpty()
         )
         Spacer(modifier = Modifier.size(6.dp))
-        HeaderItem(
+        TableItem(
             modifier = Modifier.padding(3.dp),
             if (isHome) wins?.home.toIntOrDefault()
                 .toStringOrEmpty() else wins?.away.toIntOrDefault().toStringOrEmpty()
         )
         Spacer(modifier = Modifier.size(6.dp))
-        HeaderItem(
+        TableItem(
             modifier = Modifier.padding(3.dp),
             if (isHome) draws?.home.toIntOrDefault()
                 .toStringOrEmpty() else draws?.away.toIntOrDefault().toStringOrEmpty()
         )
         Spacer(modifier = Modifier.size(6.dp))
-        HeaderItem(
+        TableItem(
             modifier = Modifier.padding(3.dp),
             if (isHome) loses?.home.toIntOrDefault()
                 .toStringOrEmpty() else loses?.away.toIntOrDefault().toStringOrEmpty()
         )
         Spacer(modifier = Modifier.size(6.dp))
-        HeaderItem(
+        TableItem(
             modifier = Modifier.padding(3.dp),
             if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
                 .minus(goalDiff?.against?.total?.home.toIntOrZero())
@@ -314,7 +315,7 @@ private fun FullForm(
                 .minus(goalDiff?.against?.total?.away.toIntOrZero()).toStringOrEmpty()
         )
         Spacer(modifier = Modifier.size(6.dp))
-        HeaderItem(
+        TableItem(
             modifier = Modifier.padding(3.dp), points.toStringOrEmpty()
         )
         Spacer(modifier = Modifier.size(6.dp))

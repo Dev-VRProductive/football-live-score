@@ -39,16 +39,17 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             stats.map {
                 it?.statistics?.map { stat ->
                     stat?.type?.let { stateType ->
+                        val type= stateType.replace("_"," ")
                         stat.value?.let { stateValue ->
                             val value = stateValue.replace("%", "").replace(".", "").toInt()
-                            matchStatsSum[stateType] = Pair(
+                            matchStatsSum[type] = Pair(
                                 sumIfExist(
                                     matchStatsSum.map { sum -> sum.key to sum.value.first }.toMap(),
-                                    stateType,
+                                    type,
                                     value
-                                ), matchStatsSum[stateType]?.second ?: arrayListOf()
+                                ), matchStatsSum[type]?.second ?: arrayListOf()
                             )
-                            matchStatsSum[stateType]?.second?.add(value)
+                            matchStatsSum[type]?.second?.add(value)
 
                         }
 
@@ -110,10 +111,12 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             }
         }
 
-        if (!isSingleMatch(hashMap)) {
-            listItems.add(4, HideAll(-1))
+        if (listItems.size>6){
+            if (!isSingleMatch(hashMap)) {
+                listItems.add(4, HideAll(-1))
+            }
+            listItems.add(5, AdItem(-1))
         }
-        listItems.add(5, AdItem(-1))
 
         emit(Result.Success(listItems))
     }

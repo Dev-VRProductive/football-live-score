@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.common.FixtureType
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureH2H
@@ -76,7 +77,7 @@ fun TeamMatchesScreen(
                         onFixtureClick = onFixtureClick,
                         teamId = teamId,
                         onLeagueClick = onLeagueClick,
-                        canShowDatesLeague = true
+                        fixtureType = FixtureType.TEAMS
                     )
                 } else {
                     Error(errorType = ErrorType.MATCHES)

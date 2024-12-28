@@ -12,6 +12,7 @@ import dagger.hilt.components.SingletonComponent
 class BaseModule {
 
     @Provides
-    fun provideContext(@ApplicationContext context: Context,
-    ):Context=context
+    fun provideContext(
+        @ApplicationContext context: Context,
+    ): Context = context
 }

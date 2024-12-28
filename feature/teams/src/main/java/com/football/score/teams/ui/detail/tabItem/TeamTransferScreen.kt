@@ -49,6 +49,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.FillSegmentedControl
 import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -124,7 +125,7 @@ fun TeamTransferList(
     Column(modifier = Modifier.fillMaxSize()) {
         SmallSpace()
         Box(Modifier.padding(start = 5.dp)) {
-            SegmentedControl(
+            FillSegmentedControl(
                 Modifier
                     .fillMaxWidth()
                     .align(Alignment.CenterStart),

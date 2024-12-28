@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -60,9 +61,11 @@ import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
 import com.football.ui.FollowingBtn
 import designsystem.component.FootballTopAppBar
+import designsystem.component.MinSpace
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
+import designsystem.component.SmallTeamIcon
 import designsystem.icon.NiaIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,14 +103,13 @@ fun PlayerDetailScreen(
                         Row(modifier = Modifier.clickable {
                             leagueExpand = !leagueExpand
                         }) {
-                            Text(selectedYear.value.toStringOrEmpty(), color = Color.White)
+                            Text(selectedYear.value.toStringOrEmpty(), color = Color.White, fontSize = 16.sp, modifier = Modifier.align(Alignment.CenterVertically))
                             Spacer(modifier = Modifier.size(4.dp))
                             Image(
                                 imageVector = Icons.Outlined.KeyboardArrowDown,
                                 colorFilter = ColorFilter.tint(Color.White),
                                 contentDescription = "League",
                                 modifier = Modifier
-                                    .size(15.dp)
                                     .align(Alignment.CenterVertically)
                             )
                         }
@@ -115,7 +117,7 @@ fun PlayerDetailScreen(
                         DropdownMenu(
                             expanded = leagueExpand,
                             onDismissRequest = { leagueExpand = false },
-                            modifier = Modifier.width(200.dp)
+                            modifier = Modifier.wrapContentWidth()
                         ) {
                             items.value?.forEach { item ->
                                 DropdownMenuItem(onClick = {
@@ -165,9 +167,7 @@ fun PlayerDetailScreen(
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             PlayerHeader(
-                playerNav = playerNav,
-                onPlayerClick = onPlayerClick,
-                onLeagueClick = onLeagueClick
+                playerNav = playerNav, onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick
             )
         }
     }
@@ -185,11 +185,12 @@ fun PlayerHeader(
 
     Column {
         Row(
-            verticalAlignment = Alignment.CenterVertically, modifier = Modifier
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(bottom = 10.dp, top = 10.dp, start = 20.dp)
+                .padding(bottom = 10.dp,  start = 20.dp)
                 .wrapContentHeight()
         ) {
 
@@ -207,7 +208,7 @@ fun PlayerHeader(
                 Text(
                     text = playerNav.name.toStringOrEmpty(),
                     textAlign = TextAlign.Center,
-                    fontSize = 22.sp,
+                    fontSize = 20.sp,
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
 
                 )
@@ -215,18 +216,21 @@ fun PlayerHeader(
                 val playerHeader = playerNav.teamName.ifEmpty {
                     profileState.value?.statistics?.firstOrNull()?.team?.name
                 }
-                Text(
-                    text = playerHeader.toStringOrEmpty(),
-                    textAlign = TextAlign.Center, modifier = Modifier
-                        .padding(4.dp)
-                        .background(
-                            Color.Gray,
-                            RoundedCornerShape(2.dp)
-                        ),
-                    style = TextStyle(fontSize = 14.sp, color = Color.White)
-                )
-
-                Spacer(modifier = Modifier.size(5.dp))
+                Row(
+                    modifier = Modifier
+                ) {
+                    SmallTeamIcon(
+                        modifier = Modifier
+                            .size(25.dp),
+                        url = profileState.value?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty()
+                    )
+                    Text(
+                        text = playerHeader.toStringOrEmpty(),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.align(Alignment.CenterVertically).padding(5.dp),
+                        style = TextStyle(fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.Light)
+                    )
+                }
 
             }
         }
@@ -251,9 +255,7 @@ fun PlayerHeader(
             NiaScrollableTabRow(selectedTabIndex = tabIndex) {
                 tabs.forEachIndexed { index, title ->
                     NiaTab(
-                        selected = tabIndex == index,
-                        onClick = { tabIndex = index },
-                        text = title
+                        selected = tabIndex == index, onClick = { tabIndex = index }, text = title
                     )
 
                 }
@@ -268,8 +270,7 @@ fun PlayerHeader(
                     0 -> PlayerProfileScreen()
                     1 -> PlayerStatsScreen(id)
                     2 -> PlayerTransferScreen(
-                        teamId = id,
-                        onPlayerClick = onPlayerClick
+                        teamId = id, onPlayerClick = onPlayerClick
                     )
 
                 }

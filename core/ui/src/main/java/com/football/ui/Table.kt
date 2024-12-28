@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -18,11 +20,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
+fun TableItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
     Text(text = title, modifier = modifier, style = TextStyle())
+
+}
+
+@Composable
+fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
+    Text(text = title, modifier = modifier, style = TextStyle(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+
+}
+@Composable
+fun StatHeaderItem(modifier: Modifier = Modifier, title: String) {
+    HeaderItem(title = title, modifier = Modifier.width(30.dp))
+
+}
+
+@Composable
+fun StatTableItem(modifier: Modifier = Modifier, title: String) {
+    TableItem(title = title, modifier = Modifier.width(30.dp))
 
 }
 
@@ -65,3 +86,44 @@ fun SegmentedControl(
         }
     }
 }
+
+@Composable
+fun FillSegmentedControl(
+    modifier: Modifier,
+    options: List<String>,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit
+) {
+    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)) {
+        Row(
+            modifier = modifier
+                .background(
+                    MaterialTheme.colorScheme.inverseOnSurface
+                )
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            options.forEach { option ->
+                val isSelected = option == selectedOption
+                Button(
+                    modifier = Modifier.height(30.dp).weight(1f),
+                    onClick = { onOptionSelected(option) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isSelected) Color.Gray else Color.Transparent,
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
+                ) {
+                    Text(
+                        text = option,
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+    }
+}
+

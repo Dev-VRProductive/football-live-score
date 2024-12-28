@@ -12,6 +12,7 @@ import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
+import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.PrimaryIndicator
 import androidx.compose.material3.TabRowDefaults.SecondaryIndicator
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
@@ -49,6 +50,7 @@ fun NiaTab(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
+
         text = {
             val style = MaterialTheme.typography.labelLarge.copy(textAlign = TextAlign.Center)
             ProvideTextStyle(
@@ -85,7 +87,7 @@ fun NiaTabRow(
 ) {
     TabRow(
         selectedTabIndex = selectedTabIndex,
-        modifier = modifier,
+        modifier = modifier.padding(0.dp),
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         indicator = { tabPositions ->
@@ -115,7 +117,7 @@ fun NiaScrollableTabRow(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        edgePadding = 1.dp,
+        edgePadding = 0.dp,
         indicator = { tabPositions ->
             val currentTabWidth = tabPositions[selectedTabIndex].contentWidth
             PrimaryIndicator(
@@ -126,6 +128,7 @@ fun NiaScrollableTabRow(
                 color = Color.White,
             )
         },
+
         tabs = tabs,
     )
 }

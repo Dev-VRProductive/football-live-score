@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.common.FixtureType
 import com.football.common.R
 import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.toDateFormat
@@ -115,7 +116,7 @@ fun LeagueMatchesScreen(
                     FixtureItems(
                         fixtures = matches, onFixtureClick = onFixtureClick,
                         onLeagueClick = {
-                        }, canShowDatesLeague = true
+                        }, fixtureType = FixtureType.LEAGUES
                     )
                 } else {
                     Error(errorType = ErrorType.MATCHES)

@@ -221,7 +221,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
                 Icon(
                     imageVector = NiaIcons.MoreVert, modifier = Modifier
                         .padding(
-                            start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
+                            start = 10.dp, end = 10.dp,
                         )
                         .clickable {
 
@@ -271,7 +271,7 @@ private fun FixtureHeader(
         Column(
             Modifier
                 .weight(0.5f)
-                .padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)
+                .padding(start = 10.dp, end = 10.dp)
         ) {
             AsyncImage(model = matchNav.team1Logo.toStringOrEmpty(),
                 contentDescription = "Away",
@@ -335,10 +335,9 @@ private fun FixtureHeader(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
                             )
-                            Icon(
-                                imageVector = Icons.Filled.Podcasts,
-                                contentDescription = "Live",
-                                tint = Color.Red,
+                            Text(
+                                "*",
+                                style = TextStyle(color = Color.Red),
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
                             )
                         }
@@ -357,7 +356,7 @@ private fun FixtureHeader(
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 10.dp),
+                                , style = TextStyle(fontWeight = FontWeight.Light),
                             fontSize = 14.sp
                         )
                     } else {
@@ -372,7 +371,7 @@ private fun FixtureHeader(
             }else{
                 CircularProgressIndicator(
                     modifier = Modifier
-                        .size(5.dp)
+                        .size(15.dp)
                         .align(Alignment.CenterHorizontally)
                 )
             }

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.common.FixtureType
 import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toStringOrEmpty
@@ -152,7 +153,7 @@ fun H2HListScreen(
             header.home?.let { TopHeaderItem(it) }
         }
         items(lineUps) { lineUp ->
-            MatchItem(lineUp, onFixtureClick = onFixtureClick, h2h = true)
+            MatchItem(lineUp, onFixtureClick = onFixtureClick, fixtureType = FixtureType.H2H)
         }
 
     }
