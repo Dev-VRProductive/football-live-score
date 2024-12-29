@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -116,7 +117,7 @@ fun EventScreen(
                     Error(errorType = ErrorType.COMMENTARY)
                 } else {
                     FixtureEventList(
-                        lineUps = schedule, matchDetailViewModel = matchDetailViewModel
+                        lineUps = schedule
                     )
                 }
             }
@@ -132,7 +133,6 @@ fun EventScreen(
 @Composable
 fun FixtureEventList(
     modifier: Modifier = Modifier,
-    matchDetailViewModel: MatchDetailViewModel,
     lineUps: List<FixtureDetail.Response.Event?>?
 ) {
     lineUps?.let {
@@ -141,11 +141,12 @@ fun FixtureEventList(
                 Spacer(Modifier.height(40.dp))
             }
 
-            items(lineUps) { event ->
+            itemsIndexed(lineUps) {index, event ->
 
                 if (event != null) {
                     FixtureEventItem(
-                        fixtureEvent = event, matchDetailViewModel = matchDetailViewModel
+                        fixtureEvent = event,
+                        isLastItem =  index.plus(1)== lineUps.size
                     )
                 }
             }
@@ -159,16 +160,19 @@ fun FixtureEventList(
 fun FixtureEventItem(
     modifier: Modifier = Modifier,
     fixtureEvent: FixtureDetail.Response.Event,
-    matchDetailViewModel: MatchDetailViewModel
+    isLastItem: Boolean=false,
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     Box(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
     ) {
-        VerticalDivider(
-            color = greyColor,
-            thickness = 1.dp,
-            modifier = Modifier.fillMaxHeight().width(1.dp).align(Alignment.Center)
-        )
+        if (!isLastItem){
+            VerticalDivider(
+                color = greyColor,
+                thickness = 1.dp,
+                modifier = Modifier.fillMaxHeight().width(1.dp).align(Alignment.Center)
+            )
+        }
         Row(modifier = Modifier.fillMaxWidth()) {
 
             if (fixtureEvent.team?.id != matchDetailViewModel.getTeam1()) {
