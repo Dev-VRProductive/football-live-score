@@ -6,9 +6,7 @@ import androidx.startup.Initializer
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.football.score.remoteconfig.RemoteConfigWorker
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.football.data.worker.RemoteConfigWorker
 import java.util.concurrent.TimeUnit
 
 class RemoteConfigInitializer: Initializer<Unit> {

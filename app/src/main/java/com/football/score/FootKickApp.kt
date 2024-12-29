@@ -16,11 +16,13 @@ class FootKickApp : Application(), Configuration.Provider{
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var workManager: WorkManager
     override fun onCreate() {
         super.onCreate()
         // Initialize Sync; the system responsible for keeping data in the app up to date.
         //Sync.initialize(context = this)
-
         setStrictModePolicy()
     }
     override fun getWorkManagerConfiguration() = Configuration.Builder()

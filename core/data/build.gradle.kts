@@ -26,4 +26,8 @@ dependencies {
     api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.gson)
+    implementation(libs.firebase.config.ktx)
+    implementation(libs.androidx.work.runtime.ktx.v281)
+    implementation(libs.androidx.hilt.work)
+    kapt(libs.assisted.inject.processor.dagger2)
 }

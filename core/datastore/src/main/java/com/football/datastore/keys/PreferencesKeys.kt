@@ -13,9 +13,10 @@ import kotlinx.coroutines.flow.map
 object PreferencesKeys {
     val USER_NAME = stringPreferencesKey("user_name")
     val AGE = intPreferencesKey("age")
-    val LEAGUES= stringPreferencesKey("leagues")
+    val LEAGUELIST = stringPreferencesKey("leagues_list")
 
     const val TEAM_INFO="TEAM_INFO_"
 
-
+    const val TIMESTAMP="_timeStamp"
+    const val LEAGUES="leagues"
 }

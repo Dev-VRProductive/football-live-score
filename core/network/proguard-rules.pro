@@ -32,3 +32,8 @@
  @com.google.gson.annotations.SerializedName <fields>;
 }
 -keep class com.myproject.dtos.** { *; }
+
+-dontwarn com.football.network.retrofit.endpoint.NiaNetworkDataSource
+-dontwarn com.football.network.retrofit.endpoint.RetrofitNiaNetwork
+-dontwarn com.football.network.demo.DemoAssetManager
+-dontwarn com.football.network.demo.DemoNiaNetworkDataSource

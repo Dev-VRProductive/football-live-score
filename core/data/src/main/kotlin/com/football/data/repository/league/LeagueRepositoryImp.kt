@@ -1,13 +1,17 @@
 package com.football.data.repository.league
 import com.football.model.Injuries
+import com.football.model.Leagues
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
+import com.football.score.database.FootKickDatabase
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class LeagueRepositoryImp @Inject constructor(
     private val retrofitNiaNetworkApi: NiaNetworkDataSource,
-    private val api: RetrofitNiaNetwork
+    private val api: RetrofitNiaNetwork,
+    private val footKickDatabase: FootKickDatabase
 ) : LeagueRepository {
     override suspend fun getLeagues(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getLeagues(hashMap) else api.getLeagues(
@@ -30,6 +34,7 @@ class LeagueRepositoryImp @Inject constructor(
         if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getInjuries(hashMap) else api.getInjuries(
             hashMap
         )
+
 
 
 }

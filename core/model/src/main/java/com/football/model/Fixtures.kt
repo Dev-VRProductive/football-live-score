@@ -140,5 +140,7 @@ data class League(
     @SerializedName("round")
     val round: String?="",
     @SerializedName("season")
-    val season: Int?=-1
+    val season: Int?=-1,
+    @SerializedName("type")
+    val type:String?=""
 )

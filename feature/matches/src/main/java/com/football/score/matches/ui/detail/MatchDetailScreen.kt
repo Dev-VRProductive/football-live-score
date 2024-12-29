@@ -61,6 +61,7 @@ import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
 import com.football.score.matches.ui.detail.tabItem.TableScreen
 import com.football.ui.DevicePreviews
+import com.football.ui.LiveStatus
 import com.football.ui.TimerWithFutureTimestamp
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaBackground
@@ -335,11 +336,7 @@ private fun FixtureHeader(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
                             )
-                            Text(
-                                "*",
-                                style = TextStyle(color = Color.Red),
-                                modifier = Modifier.align(Alignment.CenterHorizontally)
-                            )
+                            LiveStatus(modifier = Modifier.size(10.dp))
                         }
                         Text(
                             text = "${this.goals?.home.toStringOrEmpty()} - ${this.goals?.away.toStringOrEmpty()}",

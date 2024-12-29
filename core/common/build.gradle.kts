@@ -40,7 +40,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json )
     implementation(platform(libs.firebase.bom))
     implementation (libs.converter.gson)
-
+    implementation(libs.androidx.work.runtime.ktx.v281)
+    implementation(libs.androidx.hilt.work)
     implementation(libs.firebase.crashlytics)
     api(project(":core:model"))
     api(project(":core:database"))

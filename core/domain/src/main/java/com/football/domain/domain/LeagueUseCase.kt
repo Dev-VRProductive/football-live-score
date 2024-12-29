@@ -2,15 +2,23 @@ package com.football.domain.domain
 
 import android.util.Log
 import com.football.common.extensions.execute
+import com.football.common.extensions.isApiCallNotExpired
+import com.football.common.remoteconfig.RemoteConfigKeys.LEAGUES_LISTING_INTERVAL
 import com.football.common.result.Result
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.league.LeagueRepository
 import com.football.data.util.LeagueSeasonItem
+import com.football.datastore.keys.PreferencesKeys.LEAGUES
 import com.football.model.Injuries
 import com.football.model.Leagues
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 
 class LeagueUseCase @Inject constructor(
@@ -25,55 +33,51 @@ class LeagueUseCase @Inject constructor(
         selectedYear = year
     }
 
-    fun getLeagues(hashMap: HashMap<String, Any>) : Flow<Result<Leagues>> = flow {
-        emit(Result.Loading())
+    fun getLeagues(hashMap: HashMap<String, Any>): Flow<Result<Leagues>> = flow {
         try {
             val networkLeagues = leagueRepository.getLeagues(hashMap)
             emit(Result.Success(networkLeagues))
-           /* if (hashMap.contains("team")){
-                val networkLeagues = leagueRepository.getLeagues(hashMap)
-                emit(Result.Success(networkLeagues))
-            }else{
-                val cachedLeagues = dataStoreRepository.getLeagues()
-                val time = dataStoreRepository.getApiCallInterval(LEAGUES_LISTING_INTERVAL).firstOrNull()
-                if (time!=null && cachedLeagues.firstOrNull()!=null){
-                cachedLeagues.map {
-                    val timeStamp=it?.timeStamp
-                    if (timeStamp!=null && isApiCallExpired(timeStamp,time)){
-                        if (hashMap.isEmpty()){
-                            emit(Result.Success(it))
-                        }else if (hashMap.contains("search")){
-                            val searchLeagues= it.response?.filter { it?.league?.name?.contains(hashMap["search"].toString(),true)==true }
-                            it.response=searchLeagues
-                            Log.e("getLeagues: ", searchLeagues?.size.toStringOrEmpty())
-                            if (it.response.isNullOrEmpty()){
-                                emit(Result.Error(Exception()))
-                            }else{
-                                emit(Result.Success(it))
-                            }
-                        }else{
-                            callLeagueApiAndSave(hashMap)
-                        }
-                    }else{
-                        callLeagueApiAndSave(hashMap)
-                    }
-                }
-
-                }else{
-                    callLeagueApiAndSave(hashMap)
-                }
-            }*/
-
         } catch (e: Exception) {
             emit(Result.Error(e))
         }
+    }.execute()
+
+    fun getHomeLeagues(): Flow<Result<List<Leagues.Response?>>> = channelFlow {
+        try {
+            val cachedLeagues = dataStoreRepository.getLeagues().firstOrNull()?.response
+            val time = dataStoreRepository.getApiCallInterval(LEAGUES_LISTING_INTERVAL).firstOrNull()
+            val leagueTimeStamp = dataStoreRepository.getTimeStamp(LEAGUES).firstOrNull()
+            Log.e( "getHomeLeagues: ", "$time ${cachedLeagues?.size} ${leagueTimeStamp}")
+            if (time != null && !cachedLeagues.isNullOrEmpty()) {
+                Log.e( "getHomeLeagues: ", "$time ${cachedLeagues.size} ${leagueTimeStamp}")
+                if (leagueTimeStamp != null && isApiCallNotExpired(leagueTimeStamp, time)) {
+                    send(Result.Success(cachedLeagues))
+                } else {
+                    send(Result.Success(callLeagueApiAndSave()))
+                }
+            } else {
+                Log.e( "getHomeLeagues: ", "$time ${cachedLeagues?.size} ${leagueTimeStamp}")
+
+                send(Result.Success(callLeagueApiAndSave()))
+            }
+
+
+        } catch (e: Exception) {
+            Log.e( "getHomeLeagues: ", e.localizedMessage)
+            send(Result.Error(e))
+        }
+    }.flowOn(Dispatchers.IO).catch {
+        Log.e("FlowError: ", it.localizedMessage)
+        emit(Result.Error(it))
+
     }
 
-    private suspend fun callLeagueApiAndSave(hashMap: HashMap<String, Any>): Leagues {
-        val networkLeagues =
-            leagueRepository.getLeagues(hashMap) // Assuming this returns Flow<Result<Leagues>>
-        dataStoreRepository.saveLeagues(networkLeagues)
-        return networkLeagues
+
+    private suspend fun callLeagueApiAndSave(): List<Leagues.Response?> {
+        val leagues= leagueRepository.getLeagues(hashMapOf())
+        dataStoreRepository.saveLeagues(leagues)
+        dataStoreRepository.setTimeStamp(LEAGUES)
+        return leagues.response?: arrayListOf()
     }
 
     fun getLeagueTabs() = leagueTabs[selectedYear]
@@ -87,7 +91,6 @@ class LeagueUseCase @Inject constructor(
         mapInjuries(hashMap)
 
     }.execute()
-
 
 
     private suspend fun FlowCollector<Result.Success<Injuries>>.mapInjuries(hashMap: HashMap<String, Any>) {
@@ -108,8 +111,7 @@ class LeagueUseCase @Inject constructor(
 
         /*if (coverage?.predictions == true) {
             tabs.add(LeagueSeasonItem.PREDICTIONS)
-        }*/
-        /*if (coverage?.topAssists == true) {
+        }*//*if (coverage?.topAssists == true) {
             tabs.add(LeagueSeasonItem.TOP_ASSISTS)
         }
         if (coverage?.odds == true) {

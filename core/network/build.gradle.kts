@@ -27,11 +27,6 @@ android {
         release {
             buildConfigField("String", "API_KEY_1", "51511b5d63983dc6262799e0c0a598e2")
             buildConfigField("String", "API_KEY_2", "f2ff1a930186a41d6a77e859201698e0")
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
         }
     }
 

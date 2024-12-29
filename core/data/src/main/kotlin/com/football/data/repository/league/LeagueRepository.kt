@@ -12,4 +12,6 @@ interface LeagueRepository {
     suspend fun getLeagueById(hashMap: HashMap<String, Any>): Leagues
     suspend fun getLeagueSeasons(hashMap: HashMap<String, Any>): Result<List<Int>>
     suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries
+
+
 }

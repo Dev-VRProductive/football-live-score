@@ -41,3 +41,10 @@ fun <T : Any> callApiEveryMinute(canCall: Boolean = true,apiCall: suspend () -> 
             emit(Result.Error(exception)) // Emit error in case of failure in flow
         }
 }
+
+fun isApiCallNotExpired(timeStamp: Long, time: Long): Boolean {
+    val currentTime = System.currentTimeMillis()
+    val elapsedTime = currentTime - timeStamp
+    Log.e("isApiCallExpired: ", "$elapsedTime $time")
+    return elapsedTime >= time
+}

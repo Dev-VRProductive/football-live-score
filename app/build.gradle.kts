@@ -1,3 +1,4 @@
+
 @Suppress("DSL_SCOPE_VIOLATION") // TODO: Remove once KTIJ-19369 is fixed
 plugins {
     alias(libs.plugins.football.application)
@@ -8,7 +9,8 @@ plugins {
     id("com.google.android.gms.oss-licenses-plugin")
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
-    
+    alias(libs.plugins.football.room)
+
 
 }
 
@@ -27,14 +29,27 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile =file("keystore/Untitled")
+            storePassword = "L6I>Unyyu-4\\A6C"
+            keyAlias = "footballscoreAlias"
+            keyPassword = "]~k6A9ok_XhSY9>9R!o9(ZV:p]"
+        }
+    }
     buildTypes {
         release {
+            isDebuggable = false
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
+
+        }
+        debug {
+            isDebuggable = true
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
             signingConfig = signingConfigs.getByName("debug")
+
         }
     }
 
@@ -74,11 +89,11 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(libs.androidx.metrics.performance)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.test.espresso.core)
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
-    implementation(libs.firebase.config.ktx)
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
 

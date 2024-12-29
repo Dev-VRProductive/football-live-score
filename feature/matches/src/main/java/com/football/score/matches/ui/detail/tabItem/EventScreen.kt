@@ -49,10 +49,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.common.extensions.defaultPersonColor
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.drawable.EventType
 import com.football.data.drawable.handleEvent
+import com.football.data.drawable.handleTitle
 import com.football.model.FixtureDetail
 import com.football.model.FixtureEvents
 import com.football.score.matches.ui.detail.MatchDetailViewModel
@@ -135,7 +137,9 @@ fun FixtureEventList(
 ) {
     lineUps?.let {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-
+            item {
+                Spacer(Modifier.height(40.dp))
+            }
 
             items(lineUps) { event ->
 
@@ -161,7 +165,7 @@ fun FixtureEventItem(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
     ) {
         VerticalDivider(
-            color = Color.LightGray,
+            color = greyColor,
             thickness = 1.dp,
             modifier = Modifier.fillMaxHeight().width(1.dp).align(Alignment.Center)
         )
@@ -184,23 +188,23 @@ fun FixtureEventItem(
 
         }
         val text = buildString {
-            append(fixtureEvent.time?.elapsed?.toStringOrEmpty() ?: "")
+            append(fixtureEvent.time?.elapsed?.toStringOrEmpty().plus("'") ?: "")
             if (fixtureEvent.time?.extra != null) {
-                append(" + ${fixtureEvent.time?.extra}")
+                append(" + ${fixtureEvent.time?.extra}'")
             }
         }
 
         Box(
-            modifier = Modifier.align(Alignment.Center).background(Color.White, shape = CircleShape)
+            modifier = Modifier.align(Alignment.TopCenter).background(Color.White, shape = CircleShape)
                 .border(
-                    BorderStroke(1.dp, Color.LightGray), // Border width and color
+                    BorderStroke(1.dp,greyColor), // Border width and color
                     shape = CircleShape // Circular border
                 ).sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
         ) {
             Text(
                 text,
                 fontSize = 14.sp,
-                color = Color.Black,
+                color = greenColor,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 2.dp)
 
@@ -211,12 +215,15 @@ fun FixtureEventItem(
     }
 }
 
+val greenColor= Color(android.graphics.Color.parseColor("#1DB954"))
+val redColor= Color(android.graphics.Color.parseColor("#FF3322"))
+val greyColor= Color(android.graphics.Color.parseColor("#BBC2B754"))
+
 @Composable
 private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
     ) {
-        Spacer(modifier = Modifier.size(10.dp))
         Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
             contentDescription = "",
@@ -225,26 +232,42 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
             ) else null,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        SmallSpace()
-        Text(
-            text = fixtureEvent.player?.name.toStringOrEmpty(),
-            modifier = Modifier.fillMaxWidth(),
-            fontSize = 14.sp,
-            textAlign = TextAlign.Center,
-            style = TextStyle(fontWeight = FontWeight.Bold)
-        )
-        SmallSpace()
-        Row(Modifier.align(Alignment.CenterHorizontally)) {
-            SmallTeamIcon(
-                modifier = Modifier.size(20.dp), url = fixtureEvent.team?.logo.toStringOrEmpty()
-            )
-            MinSpace()
+        if (fixtureEvent.type==EventType.SUBSTITUTION.eventType){
+            Row (verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterHorizontally)){
+                Text(
+                    text = fixtureEvent.player?.name.toStringOrEmpty(),
+                    modifier = Modifier.wrapContentWidth(),
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(fontWeight = FontWeight.Light),
+                    color = redColor
+                )
+                Text(" - ")
+                Text(
+                    text = fixtureEvent.assist?.name.toStringOrEmpty(),
+                    modifier = Modifier.wrapContentWidth(),
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center,
+                    color = greenColor
+                )
+            }
+        }else{
             Text(
-                text = fixtureEvent.team?.name.toStringOrEmpty(),
+                text = fixtureEvent.player?.name.toStringOrEmpty(),
+                modifier = Modifier.wrapContentWidth().align(Alignment.CenterHorizontally),
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center,
+                style = TextStyle(fontWeight = FontWeight.Light)
+            )
+        }
+        Row(Modifier.align(Alignment.CenterHorizontally)) {
+            Text(
+                text = fixtureEvent.type.handleTitle(),
                 fontSize = 12.sp,
                 modifier = Modifier.wrapContentWidth().align(Alignment.CenterVertically),
                 textAlign = TextAlign.Center,
-                style = TextStyle(fontWeight = FontWeight.Light)
+                style = TextStyle(fontWeight = FontWeight.Light),
+                color = greyColor
             )
         }
         Space()

@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -42,11 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -70,9 +66,7 @@ import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
-import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
-import designsystem.icon.NiaIcons
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -218,13 +212,17 @@ fun LineUpListScreen(
                 Modifier
                     .padding(5.dp)
                     .background(
-                        MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(10.dp)
+                        MaterialTheme.colorScheme.surface
                     )
             ) {
                 Text(
                     text = stringResource(id = R.string.coach),
                     textAlign = TextAlign.Left,
-                    modifier = Modifier.padding(8.dp),
+                    color = Color.White,
+                    modifier = Modifier
+                        .background(greenColor)
+                        .padding(8.dp)
+                        .fillMaxWidth(),
                     style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 )
                 Row(horizontalArrangement = Arrangement.Center) {
@@ -247,7 +245,7 @@ fun LineUpListScreen(
                                 text = response?.coach?.name.toStringOrEmpty(),
                                 modifier = Modifier
                                     .padding(
-                                        start = 10.dp, top = 10.dp, bottom = 10.dp
+                                        start = 10.dp, top = 10.dp
                                     )
                                     .align(Alignment.CenterHorizontally),
                                 style = TextStyle(fontWeight = FontWeight.Normal)
@@ -269,7 +267,11 @@ fun LineUpListScreen(
                 Text(
                     text = stringResource(id = R.string.substitutes),
                     textAlign = TextAlign.Left,
-                    modifier = Modifier.padding(8.dp),
+                    modifier = Modifier
+                        .background(greenColor)
+                        .padding(8.dp)
+                        .fillMaxWidth(),
+                    color = Color.White,
                     style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 )
                 Row(horizontalArrangement = Arrangement.Center) {
@@ -321,7 +323,10 @@ private fun Ground(
 
         Image(
             painter = painterResource(R.drawable.center_ground),
-            modifier = Modifier.align(Alignment.Center).fillMaxWidth(), contentScale = ContentScale.FillWidth,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxWidth(),
+            contentScale = ContentScale.FillWidth,
             contentDescription = ""
         )
         Image(
@@ -539,8 +544,7 @@ private fun TeamLineupHeader(lineup: FixtureDetail.Response.Lineup) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
-            .padding(top = 20.dp, bottom = 10.dp, end = 10.dp)
-            .background(MaterialTheme.colorScheme.surface)
+            .background(MaterialTheme.colorScheme.surface).padding(top = 5.dp)
     ) {
         SmallSpace()
         AsyncImage(
@@ -598,9 +602,9 @@ fun PlayerLayout(
                             .size(40.dp)
                             .border(
                                 1.dp,
-                                color = Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.border.defaultPersonColor() else playerColor?.player?.border.defaultPersonColor()}"))
-                                , shape = CircleShape
-                             )
+                                color = Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.border.defaultPersonColor() else playerColor?.player?.border.defaultPersonColor()}")),
+                                shape = CircleShape
+                            )
                             .clip(CircleShape)
                             .align(Alignment.Center)
                             .clickable {
@@ -820,33 +824,32 @@ fun PlayerItem(
     teamName: String?
 ) {
     player?.let {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier.clickable {
-            onPlayerClick.invoke(
-                PlayerNav(
-                    id = it.player?.id.toStringOrEmpty(),
-                    teamName = teamName.toStringOrEmpty(),
-                    name = it.player?.name.toStringOrEmpty(),
-                    logo = ""
-                )
-            )
-
-        }) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
             Box {
-                Icon(
-                    imageVector = NiaIcons.Person,
+                Image(
+                    painter = painterResource(R.drawable.ic_default_user),
                     contentDescription = "",
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(CircleShape)
+                        .clip(CircleShape).clickable {
+                            onPlayerClick.invoke(
+                                PlayerNav(
+                                    id = it.player?.id.toStringOrEmpty(),
+                                    teamName = teamName.toStringOrEmpty(),
+                                    name = it.player?.name.toStringOrEmpty(),
+                                    logo = ""
+                                )
+                            )
+                        }
 
                 )
                 Text(
-                    text = player.player?.number.toStringOrEmpty(),
+                    text = player.player?.pos.toStringOrEmpty(),
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .clip(CircleShape)
                         .background(Color(android.graphics.Color.parseColor("#${playerColor?.player?.number.defaultPersonColor()}")))
-                        .padding(4.dp),
+                        .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
@@ -856,13 +859,20 @@ fun PlayerItem(
 
             }
             SmallSpace()
-            Text(
-                text = player?.player?.name.toStringOrEmpty(),
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                style = TextStyle(
-                    fontWeight = FontWeight.Bold, fontSize = 10.sp
-                ),
-            )
+            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                MinSpace()
+                Text(
+                    text = player?.player?.number.toStringOrEmpty(), style = TextStyle(
+                        fontWeight = FontWeight.Bold, fontSize = 12.sp
+                    ), textAlign = TextAlign.Center
+                )
+                MinSpace()
+                Text(
+                    text = player?.player?.name.toStringOrEmpty(), style = TextStyle(
+                        fontWeight = FontWeight.Light, fontSize = 12.sp
+                    ), textAlign = TextAlign.Center
+                )
+            }
             Space()
 
         }

@@ -1,5 +1,6 @@
 package com.football.score.league
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,9 +22,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
 import com.football.model.League
 import com.football.model.Leagues
 import com.football.ui.Error
+import com.football.ui.ErrorType
 
 
 @Composable
@@ -32,16 +36,27 @@ fun LeagueScreen(
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
 
-    val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle(null)
-    leagueViewModel.fetchLeagues()
+    val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle(Result.Loading())
     Box(
         modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center,
     ) {
-        val schedule = leaguesResult.value
-        if (schedule?.isEmpty() == true) {
-            Error()
-        } else {
-            LeaguesItems(leagues = schedule, onLeagueClick = onLeagueClick)
+        when(leaguesResult.value){
+            is Result.Error -> {
+                Error(errorType = ErrorType.NoResult)
+            }
+            is Result.Loading->{
+                CircularProgressIndicator()
+            }
+
+            is Result.Success -> {
+                val items= (leaguesResult.value as Result.Success<List<Leagues.Response?>>).data
+                Log.e("LeagueScreen: ",items.size.toString() )
+                if (items.isEmpty()) {
+                    Error(errorType = ErrorType.NoResult)
+                } else {
+                    LeaguesItems(leagues = items, onLeagueClick = onLeagueClick)
+                }
+            }
         }
 
     }
@@ -52,17 +67,14 @@ fun LeagueScreen(
 @Composable
 fun LeaguesItems(
     modifier: Modifier = Modifier,
-    leagues: List<Leagues.Response?>?,
+    leagues: List<Leagues.Response?>,
     onLeagueClick: (League) -> Unit
 ) {
-    leagues?.let {
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(leagues) { fixture ->
+            fixture?.let {
 
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(leagues) { fixture ->
-                fixture?.let {
-
-                    LeagueItem(fixture = fixture, onLeagueClick = onLeagueClick)
-                }
+                LeagueItem(leagueItem = fixture, onLeagueClick = onLeagueClick)
             }
         }
     }
@@ -71,11 +83,11 @@ fun LeaguesItems(
 @Composable
 fun LeagueItem(
     modifier: Modifier = Modifier,
-    fixture: Leagues.Response,
+    leagueItem: Leagues.Response?,
     onLeagueClick: (League) -> Unit
 ) {
     Card(
-        onClick = { fixture.league?.let { onLeagueClick.invoke(it) } },
+        onClick = { leagueItem?.league?.let { onLeagueClick.invoke(it) } },
         modifier = Modifier.padding(5.dp)
     ) {
         Column {
@@ -86,12 +98,12 @@ fun LeagueItem(
             ) {
                 Spacer(modifier = Modifier.size(20.dp))
                 AsyncImage(
-                    model = fixture.league?.logo.toStringOrEmpty(),
+                    model = leagueItem?.league?.logo.toStringOrEmpty(),
                     modifier = Modifier.size(30.dp),
                     contentDescription = "League"
                 )
                 Spacer(modifier = Modifier.size(10.dp))
-                Text(text = "${fixture.country?.name.toStringOrEmpty()} - ${fixture.league?.name.toStringOrEmpty()}")
+                Text(text = "${leagueItem?.country?.name.toStringOrEmpty()} - ${leagueItem?.league?.name.toStringOrEmpty()}")
             }
 
         }

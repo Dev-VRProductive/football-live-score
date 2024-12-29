@@ -11,17 +11,12 @@ import com.football.score.database.model.Team
 
 
 @Database(
-    entities = [
-        Player::class,
-        Team::class,
-        League::class,
-
-    ],
-    version = 1,
+    entities = [Player::class, Team::class, League::class],
+    version = 2,
     exportSchema = false,
 )
-public abstract class FootKickDatabase : RoomDatabase() {
-    public abstract fun leagueDao(): FollowingLeagueDao
-    public  abstract fun playerDao(): FollowingPlayerDao
-   public abstract fun teamDao(): FollowingTeamDao
+abstract class FootKickDatabase : RoomDatabase() {
+    abstract fun leagueDao(): FollowingLeagueDao
+    abstract fun playerDao(): FollowingPlayerDao
+    abstract fun teamDao(): FollowingTeamDao
 }

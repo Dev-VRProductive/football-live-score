@@ -17,7 +17,6 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(libs.play.services.ads)
-    implementation(libs.play.services.ads.lite)
     implementation(libs.androidx.startup.runtime)
 
     implementation(project(":core:common"))

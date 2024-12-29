@@ -52,7 +52,7 @@ fun NiaTab(
         enabled = enabled,
 
         text = {
-            val style = MaterialTheme.typography.labelLarge.copy(textAlign = TextAlign.Center)
+            val style = MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.Center)
             ProvideTextStyle(
                 value = style,
                 content = {

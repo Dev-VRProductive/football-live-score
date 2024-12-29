@@ -71,7 +71,7 @@ enum class ErrorType(val icon: ImageVector, val message: Int) {
     SQUADS(Icons.Default.People, R.string.no_squad_found),
     TRANSFERS(Icons.Default.Moving, R.string.no_transfer_found),
     FOLLOWING(Icons.Default.Stars, R.string.nothing_following),
-    NoResult(Icons.Default.Search, R.string.nothing_following),
+    NoResult(Icons.Default.Search, R.string.no_result_found_for),
 }
 
 
