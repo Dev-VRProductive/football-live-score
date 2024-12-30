@@ -5,12 +5,13 @@ import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 
 object Utils {
     fun generateDateSequenceAsLong(): List<Pair<String, String>> {
-        val today = LocalDate.now()
+        val today = LocalDate.now(ZoneId.systemDefault())
         val tenDaysBefore = today.minusDays(5)
         val tenDaysAfter = today.plusDays(5)
 
@@ -19,15 +20,15 @@ object Utils {
             .map {
                 Pair(
                     when (it) {
-                        LocalDate.now() -> "Today"
-                        LocalDate.now()
+                        LocalDate.now(ZoneId.systemDefault()) -> "Today"
+                        LocalDate.now(ZoneId.systemDefault())
                             .minusDays(1) -> "Yesterday"
-                        LocalDate.now()
+                        LocalDate.now(ZoneId.systemDefault())
                             .plusDays(1) -> "Tomorrow"
                         else -> it.formatDate(
                             "EEE dd MMM"
                         )
-                    }, it.formatDate("YYYY-MM-dd")
+                    }, it.formatDate("yyyy-MM-dd")
                 )
             }
             .toList()

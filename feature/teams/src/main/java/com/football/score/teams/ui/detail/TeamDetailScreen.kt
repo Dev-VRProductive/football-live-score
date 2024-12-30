@@ -49,12 +49,14 @@ import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.League
+import com.football.model.Team
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.teams.ui.detail.tabItem.TeamMatchesScreen
 import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
 import com.football.score.teams.ui.detail.tabItem.TeamStatsScreen
+import com.football.score.teams.ui.detail.tabItem.TeamTableScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTransferScreen
 import com.football.ui.FollowingBtn
 import designsystem.component.FootballTopAppBar
@@ -68,14 +70,15 @@ import designsystem.icon.NiaIcons
 fun TeamDetailScreen(
     modifier: Modifier = Modifier,
     teamId: String = "",
-    logo:String="",
-    name:String="",
+    logo: String = "",
+    name: String = "",
     onBack: (() -> Unit)? = null,
     onFlagClick: ((String) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamSearch: (String) -> Unit,
+    onTeamClick: (Team) -> Unit,
     viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     LaunchedEffect(teamId) {
@@ -83,48 +86,14 @@ fun TeamDetailScreen(
         viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "33" else teamId)
 
     }
-    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(2024)
 
     val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
 
-    var leagueExpand by remember { mutableStateOf(false) }
-    val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
     val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
 
     Column {
         FootballTopAppBar(
             title = {
-                Box(Modifier.padding(8.dp)) {
-                    Row(modifier = Modifier.clickable {
-                        leagueExpand = !leagueExpand
-                    }) {
-                        Text(selectedYear.value.toStringOrEmpty(), color = Color.White, fontSize = 16.sp, modifier = Modifier.align(Alignment.CenterVertically))
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Image(
-                            imageVector = Icons.Outlined.KeyboardArrowDown,
-                            colorFilter = ColorFilter.tint(Color.White),
-                            contentDescription = "League",
-                            modifier = Modifier
-                                .size(10.dp)
-                                .align(Alignment.CenterVertically)
-                        )
-                    }
-
-                    DropdownMenu(
-                        expanded = leagueExpand,
-                        onDismissRequest = { leagueExpand = false },
-                        modifier = Modifier.wrapContentWidth()
-                    ) {
-                        items.value?.forEach { item ->
-                            DropdownMenuItem(onClick = {
-                                leagueExpand = false
-                                viewModel.updateSelectedYear(item)
-                            }, text = {
-                                Text(text = item.toStringOrEmpty())
-                            })
-                        }
-                    }
-                }
             },
             navigationIcon = {
                 IconButton(onClick = {
@@ -149,8 +118,7 @@ fun TeamDetailScreen(
                             .clickable {
                                 onTeamSearch.invoke("Teams")
                             },
-                        contentDescription = ""
-                        , tint = Color.White
+                        contentDescription = "", tint = Color.White
                     )
                     FollowingBtn(onFollowClick = {
                         if (it) {
@@ -171,7 +139,8 @@ fun TeamDetailScreen(
             teamId = teamId,
             onFixtureClick = onFixtureClick,
             onPlayerClick = onPlayerClick,
-            onLeagueClick = onLeagueClick
+            onLeagueClick = onLeagueClick,
+            onTeamClick = onTeamClick
         )
     }
 }
@@ -180,12 +149,13 @@ fun TeamDetailScreen(
 fun TeamHeader(
     modifier: Modifier = Modifier,
     teamId: String,
-    name:String,
+    name: String,
     logo: String,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
+    onTeamClick: (Team) -> Unit,
     onLeagueClick: (League) -> Unit,
-    viewModel: TeamDetailViewModel= hiltViewModel()
+    viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     val teamInfo = viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = null)
     Column {
@@ -217,8 +187,10 @@ fun TeamHeader(
                 Spacer(modifier = Modifier.size(5.dp))
 
                 Text(
-                    text = teamInfo.value?.team?.country.toStringOrEmpty(), textAlign = TextAlign.Center
-                    , color = Color.White, style = TextStyle(fontWeight = FontWeight.Light)
+                    text = teamInfo.value?.team?.country.toStringOrEmpty(),
+                    textAlign = TextAlign.Center,
+                    color = Color.White,
+                    style = TextStyle(fontWeight = FontWeight.Light)
                 )
 
             }
@@ -230,6 +202,7 @@ fun TeamHeader(
         val tabs = listOf(
             //  stringResource(id = R.string.overview),
             stringResource(id = R.string.matches),
+            stringResource(id = R.string.table),
             stringResource(id = R.string.stats),
             stringResource(id = R.string.transfers),
             stringResource(id = R.string.squad)
@@ -260,16 +233,19 @@ fun TeamHeader(
                 when (index) {
                     0 -> TeamMatchesScreen(
                         teamId = teamId,
-                        onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick
+                        onFixtureClick = onFixtureClick
                     )
 
-                    1 -> TeamStatsScreen(teamId = teamId)
-                    2 -> TeamTransferScreen(
+                    1 -> {
+                        TeamTableScreen(teamId = teamId, onTeamClick = onTeamClick)
+                    }
+
+                    2 -> TeamStatsScreen(teamId = teamId)
+                    3 -> TeamTransferScreen(
                         teamId = teamId, onPlayerClick = onPlayerClick
                     )
 
-                    3 -> TeamSquadScreen(
+                    4 -> TeamSquadScreen(
                         teamId = teamId, onPlayerClick = onPlayerClick
                     )
 

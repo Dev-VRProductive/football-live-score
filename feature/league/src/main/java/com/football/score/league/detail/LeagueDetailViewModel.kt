@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.football.common.result.Result
+import com.football.data.Param
 import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
@@ -70,19 +71,19 @@ class LeagueDetailViewModel @Inject constructor(
     }
 
     fun getInjuries(leagueId: Int, season: Int) =
-        leagueUseCase.getInjuries(hashMapOf("league" to leagueId, "season" to season))
+        leagueUseCase.getInjuries(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
     fun getStanding(leagueId: Int, season: Int) =
-        standingUseCase.getStandings(hashMapOf("league" to leagueId, "season" to season))
+        standingUseCase.getStandings(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
     fun getMatches(leagueId: Int, season: Int) =
-        matchesUseCase.getFixtures(hashMapOf("league" to leagueId, "season" to season))
+        matchesUseCase.getFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
     fun getPlayers(leagueId: Int, season: Int) =
-        playerUseCase.getPlayerStatistics(hashMapOf("league" to leagueId, "season" to season))
+        playerUseCase.getPlayerStatistics(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
     fun getLeaguePlayers(leagueId: Int, season: Int): Flow<PagingData<PlayerStatistics.Response>> =
-        playerUseCase.loadPlayerStats(hashMapOf("league" to leagueId, "season" to season))
+        playerUseCase.loadPlayerStats(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
             .cachedIn(viewModelScope)
 
     fun updateSelectedYear(year: Int) {

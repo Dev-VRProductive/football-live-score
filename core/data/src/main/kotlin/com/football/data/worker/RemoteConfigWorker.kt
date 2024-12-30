@@ -8,10 +8,13 @@ import androidx.work.*
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.remoteconfig.RemoteConfigKeys.LEAGUES_LISTING_INTERVAL
 import com.football.common.remoteconfig.RemoteConfigKeys.TEAM_INFO_LISTING_INTERVAL
+import com.football.common.remoteconfig.RemoteConfigKeys.TEAM_SQUAD_INTERVAL
 import com.football.data.di.MyEntryPoint
 import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
 import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.EntryPointAccessors
@@ -35,6 +38,7 @@ class RemoteConfigWorker @AssistedInject constructor(
 
             val leaguesListingInterval = Firebase.remoteConfig.getLong(LEAGUES_LISTING_INTERVAL)
             val teamInfoListingInterval = Firebase.remoteConfig.getLong(TEAM_INFO_LISTING_INTERVAL)
+            val teamSquadInterval = Firebase.remoteConfig.getLong(TEAM_SQUAD_INTERVAL)
 
             // Data validation
             if (leaguesListingInterval <= 0 || teamInfoListingInterval <= 0) {
@@ -48,6 +52,10 @@ class RemoteConfigWorker @AssistedInject constructor(
                 TEAM_INFO_LISTING_INTERVAL,
                 teamInfoListingInterval
             )
+            myEntryPoint.provideDataStore().setApiCallInterval(
+                TEAM_SQUAD_INTERVAL,
+                teamSquadInterval
+            )
 
             Result.success()
         } catch (e: FirebaseRemoteConfigException) {
@@ -60,6 +68,11 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun fetchAndActivateRemoteConfig() {
-        Firebase.remoteConfig.fetchAndActivate().await()
+        val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
+        val configSettings = remoteConfigSettings {
+            minimumFetchIntervalInSeconds = 3600
+        }
+        remoteConfig.setConfigSettingsAsync(configSettings)
+        remoteConfig.fetchAndActivate().await()
     }
 }

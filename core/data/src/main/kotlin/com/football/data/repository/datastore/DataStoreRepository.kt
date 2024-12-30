@@ -1,6 +1,7 @@
 package com.football.data.repository.datastore
 
 import com.football.model.Leagues
+import com.football.model.PlayerSquad
 import com.football.model.Teams
 import kotlinx.coroutines.flow.Flow
 
@@ -16,4 +17,7 @@ interface DataStoreRepository {
 
     suspend fun getTimeStamp(key:String):Flow<Long>
     suspend fun setTimeStamp(key: String)
+
+    suspend fun getTeamSquadInfo(teamId:String):Flow<PlayerSquad?>
+    suspend fun saveTeamSquadInfo(team:PlayerSquad)
 }

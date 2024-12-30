@@ -27,6 +27,7 @@ dependencies {
     implementation(project(":core:ui"))
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)
-
+    implementation (libs.androidx.paging.runtime )   // Core Paging library
+    implementation (libs.androidx.paging.compose)
 
 }

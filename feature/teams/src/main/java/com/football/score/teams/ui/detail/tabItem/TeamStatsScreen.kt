@@ -1,9 +1,7 @@
 package com.football.score.teams.ui.detail.tabItem
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlightTakeoff
@@ -35,12 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,23 +43,18 @@ import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.extensions.toStringOrHypen
 import com.football.common.result.Result
 import com.football.model.Leagues
-import com.football.model.Standings
 import com.football.model.TeamStats
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import com.football.ui.HeaderItem
 import com.football.ui.StatHeaderItem
 import com.football.ui.StatTableItem
-import com.football.ui.TableItem
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
-import java.util.Locale
 
 
 @Composable
@@ -95,7 +85,12 @@ fun TeamStatList(
 ) {
     var leagueExpand by remember { mutableStateOf(false) }
     var selectedLeagueSeason by remember {
-        mutableStateOf(Pair(teamLeagues.response?.firstOrNull(),teamLeagues.response?.firstOrNull()?.seasons?.firstOrNull()))
+        mutableStateOf(
+            Pair(
+                teamLeagues.response?.firstOrNull(),
+                teamLeagues.response?.firstOrNull()?.seasons?.last()
+            )
+        )
     }
     var teamStatsResult by remember { mutableStateOf<Result<TeamStats?>>(Result.Loading()) }
 
@@ -336,7 +331,7 @@ private fun FullForm(
 
 
 @Composable
-private fun SelectLeagueItem(
+fun SelectLeagueItem(
     selectedLeagueSeason: Pair<Leagues.Response?, Leagues.Response.Season?>
 ) {
     Row(
@@ -377,7 +372,7 @@ private fun SelectLeagueItem(
 }
 
 @Composable
-private fun SelectLeagueItem(
+fun SelectLeagueItem(
     selectedLeagueSeason: Pair<Leagues.Response?, Leagues.Response.Season?>,
     onClick: (Pair<Leagues.Response?,Leagues.Response.Season?>) -> Unit
 ) {

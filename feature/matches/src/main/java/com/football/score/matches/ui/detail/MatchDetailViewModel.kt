@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.football.common.extensions.shouldNotPollFixture
 import com.football.common.result.Result
+import com.football.data.Param
 import com.football.data.util.MatchItem
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
@@ -42,7 +43,7 @@ class MatchDetailViewModel @Inject constructor(
             pollingJob = viewModelScope.launch {
                 matchUseCase.getFixtureDetail(
                     hashMapOf(
-                        "id" to fixtureId
+                        Param.ID to fixtureId
                     )
                 ).collectLatest {
                     Log.e("loadMatchDetails: ", it.toString())
@@ -76,7 +77,7 @@ class MatchDetailViewModel @Inject constructor(
         viewModelScope.launch {
             matchUseCase.getFixtureDetailOnce(
                 hashMapOf(
-                    "id" to fixtureId
+                    Param.ID to fixtureId
                 )
             ).collectLatest {
                 Log.e("loadMatchDetails: ", it.toString())
@@ -96,8 +97,8 @@ class MatchDetailViewModel @Inject constructor(
 
     fun getStanding(league: Int, season: Int) = standingUseCase.getStandings(
         hashMapOf(
-            "league" to league,
-            "season" to season
+            Param.LEAGUE to league,
+            Param.SEASON to season
         )
     )
 

@@ -33,6 +33,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toStringOrHypen
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
+import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
@@ -75,58 +76,60 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                 ) {
 
                     Text(text = stringResource(id = R.string.position))
-                    Space()
-                    Text(text = stringResource(id = R.string.primary), fontSize = 12.sp)
-                    Space()
-                    Text(text = statistics?.firstOrNull()?.games?.position.toStringOrHypen(), fontSize = 12.sp)
+                    MinSpace()
+                    Text(
+                        text = statistics?.firstOrNull()?.games?.position.toStringOrHypen(),
+                        style = MaterialTheme.typography.titleSmall
+                    )
 
-                }
 
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box {
-                        Image(
-                            painter = painterResource(id = R.drawable.football_ground_grey),
-                            contentDescription = "",
-                            modifier = Modifier.height(150.dp),
-                            contentScale = ContentScale.Crop
-                        )
-                        val position = statistics?.firstOrNull()?.games?.position
-                        Column(Modifier.align(Alignment.BottomCenter)) {
-                            SmallSpace()
-                            if (position != null) {
-                                when (position.lowercase()) {
-                                    "goalkeeper" -> {
-                                        Position("GK")
-                                    }
 
-                                    "defender" -> {
-                                        Position("D")
-                                        Space()
-                                    }
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box {
+                            Image(
+                                painter = painterResource(id = R.drawable.football_ground_grey),
+                                contentDescription = "",
+                                modifier = Modifier.height(150.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                            val position = statistics?.firstOrNull()?.games?.position
+                            Column(Modifier.align(Alignment.BottomCenter)) {
+                                SmallSpace()
+                                if (position != null) {
+                                    when (position.lowercase()) {
+                                        "goalkeeper" -> {
+                                            Position("GK")
+                                        }
 
-                                    "midfielder" -> {
-                                        Position("DM")
-                                        Space()
-                                        Space()
-                                    }
+                                        "defender" -> {
+                                            Position("D")
+                                            Space()
+                                        }
 
-                                    "forward" -> {
-                                        Position("F")
-                                        Space()
-                                        Space()
-                                        Space()
+                                        "midfielder" -> {
+                                            Position("DM")
+                                            Space()
+                                            Space()
+                                        }
+
+                                        "forward" -> {
+                                            Position("F")
+                                            Space()
+                                            Space()
+                                            Space()
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
+                }
             }
         }
     }

@@ -54,6 +54,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.defaultPersonColor
+import com.football.common.extensions.extractLastName
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
@@ -544,7 +545,8 @@ private fun TeamLineupHeader(lineup: FixtureDetail.Response.Lineup) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.surface).padding(top = 5.dp)
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(top = 5.dp)
     ) {
         SmallSpace()
         AsyncImage(
@@ -805,8 +807,8 @@ fun PlayerLayout(
                 )
                 MinSpace()
                 Text(
-                    text = name.toStringOrEmpty(), style = TextStyle(
-                        fontWeight = FontWeight.Light, fontSize = 12.sp, color = Color.White
+                    text = name?.extractLastName().toStringOrEmpty(), style = TextStyle(
+                        fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White
                     ), textAlign = TextAlign.Center
                 )
             }
@@ -831,7 +833,8 @@ fun PlayerItem(
                     contentDescription = "",
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(CircleShape).clickable {
+                        .clip(CircleShape)
+                        .clickable {
                             onPlayerClick.invoke(
                                 PlayerNav(
                                     id = it.player?.id.toStringOrEmpty(),

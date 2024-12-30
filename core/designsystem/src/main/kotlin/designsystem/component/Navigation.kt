@@ -61,9 +61,9 @@ fun RowScope.NiaNavigationBarItem(
         alwaysShowLabel = alwaysShowLabel,
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = NiaNavigationDefaults.navigationSelectedItemColor(),
-            unselectedIconColor = NiaNavigationDefaults.navigationContentColor(),
+            unselectedIconColor = NiaNavigationDefaults.navigationUnSelectedContentColor(),
             selectedTextColor = NiaNavigationDefaults.navigationSelectedItemColor(),
-            unselectedTextColor = NiaNavigationDefaults.navigationContentColor(),
+            unselectedTextColor = NiaNavigationDefaults.navigationUnSelectedContentColor(),
             indicatorColor = NiaNavigationDefaults.navigationIndicatorColor(),
         ),
     )
@@ -104,57 +104,8 @@ fun NiaNavigationBar(
  * @param alwaysShowLabel Whether to always show the label for this item. If false, the label will
  * only be shown when this item is selected.
  */
-@Composable
-fun NiaNavigationRailItem(
-    selected: Boolean,
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    selectedIcon: @Composable () -> Unit = icon,
-    enabled: Boolean = true,
-    label: @Composable (() -> Unit)? = null,
-    alwaysShowLabel: Boolean = true,
-) {
-    NavigationRailItem(
-        selected = selected,
-        onClick = onClick,
-        icon = if (selected) selectedIcon else icon,
-        modifier = modifier,
-        enabled = enabled,
-        label = label,
-        alwaysShowLabel = alwaysShowLabel,
-        colors = NavigationRailItemDefaults.colors(
-            selectedIconColor = NiaNavigationDefaults.navigationSelectedItemColor(),
-            unselectedIconColor = NiaNavigationDefaults.navigationContentColor(),
-            selectedTextColor = NiaNavigationDefaults.navigationSelectedItemColor(),
-            unselectedTextColor = NiaNavigationDefaults.navigationContentColor(),
-            indicatorColor = NiaNavigationDefaults.navigationIndicatorColor(),
-        ),
-    )
-}
 
-/**
- * Now in Android navigation rail with header and content slots. Wraps Material 3 [NavigationRail].
- *
- * @param modifier Modifier to be applied to the navigation rail.
- * @param header Optional header that may hold a floating action button or a logo.
- * @param content Destinations inside the navigation rail. This should contain multiple
- * [NavigationRailItem]s.
- */
-@Composable
-fun NiaNavigationRail(
-    modifier: Modifier = Modifier,
-    header: @Composable (ColumnScope.() -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    NavigationRail(
-        modifier = modifier,
-        containerColor = Color.Transparent,
-        contentColor = NiaNavigationDefaults.navigationContentColor(),
-        header = header,
-        content = content,
-    )
-}
+
 
 @ThemePreviews
 @Composable
@@ -214,6 +165,9 @@ fun NiaNavigationPreview() {
 object NiaNavigationDefaults {
     @Composable
     fun navigationContentColor() = MaterialTheme.colorScheme.onSurfaceVariant
+
+    @Composable
+    fun navigationUnSelectedContentColor() = MaterialTheme.colorScheme.primary
 
     @Composable
     fun navigationSelectedItemColor() = MaterialTheme.colorScheme.onPrimaryContainer

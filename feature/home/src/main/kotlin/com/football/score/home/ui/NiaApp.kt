@@ -164,14 +164,12 @@ private fun NiaBottomBar(
                     Image(
                         painterResource(id = destination.unselectedIcon),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
                     )
                 },
                 selectedIcon = {
                     Image(
                         painterResource(id = destination.selectedIcon),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
                     )
                 },
                 label = { Text(stringResource(destination.iconTextId)) },

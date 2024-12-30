@@ -45,7 +45,7 @@ class PlayerDetailViewModel @Inject constructor(
                     }
                     is Result.Success -> {
                         _seasons.emit(it.data.response)
-                        _selectedYear.emit(it.data.response?.firstOrNull())
+                        _selectedYear.emit(it.data.response?.last())
                     }
                 }
             }

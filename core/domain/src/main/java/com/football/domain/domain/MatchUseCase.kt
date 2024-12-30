@@ -1,6 +1,11 @@
 package com.football.domain.domain
 
 import android.util.Log
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import com.football.common.Utils
 import com.football.common.extensions.callApiEveryMinute
 import com.football.common.extensions.execute
@@ -23,6 +28,7 @@ import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
@@ -66,6 +72,17 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     fun getFixtures(hashMap: HashMap<String, Any>) = flow {
         mapResponse(hashMap)
     }.execute()
+
+
+    fun getMatches(hashMap: HashMap<String, Any>) : Flow<PagingData<ListItem>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { MatchesPagingSource(matchRepository, hashMap) }
+        ).flow
+    }
 
     fun getTabsToBeActive(match: FixtureDetail.Response?): List<MatchItem> {
         val tabs = arrayListOf<MatchItem>()
@@ -148,6 +165,36 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         }
     }
 
+    class MatchesPagingSource(
+        private val playerRepository: MatchRepository,
+        private val hashMap: HashMap<String, Any>
+    ) : PagingSource<Int,  ListItem>() {
+
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ListItem> {
+            return try {
+                val page = params.key ?: 2024
+                hashMap["season"] = page
+
+                val response = playerRepository.getFixtures(hashMap)
+
+                LoadResult.Page(
+                    data = response.response as List<ListItem>,
+                    prevKey = if (page == 2024) null else page - 1,
+                    nextKey = if (response.response?.size == 0) null else page - 1
+                )
+            } catch (e: Exception) {
+                LoadResult.Error(e)
+            }
+        }
+
+        override fun getRefreshKey(state: PagingState<Int,  ListItem>): Int? {
+            return state.anchorPosition?.let { position ->
+                state.closestPageToPosition(position)?.prevKey?.minus(1)
+                    ?: state.closestPageToPosition(position)?.nextKey?.plus(1)
+            }
+        }
+
+    }
     //
     fun getFixtureDetail(hashMap: HashMap<String, Any>) = callApiEveryMinute {
         mapFixtureDetail(hashMap)

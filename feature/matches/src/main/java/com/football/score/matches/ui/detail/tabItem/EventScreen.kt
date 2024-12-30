@@ -221,7 +221,8 @@ fun FixtureEventItem(
 
 val greenColor= Color(android.graphics.Color.parseColor("#1DB954"))
 val redColor= Color(android.graphics.Color.parseColor("#FF3322"))
-val greyColor= Color(android.graphics.Color.parseColor("#BBC2B754"))
+val greyColor= Color(android.graphics.Color.parseColor("#4FC2B754"))
+val headerColor= Color(android.graphics.Color.parseColor("#4F00004F"))
 
 @Composable
 private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modifier = Modifier) {
@@ -236,6 +237,9 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
             ) else null,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
+        if (fixtureEvent.type == EventType.RED_CARD.eventType || fixtureEvent.type == EventType.YELLOW_CARD.eventType){
+            MinSpace()
+        }
         if (fixtureEvent.type==EventType.SUBSTITUTION.eventType){
             Row (verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterHorizontally)){
                 Text(
@@ -271,7 +275,7 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
                 modifier = Modifier.wrapContentWidth().align(Alignment.CenterVertically),
                 textAlign = TextAlign.Center,
                 style = TextStyle(fontWeight = FontWeight.Light),
-                color = greyColor
+                color = headerColor
             )
         }
         Space()

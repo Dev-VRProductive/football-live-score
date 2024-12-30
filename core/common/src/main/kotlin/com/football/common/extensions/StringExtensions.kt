@@ -58,3 +58,7 @@ fun String?.stringToLongSafely(): Long {
         0L
     }
 }
+fun String?.extractLastName(): String {
+    val nameParts = this?.trim()?.split("\\s+".toRegex())
+    return if (nameParts?.isNotEmpty() == true) nameParts.last() else ""
+}

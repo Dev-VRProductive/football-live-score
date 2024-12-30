@@ -59,7 +59,7 @@ fun PlayerStatsScreen(
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
-    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(2024)
+    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
 
     val coroutineScope = rememberCoroutineScope()
@@ -90,7 +90,7 @@ fun PlayerStatsScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response?) {
-    var leagueExpand by remember { mutableStateOf(false) }
+    var playerStatsExpand by remember { mutableStateOf(false) }
     var playerStatByLeague by remember { mutableStateOf(response?.statistics?.firstOrNull()) }
 
 
@@ -104,22 +104,22 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
             ) {
                 PlayerLeagueOption(playerStatByLeague, isDropMenuItem = false ){
-                    leagueExpand = !leagueExpand
+                    playerStatsExpand = !playerStatsExpand
                 }
                 DropdownMenu(
-                    expanded = leagueExpand,
-                    onDismissRequest = { leagueExpand = false },
+                    expanded = playerStatsExpand,
+                    onDismissRequest = { playerStatsExpand = false },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     response?.statistics?.forEach { item ->
                         DropdownMenuItem(onClick = {
-                            leagueExpand = false
+                            playerStatsExpand = false
                         }, modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 10.dp, end = 10.dp), text = {
 
                             PlayerLeagueOption(item){
-                                leagueExpand = !leagueExpand
+                                playerStatsExpand = !playerStatsExpand
                                 playerStatByLeague = item
 
                             }
