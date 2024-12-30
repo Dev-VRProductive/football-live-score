@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -382,32 +383,42 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp, top = 10.dp)
+            .padding(start = 10.dp)
     ) {
         Text(
-            text = "#", modifier = Modifier
+            text = "#   Team", modifier = Modifier
                 .padding(start = 5.dp)
-                .align(Alignment.CenterStart)
+                .align(Alignment.CenterStart), fontWeight = FontWeight.Bold
         )
 
         when (selectedOption) {
             "Short" -> {
                 Row(Modifier.align(Alignment.CenterEnd)) {
-                    HeaderItem(title = "Pl")
-                    HeaderItem(title = "Gd")
-                    HeaderItem(title = "Pts")
+                    HeaderItem(title = "PL", modifier = Modifier.defaultMinSize(minWidth = 35.dp))
+                    HeaderItem(title = "GD", modifier = Modifier.defaultMinSize(minWidth = 35.dp))
+                    HeaderItem(
+                        title = "PTS",
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 35.dp)
+                            .padding(end = 5.dp)
+                    )
                 }
             }
 
             "Full" -> {
                 Row(Modifier.align(Alignment.CenterEnd)) {
-                    HeaderItem(title = "Pl")
-                    HeaderItem(title = "W")
-                    HeaderItem(title = "D")
-                    HeaderItem(title = "L")
-                    HeaderItem(title = "+/-")
-                    HeaderItem(title = "Gd")
-                    HeaderItem(title = "Pts")
+                    HeaderItem(title = "PL", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                    HeaderItem(title = "W", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                    HeaderItem(title = "D", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                    HeaderItem(title = "L", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                    HeaderItem(title = "+/-", modifier = Modifier.defaultMinSize(minWidth = 45.dp))
+                    HeaderItem(title = "GD", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                    HeaderItem(
+                        title = "PTS",
+                        modifier = Modifier
+                            .defaultMinSize(minWidth = 30.dp)
+                            .padding(end = 5.dp)
+                    )
                 }
             }
 
@@ -452,46 +463,41 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
 private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 25.dp),
         item?.played.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 25.dp),
         item?.win.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 25.dp),
         item?.draw.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 25.dp),
         item?.lose.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 45.dp),
         item.goals?.forX.toStringOrEmpty().plus("-").plus(item.goals?.against).toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
-        goalDiff.toStringOrEmpty()
+            .defaultMinSize(minWidth = 35.dp),
+        if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
+
     )
-    Spacer(modifier = Modifier.size(6.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 25.dp)
+            .padding(end = 10.dp),
         points.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(6.dp))
 
 }
 
@@ -499,22 +505,21 @@ private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int
 private fun ShortForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 35.dp),
         item?.played.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(8.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
-        goalDiff.toStringOrEmpty()
+            .defaultMinSize(minWidth = 35.dp),
+
+        if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(8.dp))
     TableItem(
         modifier = Modifier
-            .padding(3.dp),
+            .defaultMinSize(minWidth = 35.dp)
+            .padding(end = 10.dp),
         points.toStringOrEmpty()
     )
-    Spacer(modifier = Modifier.size(8.dp))
 }
 
 enum class StandingType(val string: Int) {
@@ -553,22 +558,27 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
             )
 
         }
-    }
-    DropdownMenu(
-        expanded = standingTypeExpanded,
-        onDismissRequest = { standingTypeExpanded = false },
-        modifier = modifier.wrapContentWidth()
-    ) {
-        standingType.forEach { item ->
-            DropdownMenuItem(onClick = {
-                standingTypeExpanded = false
-                standingTypeSelected = item.string
-                onOptionSelected.invoke(item.string)
-            }, modifier = Modifier.fillMaxWidth(), text = {
-                Text(
-                    text = stringResource(id = item.string), fontSize = 11.sp
-                )
-            })
+
+        DropdownMenu(
+            expanded = standingTypeExpanded,
+            onDismissRequest = { standingTypeExpanded = false },
+            modifier = modifier.wrapContentWidth()
+        ) {
+            standingType.forEach { item ->
+                DropdownMenuItem(onClick = {
+                    standingTypeExpanded = false
+                    standingTypeSelected = item.string
+                    onOptionSelected.invoke(item.string)
+                }, modifier = Modifier.wrapContentWidth(), text = {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = stringResource(id = item.string),
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                })
+            }
         }
     }
 

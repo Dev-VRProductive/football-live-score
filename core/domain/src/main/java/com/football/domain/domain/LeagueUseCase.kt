@@ -2,21 +2,20 @@ package com.football.domain.domain
 
 import android.util.Log
 import com.football.common.extensions.execute
-import com.football.common.extensions.isApiCallNotExpired
-import com.football.common.remoteconfig.RemoteConfigKeys.LEAGUES_LISTING_INTERVAL
 import com.football.common.result.Result
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.league.LeagueRepository
 import com.football.data.util.LeagueSeasonItem
-import com.football.datastore.keys.PreferencesKeys.LEAGUES
+import com.football.model.AdItem
+import com.football.model.CountryLeagues
 import com.football.model.Injuries
 import com.football.model.Leagues
+import com.football.model.ListItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
@@ -42,9 +41,23 @@ class LeagueUseCase @Inject constructor(
         }
     }.execute()
 
-    fun getHomeLeagues(): Flow<Result<List<Leagues.Response?>>> = channelFlow {
+    fun getHomeLeagues(): Flow<Result<List<ListItem>>> = channelFlow {
         try {
-            val cachedLeagues = dataStoreRepository.getLeagues().firstOrNull()?.response
+            val listItems = arrayListOf<ListItem>()
+            val leagues= leagueRepository.getLeagues(hashMapOf())
+
+            leagues.response?.groupBy {
+                it?.country
+            }?.map {
+                listItems.add(CountryLeagues(country = it.key, response = it.value))
+            }
+
+            if (listItems.size>5){
+                listItems.add(5,AdItem())
+            }
+
+            send(Result.Success(listItems))
+          /*  val cachedLeagues = dataStoreRepository.getLeagues().firstOrNull()?.response
             val time = dataStoreRepository.getApiCallInterval(LEAGUES_LISTING_INTERVAL).firstOrNull()
             val leagueTimeStamp = dataStoreRepository.getTimeStamp(LEAGUES).firstOrNull()
             Log.e( "getHomeLeagues: ", "$time ${cachedLeagues?.size} ${leagueTimeStamp}")
@@ -59,7 +72,7 @@ class LeagueUseCase @Inject constructor(
                 Log.e( "getHomeLeagues: ", "$time ${cachedLeagues?.size} ${leagueTimeStamp}")
 
                 send(Result.Success(callLeagueApiAndSave()))
-            }
+            }*/
 
 
         } catch (e: Exception) {
@@ -75,8 +88,8 @@ class LeagueUseCase @Inject constructor(
 
     private suspend fun callLeagueApiAndSave(): List<Leagues.Response?> {
         val leagues= leagueRepository.getLeagues(hashMapOf())
-        dataStoreRepository.saveLeagues(leagues)
-        dataStoreRepository.setTimeStamp(LEAGUES)
+        //dataStoreRepository.saveLeagues(leagues)
+       // dataStoreRepository.setTimeStamp(LEAGUES)
         return leagues.response?: arrayListOf()
     }
 

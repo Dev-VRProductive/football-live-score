@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun TableItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
-    Text(text = title, modifier = modifier, style = TextStyle())
+    Text(text = title, modifier = modifier, style = TextStyle(textAlign = TextAlign.Center))
 
 }
 

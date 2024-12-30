@@ -7,6 +7,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import java.util.Locale
 
 fun LocalDate.formatDate(pattern: String): String = try {
      val formatter = DateTimeFormatter.ofPattern(pattern) // Customize the format pattern
@@ -16,8 +17,8 @@ fun LocalDate.formatDate(pattern: String): String = try {
  }
 
 fun Long.formatTimeStamp(): String = try {
-    val formatter = SimpleDateFormat("hh:mm a");
-    val date = Date(this*1000);
+    val formatter = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
+    val date = Date(this*1000)
     formatter.format(date)
 } catch (e: Exception) {
     ""

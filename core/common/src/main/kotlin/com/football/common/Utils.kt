@@ -4,9 +4,7 @@ import android.util.Log
 import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 
 object Utils {

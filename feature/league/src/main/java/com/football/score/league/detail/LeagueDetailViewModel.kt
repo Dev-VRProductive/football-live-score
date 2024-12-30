@@ -60,9 +60,9 @@ class LeagueDetailViewModel @Inject constructor(
                         league?.seasons?.map {
                             items.add(it?.year ?: 0)
                         }
-                        _seasons.emit(items)
+                        _seasons.emit(items.reversed())
                         updateSelectedYear(
-                            league?.seasons?.firstOrNull()?.year ?: 0
+                            items.last()
                         )
                     }
                 }

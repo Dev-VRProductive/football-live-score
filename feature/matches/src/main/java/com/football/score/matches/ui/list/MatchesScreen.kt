@@ -635,7 +635,7 @@ fun MatchItem(
 
                         Spacer(modifier = Modifier.size(3.dp))
                         Text(
-                            text = teams?.away?.name.toStringOrEmpty(),
+                            text = teams?.home?.name.toStringOrEmpty(),
                             modifier = Modifier.weight(0.5f),
                             fontSize = 16.sp,
                             textAlign = TextAlign.End,
@@ -643,7 +643,7 @@ fun MatchItem(
                             )
                         Spacer(modifier = Modifier.size(4.dp))
                         SmallTeamIcon(
-                            url = teams?.away?.logo.toStringOrEmpty(),
+                            url = teams?.home?.logo.toStringOrEmpty(),
                             contentDescription = "Away",
                             modifier = Modifier.size(25.dp)
                         )
@@ -731,12 +731,12 @@ fun MatchItem(
                     ) {
                         SmallTeamIcon(
                             modifier = Modifier.size(25.dp),
-                            url = teams?.home?.logo.toStringOrEmpty(),
+                            url = teams?.away?.logo.toStringOrEmpty(),
                             contentDescription = "Home"
                         )
                         Spacer(modifier = Modifier.size(4.dp))
                         Text(
-                            text = teams?.home?.name.toStringOrEmpty(),
+                            text = teams?.away?.name.toStringOrEmpty(),
                             fontSize = 14.sp,
                             textAlign = TextAlign.Start
                         )

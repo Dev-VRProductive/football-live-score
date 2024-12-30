@@ -26,10 +26,10 @@ fun NavController.navigateToPlayerDetail(player: PlayerNav) {
 fun NavController.navigateToMatchDetail(
     match: Fixtures.Response,
 ){
-    val team1Name = Uri.encode(match.teams?.away?.name)
-    val team1Logo = Uri.encode(match.teams?.away?.logo)
-    val team2Name = Uri.encode(match.teams?.home?.name)
-    val team2Logo = Uri.encode(match.teams?.home?.logo)
+    val team1Name = Uri.encode(match.teams?.home?.name)
+    val team1Logo = Uri.encode(match.teams?.home?.logo)
+    val team2Name = Uri.encode(match.teams?.away?.name)
+    val team2Logo = Uri.encode(match.teams?.away?.logo)
     navigate("$BASE_MATCHES_DETAILS/${match.fixture?.id}/${team1Name}/$team1Logo/$team2Name/$team2Logo")
 }
 

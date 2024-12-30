@@ -11,7 +11,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LeagueViewModel @Inject constructor(leagueUseCase: LeagueUseCase) : ViewModel() {
 
-    val leagues: Flow<Result<List<Leagues.Response?>>> = leagueUseCase.getHomeLeagues()
+    val leagues = leagueUseCase.getHomeLeagues()
 
 
 }

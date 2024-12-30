@@ -84,51 +84,52 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
 
 
 
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box {
-                            Image(
-                                painter = painterResource(id = R.drawable.football_ground_grey),
-                                contentDescription = "",
-                                modifier = Modifier.height(150.dp),
-                                contentScale = ContentScale.Crop
-                            )
-                            val position = statistics?.firstOrNull()?.games?.position
-                            Column(Modifier.align(Alignment.BottomCenter)) {
-                                SmallSpace()
-                                if (position != null) {
-                                    when (position.lowercase()) {
-                                        "goalkeeper" -> {
-                                            Position("GK")
-                                        }
 
-                                        "defender" -> {
-                                            Position("D")
-                                            Space()
-                                        }
+                }
 
-                                        "midfielder" -> {
-                                            Position("DM")
-                                            Space()
-                                            Space()
-                                        }
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box {
+                        Image(
+                            painter = painterResource(id = R.drawable.football_ground_grey),
+                            contentDescription = "",
+                            modifier = Modifier.height(150.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                        val position = statistics?.firstOrNull()?.games?.position
+                        Column(Modifier.align(Alignment.BottomCenter)) {
+                            SmallSpace()
+                            if (position != null) {
+                                when (position.lowercase()) {
+                                    "goalkeeper" -> {
+                                        Position("GK")
+                                    }
 
-                                        "forward" -> {
-                                            Position("F")
-                                            Space()
-                                            Space()
-                                            Space()
-                                        }
+                                    "defender" -> {
+                                        Position("D")
+                                        Space()
+                                    }
+
+                                    "midfielder" -> {
+                                        Position("DM")
+                                        Space()
+                                        Space()
+                                    }
+
+                                    "forward" -> {
+                                        Position("F")
+                                        Space()
+                                        Space()
+                                        Space()
                                     }
                                 }
                             }
                         }
                     }
-
                 }
             }
         }
