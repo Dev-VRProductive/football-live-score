@@ -313,7 +313,7 @@ private fun Ground(
 
     Box(
         modifier = modifier
-            .height(125.dp * totalRows)
+            .height(115.dp * totalRows)
             .background(color = Color(0xFF1EBA55))
     ) {
         Image(
@@ -828,8 +828,9 @@ fun PlayerItem(
     player?.let {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
             Box {
-                Image(
-                    painter = painterResource(R.drawable.ic_default_user),
+                AsyncImage(
+                    model  = player.player?.photo.toStringOrEmpty(),
+                    placeholder = painterResource(R.drawable.ic_default_user),
                     contentDescription = "",
                     modifier = Modifier
                         .size(40.dp)
@@ -840,7 +841,7 @@ fun PlayerItem(
                                     id = it.player?.id.toStringOrEmpty(),
                                     teamName = teamName.toStringOrEmpty(),
                                     name = it.player?.name.toStringOrEmpty(),
-                                    logo = ""
+                                    logo = it.player?.photo.toStringOrEmpty()
                                 )
                             )
                         }

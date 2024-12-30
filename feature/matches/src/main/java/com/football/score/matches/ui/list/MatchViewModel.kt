@@ -2,6 +2,7 @@ package com.football.score.matches.ui.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.common.extensions.liveMatches
 import com.football.common.result.Result
 import com.football.domain.domain.MatchUseCase
 import com.football.model.ListItem
@@ -51,7 +52,7 @@ class MatchViewModel @Inject constructor(private val matchUseCase: MatchUseCase)
             "date" to date, "timezone" to ZoneId.systemDefault()
         )
         if (isLive) {
-            hashMap["status"] = "LIVE"
+            hashMap["status"] = liveMatches()
         }
         return matchUseCase.getFixtures(
             hashMap

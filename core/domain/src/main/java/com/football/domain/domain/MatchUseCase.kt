@@ -146,24 +146,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         mapFixtureDetailOnce(hashMap)
     }.execute()
 
-    private suspend fun FlowCollector<Result.Success<FixtureDetail.Response>>.mapFixtureDetailOnce(
-        hashMap: HashMap<String, Any>
-    ) {
-        matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()?.apply {
-            teamName1 = this.teams?.home?.id ?: 0
-            var totalRows=0
-            this.lineups?.forEach { lineup ->
-                totalRows += lineup?.formation?.split("-")?.size?:0
-                val player = players?.firstOrNull { player ->
-                    player?.team?.id == lineup?.team?.id
-                }
-                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players, player?.team)
 
-            }
-            this.totalGroundRow= totalRows
-            emit(Result.Success(this))
-        }
-    }
 
     class MatchesPagingSource(
         private val playerRepository: MatchRepository,
@@ -199,7 +182,25 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     fun getFixtureDetail(hashMap: HashMap<String, Any>) = callApiEveryMinute {
         mapFixtureDetail(hashMap)
     }
+    private suspend fun FlowCollector<Result.Success<FixtureDetail.Response>>.mapFixtureDetailOnce(
+        hashMap: HashMap<String, Any>
+    ) {
+        matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()?.apply {
+            teamName1 = this.teams?.home?.id ?: 0
+            var totalRows=0
+            this.lineups?.forEach { lineup ->
+                totalRows += lineup?.formation?.split("-")?.size?:0
+                val player = players?.firstOrNull { player ->
+                    player?.team?.id == lineup?.team?.id
+                }
+                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players, player?.team)
+                lineup?.substitutes = mapSubsPlayers(lineup?.substitutes, player?.players, player?.team)
 
+            }
+            this.totalGroundRow= totalRows
+            emit(Result.Success(this))
+        }
+    }
     private suspend fun mapFixtureDetail(
         hashMap: HashMap<String, Any>
     ): Result<FixtureDetail.Response> {
@@ -221,6 +222,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                     player?.team?.id == lineup?.team?.id
                 }
                 lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players,player?.team)
+                lineup?.substitutes = mapSubsPlayers(lineup?.substitutes, player?.players, player?.team)
             }
             this.totalGroundRow= totalRows
         }
@@ -260,6 +262,33 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                     defended = dribbles,
                     country = team?.logo,
                     isCaptain = captain?:false
+                )
+            }
+            lineupPlayer
+        }
+    }
+
+    private fun mapSubsPlayers(
+        startXI: List<FixtureDetail.Response.Lineup.Substitute?>?,
+        players: List<FixtureDetail.Response.MatchPlayer.PlayerItem?>?,
+        team: FixtureDetail.Response.MatchPlayer.Team?
+    ): List<FixtureDetail.Response.Lineup.Substitute?>? {
+        if (startXI == null || players == null) {
+            Log.e("mapFixtureDetail", "Missing data: startXI or players is null")
+            return startXI
+        }
+        return startXI.map { lineupPlayer ->
+            lineupPlayer?.let { lineup ->
+                // Find matching player by ID
+                val matchingPlayer = players.firstOrNull { player ->
+                    player?.player?.id == lineup.player?.id
+                }
+
+                // Map player details
+                lineup.player = lineup.player?.copy(
+                    photo = matchingPlayer?.player?.photo,
+                    name = matchingPlayer?.player?.name.toStringOrEmpty(),
+                    team = team?.logo.toStringOrEmpty()
                 )
             }
             lineupPlayer

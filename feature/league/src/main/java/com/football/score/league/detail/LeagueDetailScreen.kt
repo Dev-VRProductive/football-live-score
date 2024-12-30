@@ -310,6 +310,7 @@ fun LeagueHeader(
 
                             LeagueSeasonItem.INJURIES -> InjuriesScreen(
                                 leagueId = leagueNav.id.toStringOrEmpty(),
+                                onPlayerClick= onPlayerClick
                             )
 
                             LeagueSeasonItem.PREDICTIONS -> {}

@@ -165,13 +165,16 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                             Text(
                                 text = playerStatByLeague?.games?.rating.toStringOrHypen(),
                                 modifier = Modifier
-                                    .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
                                     .clip(RoundedCornerShape(4.dp))
                                     .background(
                                         color = Color(0xFF4CAF50),
                                     )
+                                    .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
+
+                                , color = Color.White
 
                             )
+                            MinSpace()
                             StatHeaderItem(title = stringResource(id = R.string.rating))
                         }
                     }

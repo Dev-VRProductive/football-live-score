@@ -130,8 +130,11 @@ fun CountryLeagues(
             .fillMaxWidth()
             .padding(10.dp)
     ) {
-        Column {
-            Box {
+        Column (Modifier.clickable {
+            canShowFixtures = !canShowFixtures
+
+        }) {
+            Box (Modifier.padding(4.dp)){
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -143,6 +146,8 @@ fun CountryLeagues(
                         model = ImageRequest.Builder(LocalContext.current)
                             .decoderFactory(SvgDecoder.Factory())
                             .data(countryLeagues.country?.flag.toStringOrEmpty())
+                            .error(com.football.common.R.drawable.ic_league_default)
+                            .placeholder(com.football.common.R.drawable.ic_league_default)
                             .size(Size.ORIGINAL) // Set the target size to load the image at.
                             .build()
                     )
@@ -165,9 +170,7 @@ fun CountryLeagues(
                 Row(
                     Modifier
                         .align(Alignment.CenterEnd)
-                        .clickable {
-                            canShowFixtures = !canShowFixtures
-                        }) {
+                        ) {
 
                     if (!canShowFixtures) {
                         Box(

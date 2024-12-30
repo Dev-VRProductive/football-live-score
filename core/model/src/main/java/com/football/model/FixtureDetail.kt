@@ -160,7 +160,7 @@ data class FixtureDetail(
             @SerializedName("startXI")
             var startXI: List<StartXI?>? = listOf(),
             @SerializedName("substitutes")
-            val substitutes: List<Substitute?>? = listOf(),
+            var substitutes: List<Substitute?>? = listOf(),
             @SerializedName("team")
             val team: Team? = Team()
         ) {
@@ -203,7 +203,7 @@ data class FixtureDetail(
             @Serializable
             data class Substitute(
                 @SerializedName("player")
-                val player: Player? = Player()
+                var player: Player? = Player()
             ) {
                 @Serializable
                 data class Player(
@@ -216,7 +216,9 @@ data class FixtureDetail(
                     @SerializedName("number")
                     val number: Int? = 0,
                     @SerializedName("pos")
-                    val pos: String? = ""
+                    val pos: String? = "",
+                    val photo:String?="",
+                    val team: String?=""
                 )
             }
             @Serializable

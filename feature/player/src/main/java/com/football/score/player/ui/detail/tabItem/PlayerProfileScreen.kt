@@ -71,7 +71,7 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                 Column(
                     Modifier
                         .weight(1f)
-                        .align(Alignment.CenterVertically),
+                        ,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 
@@ -126,6 +126,13 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                                         Space()
                                         Space()
                                     }
+                                    "attacker"->{
+                                        Position("A")
+                                        Space()
+                                        Space()
+                                        Space()
+                                        Space()
+                                    }
                                 }
                             }
                         }
@@ -140,12 +147,12 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
 private fun Position(s: String) {
     Text(
         s, modifier = Modifier
-            .padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 5.dp)
             .clip(
                 RoundedCornerShape(10.dp)
             )
             .background(MaterialTheme.colorScheme.surface)
-            , fontSize = 11.sp
+            .padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 5.dp)
+        , fontSize = 11.sp
     )
 }
 

@@ -35,6 +35,9 @@ fun String.shouldShowEventsTab(): Boolean {
         "FT", "AET", "PEN"               // Completed statuses
     )
 }
+fun liveMatches():String{
+    return "1H-HT-2H-ET-P-BT-SUSP-INT-LIVE"
+}
 
 fun String.shouldShowPredictionsTab(): Boolean {
     return this == "NS" || this in listOf("1H", "HT", "2H", "ET", "P")
