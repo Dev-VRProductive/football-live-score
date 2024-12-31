@@ -1,6 +1,7 @@
 package com.football.score.home.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -61,7 +62,7 @@ fun NiaApp(
     windowSizeClass: WindowSizeClass,
     networkMonitor: NetworkMonitor,
     navController: NavController,
-    matchViewModel:MatchViewModel= hiltViewModel(),
+    matchViewModel: MatchViewModel = hiltViewModel(),
     appState: NiaAppState = rememberNiaAppState(
         networkMonitor = networkMonitor,
         windowSizeClass = windowSizeClass,
@@ -117,12 +118,16 @@ fun NiaApp(
                     // Show the top app bar on top level destinations.
                     val destination = appState.currentTopLevelDestination
                     if (destination != null) {
-                        MyTopAppBarWithNavigation(destination.titleTextId, isLive = isLive, onSearch = {
-                            appState.navController.navigateToSearch("Leagues")
-                        }, live = {
-                            isLive = !isLive
-                            matchViewModel.toggleLive()
-                        })
+                        MyTopAppBarWithNavigation(
+                            destination.titleTextId,
+                            isLive = isLive,
+                            onSearch = {
+                                appState.navController.navigateToSearch("Leagues")
+                            },
+                            live = {
+                                isLive = !isLive
+                                matchViewModel.toggleLive()
+                            })
                     }
 
 
@@ -155,23 +160,12 @@ private fun NiaBottomBar(
         modifier = modifier,
     ) {
         destinations.forEach { destination ->
-            val selected = currentDestination.isTopLevelDestinationInHierarchy(destination)
-
+            val selected = currentDestination.isTopLevelDestinationInHierarchy(destination) ?: false
             NiaNavigationBarItem(
                 selected = selected,
                 onClick = { onNavigateToDestination(destination) },
-                icon = {
-                    Image(
-                        painterResource(id = destination.unselectedIcon),
-                        contentDescription = null,
-                    )
-                },
-                selectedIcon = {
-                    Image(
-                        painterResource(id = destination.selectedIcon),
-                        contentDescription = null,
-                    )
-                },
+                icon = { UnselectedIcon(destination = destination) },
+                selectedIcon = { SelectedIcon(destination = destination) },
                 label = { Text(stringResource(destination.iconTextId)) },
                 modifier = Modifier,
             )
@@ -179,6 +173,26 @@ private fun NiaBottomBar(
 
     }
 }
+
+@Composable
+private fun UnselectedIcon(destination: TopLevelDestination) {
+    val iconColor = if (isSystemInDarkTheme()) Color.White else Color(0xFF1A1C1A)
+    Image(
+        painter = painterResource(id = destination.unselectedIcon),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(iconColor)
+    )
+}
+
+@Composable
+private fun SelectedIcon(destination: TopLevelDestination) {
+    Image(
+        painter = painterResource(id = destination.selectedIcon),
+        contentDescription = null,
+        colorFilter = ColorFilter.tint(Color.White)
+    )
+}
+
 
 private fun Modifier.notificationDot(): Modifier =
     composed {
@@ -199,7 +213,7 @@ private fun Modifier.notificationDot(): Modifier =
         }
     }
 
-private fun NavDestination?.isTopLevelDestinationInHierarchy(destination: TopLevelDestination) =
+private fun NavDestination?.isTopLevelDestinationInHierarchy(destination: TopLevelDestination): Boolean? =
     this?.hierarchy?.any {
         it.route?.contains(destination.name, true) ?: false
-    } ?: false
+    }

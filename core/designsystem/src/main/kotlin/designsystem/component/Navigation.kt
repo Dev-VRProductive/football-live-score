@@ -111,7 +111,10 @@ fun NiaNavigationBar(
 @Composable
 fun NiaNavigationPreview() {
     val items = listOf(
-        ""
+        "Leagues",
+        "Matches",
+        "Following",
+        "More"
     )
     val icons = listOf(
         NiaIcons.Person,
@@ -131,29 +134,23 @@ fun NiaNavigationPreview() {
     FootballTheme {
         NiaNavigationBar {
             items.forEachIndexed { index, item ->
-                if (index==2){
-                    Card( modifier = Modifier.size(40.dp).align(Alignment.CenterVertically)) {
-                        Icon(Icons.Filled.Add, contentDescription = "", modifier = Modifier.align(Alignment.CenterHorizontally))
-                    }
-                }else{
-                    NiaNavigationBarItem(
-                        icon = {
-                            Icon(
-                                imageVector = icons[index],
-                                contentDescription = item,
-                            )
-                        },
-                        selectedIcon = {
-                            Icon(
-                                imageVector = selectedIcons[index],
-                                contentDescription = item,
-                            )
-                        },
-                        label = { Text(item) },
-                        selected = index == 0,
-                        onClick = { },
-                    )
-                }
+                NiaNavigationBarItem(
+                    icon = {
+                        Icon(
+                            imageVector = icons[index],
+                            contentDescription = item,
+                        )
+                    },
+                    selectedIcon = {
+                        Icon(
+                            imageVector = selectedIcons[index],
+                            contentDescription = item,
+                        )
+                    },
+                    label = { Text(item) },
+                    selected = index == 0,
+                    onClick = { },
+                )
             }
         }
     }

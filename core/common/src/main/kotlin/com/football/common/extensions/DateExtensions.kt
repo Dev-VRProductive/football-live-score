@@ -44,6 +44,13 @@ fun String.toDayDateFormatYear(): String = try {
 } catch (e: Exception) {
     ""
 }
+fun Long.toDayDateTimeFormatYear(): String = try {
+    val formatter = SimpleDateFormat("EEE, MMM dd, yyyy, hh:mm a", Locale.ENGLISH)
+    val date = Date(this*1000)
+    formatter.format(date)
+} catch (e: Exception) {
+    ""
+}
 
 fun String.toDateFormat(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME

@@ -323,6 +323,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             totalLoss = totalAwayLoss,
             totalDraws = totalAwayDraw
         )
+        response.response= response.response.reversed()
         emit(Result.Success(response))
     }
 

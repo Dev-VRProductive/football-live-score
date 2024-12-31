@@ -386,7 +386,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
             .padding(start = 10.dp)
     ) {
         Text(
-            text = "#   Team", modifier = Modifier
+            text = "#       Team", modifier = Modifier
                 .padding(start = 5.dp)
                 .align(Alignment.CenterStart), fontWeight = FontWeight.Bold
         )

@@ -1,20 +1,27 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +33,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.R
+import com.football.common.extensions.formatTimeStamp
+import com.football.common.extensions.standingFormColor
+import com.football.common.extensions.toDayDateTimeFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
@@ -42,10 +58,10 @@ import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
 import com.football.ui.TableItem
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.MinSpace
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
-import designsystem.component.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -145,55 +161,140 @@ fun PredictionsUI(
             predictions.predictions?.let { WinnerPredictions(it, fixtureEventsResult) }
         }
         item {
-            predictions.predictions?.let { HomeLast5Matches(it, fixtureEventsResult) }
-        }
-        item { 
-            predictions?.let {
-            Last5Matches(it, fixtureEventsResult)
+            fixtureEventsResult?.let {
+                MatchDetailItem(h2h = it)
             }
+        }
+        item {
+            Last5Matches(predictions)
         }
 
         item {
-            PredicLeagueStats(predictions, fixtureEventsResult)
+            PredictionLeagueStats(predictions, fixtureEventsResult)
         }
 
     }
 }
 
 @Composable
-fun Last5Matches(
-    predictions: FixturePredictions.Response,
-    fixtureEventsResult: FixtureDetail.Response?
-) {
+fun MatchDetailItem(modifier: Modifier = Modifier, h2h: FixtureDetail.Response) {
     Card(
         Modifier
             .fillMaxWidth()
             .padding(16.dp),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-    ){
+    ) {
         Column(
             modifier = Modifier.padding(16.dp)
-        ){
-            Text(text = stringResource(id = R.string.last_n_matches))
-            Space()
+        ) {
             Row {
-                SmallFlagIcon(
-                    url = predictions.teams?.home?.logo.toStringOrEmpty(),
-                    contentDescription = "League",
-                    modifier = Modifier.size(35.dp)
-                )
-                Spacer(modifier = Modifier.padding(4.dp))
-                Text(
-                    text = predictions.teams?.home?.name.toStringOrEmpty(),
-                    style = MaterialTheme.typography.titleMedium
-                )
+                Icon(Icons.Filled.CalendarToday, contentDescription = "")
+                SmallSpace()
+                Text(text  = h2h.fixture?.timestamp?.toDayDateTimeFormatYear().toStringOrEmpty())
+            }
+            MinSpace()
+
+            Row {
+                SmallTeamIcon(url = h2h.league?.logo.toStringOrEmpty(), modifier = Modifier.size(25.dp))
+                SmallSpace()
+                Text(text = "${h2h.league?.name.toStringOrEmpty()}-${h2h.league?.round.toStringOrEmpty()}")
+            }
+            MinSpace()
+
+            Row {
+                Image(painter = painterResource(R.drawable.ic_venue_icon), modifier = Modifier.size(25.dp), contentDescription = "")
+                SmallSpace()
+                Text(text = "${h2h.fixture?.venue?.name.toStringOrEmpty()},${h2h.fixture?.venue?.city.toStringOrEmpty()}")
+            }
+        }
+
+    }
+}
+@Composable
+fun Last5Matches(
+    predictions: FixturePredictions.Response) {
+    predictions.teams?.home?.league?.form?.let {
+        Card(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(text = stringResource(id = R.string.last_n_matches))
+                SmallSpace()
+                Row {
+                    SmallFlagIcon(
+                        url = predictions.teams?.home?.logo.toStringOrEmpty(),
+                        contentDescription = "League",
+                        modifier = Modifier.size(35.dp)
+                    )
+                    Spacer(modifier = Modifier.padding(4.dp))
+                    Text(
+                        text = predictions.teams?.home?.name.toStringOrEmpty(),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    val forms = predictions.teams?.home?.league?.form?.toCharArray()
+                    forms?.forEach {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .align(Alignment.CenterVertically)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(it.standingFormColor())
+                        ) {
+                            Text(
+                                text = it.toString(),
+                                modifier = Modifier
+                                    .align(Alignment.Center),
+                                textAlign = TextAlign.Center,
+                                style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
+                            )
+                        }
+                        Spacer(modifier = Modifier.size(8.dp))
+                    }
+                }
+                MinSpace()
+                Row {
+                    SmallFlagIcon(
+                        url = predictions.teams?.away?.logo.toStringOrEmpty(),
+                        contentDescription = "League",
+                        modifier = Modifier.size(35.dp)
+                    )
+                    Spacer(modifier = Modifier.padding(4.dp))
+                    Text(
+                        text = predictions.teams?.away?.name.toStringOrEmpty(),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    val forms = predictions.teams?.away?.league?.form?.toCharArray()
+                    forms?.forEach {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .align(Alignment.CenterVertically)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(it.standingFormColor())
+                        ) {
+                            Text(
+                                text = it.toString(),
+                                modifier = Modifier
+                                    .align(Alignment.Center),
+                                textAlign = TextAlign.Center,
+                                style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
+                            )
+                        }
+                        Spacer(modifier = Modifier.size(8.dp))
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun PredicLeagueStats(
+fun PredictionLeagueStats(
     predictions: FixturePredictions.Response, fixtureEventsResult: FixtureDetail.Response?
 ) {
     Card(
@@ -218,16 +319,23 @@ fun PredicLeagueStats(
                     style = MaterialTheme.typography.titleMedium
                 )
             }
-            Space()
+            SmallSpace()
             Text(text = stringResource(id = R.string.position))
             HorizontalDivider()
+            SmallSpace()
             Row(Modifier.align(Alignment.End)) {
-                HeaderItem(title = "Pl")
-                HeaderItem(title = "W")
-                HeaderItem(title = "D")
-                HeaderItem(title = "L")
-                HeaderItem(title = "Gd")
-                HeaderItem(title = "Pts")
+                HeaderItem(title = "PL", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                HeaderItem(title = "W", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                HeaderItem(title = "D", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                HeaderItem(title = "L", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                HeaderItem(title = "+/-", modifier = Modifier.defaultMinSize(minWidth = 45.dp))
+                HeaderItem(title = "GD", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
+                HeaderItem(
+                    title = "PTS",
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 30.dp)
+                        .padding(end = 5.dp)
+                )
             }
             predictions.teams?.home?.apply {
 
@@ -240,7 +348,9 @@ fun PredicLeagueStats(
                         )
                         SmallSpace()
                         Text(
-                            text = name.toStringOrEmpty(), modifier = Modifier.padding(start = 5.dp)
+                            text = name.toStringOrEmpty(),
+                            style = MaterialTheme.typography.titleMedium
+
                         )
                     }
                     Row(Modifier.align(Alignment.CenterEnd)) {
@@ -260,7 +370,9 @@ fun PredicLeagueStats(
                         )
                         SmallSpace()
                         Text(
-                            text = name.toStringOrEmpty(), modifier = Modifier.padding(start = 5.dp)
+                            text = name.toStringOrEmpty(),
+                            style = MaterialTheme.typography.titleMedium
+
                         )
                     }
                     Row(Modifier.align(Alignment.CenterEnd)) {
@@ -284,51 +396,55 @@ private fun FullForm(
             if (isHome) wins?.home.toIntOrDefault() * 3 + draws?.home.toIntOrDefault() else wins?.away.toIntOrDefault() * 3 + draws?.away.toIntOrDefault()
 
         TableItem(
-            modifier = Modifier.padding(3.dp),
+            modifier = Modifier
+                .defaultMinSize(minWidth = 25.dp),
             if (isHome) played?.home.toIntOrDefault()
                 .toStringOrEmpty() else played?.away.toIntOrDefault().toStringOrEmpty()
         )
-        Spacer(modifier = Modifier.size(6.dp))
         TableItem(
-            modifier = Modifier.padding(3.dp),
+            modifier = Modifier
+                .defaultMinSize(minWidth = 25.dp),
             if (isHome) wins?.home.toIntOrDefault()
                 .toStringOrEmpty() else wins?.away.toIntOrDefault().toStringOrEmpty()
         )
-        Spacer(modifier = Modifier.size(6.dp))
         TableItem(
-            modifier = Modifier.padding(3.dp),
+            modifier = Modifier
+                .defaultMinSize(minWidth = 25.dp),
             if (isHome) draws?.home.toIntOrDefault()
                 .toStringOrEmpty() else draws?.away.toIntOrDefault().toStringOrEmpty()
         )
-        Spacer(modifier = Modifier.size(6.dp))
         TableItem(
-            modifier = Modifier.padding(3.dp),
+            modifier = Modifier
+                .defaultMinSize(minWidth = 25.dp),
             if (isHome) loses?.home.toIntOrDefault()
                 .toStringOrEmpty() else loses?.away.toIntOrDefault().toStringOrEmpty()
         )
-        Spacer(modifier = Modifier.size(6.dp))
         TableItem(
-            modifier = Modifier.padding(3.dp),
+            modifier = Modifier
+                .defaultMinSize(minWidth = 45.dp),
+            if (isHome) item.goals?.forX?.total?.home.toStringOrEmpty().plus("-")
+                .plus(item.goals?.against?.total?.home).toStringOrEmpty()
+            else item.goals?.forX?.total?.away.toStringOrEmpty().plus("-")
+                .plus(item.goals?.against?.total?.away).toStringOrEmpty()
+        )
+        TableItem(
+            modifier = Modifier
+                .defaultMinSize(minWidth = 45.dp),
             if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
                 .minus(goalDiff?.against?.total?.home.toIntOrZero())
                 .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()
                 .minus(goalDiff?.against?.total?.away.toIntOrZero()).toStringOrEmpty()
         )
-        Spacer(modifier = Modifier.size(6.dp))
+
         TableItem(
-            modifier = Modifier.padding(3.dp), points.toStringOrEmpty()
+            modifier = Modifier
+                .defaultMinSize(minWidth = 25.dp)
+                .padding(end = 5.dp),
+            points.toStringOrEmpty()
         )
-        Spacer(modifier = Modifier.size(6.dp))
     }
 }
 
-@Composable
-fun HomeLast5Matches(
-    predictions: FixturePredictions.Response.Predictions,
-    fixtureEventsResult: FixtureDetail.Response?
-) {
-
-}
 
 @Composable
 private fun WinnerPredictions(

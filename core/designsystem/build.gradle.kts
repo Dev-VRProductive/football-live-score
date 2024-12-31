@@ -14,7 +14,7 @@ android {
 
 dependencies {
     //lintPublish(":lint")
-
+    implementation(project(":core:common"))
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.foundation.layout)
     api(libs.androidx.compose.material.iconsExtended)
@@ -34,9 +34,7 @@ dependencies {
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
-
     androidTestImplementation(libs.androidx.compose.ui.test)
-    implementation(project(":core:common"))
-    implementation("io.coil-kt:coil-svg:2.6.0")
+    implementation(libs.coil.kt.svg)
 
 }

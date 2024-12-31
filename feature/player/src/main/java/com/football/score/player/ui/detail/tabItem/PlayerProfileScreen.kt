@@ -71,11 +71,13 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                 Column(
                     Modifier
                         .weight(1f)
-                        ,
+                        .padding(top = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 
-                    Text(text = stringResource(id = R.string.position))
+                    Text(
+                        text = stringResource(id = R.string.position)
+                    )
                     MinSpace()
                     Text(
                         text = statistics?.firstOrNull()?.games?.position.toStringOrHypen(),
@@ -126,7 +128,8 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                                         Space()
                                         Space()
                                     }
-                                    "attacker"->{
+
+                                    "attacker" -> {
                                         Position("A")
                                         Space()
                                         Space()
@@ -151,8 +154,7 @@ private fun Position(s: String) {
                 RoundedCornerShape(10.dp)
             )
             .background(MaterialTheme.colorScheme.surface)
-            .padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 5.dp)
-        , fontSize = 11.sp
+            .padding(start = 5.dp, end = 5.dp, top = 2.dp, bottom = 2.dp), fontSize = 11.sp
     )
 }
 

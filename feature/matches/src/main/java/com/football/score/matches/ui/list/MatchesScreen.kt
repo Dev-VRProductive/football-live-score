@@ -566,6 +566,8 @@ fun MatchItem(
                 }
 
                 FixtureType.TEAMS -> {
+                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
+
                     Box(
                         Modifier
                             .fillMaxWidth()
@@ -587,6 +589,7 @@ fun MatchItem(
                 }
 
                 FixtureType.PLAYERS -> {
+                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
                     Box(
                         Modifier
                             .fillMaxWidth()
