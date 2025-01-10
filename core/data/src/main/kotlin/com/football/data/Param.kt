@@ -6,4 +6,5 @@ object Param {
     const val TEAM = "team"
     const val PAGE = "page"
     const val ID = "id"
+    const val COUNTRY = "country"
 }

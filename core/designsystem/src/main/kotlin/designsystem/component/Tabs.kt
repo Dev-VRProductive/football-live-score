@@ -103,6 +103,30 @@ fun NiaTabRow(
         tabs = tabs,
     )
 }
+@Composable
+fun TransparentTabRow(
+    selectedTabIndex: Int,
+    modifier: Modifier = Modifier,
+    tabs: @Composable () -> Unit,
+) {
+    TabRow(
+        selectedTabIndex = selectedTabIndex,
+        modifier = modifier.padding(0.dp),
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        indicator = { tabPositions ->
+            val currentTabWidth = tabPositions[selectedTabIndex].contentWidth
+            PrimaryIndicator(
+                modifier = Modifier
+                    .width(currentTabWidth)
+                    .tabIndicatorOffset(tabPositions[selectedTabIndex]),
+                height = 3.dp,
+                color = Color.White,
+            )
+        },
+        tabs = tabs,
+    )
+}
 
 
 @Composable

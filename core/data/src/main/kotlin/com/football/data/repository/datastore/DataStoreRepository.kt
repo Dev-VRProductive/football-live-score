@@ -12,8 +12,9 @@ interface DataStoreRepository {
 
     suspend fun saveLeagues(leagues:Leagues)
     suspend fun getLeagues():Flow<Leagues>
-    suspend fun getApiCallInterval(key:String):Flow<Long>
-    suspend fun setApiCallInterval(key:String,value:Long)
+    suspend fun getLong(key:String):Flow<Long>
+    suspend fun getString(key:String):Flow<String>
+    suspend fun setValue(key:String, value:Any)
 
     suspend fun getTimeStamp(key:String):Flow<Long>
     suspend fun setTimeStamp(key: String)

@@ -7,6 +7,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.football.common.extensions.execute
 import com.football.common.result.Result
+import com.football.data.Param
 import com.football.data.repository.player.PlayerRepository
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
@@ -87,7 +88,46 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         emit(Result.Success(response))
     }
 
+    fun getPlayersForTeams(teamId: List<Int>) : Flow<PagingData<PlayerSquad.Response>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { PlayerTeamPagingSource(playerRepository, teamId) }
+        ).flow
+    }
 
+    class PlayerTeamPagingSource(
+        private val playerRepository: PlayerRepository,
+        private val teamsId:List<Int>
+    ) : PagingSource<Int, PlayerSquad.Response>() {
+        private var currentIndex= -1
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int,PlayerSquad.Response> {
+            return try {
+                val hashMap =HashMap<String,Any>()
+                currentIndex++
+                hashMap[Param.TEAM] = teamsId[currentIndex]
+
+                val response = playerRepository.getPlayerSquad(hashMap)
+                LoadResult.Page(
+                    data = response.response,
+                    prevKey = if (currentIndex == 0) null else teamsId[currentIndex - 1],
+                    nextKey = if (response.response.isEmpty()==true) null else if (currentIndex >= teamsId.size) null else teamsId[currentIndex + 1]
+                )
+            } catch (e: Exception) {
+                LoadResult.Error(e)
+            }
+        }
+
+        override fun getRefreshKey(state: PagingState<Int, PlayerSquad.Response>): Int? {
+            return state.anchorPosition?.let { position ->
+                state.closestPageToPosition(position)?.prevKey?.plus(1)
+                    ?: state.closestPageToPosition(position)?.nextKey?.minus(1)
+            }
+        }
+
+    }
     suspend fun getPlayerTopScores(hashMap: HashMap<String, Any>) =
         playerRepository.getPlayerTopScores(hashMap)
 

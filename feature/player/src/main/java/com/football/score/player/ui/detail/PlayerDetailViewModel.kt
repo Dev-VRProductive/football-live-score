@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.football.common.result.Result
 import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.PlayerUseCase
+import com.football.model.Player
 import com.football.model.PlayerStatistics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -85,12 +86,12 @@ class PlayerDetailViewModel @Inject constructor(
         }
     }
 
-    fun addPlayerToFollowing(player: PlayerStatistics.Response.Player) = viewModelScope.launch {
+    fun addPlayerToFollowing(player: Player) = viewModelScope.launch {
         followingUseCase.addPlayerToFollowing(player)
         _isFollowing.emit(true)
     }
 
-    fun removePlayerToFollowing(player: PlayerStatistics.Response.Player) = viewModelScope.launch {
+    fun removePlayerToFollowing(player:Player) = viewModelScope.launch {
         followingUseCase.removePlayerToFollowing(player)
         _isFollowing.emit(false)
     }

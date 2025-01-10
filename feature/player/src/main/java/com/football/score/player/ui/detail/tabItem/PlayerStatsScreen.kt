@@ -705,7 +705,7 @@ fun StatHeaderItem(modifier: Modifier = Modifier, title:String) {
 
 @Composable
 private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Statistic?,isDropMenuItem:Boolean=true,onClick:()->Unit) {
-    Box(
+    Row (
         Modifier
             .fillMaxWidth()
             .padding(10.dp)
@@ -717,15 +717,15 @@ private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Sta
             model = playerStatByLeague?.league?.logo.toStringOrEmpty(),
             contentDescription = "Photo",
             modifier = Modifier
-                .size(25.dp)
+                .weight(0.2f)
                 .clip(CircleShape)
-                .align(Alignment.CenterStart)
+                .align(Alignment.CenterVertically)
         )
         Spacer(modifier = Modifier.size(15.dp))
         Text(
             text = playerStatByLeague?.league?.name.toStringOrEmpty().plus(" ")
                 .plus(playerStatByLeague?.league?.season),
-            modifier = Modifier.align(Alignment.Center)
+            modifier = Modifier.align(Alignment.CenterVertically).weight(0.7f)
         )
         if (!isDropMenuItem){
 
@@ -733,7 +733,7 @@ private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Sta
                 Icons.Default.KeyboardArrowDown,
                 contentDescription = "",
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
+                    .align(Alignment.CenterVertically)
                     .padding(end = 10.dp)
             )
         }

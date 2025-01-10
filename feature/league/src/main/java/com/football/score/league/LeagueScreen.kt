@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,6 +49,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Size
+import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.AdItem
@@ -57,6 +60,11 @@ import com.football.model.ListItem
 import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.FollowingThemeButton
+import com.football.ui.UnFollowingButton
+import com.football.ui.UnFollowingThemeButton
+import designsystem.component.MinSpace
+import kotlinx.coroutines.flow.collectLatest
 
 
 @Composable
@@ -66,7 +74,8 @@ fun LeagueScreen(
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
 
-    val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle(Result.Loading())
+    val leaguesResult =
+        leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
     Box(
         modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center,
     ) {
@@ -99,14 +108,30 @@ fun LeagueScreen(
 fun LeaguesItems(
     modifier: Modifier = Modifier,
     leagues: List<ListItem>,
-    onLeagueClick: (League) -> Unit
+    onLeagueClick: (League) -> Unit,
+    leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
+    var followingLeagues by remember {
+        mutableStateOf<List<com.football.score.database.model.League>>(
+            emptyList()
+        )
+    }
+    LaunchedEffect(Unit) {
+        leagueViewModel.followingLeagues().collectLatest {
+            followingLeagues = it
+        }
+    }
     LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            FollowingLeaguesHeader(followingLeagues, onLeagueClick)
+        }
+
         items(leagues) { fixture ->
             when (fixture) {
                 is CountryLeagues -> {
                     CountryLeagues(countryLeagues = fixture, onLeagueClick = onLeagueClick)
                 }
+
 
                 is AdItem -> {
                     AdmobAdaptiveInline()
@@ -116,11 +141,36 @@ fun LeaguesItems(
     }
 }
 
+
+@Composable
+fun FollowingLeaguesHeader(
+    leagues: List<com.football.score.database.model.League> = arrayListOf(),
+    onLeagueClick: (League) -> Unit
+) {
+    if (leagues.isNotEmpty()) {
+        Card(modifier = Modifier.padding(10.dp)) {
+            Column(Modifier.padding(5.dp)) {
+                Text(
+                    stringResource(com.football.common.R.string.following),
+                    modifier = Modifier.padding(5.dp)
+                )
+                leagues.forEach {
+                    LeagueItem(
+                        leagueItem = it.toLeague(),
+                        onLeagueClick = onLeagueClick,
+                        isCountryWise = true
+                    )
+                }
+            }
+
+
+        }
+    }
+}
+
 @Composable
 fun CountryLeagues(
-    modifier: Modifier = Modifier,
-    countryLeagues: CountryLeagues,
-    onLeagueClick: (League) -> Unit
+    modifier: Modifier = Modifier, countryLeagues: CountryLeagues, onLeagueClick: (League) -> Unit
 ) {
     var canShowFixtures by remember {
         mutableStateOf(false)
@@ -130,11 +180,11 @@ fun CountryLeagues(
             .fillMaxWidth()
             .padding(10.dp)
     ) {
-        Column (Modifier.clickable {
+        Column(Modifier.clickable {
             canShowFixtures = !canShowFixtures
 
         }) {
-            Box (Modifier.padding(4.dp)){
+            Box(Modifier.padding(4.dp)) {
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -168,9 +218,8 @@ fun CountryLeagues(
 
                 }
                 Row(
-                    Modifier
-                        .align(Alignment.CenterEnd)
-                        ) {
+                    Modifier.align(Alignment.CenterEnd)
+                ) {
 
                     if (!canShowFixtures) {
                         Box(
@@ -185,7 +234,8 @@ fun CountryLeagues(
                                 text = countryLeagues.response?.size.toStringOrEmpty(),
                                 color = Color.White, // Text color
                                 style = MaterialTheme.typography.titleSmall // Text style
-                                , modifier = Modifier.padding(start = 5.dp, end = 5.dp)
+                                ,
+                                modifier = Modifier.padding(start = 5.dp, end = 5.dp)
                             )
                         }
                     }
@@ -204,7 +254,7 @@ fun CountryLeagues(
             if (canShowFixtures) {
                 countryLeagues.response?.forEach { fixtureItem ->
                     LeagueItem(
-                        leagueItem = fixtureItem,
+                        leagueItem = fixtureItem?.league,
                         onLeagueClick = onLeagueClick,
                         isCountryWise = true
                     )
@@ -217,32 +267,35 @@ fun CountryLeagues(
 @Composable
 fun LeagueItem(
     modifier: Modifier = Modifier,
-    leagueItem: Leagues.Response?,
+    leagueItem: League?,
     onLeagueClick: (League) -> Unit,
     isCountryWise: Boolean
 ) {
-    Column(modifier = Modifier
-        .padding(5.dp)
-        .clickable {
-            leagueItem?.league?.let { onLeagueClick.invoke(it) }
-        }) {
+    Column(
+        modifier = Modifier
+            .padding(5.dp)
+            .clickable {
+                leagueItem?.let { onLeagueClick.invoke(it) }
+            }) {
         Row(
-            verticalAlignment = Alignment.CenterVertically, modifier = Modifier
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(10.dp)
         ) {
             Spacer(modifier = Modifier.size(20.dp))
             AsyncImage(
-                model = leagueItem?.league?.logo.toStringOrEmpty(),
+                model = leagueItem?.logo.toStringOrEmpty(),
                 modifier = Modifier.size(30.dp),
                 contentDescription = "League"
             )
             Spacer(modifier = Modifier.size(10.dp))
 
-            Text(text = if (isCountryWise) leagueItem?.league?.name.toStringOrEmpty() else "${leagueItem?.country?.name.toStringOrEmpty()} - ${leagueItem?.league?.name.toStringOrEmpty()}")
+            Text(text = if (isCountryWise) leagueItem?.name.toStringOrEmpty() else "${leagueItem?.country.toStringOrEmpty()} - ${leagueItem?.name.toStringOrEmpty()}")
         }
 
     }
 
 
 }
+

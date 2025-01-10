@@ -38,7 +38,7 @@ import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun FollowingLeague(modifier: Modifier = Modifier,followingViewModel: FollowingViewModel= hiltViewModel()) {
+fun FollowingLeague(modifier: Modifier = Modifier,onLeagueClick: (com.football.model.League) -> Unit,followingViewModel: FollowingViewModel= hiltViewModel()) {
     var response by remember {
         mutableStateOf<List<League>>(emptyList())
     }
@@ -62,7 +62,7 @@ fun FollowingLeague(modifier: Modifier = Modifier,followingViewModel: FollowingV
                         modifier = modifier.fillMaxSize()
                     ) {
                         items(response) {
-                            FollowingLeagueItem(league = it)
+                            FollowingLeagueItem(league = it, onLeagueClick = onLeagueClick)
                         }
 
                     }
@@ -73,13 +73,15 @@ fun FollowingLeague(modifier: Modifier = Modifier,followingViewModel: FollowingV
 
 }
 @Composable
-private fun FollowingLeagueItem(modifier: Modifier = Modifier, league: League) {
+private fun FollowingLeagueItem(modifier: Modifier = Modifier, league: League,onLeagueClick:(com.football.model.League)-> Unit) {
     league.apply {
         Card(
             modifier = modifier
                 .width(250.dp)
-                .fillMaxWidth()
-                .padding(5.dp)
+                .padding(5.dp),
+            onClick = {
+                onLeagueClick.invoke(com.football.model.League(name = name, id = leagueId, logo = logo))
+            }
 
         ) {
             Column(Modifier.padding(10.dp)) {
@@ -89,7 +91,7 @@ private fun FollowingLeagueItem(modifier: Modifier = Modifier, league: League) {
                     modifier = Modifier.size(40.dp)
                 )
                 Space()
-                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 25.sp, fontWeight = FontWeight.Bold))
+                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 22.sp, fontWeight = FontWeight.Bold))
             }
         }
     }

@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,18 +13,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.sp
 import com.football.common.R
+import com.football.model.League
+import com.football.model.Team
+import com.football.model.navigation.PlayerNav
 import com.football.score.following.ui.FollowingLeague
 import com.football.score.following.ui.FollowingPlayer
 import com.football.score.following.ui.FollowingTeam
-import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.NiaTabRow
-import designsystem.theme.FootballTheme
 
 @Composable
-fun FollowingScreen(modifier: Modifier = Modifier) {
+fun FollowingScreen(
+    modifier: Modifier = Modifier,
+    onLeagueClick: (League) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
+    onTeamClick: (Team) -> Unit
+) {
     var tabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf(
         stringResource(id = R.string.leagues),
@@ -45,12 +47,10 @@ fun FollowingScreen(modifier: Modifier = Modifier) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-         NiaTabRow(selectedTabIndex = tabIndex) {
+        NiaTabRow(selectedTabIndex = tabIndex) {
             tabs.forEachIndexed { index, title ->
                 NiaTab(
-                    selected = tabIndex == index,
-                    onClick = { tabIndex = index },
-                    text = title
+                    selected = tabIndex == index, onClick = { tabIndex = index }, text = title
                 )
             }
         }
@@ -60,9 +60,9 @@ fun FollowingScreen(modifier: Modifier = Modifier) {
                 .weight(1f)
         ) { index ->
             when (index) {
-                0 -> FollowingLeague()
-                1 -> FollowingPlayer()
-                2 -> FollowingTeam()
+                0 -> FollowingLeague(onLeagueClick = onLeagueClick)
+                1 -> FollowingPlayer(onPlayerClick = onPlayerClick)
+                2 -> FollowingTeam(onTeamClick = onTeamClick)
 
             }
         }

@@ -25,15 +25,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
-import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.navigators.HOME
-import com.football.common.navigators.MATCHES_ROUTE
+import com.football.common.navigators.LEAGUE_ONBOARDING
+import com.football.common.navigators.TEAM_ONBOARDING
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.score.home.navigation.MainNiaNavHost
-import com.football.score.home.ui.NiaApp
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
 import designsystem.component.NiaBackground
@@ -75,7 +74,7 @@ class MainActivity : ComponentActivity() {
             }
             val navController = rememberNavController()
             val snackbarHostState = remember { SnackbarHostState() }
-            CompositionLocalProvider() {
+            CompositionLocalProvider {
 
                 FootballTheme(darkTheme) {
                     val appState: NiaAppState = rememberNiaAppState(
@@ -103,7 +102,7 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                startDestination = HOME,
+                                startDestination = TEAM_ONBOARDING,
                             )
                         }
                     }

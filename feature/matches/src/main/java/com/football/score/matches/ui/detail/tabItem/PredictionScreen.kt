@@ -337,47 +337,43 @@ fun PredictionLeagueStats(
                         .padding(end = 5.dp)
                 )
             }
+            SmallSpace()
             predictions.teams?.home?.apply {
 
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.align(Alignment.CenterStart)) {
-                        SmallFlagIcon(
-                            modifier = Modifier.size(35.dp),
-                            logo.toStringOrEmpty(),
-                            contentDescription = "Home"
-                        )
-                        SmallSpace()
-                        Text(
-                            text = name.toStringOrEmpty(),
-                            style = MaterialTheme.typography.titleMedium
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    SmallFlagIcon(
+                        modifier = Modifier.size(35.dp),
+                        logo.toStringOrEmpty(),
+                        contentDescription = "Home"
+                    )
+                    MinSpace()
+                    Text(
+                        text = name.toStringOrEmpty(),
+                        modifier = Modifier.weight(.3f),
+                        style = MaterialTheme.typography.titleSmall
 
-                        )
-                    }
-                    Row(Modifier.align(Alignment.CenterEnd)) {
-                        league?.let { FullForm(item = it, it.goals, true) }
-                    }
+                    )
+                    league?.let { FullForm(item = it, it.goals, true) }
                 }
 
             }
+            SmallSpace()
             predictions.teams?.away?.apply {
 
-                Box(modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.align(Alignment.CenterStart)) {
-                        SmallFlagIcon(
-                            modifier = Modifier.size(35.dp),
-                            logo.toStringOrEmpty(),
-                            contentDescription = "Home"
-                        )
-                        SmallSpace()
-                        Text(
-                            text = name.toStringOrEmpty(),
-                            style = MaterialTheme.typography.titleMedium
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    SmallFlagIcon(
+                        modifier = Modifier.size(35.dp),
+                        logo.toStringOrEmpty(),
+                        contentDescription = "Home"
+                    )
+                    MinSpace()
+                    Text(
+                        text = name.toStringOrEmpty(),
+                        modifier = Modifier.weight(.3f),
+                        style = MaterialTheme.typography.titleSmall
 
-                        )
-                    }
-                    Row(Modifier.align(Alignment.CenterEnd)) {
-                        league?.let { FullForm(item = it, it.goals, true) }
-                    }
+                    )
+                    league?.let { FullForm(item = it, it.goals, false) }
                 }
 
             }
@@ -421,7 +417,7 @@ private fun FullForm(
         )
         TableItem(
             modifier = Modifier
-                .defaultMinSize(minWidth = 45.dp),
+                .defaultMinSize(minWidth = 35.dp),
             if (isHome) item.goals?.forX?.total?.home.toStringOrEmpty().plus("-")
                 .plus(item.goals?.against?.total?.home).toStringOrEmpty()
             else item.goals?.forX?.total?.away.toStringOrEmpty().plus("-")
@@ -429,7 +425,7 @@ private fun FullForm(
         )
         TableItem(
             modifier = Modifier
-                .defaultMinSize(minWidth = 45.dp),
+                .defaultMinSize(minWidth = 35.dp),
             if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
                 .minus(goalDiff?.against?.total?.home.toIntOrZero())
                 .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()

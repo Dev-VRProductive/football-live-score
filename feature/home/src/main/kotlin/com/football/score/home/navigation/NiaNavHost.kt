@@ -31,7 +31,7 @@ fun NiaNavHost(
         startDestination = startDestination,
         modifier = modifier,
     ) {
-        followingScreen()
+        followingScreen(navController)
         matchesScreen(appState.navController, matchViewModel = matchViewModel)
         leagueScreen(appState.navController)
         searchScreen(appState.navController)

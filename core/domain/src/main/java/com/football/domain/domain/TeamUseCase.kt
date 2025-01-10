@@ -1,6 +1,8 @@
 package com.football.domain.domain
 
-import android.util.Log
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.football.common.extensions.execute
@@ -8,9 +10,8 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.Param
 import com.football.data.repository.datastore.DataStoreRepository
-import com.football.data.repository.player.PlayerRepository
+import com.football.data.repository.following.FollowingRepository
 import com.football.data.repository.team.TeamRepository
-import com.football.model.PlayerStatistics
 import com.football.model.TeamStats
 import com.football.model.Teams
 import com.football.model.Transfers
@@ -18,9 +19,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
+import java.time.Year
+import java.util.Locale
 import javax.inject.Inject
 
-class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository,private var dataStoreRepository: DataStoreRepository) {
+class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository,private var dataStoreRepository: DataStoreRepository,private val followingRepository: FollowingRepository) {
 
     fun getTeams(hashMap: HashMap<String, Any>) = flow {
         mapResponse(hashMap)
@@ -48,6 +51,17 @@ class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository
         }
     }
 
+
+    fun getCurrentTeams(countries:List<String>) : Flow<PagingData<Teams.Response>> {
+        return Pager(
+            config = PagingConfig(
+                pageSize = 20,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { TeamLeaguesPagingSource(teamRepository,countries) }
+        ).flow
+    }
+
     private suspend fun FlowCollector<Result.Success<Teams>>.mapResponse(hashMap: HashMap<String, Any>) {
         val response = teamRepository.getTeams(hashMap)
         emit(Result.Success(response))
@@ -69,33 +83,30 @@ class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository
     fun getTeamTransfers(hashMap: HashMap<String, Any>) = flow {
         mapTeamTransferResponse(hashMap)
     }.execute()
-
-    class TeamMatchesPagingSource(
-        private val playerRepository: PlayerRepository,
-        private val hashMap: HashMap<String, Any>
-    ) : PagingSource<Int, PlayerStatistics.Response>() {
-
-        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PlayerStatistics.Response> {
+    class TeamLeaguesPagingSource(
+        private val teamRepository: TeamRepository,
+        private val leaguesId:List<String>
+    ) : PagingSource<String, Teams.Response>() {
+        private var currentIndex= -1
+        override suspend fun load(params: LoadParams<String>): LoadResult<String, Teams.Response> {
             return try {
-                val page = params.key ?: 1
-                hashMap["page"] = page
+                val hashMap =HashMap<String,Any>()
+                currentIndex++
+                hashMap[Param.COUNTRY] = leaguesId[currentIndex]
 
-                val response = playerRepository.getPlayerStatistics(hashMap)
+                val response = teamRepository.getTeams(hashMap)
                 LoadResult.Page(
-                    data = response.response as List<PlayerStatistics.Response>,
-                    prevKey = if (page == 1) null else page - 1,
-                    nextKey = if (response.response?.isEmpty() == true) null else page + 1
+                    data = response.response as List<Teams.Response>,
+                    prevKey = if (currentIndex == 0) null else leaguesId[currentIndex - 1],
+                    nextKey = if (response.response.isEmpty()) null else if (currentIndex>=leaguesId.size) null else leaguesId[currentIndex + 1]
                 )
             } catch (e: Exception) {
                 LoadResult.Error(e)
             }
         }
 
-        override fun getRefreshKey(state: PagingState<Int, PlayerStatistics.Response>): Int? {
-            return state.anchorPosition?.let { position ->
-                state.closestPageToPosition(position)?.prevKey?.plus(1)
-                    ?: state.closestPageToPosition(position)?.nextKey?.minus(1)
-            }
+        override fun getRefreshKey(state: PagingState<String, Teams.Response>): String? {
+            return null
         }
 
     }

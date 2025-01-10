@@ -37,7 +37,7 @@ class FollowingRepositoryImp @Inject constructor(private val footKickDatabase: F
         footKickDatabase.teamDao().deleteTeam(teams)
     }
 
-    override suspend fun isTeamFollowing(teamId: String):Flow<Team> {
+    override suspend fun isTeamFollowing(teamId: String):Flow<Team?> {
         return footKickDatabase.teamDao().getTeamById(teamId)
     }
 

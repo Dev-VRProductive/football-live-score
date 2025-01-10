@@ -280,7 +280,7 @@ private fun FixtureHeader(
                     .size(40.dp)
                     .align(Alignment.CenterHorizontally)
                     .clickable {
-                        onFlagClick?.invoke(fixture?.teams?.away)
+                        onFlagClick?.invoke(fixture?.teams?.home)
                     })
             Spacer(modifier = Modifier.size(10.dp))
             Text(
@@ -386,7 +386,7 @@ private fun FixtureHeader(
                     .size(40.dp)
                     .align(Alignment.CenterHorizontally)
                     .clickable {
-                        onFlagClick?.invoke(fixture?.teams?.home)
+                        onFlagClick?.invoke(fixture?.teams?.away)
                     })
             Spacer(modifier = Modifier.size(10.dp))
             Text(

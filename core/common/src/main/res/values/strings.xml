@@ -122,4 +122,12 @@
     <string name="season_stats">Season stats</string>
     <string name="team">Team</string>
     <string name="goal_conceded">Goal conceded</string>
+    <string name="favorite_league">Favorite League</string>
+    <string name="favourite_team">Favorite Team</string>
+    <string name="favourite_player">Favorite Player</string>
+    <string name="choose_your_team">Choose your favorite team to never miss real time updates</string>
+    <string name="choose_your_league">Choose your favorite league to never miss real time updates</string>
+    <string name="choose_your_player">Choose your favorite player to never miss real time updates</string>
+    <string name="next">Next</string>
+    <string name="suggested">Suggested</string>
 </resources>

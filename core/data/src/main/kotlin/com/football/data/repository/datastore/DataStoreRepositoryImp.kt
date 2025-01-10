@@ -38,7 +38,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
             } else {
                 val type = object : TypeToken<Teams?>() {}.type
                 val team = gson.fromJson(jsonList, type) as Teams
-                val time = getApiCallInterval(TEAM_INFO_LISTING_INTERVAL).firstOrNull()
+                val time = getLong(TEAM_INFO_LISTING_INTERVAL).firstOrNull()
                 val isNotExpired = isApiCallNotExpired(team.timeStamp, time?:0)
                 if (isNotExpired){
                     send(team)
@@ -84,18 +84,26 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
             }
         }
     }
-    override suspend fun getApiCallInterval(key: String): Flow<Long> {
+    override suspend fun getLong(key: String): Flow<Long> {
         return context.data.map {
             it[stringPreferencesKey(key)].stringToLongSafely()
         }
     }
 
-    override suspend fun setApiCallInterval(key: String, value: Long) {
+    override suspend fun getString(key: String): Flow<String> {
+        return context.data.map {
+            it[stringPreferencesKey(key)].toStringOrEmpty()
+        }
+    }
+
+    override suspend fun setValue(key: String, value: Any) {
         context.edit {
             it[stringPreferencesKey(key)] = value.toString()
         }
 
     }
+
+
 
     override suspend fun getTimeStamp(key: String): Flow<Long> {
         return context.data.map {
@@ -121,7 +129,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
             } else {
                 val type = object : TypeToken<PlayerSquad?>() {}.type
                 val squad = gson.fromJson(jsonList, type) as PlayerSquad
-                val time = getApiCallInterval(TEAM_SQUAD_INTERVAL).firstOrNull()
+                val time = getLong(TEAM_SQUAD_INTERVAL).firstOrNull()
                 val isNotExpired = isApiCallNotExpired(squad.timeStamp, time?:0)
                 if (isNotExpired){
                     send(squad)

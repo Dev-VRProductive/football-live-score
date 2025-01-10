@@ -32,7 +32,7 @@ fun MoreScreen() {
     FootballTheme {
         Surface {
             Column(modifier = Modifier.padding(20.dp).fillMaxSize()) {
-                Row {
+                /*Row {
                     Space()
                     Icon(imageVector = Icons.Rounded.Person, contentDescription = "")
                     SmallSpace()
@@ -68,9 +68,9 @@ fun MoreScreen() {
                     )
                     SmallSpace()
                     Text(text = stringResource(id = R.string.transfers))
-                }
+                }*/
 
-                Space()
+                /*Space()
                 Row {
                     Space()
                     Icon(imageVector = Icons.Default.Notifications, contentDescription = "")
@@ -79,16 +79,16 @@ fun MoreScreen() {
                         Text(text = stringResource(id = R.string.app_plus))
                         Text(text = stringResource(id = R.string.remove_ads_exclusive))
                     }
-                }
+                }*/
 
-                Space()
+                /*Space()
                 Row {
                     Space()
                     Icon(imageVector = Icons.Default.Settings, contentDescription = "")
 
                     SmallSpace()
                     Text(text = stringResource(id = R.string.settings))
-                }
+                }*/
             }
 
 

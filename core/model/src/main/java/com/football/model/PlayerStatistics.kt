@@ -16,41 +16,7 @@ data class PlayerStatistics(
         @SerializedName("statistics")
         val statistics: List<Statistic?>? = listOf()
     ) {
-        @Serializable
-        data class Player(
-            @SerializedName("age")
-            val age: Int? = 0,
-            @SerializedName("birth")
-            val birth: Birth? = Birth(),
-            @SerializedName("firstname")
-            val firstname: String? = "",
-            @SerializedName("height")
-            val height: String? = "",
-            @SerializedName("id")
-            val id: Int? = 0,
-            @SerializedName("injured")
-            val injured: Boolean? = false,
-            @SerializedName("lastname")
-            val lastname: String? = "",
-            @SerializedName("name")
-            val name: String? = "",
-            @SerializedName("nationality")
-            val nationality: String? = "",
-            @SerializedName("photo")
-            val photo: String? = "",
-            @SerializedName("weight")
-            val weight: String? = ""
-        ) {
-            @Serializable
-            data class Birth(
-                @SerializedName("country")
-                val country: String? = "",
-                @SerializedName("date")
-                val date: String? = "",
-                @SerializedName("place")
-                val place: String? = ""
-            )
-        }
+
 
         @Serializable
         data class Statistic(

@@ -17,7 +17,7 @@ fun com.football.model.Team.toTeams(): Team =
     )
 
 
-fun PlayerStatistics.Response.Player.toPlayer(): Player =
+fun com.football.model.Player.toPlayer(): Player =
     Player(
         age = age.toIntOrDefault(),
         playerId = id.toIntOrDefault(),
@@ -35,4 +35,10 @@ fun com.football.model.League.toLeague(): League =
         type = ""
     )
 
-
+fun League.toLeague(): com.football.model.League =
+    com.football.model.League(
+        id = leagueId.toIntOrDefault(),
+        logo = logo.toStringOrEmpty(),
+        name = name.toStringOrEmpty(),
+        type = ""
+    )

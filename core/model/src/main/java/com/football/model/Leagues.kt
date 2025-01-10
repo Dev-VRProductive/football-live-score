@@ -21,7 +21,7 @@ data class Leagues(
         @SerializedName("country") val country: Country? = Country(),
         @SerializedName("league") val league: League? = League(),
         @SerializedName("seasons") val seasons: List<Season?>? = listOf()
-    ) {
+    ):ListItem {
         @Serializable
         data class Country(
             @SerializedName("code") val code: String? = "",

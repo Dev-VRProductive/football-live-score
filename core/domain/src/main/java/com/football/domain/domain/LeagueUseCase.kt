@@ -6,6 +6,7 @@ import com.football.common.result.Result
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.league.LeagueRepository
 import com.football.data.util.LeagueSeasonItem
+import com.football.datastore.keys.PreferencesKeys
 import com.football.model.AdItem
 import com.football.model.CountryLeagues
 import com.football.model.Injuries
@@ -41,7 +42,10 @@ class LeagueUseCase @Inject constructor(
         }
     }.execute()
 
-    fun getHomeLeagues(): Flow<Result<List<ListItem>>> = channelFlow {
+    suspend fun getSuggestedCountries()= dataStoreRepository.getString(PreferencesKeys.SUGGESTED_COUNTRY)
+
+
+    fun getLeaguesByCountry(): Flow<Result<List<ListItem>>> = channelFlow {
         try {
             val listItems = arrayListOf<ListItem>()
             val leagues= leagueRepository.getLeagues(hashMapOf())
@@ -50,6 +54,33 @@ class LeagueUseCase @Inject constructor(
                 it?.country
             }?.map {
                 listItems.add(CountryLeagues(country = it.key, response = it.value))
+            }
+
+            if (listItems.size>5){
+                listItems.add(5,AdItem())
+            }
+
+            send(Result.Success(listItems))
+
+
+        } catch (e: Exception) {
+            Log.e( "getHomeLeagues: ", e.localizedMessage)
+            send(Result.Error(e))
+        }
+    }.flowOn(Dispatchers.IO).catch {
+        Log.e("FlowError: ", it.localizedMessage)
+        emit(Result.Error(it))
+
+    }
+
+    fun getHomeLeagues(): Flow<Result<List<ListItem>>> = channelFlow {
+        try {
+            val listItems = arrayListOf<ListItem>()
+            val leagues= leagueRepository.getLeagues(hashMapOf())
+            leagues.response?.map {
+                it.let {
+                    listItems.add(it as ListItem)
+                }
             }
 
             if (listItems.size>5){

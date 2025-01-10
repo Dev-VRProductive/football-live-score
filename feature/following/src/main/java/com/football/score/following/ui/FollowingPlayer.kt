@@ -21,13 +21,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
+import com.football.model.navigation.PlayerNav
 import com.football.score.database.model.Player
 import com.football.ui.Error
 import com.football.ui.ErrorType
@@ -37,7 +37,11 @@ import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun FollowingPlayer(modifier: Modifier = Modifier,followingViewModel: FollowingViewModel= hiltViewModel()) {
+fun FollowingPlayer(
+    modifier: Modifier = Modifier,
+    followingViewModel: FollowingViewModel = hiltViewModel(),
+    onPlayerClick: (PlayerNav) -> Unit
+) {
     var response by remember {
         mutableStateOf<List<Player>>(emptyList())
     }
@@ -61,7 +65,7 @@ fun FollowingPlayer(modifier: Modifier = Modifier,followingViewModel: FollowingV
                         modifier = modifier.fillMaxSize()
                     ) {
                         items(response) {
-                            FollowingPlayerItem(player = it)
+                            FollowingPlayerItem(player = it, onPlayerClick = onPlayerClick)
                         }
 
                     }
@@ -70,14 +74,30 @@ fun FollowingPlayer(modifier: Modifier = Modifier,followingViewModel: FollowingV
         }
     }
 }
+
 @Composable
-private fun FollowingPlayerItem(modifier: Modifier = Modifier, player: Player) {
+private fun FollowingPlayerItem(
+    modifier: Modifier = Modifier,
+    player: Player,
+    onPlayerClick: (PlayerNav) -> Unit
+) {
     player.apply {
         Card(
             modifier = modifier
                 .width(250.dp)
                 .fillMaxWidth()
-                .padding(5.dp)
+                .padding(5.dp),
+            onClick = {
+                onPlayerClick.invoke(
+                    PlayerNav(
+                        playerId.toStringOrEmpty(),
+                        teamId = "",
+                        teamName = "",
+                        name = name.toStringOrEmpty(),
+                        logo = photo.toStringOrEmpty()
+                    )
+                )
+            }
 
         ) {
             Column(Modifier.padding(10.dp)) {
@@ -87,7 +107,10 @@ private fun FollowingPlayerItem(modifier: Modifier = Modifier, player: Player) {
                     modifier = Modifier.size(40.dp)
                 )
                 Space()
-                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 25.sp, fontWeight = FontWeight.Bold))
+                Text(
+                    text = name.toStringOrEmpty(),
+                    style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                )
             }
         }
     }

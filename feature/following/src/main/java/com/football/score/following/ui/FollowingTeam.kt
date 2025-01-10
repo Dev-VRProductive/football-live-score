@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun FollowingTeam(
     modifier: Modifier = Modifier,
+    onTeamClick: (com.football.model.Team) -> Unit,
     followingViewModel: FollowingViewModel = hiltViewModel()
 ) {
     var response by remember {
@@ -60,7 +61,7 @@ fun FollowingTeam(
                 }else{
                     LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = modifier.fillMaxSize()) {
                         items(response) {
-                            FollowingTeamItem(team = it)
+                            FollowingTeamItem(team = it, onTeamClick = onTeamClick)
                         }
 
                     }
@@ -71,13 +72,16 @@ fun FollowingTeam(
 }
 
 @Composable
-private fun FollowingTeamItem(modifier: Modifier = Modifier, team: Team) {
+private fun FollowingTeamItem(modifier: Modifier = Modifier, team: Team,onTeamClick:(com.football.model.Team)->Unit) {
     team.apply {
         Card(
             modifier = modifier
                 .width(250.dp)
                 .fillMaxWidth()
-                .padding(5.dp)
+                .padding(5.dp),
+            onClick = {
+                onTeamClick.invoke(com.football.model.Team(id = teamId, name = name, logo = logo))
+            }
 
         ) {
             Column(Modifier.padding(10.dp)) {
@@ -90,7 +94,7 @@ private fun FollowingTeamItem(modifier: Modifier = Modifier, team: Team) {
                 Text(
                     text = name.toStringOrEmpty(),
                     style = TextStyle(
-                        fontSize = 25.sp,
+                        fontSize = 22.sp,
                         fontWeight = FontWeight.Bold
                     )
                 )

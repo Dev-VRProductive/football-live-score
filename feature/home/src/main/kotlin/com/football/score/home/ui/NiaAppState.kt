@@ -70,9 +70,9 @@ class NiaAppState(
 
     val currentTopLevelDestination: TopLevelDestination?
         @Composable get() = when (currentDestination?.route) {
+            LEAGUE_ROUTE -> TopLevelDestination.LEAGUES
             MATCHES_ROUTE -> TopLevelDestination.MATCHES
             FOLLOWING_ROUTE-> TopLevelDestination.FOLLOWING
-            LEAGUE_ROUTE -> TopLevelDestination.LEAGUES
             MORE_ROUTE -> TopLevelDestination.MORE
             else -> null
         }
@@ -118,9 +118,9 @@ class NiaAppState(
                 restoreState = true
             }
             when (topLevelDestination) {
-                TopLevelDestination.FOLLOWING -> navController.navigateToFollowing(topLevelNavOptions)
                 TopLevelDestination.LEAGUES -> navController.navigateToLeague(topLevelNavOptions)
                 TopLevelDestination.MATCHES -> navController.navigateToMatches(topLevelNavOptions)
+                TopLevelDestination.FOLLOWING -> navController.navigateToFollowing(topLevelNavOptions)
                 TopLevelDestination.MORE -> navController.navigateToMore(topLevelNavOptions)
             }
         }
