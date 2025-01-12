@@ -26,7 +26,6 @@ import com.football.common.result.Result
 import com.football.model.Leagues
 import com.football.model.Standings
 import com.football.model.Team
-import com.football.model.TeamStats
 import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
@@ -77,7 +76,7 @@ fun TeamTableListing(
         LaunchedEffect(selectedLeagueSeason) {
             selectedLeagueSeason?.apply {
                 teamDetailViewModel.getStanding(
-                    teamId, first?.league?.id.toIntOrDefault(), second?.year.toIntOrDefault()
+                    first?.league?.id.toIntOrDefault(), second?.year.toIntOrDefault()
                 ).collectLatest {
                     teamStatsResult = it
                 }

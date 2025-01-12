@@ -3,9 +3,10 @@
     <string name="app_name">FGoalz</string>
     <string name="matches">Matches</string>
     <string name="following">Following</string>
+    <string name="my_favorite">My Favorites</string>
     <string name="follow">Follow</string>
     <string name="leagues">Leagues</string>
-    <string name="more">More</string>
+    <string name="more">Menu</string>
     <string name="lineup">Lineup</string>
     <string name="table">Table</string>
     <string name="stats">Stats</string>
@@ -85,6 +86,7 @@
     <string name="no_h2h_found">No h2h available</string>
     <string name="no_injury_found">No injuries available</string>
     <string name="no_matches_found">No matches available</string>
+    <string name="no_team_found">No team available</string>
     <string name="something_went_wrong">no result.</string>
     <string name="no_players_found">no players available</string>
     <string name="no_squad_found">no squad available</string>
@@ -130,4 +132,7 @@
     <string name="choose_your_player">Choose your favorite player to never miss real time updates</string>
     <string name="next">Next</string>
     <string name="suggested">Suggested</string>
+    <string name="promotion">Promotion</string>
+    <string name="relegation">Relegation</string>
+    <string name="trophies">Trophies</string>
 </resources>

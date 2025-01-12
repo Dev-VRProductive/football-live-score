@@ -6,7 +6,6 @@ import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.football.common.extensions.execute
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.Param
 import com.football.data.repository.datastore.DataStoreRepository
@@ -17,10 +16,7 @@ import com.football.model.Teams
 import com.football.model.Transfers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import java.time.Year
-import java.util.Locale
 import javax.inject.Inject
 
 class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository,private var dataStoreRepository: DataStoreRepository,private val followingRepository: FollowingRepository) {
@@ -33,19 +29,9 @@ class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository
         emit(Result.Loading())
         try {
             // Attempt to get leagues from DataStore
-            val cachedLeagues = dataStoreRepository.getTeamInfo(teamId = hashMap[Param.ID].toStringOrEmpty())
-            // Check if cached leagues are available
-            cachedLeagues.firstOrNull()?.let {
-                emit(Result.Success(it))
-                return@flow
-            }
-
-            // Fetch leagues from network
             val networkLeagues =
-                teamRepository.getTeams(hashMap) // Assuming this returns Flow<Result<Leagues>>
-            dataStoreRepository.saveTeamInfo(networkLeagues)
+                teamRepository.getTeams(hashMap)
             emit(Result.Success(networkLeagues))
-
         } catch (e: Exception) {
             emit(Result.Error(e))
         }
@@ -119,18 +105,9 @@ class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository
     fun getTeamSquads(hashMap: HashMap<String, Any>) = flow {
         emit(Result.Loading())
         try {
-            // Attempt to get leagues from DataStore
-            val cachedLeagues = dataStoreRepository.getTeamSquadInfo(teamId = hashMap[Param.TEAM].toStringOrEmpty())
-            // Check if cached leagues are available
-            cachedLeagues.firstOrNull()?.let {
-                emit(Result.Success(it))
-                return@flow
-            }
-
             // Fetch leagues from network
             val networkLeagues =
                 teamRepository.getSquads(hashMap) // Assuming this returns Flow<Result<Leagues>>
-            dataStoreRepository.saveTeamSquadInfo(networkLeagues)
             emit(Result.Success(networkLeagues))
 
         } catch (e: Exception) {

@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.common.R
-import com.football.common.extensions.defaultPersonColor
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Player
@@ -89,7 +88,8 @@ fun TeamSquadScreen(
 
             is Result.Success -> {
                 val squad = (playerSquadResult as Result.Success).data.response
-                if (squad?.isNotEmpty() == true) {
+                if (squad.isNotEmpty()) {
+                    teamDetailViewModel.appendPlayerIds(squad.firstOrNull()?.players)
                     TeamSquadList(squad = squad.firstOrNull(), onPlayerClick = onPlayerClick)
                 } else {
                     Error(errorType = ErrorType.SQUADS)

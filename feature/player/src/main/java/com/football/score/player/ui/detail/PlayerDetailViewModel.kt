@@ -1,7 +1,9 @@
 package com.football.score.player.ui.detail
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.domain.domain.FollowingUseCase
 import com.football.domain.domain.PlayerUseCase
@@ -9,8 +11,8 @@ import com.football.model.Player
 import com.football.model.PlayerStatistics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -21,17 +23,16 @@ class PlayerDetailViewModel @Inject constructor(
     private val followingUseCase: FollowingUseCase
 ) : ViewModel() {
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
-    var selectedYear: MutableStateFlow<Int?> = _selectedYear
-
+    var selectedYear: StateFlow<Int?> = _selectedYear
 
     private var _seasons:MutableStateFlow<List<Int?>?> = MutableStateFlow(arrayListOf())
+    val seasons: StateFlow<List<Int?>?> get() =  _seasons
 
-    val seasons: Flow<List<Int?>?> get() =  _seasons
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isPlayerFollowing: Flow<Boolean> get() = _isFollowing
+    val isPlayerFollowing: StateFlow<Boolean> get() = _isFollowing
 
     private val _profileState = MutableStateFlow<PlayerStatistics.Response?>(null)
-    val profileState: Flow<PlayerStatistics.Response?> get() = _profileState
+    val profileState: StateFlow<PlayerStatistics.Response?> get() = _profileState
 
 
     fun loadPlayerSeasons(playerId: String) {
@@ -45,8 +46,10 @@ class PlayerDetailViewModel @Inject constructor(
 
                     }
                     is Result.Success -> {
-                        _seasons.emit(it.data.response?.reversed())
-                        _selectedYear.emit(it.data.response?.last())
+                        if (it.data.response?.isNotEmpty() == true){
+                            _seasons.emit(it.data.response?.reversed())
+                            _selectedYear.emit(it.data.response?.last())
+                        }
                     }
                 }
             }

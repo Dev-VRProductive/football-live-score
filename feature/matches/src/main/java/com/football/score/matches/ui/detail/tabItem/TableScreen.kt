@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +28,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +65,7 @@ import com.football.ui.HeaderItem
 import com.football.ui.SegmentedControl
 import com.football.ui.TableItem
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.delay
@@ -192,48 +191,111 @@ fun TableListing(
                     options = options,
                     selectedOption = selectedOption,
                     onOptionSelected = { selectedOption = it })
-                StandingType(modifier = Modifier
-                    .wrapContentWidth()
-                    .align(Alignment.CenterEnd),
+                StandingType(
+                    modifier = Modifier
+                        .wrapContentWidth()
+                        .align(Alignment.CenterEnd),
                     onOptionSelected = { standingTypeSelected = it })
             }
         }
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 10.dp, end = 10.dp),
-                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            standing?.firstOrNull { standingResponse ->
+                if (standingResponse?.league?.standings?.size.toIntOrDefault() > 1) {
+                    standingResponse?.league?.standings?.forEach { standingList ->
+                       Column {
+                           Card(
+                               modifier = Modifier
+                                   .fillMaxWidth()
+                                   .padding(start = 10.dp, end = 10.dp),
+                               shape = RoundedCornerShape(16.dp),
+                               elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+
+                           ) {
+                               Column {
+                                   RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
+                                   TopHeader(selectedOption, standingTypeSelected)
+                                   standingList.forEach {
+                                       TeamInfo(
+                                           fixture,
+                                           it,
+                                           selectedOption,
+                                           standingTypeSelected,
+                                           onTeamClick
+                                       )
+                                   }
 
 
-            ) {
-                Column {
-                    standing?.forEach { item ->
-                        LeagueHeader(item?.league)
+                               }
+                           }
+                           SmallSpace()
+                       }
+
+
                     }
-                    TopHeader(selectedOption, standingTypeSelected)
-                    standing?.firstOrNull { leagueStanding ->
-                        leagueStanding?.league?.standings?.forEach { standingItem ->
-                            standingItem.forEach {
+                } else {
 
-                                TeamInfo(
-                                    fixture,
-                                    it,
-                                    selectedOption,
-                                    standingTypeSelected,
-                                    onTeamClick
-                                )
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, end = 10.dp),
+                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+
+
+                    ) {
+                        Column {
+                            LeagueHeader(standingResponse?.league)
+                            TopHeader(selectedOption, standingTypeSelected)
+                            standingResponse?.league?.standings?.forEach { standingItem ->
+                                standingItem.forEach {
+                                    TeamInfo(
+                                        fixture,
+                                        it,
+                                        selectedOption,
+                                        standingTypeSelected,
+                                        onTeamClick
+                                    )
+                                }
+
+
                             }
 
-
                         }
-                        true
-
                     }
                 }
+                true
             }
 
+
+        }
+
+        item {
+            Row(Modifier.padding(5.dp)) {
+                "up".toTableStatus()?.apply {
+                    Icon(
+                        first,
+                        tint = second,
+                        contentDescription = "",
+                        modifier = Modifier
+                            .align(Alignment.CenterVertically)
+                    )
+                }
+                MinSpace()
+                Text(stringResource(R.string.promotion))
+
+                SmallSpace()
+                "down".toTableStatus()?.apply {
+                    Icon(
+                        first,
+                        tint = second,
+                        contentDescription = "",
+                        modifier = Modifier
+                            .align(Alignment.CenterVertically)
+                    )
+                }
+                MinSpace()
+                Text(stringResource(R.string.relegation))
+            }
         }
 
 
@@ -259,20 +321,27 @@ private fun TeamInfo(
             .height(IntrinsicSize.Min)
             .background(if (fixture.teams?.home?.id == item.team?.id || fixture.teams?.away?.id == item.team?.id) MaterialTheme.colorScheme.surface else Color.Transparent)
     ) {
-        VerticalDivider(
-            color = item.status.toTableStatus(),
-            thickness = 2.dp,
-            modifier = Modifier
-                .fillMaxHeight()
-                .align(Alignment.CenterVertically)
-                .padding(bottom = 2.dp),
 
-            )
+        val iconBasedUponStatus = item.status.toTableStatus()
+        if (iconBasedUponStatus != null) {
+            iconBasedUponStatus.apply {
+                Icon(
+                    first,
+                    tint = second,
+                    contentDescription = "",
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .size(20.dp),
+
+                    )
+            }
+        } else {
+            Box(Modifier.size(20.dp))
+        }
+
         Text(
             text = item.rank.toStringOrEmpty(), modifier = Modifier
-                .padding(
-                    start = 5.dp, end = 15.dp, top = 10.dp, bottom = 10.dp
-                )
+                .padding(end = 10.dp, top = 10.dp, bottom = 10.dp)
                 .widthIn(min = 15.dp)
                 .align(Alignment.CenterVertically), textAlign = TextAlign.End
         )
@@ -367,9 +436,22 @@ private fun LeagueHeader(league: Standings.Response.League?) {
         SmallTeamIcon(url = league?.flag.toStringOrEmpty(), modifier = Modifier.size(25.dp))
         SmallSpace()
         Text(
-            text = league?.name.toStringOrEmpty(),
+            text = "${league?.name.toStringOrEmpty()}, ${league?.season.toStringOrEmpty()}",
             modifier = Modifier.align(Alignment.CenterVertically),
             style = TextStyle(fontWeight = FontWeight.Light, fontSize = 14.sp)
+        )
+    }
+
+
+}
+
+@Composable
+private fun RankHeader(rank: String) {
+    Row(modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp)) {
+        Text(
+            text = rank,
+            modifier = Modifier.align(Alignment.CenterVertically),
+            style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp)
         )
     }
 
@@ -387,7 +469,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
     ) {
         Text(
             text = "#       Team", modifier = Modifier
-                .padding(start = 5.dp)
+                .padding(start = 10.dp)
                 .align(Alignment.CenterStart), fontWeight = FontWeight.Bold
         )
 
@@ -594,7 +676,8 @@ fun SegmentedControlPreview() {
         stringResource(id = R.string.form)
     )
 
-    SegmentedControl(modifier = Modifier,
+    SegmentedControl(
+        modifier = Modifier,
         options = options,
         selectedOption = selectedOption,
         onOptionSelected = { selectedOption = it })

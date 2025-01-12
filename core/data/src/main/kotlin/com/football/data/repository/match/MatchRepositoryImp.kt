@@ -1,12 +1,9 @@
 package com.football.data.repository.match
 
 import com.football.model.FixtureDetail
-import com.football.model.FixtureStats
 import com.football.network.BuildConfig
-import com.football.network.demo.DemoNiaNetworkDataSource
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
-import com.football.network.retrofit.endpoint.RetrofitNiaNetworkApi
 import javax.inject.Inject
 
 class MatchRepositoryImp @Inject constructor(

@@ -1,6 +1,5 @@
 package com.football.score.home.ui.onboarding
 
-import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,8 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,18 +41,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil.compose.AsyncImage
 import com.football.common.R
-import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.model.Player
 import com.football.model.Team
 import com.football.model.Teams
-import com.football.score.matches.ui.list.MatchListing
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FollowingThemeButton
@@ -63,10 +56,8 @@ import com.football.ui.NextGreenButton
 import com.football.ui.UnFollowingThemeButton
 import designsystem.component.MinSpace
 import designsystem.component.NiaBackground
-import designsystem.component.NiaScrollableTabRow
-import designsystem.component.NiaTab
-import designsystem.component.NiaTabRow
 import designsystem.component.SmallSpace
+import designsystem.component.TransparentNiaTab
 import designsystem.component.TransparentTabRow
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
@@ -122,7 +113,7 @@ fun OnboardingTeamScreen(
                      )*/
                     TransparentTabRow(selectedTabIndex = tabIndex) {
                         tabs.forEachIndexed { index, title ->
-                            NiaTab(
+                            TransparentNiaTab(
                                 selected = tabIndex == index,
                                 onClick = { tabIndex = index },
                                 text = title
@@ -178,10 +169,10 @@ fun CurrentCountryTeams(
         }
     }
 
-    Box(modifier = modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
         when (currentTeams) {
             is Result.Error -> {
-                Error(errorType = ErrorType.NoResult)
+                Error(errorType = ErrorType.NoTeamsFound,modifier = Modifier.align(Alignment.Center))
             }
 
             is Result.Loading -> {
@@ -191,7 +182,7 @@ fun CurrentCountryTeams(
             is Result.Success -> {
                 val items = (currentTeams as Result.Success<Teams>).data.response
                 if (items.isNotEmpty()) {
-                    LazyColumn {
+                    LazyColumn(Modifier.fillMaxSize()) {
                         items(items) { team ->
                             FollowTeamItem(teamItem = team.team) {
                                 team.team?.let { it1 ->
@@ -203,7 +194,7 @@ fun CurrentCountryTeams(
                         }
                     }
                 } else {
-                    Error(errorType = ErrorType.NoResult)
+                    Error(errorType = ErrorType.NoTeamsFound,modifier = Modifier.align(Alignment.Center))
 
                 }
             }

@@ -96,7 +96,9 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             tabs.add(MatchItem.LINEUP)
         }
         tabs.add(MatchItem.TABLE)
-        tabs.add(MatchItem.STATS)
+        if (match?.statistics?.isNotEmpty() == true){
+            tabs.add(MatchItem.STATS)
+        }
         tabs.add(MatchItem.H2H)
 
         return tabs

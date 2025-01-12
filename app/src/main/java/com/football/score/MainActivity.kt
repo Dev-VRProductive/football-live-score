@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                startDestination = TEAM_ONBOARDING,
+                                startDestination = HOME,
                             )
                         }
                     }

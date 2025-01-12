@@ -88,23 +88,6 @@ class LeagueUseCase @Inject constructor(
             }
 
             send(Result.Success(listItems))
-          /*  val cachedLeagues = dataStoreRepository.getLeagues().firstOrNull()?.response
-            val time = dataStoreRepository.getApiCallInterval(LEAGUES_LISTING_INTERVAL).firstOrNull()
-            val leagueTimeStamp = dataStoreRepository.getTimeStamp(LEAGUES).firstOrNull()
-            Log.e( "getHomeLeagues: ", "$time ${cachedLeagues?.size} ${leagueTimeStamp}")
-            if (time != null && !cachedLeagues.isNullOrEmpty()) {
-                Log.e( "getHomeLeagues: ", "$time ${cachedLeagues.size} ${leagueTimeStamp}")
-                if (leagueTimeStamp != null && isApiCallNotExpired(leagueTimeStamp, time)) {
-                    send(Result.Success(cachedLeagues))
-                } else {
-                    send(Result.Success(callLeagueApiAndSave()))
-                }
-            } else {
-                Log.e( "getHomeLeagues: ", "$time ${cachedLeagues?.size} ${leagueTimeStamp}")
-
-                send(Result.Success(callLeagueApiAndSave()))
-            }*/
-
 
         } catch (e: Exception) {
             Log.e( "getHomeLeagues: ", e.localizedMessage)
@@ -114,14 +97,6 @@ class LeagueUseCase @Inject constructor(
         Log.e("FlowError: ", it.localizedMessage)
         emit(Result.Error(it))
 
-    }
-
-
-    private suspend fun callLeagueApiAndSave(): List<Leagues.Response?> {
-        val leagues= leagueRepository.getLeagues(hashMapOf())
-        //dataStoreRepository.saveLeagues(leagues)
-       // dataStoreRepository.setTimeStamp(LEAGUES)
-        return leagues.response?: arrayListOf()
     }
 
     fun getLeagueTabs() = leagueTabs[selectedYear]

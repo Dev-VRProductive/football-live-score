@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.Param
 import com.football.domain.domain.FollowingUseCase
@@ -14,6 +15,7 @@ import com.football.domain.domain.StandingUseCase
 import com.football.domain.domain.TeamUseCase
 import com.football.model.Leagues
 import com.football.model.ListItem
+import com.football.model.Player
 import com.football.model.Team
 import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,7 +37,7 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
 
     private var _seasons:MutableStateFlow<List<Int>?> = MutableStateFlow(null)
     val seasons: Flow<List<Int>?> get() = _seasons
-
+    var playersIdsConcat=""
 
     private var _teamInfo:MutableStateFlow<Teams.Response?> = MutableStateFlow(null)
     val teamInfo: Flow<Teams.Response?> get() = _teamInfo
@@ -58,7 +60,14 @@ class TeamDetailViewModel @Inject constructor(private val tesmUseCase: TeamUseCa
             }
         }
     }
-    fun getStanding(teamId: String,league: Int, season: Int) = standingUseCase.getStandings(
+
+    fun appendPlayerIds(players: List<Player?>?, maxItems: Int = 20) {
+        val playerIds = players?.take(maxItems)?.filterNotNull()?.map { it.id.toStringOrEmpty() }
+        playersIdsConcat = playerIds?.joinToString("-").toStringOrEmpty()
+        Log.e( "appendPlayerIds: ", playersIdsConcat)
+    }
+
+    fun getStanding(league: Int, season: Int) = standingUseCase.getStandings(
         hashMapOf(
             Param.LEAGUE to league,
             Param.SEASON to season

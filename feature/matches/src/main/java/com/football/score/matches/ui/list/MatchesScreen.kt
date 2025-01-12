@@ -49,8 +49,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +57,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -697,30 +696,19 @@ fun MatchItem(
                     } else {
 
                         Box {
-                            if (fixture?.status?.short == "PST") {
-                                Box(modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(1.dp)
-                                    .align(Alignment.Center)
-                                    .drawBehind {
-                                        val yPosition = size.height / 2 // Center of the text
-                                        drawLine(
-                                            color = Color.Black, start = Offset(
-                                                0f, yPosition
-                                            ), end = Offset(
-                                                size.width, yPosition
-                                            ), strokeWidth = 1f
-                                        )
-                                    }) {
-
-                                }
-                            }
                             Text(
                                 text = fixture?.date?.toTimeFormat().toStringOrEmpty(),
                                 modifier = Modifier.align(Alignment.Center),
                                 textAlign = TextAlign.Center,
+
                                 fontSize = 16.sp,
-                                style = TextStyle(fontWeight = FontWeight.Bold)
+                                style = TextStyle(fontWeight = FontWeight.Bold,
+                                    textDecoration = if (fixture?.status?.short=="PST") {
+                                        TextDecoration.LineThrough
+                                    }else{
+                                        TextDecoration.None
+                                    }
+                                )
                             )
 
                         }
