@@ -32,6 +32,7 @@ import com.football.score.database.model.League
 import com.football.score.database.model.Player
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
 import designsystem.theme.FootballTheme
@@ -90,8 +91,8 @@ private fun FollowingLeagueItem(modifier: Modifier = Modifier, league: League,on
                     contentDescription = "Away",
                     modifier = Modifier.size(40.dp)
                 )
-                Space()
-                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 22.sp, fontWeight = FontWeight.Bold))
+                SmallSpace()
+                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 16.sp, fontWeight = FontWeight.Medium))
             }
         }
     }

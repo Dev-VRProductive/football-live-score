@@ -202,33 +202,33 @@ fun TableListing(
             standing?.firstOrNull { standingResponse ->
                 if (standingResponse?.league?.standings?.size.toIntOrDefault() > 1) {
                     standingResponse?.league?.standings?.forEach { standingList ->
-                       Column {
-                           Card(
-                               modifier = Modifier
-                                   .fillMaxWidth()
-                                   .padding(start = 10.dp, end = 10.dp),
-                               shape = RoundedCornerShape(16.dp),
-                               elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        Column {
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 10.dp, end = 10.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
 
-                           ) {
-                               Column {
-                                   RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
-                                   TopHeader(selectedOption, standingTypeSelected)
-                                   standingList.forEach {
-                                       TeamInfo(
-                                           fixture,
-                                           it,
-                                           selectedOption,
-                                           standingTypeSelected,
-                                           onTeamClick
-                                       )
-                                   }
+                            ) {
+                                Column {
+                                    RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
+                                    TopHeader(selectedOption, standingTypeSelected)
+                                    standingList.forEach {
+                                        TeamInfo(
+                                            fixture,
+                                            it,
+                                            selectedOption,
+                                            standingTypeSelected,
+                                            onTeamClick
+                                        )
+                                    }
 
 
-                               }
-                           }
-                           SmallSpace()
-                       }
+                                }
+                            }
+                            SmallSpace()
+                        }
 
 
                     }
@@ -319,7 +319,11 @@ private fun TeamInfo(
                 item.team?.let { onTeamClick.invoke(it) }
             }
             .height(IntrinsicSize.Min)
-            .background(if (fixture.teams?.home?.id == item.team?.id || fixture.teams?.away?.id == item.team?.id) MaterialTheme.colorScheme.surface else Color.Transparent)
+            .background(
+                if (fixture.teams?.home?.id == item.team?.id || fixture.teams?.away?.id == item.team?.id) Color(
+                    0x33D9D9D9
+                ) else Color.Transparent
+            )
     ) {
 
         val iconBasedUponStatus = item.status.toTableStatus()
@@ -340,24 +344,29 @@ private fun TeamInfo(
         }
 
         Text(
-            text = item.rank.toStringOrEmpty(), modifier = Modifier
+            text = item.rank.toStringOrEmpty(),
+            modifier = Modifier
                 .padding(end = 10.dp, top = 10.dp, bottom = 10.dp)
                 .widthIn(min = 15.dp)
-                .align(Alignment.CenterVertically), textAlign = TextAlign.End
+                .align(Alignment.CenterVertically),
+            textAlign = TextAlign.End,
+            style = TextStyle(fontWeight = FontWeight.Light, fontSize = 16.sp),
         )
         AsyncImage(
             model = item.team?.logo.toStringOrEmpty(),
             modifier = Modifier
                 .size(25.dp)
                 .align(Alignment.CenterVertically),
-            contentDescription = "TeamName"
+            contentDescription = "TeamLogo"
         )
         Text(
             text = item.team?.name.toStringOrEmpty(),
             modifier = Modifier
                 .padding(5.dp)
                 .weight(.6f)
-                .align(Alignment.CenterVertically)
+                .align(Alignment.CenterVertically),
+
+            style = TextStyle(fontWeight = FontWeight.Light, fontSize = 16.sp),
         )
         when (selectedOption) {
             "Short" -> {
@@ -468,9 +477,10 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
             .padding(start = 10.dp)
     ) {
         Text(
-            text = "#       Team", modifier = Modifier
+            text = "Pos  Team", modifier = Modifier
                 .padding(start = 10.dp)
-                .align(Alignment.CenterStart), fontWeight = FontWeight.Bold
+                .align(Alignment.CenterStart),
+            style = TextStyle(fontSize = 14.sp)
         )
 
         when (selectedOption) {
@@ -546,22 +556,22 @@ private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int
     TableItem(
         modifier = Modifier
             .defaultMinSize(minWidth = 25.dp),
-        item?.played.toStringOrEmpty()
+        item.played.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier
             .defaultMinSize(minWidth = 25.dp),
-        item?.win.toStringOrEmpty()
+        item.win.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier
             .defaultMinSize(minWidth = 25.dp),
-        item?.draw.toStringOrEmpty()
+        item.draw.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier
             .defaultMinSize(minWidth = 25.dp),
-        item?.lose.toStringOrEmpty()
+        item.lose.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier
@@ -588,7 +598,7 @@ private fun ShortForm(item: Standings.Response.League.Standing.All, goalDiff: In
     TableItem(
         modifier = Modifier
             .defaultMinSize(minWidth = 35.dp),
-        item?.played.toStringOrEmpty()
+        item.played.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier

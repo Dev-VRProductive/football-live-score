@@ -31,6 +31,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.database.model.Player
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
 import designsystem.theme.FootballTheme
@@ -106,10 +107,10 @@ private fun FollowingPlayerItem(
                     contentDescription = "Away",
                     modifier = Modifier.size(40.dp)
                 )
-                Space()
+                SmallSpace()
                 Text(
                     text = name.toStringOrEmpty(),
-                    style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 )
             }
         }

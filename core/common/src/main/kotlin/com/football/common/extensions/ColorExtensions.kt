@@ -8,8 +8,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 fun String?.toTableStatus():Pair<ImageVector,Color>?{
     return when(this){
-        "up"-> Pair(Icons.Default.ArrowDropUp,Color(0xFF4CAF50))
-        "down"-> Pair(Icons.Default.ArrowDropDown,Color(0xFF690005))
+        "up"-> Pair(Icons.Default.ArrowDropUp,Color(0xB214D646))
+        "down"-> Pair(Icons.Default.ArrowDropDown,Color(0xB2FF3322))
         else -> null
     }
 }
