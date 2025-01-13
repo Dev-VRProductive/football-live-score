@@ -2,9 +2,8 @@
 <resources>
     <string name="app_name">FGoalz</string>
     <string name="matches">Matches</string>
-    <string name="following">Following</string>
+    <string name="following">Favorite</string>
     <string name="my_favorite">My Favorites</string>
-    <string name="follow">Follow</string>
     <string name="leagues">Leagues</string>
     <string name="more">Menu</string>
     <string name="lineup">Lineup</string>
@@ -135,4 +134,9 @@
     <string name="promotion">Promotion</string>
     <string name="relegation">Relegation</string>
     <string name="trophies">Trophies</string>
+    <string name="language">Select the interface language</string>
+    <string name="english">English</string>
+    <string name="polish">Polish</string>
+    <string name="portuguese">Portuguese</string>
+    <string name="theme">Theme</string>
 </resources>
