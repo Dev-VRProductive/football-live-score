@@ -6,6 +6,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.twotone.Settings
+import androidx.compose.material.icons.twotone.Star
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.football.common.R
 import com.football.score.favorites.navigation.FavoriteRoute
@@ -30,7 +32,7 @@ enum class TopLevelDestination(
     val baseRoute: KClass<*>
 ) {
     LEAGUES(
-        selectedIcon = R.drawable.ic_league_unselected,
+        selectedIcon = R.drawable.ic_league_selected,
         unselectedIcon = R.drawable.ic_league_unselected,
         iconTextId = R.string.leagues,
         titleTextId = R.string.app_name,
@@ -46,7 +48,7 @@ enum class TopLevelDestination(
     ),
     FAVORITE(
         selectedIcon = Icons.Default.Star,
-        unselectedIcon = Icons.Outlined.Star,
+        unselectedIcon = Icons.TwoTone.Star,
         iconTextId = R.string.my_favorite,
         titleTextId = R.string.my_favorite,
         baseRoute = FavoriteRoute::class
@@ -54,7 +56,7 @@ enum class TopLevelDestination(
     ),
     SETTINGS(
         selectedIcon = Icons.Default.Settings,
-        unselectedIcon = Icons.Outlined.Settings,
+        unselectedIcon = Icons.TwoTone.Settings,
         iconTextId =  R.string.settings,
         titleTextId =  R.string.settings,
         baseRoute = SettingRoute::class

@@ -77,188 +77,132 @@ fun NiaApp(
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    NiaNavigationSuiteScaffold(
-        navigationSuiteItems = {
-            appState.topLevelDestinations.forEach { destination ->
-                val selected = currentDestination
-                    .isRouteInHierarchy(destination.baseRoute)
-                item(
-                    selected = selected,
-                    onClick = { appState.navigateToTopLevelDestination(destination) },
-                    icon = {
-                        val iconColor =
-                            if (isSystemInDarkTheme()) Color.White else Color(0xFF1A1C1A)
-                        if (destination.unselectedIcon is ImageVector) {
+    FootballTheme {
+        NiaBackground(Modifier.fillMaxSize()) {
+
+            NiaNavigationSuiteScaffold(
+                navigationSuiteItems = {
+                    appState.topLevelDestinations.forEach { destination ->
+                        val selected = currentDestination
+                            .isRouteInHierarchy(destination.baseRoute)
+                        item(
+                            selected = selected,
+                            onClick = { appState.navigateToTopLevelDestination(destination) },
+                            icon = {
+                                val iconColor =
+                                    if (isSystemInDarkTheme()) Color.White else Color(0xFF1A1C1A)
+                                if (destination.unselectedIcon is ImageVector) {
 
 
-                            Icon(
-                                imageVector = destination.unselectedIcon,
-                                contentDescription = null,
-                                tint = iconColor
+                                    Icon(
+                                        imageVector = destination.unselectedIcon,
+                                        contentDescription = null,
+                                        tint = iconColor
 
-                            )
-                        } else {
-                            Image(
-                                painter = painterResource(destination.unselectedIcon as Int),
-                                contentDescription = null,
-                                colorFilter = ColorFilter.tint(iconColor)
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(destination.unselectedIcon as Int),
+                                        contentDescription = null,
+                                        colorFilter = ColorFilter.tint(iconColor)
 
-                            )
-                        }
-                    },
-                    selectedIcon = {
-                        if (destination.selectedIcon is ImageVector) {
+                                    )
+                                }
+                            },
+                            selectedIcon = {
+                                if (destination.selectedIcon is ImageVector) {
 
-                            Icon(
-                                imageVector = destination.selectedIcon,
-                                contentDescription = null,
+                                    Icon(
+                                        imageVector = destination.selectedIcon,
+                                        contentDescription = null,
 
-                                )
-                        } else {
-                            Image(
-                                painter = painterResource(destination.selectedIcon as Int),
-                                contentDescription = null,
-                            )
-                        }
-                    },
-                    label = { Text(stringResource(destination.iconTextId)) },
-                    modifier =
-                        Modifier
-                            .testTag("NiaNavItem"),
-                )
-            }
-        },
-        windowAdaptiveInfo = windowAdaptiveInfo,
-    ) {
-        Scaffold(
-            modifier = Modifier.semantics {
-                testTagsAsResourceId = true
-            },
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-        ) { padding ->
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(
-                            WindowInsetsSides.Horizontal,
-                        ),
-                    ),
+                                        )
+                                } else {
+                                    Image(
+                                        painter = painterResource(destination.selectedIcon as Int),
+                                        contentDescription = null,
+                                    )
+                                }
+                            },
+                            label = { Text(stringResource(destination.iconTextId)) },
+                            modifier =
+                                Modifier
+                                    .testTag("NiaNavItem"),
+                        )
+                    }
+                },
+                windowAdaptiveInfo = windowAdaptiveInfo,
             ) {
-                // Show the top app bar on top level destinations.
-                val destination = appState.currentTopLevelDestination
-                var shouldShowTopAppBar = false
+                Scaffold(
+                    modifier = Modifier.semantics {
+                        testTagsAsResourceId = true
+                    },
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onBackground,
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                    snackbarHost = { SnackbarHost(snackbarHostState) },
+                ) { padding ->
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .consumeWindowInsets(padding)
+                            .windowInsetsPadding(
+                                WindowInsets.safeDrawing.only(
+                                    WindowInsetsSides.Horizontal,
+                                ),
+                            ),
+                    ) {
+                        // Show the top app bar on top level destinations.
+                        val destination = appState.currentTopLevelDestination
+                        var shouldShowTopAppBar = false
 
-                if (destination != null) {
-                    shouldShowTopAppBar = true
-                    MyTopAppBarWithNavigation(
-                        destination.titleTextId,
-                        isLive = false,
-                        onSearch = {
-                            appState.navController.navigateToSearch("Leagues")
-                        },
-                        live = {
+                        if (destination != null) {
+                            shouldShowTopAppBar = true
+                            MyTopAppBarWithNavigation(
+                                destination.titleTextId,
+                                isLive = false,
+                                onSearch = {
+                                    appState.navController.navigateToSearch("Leagues")
+                                },
+                                live = {
 
-                            // matchViewModel.toggleLive()
-                        })
+                                    // matchViewModel.toggleLive()
+                                })
+                        }
+
+                        Box(
+                            // Workaround for https://issuetracker.google.com/338478720
+                            modifier = Modifier.consumeWindowInsets(
+                                if (shouldShowTopAppBar) {
+                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+                                } else {
+                                    WindowInsets(0, 0, 0, 0)
+                                },
+                            ),
+                        ) {
+                            NiaNavHost(
+                                appState = appState,
+                                onShowSnackbar = { message, action ->
+                                    snackbarHostState.showSnackbar(
+                                        message = message,
+                                        actionLabel = action,
+                                        duration = Short,
+                                    ) == ActionPerformed
+                                },
+                            )
+                        }
+
+                        // TODO: We may want to add padding or spacer when the snackbar is shown so that
+                        //  content doesn't display behind it.
+                    }
                 }
-
-                Box(
-                    // Workaround for https://issuetracker.google.com/338478720
-                    modifier = Modifier.consumeWindowInsets(
-                        if (shouldShowTopAppBar) {
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
-                        } else {
-                            WindowInsets(0, 0, 0, 0)
-                        },
-                    ),
-                ) {
-                    NiaNavHost(
-                        appState = appState,
-                        onShowSnackbar = { message, action ->
-                            snackbarHostState.showSnackbar(
-                                message = message,
-                                actionLabel = action,
-                                duration = Short,
-                            ) == ActionPerformed
-                        },
-                    )
-                }
-
-                // TODO: We may want to add padding or spacer when the snackbar is shown so that
-                //  content doesn't display behind it.
             }
         }
-    }
-}
-
-
-@Composable
-private fun NiaBottomBar(
-    destinations: List<TopLevelDestination>,
-    onNavigateToDestination: (TopLevelDestination) -> Unit,
-    currentDestination: NavDestination?,
-    modifier: Modifier = Modifier,
-) {
-    NiaNavigationBar(
-        modifier = modifier,
-    ) {
-        destinations.forEach { destination ->
-/*
-            val selected = currentDestination.isTopLevelDestinationInHierarchy(destination) == true
-            Log.e( "NiaBottomBar: ","$selected ${destination.name}" )
-            NiaNavigationBarItem(
-                selected = selected,
-                onClick = { onNavigateToDestination(destination) },
-                icon = { UnselectedIcon(destination = destination) },
-                selectedIcon = { SelectedIcon(destination = destination) },
-                label = { Text(stringResource(destination.iconTextId)) },
-                modifier = Modifier,
-            )*/
-        }
 
     }
 }
 
-/*@Composable
-private fun UnselectedIcon(destination: TopLevelDestination) {
-    val iconColor = if (isSystemInDarkTheme()) Color.White else Color(0xFF1A1C1A)
-    if (destination.unselectedIcon is Int) {
-        Image(
-            painter = painterResource(id = destination.unselectedIcon),
-            contentDescription = stringResource(destination.actionString),
-            colorFilter = ColorFilter.tint(iconColor)
-        )
-    } else {
-        Icon(
-            destination.unselectedIcon as ImageVector,
-            contentDescription = stringResource(destination.actionString),
-            tint = iconColor
-        )
-    }
-}
-
-@Composable
-private fun SelectedIcon(destination: TopLevelDestination) {
-    if (destination.selectedIcon is Int) {
-        Image(
-            painter = painterResource(id = destination.selectedIcon),
-            contentDescription = stringResource(destination.actionString),
-            colorFilter = ColorFilter.tint(Color.White)
-        )
-    } else {
-        Icon(
-            destination.selectedIcon as ImageVector,
-            contentDescription = stringResource(destination.actionString),
-            tint = Color.White
-        )
-    }
-}*/
 
 
 private fun Modifier.notificationDot(): Modifier =

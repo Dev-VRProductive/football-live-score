@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
+import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.PlayerDetailRoute
 import com.football.common.result.Result
 import com.football.domain.domain.FavoriteUseCase
@@ -22,7 +25,8 @@ import javax.inject.Inject
 class PlayerDetailViewModel @Inject constructor(
     val savedStateHandle: SavedStateHandle,
     private val playerUseCase: PlayerUseCase,
-    private val favoriteUseCase: FavoriteUseCase
+    private val favoriteUseCase: FavoriteUseCase,
+    private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
     var selectedYear: StateFlow<Int?> = _selectedYear
@@ -103,7 +107,14 @@ class PlayerDetailViewModel @Inject constructor(
         favoriteUseCase.removePlayerToFavorite(player)
         _isFollowing.emit(false)
     }
-
+    fun logEvent(tab: String){
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "player|${playerId}|${tab}|${name}"))
+            )
+        )
+    }
     fun updateSelectedYear(item: Int) {
         viewModelScope.launch {
             _selectedYear.emit(item)

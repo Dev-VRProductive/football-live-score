@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -74,10 +75,6 @@ fun TeamDetailScreen(
         viewModel.loadTeamLeagues(viewModel.teamDetailInfo.teamId)
         viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "33" else viewModel.teamDetailInfo.teamId)
     }
-    viewModel.addTeamInfo(
-        teamId = viewModel.teamDetailInfo.teamId,
-        name = viewModel.teamDetailInfo.teamName
-    )
 
 
     Column {
@@ -202,7 +199,20 @@ fun TeamHeader(
         val pagerState = rememberPagerState {
             tabs.size
         }
-
+        LaunchedEffect(pagerState) {
+            // Collect from the a snapshotFlow reading the currentPage
+            snapshotFlow { pagerState.currentPage }.collect { page ->
+                // Do something with each page change, for example:
+                // viewModel.sendPageSelectedEvent(page)
+                when(page){
+                    0->viewModel.logEvent("matches")
+                    1->viewModel.logEvent("table")
+                    2->viewModel.logEvent("stats")
+                    3->viewModel.logEvent("transfers")
+                    4->viewModel.logEvent("squad")
+                }
+            }
+        }
         LaunchedEffect(tabIndex) {
             pagerState.animateScrollToPage(tabIndex)
         }

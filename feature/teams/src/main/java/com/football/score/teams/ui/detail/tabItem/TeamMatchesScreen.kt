@@ -27,7 +27,7 @@ fun TeamMatchesScreen(
 ) {
     val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId).collectAsLazyPagingItems()
     LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
-        teamDetailViewModel.logEvent("matches")
+
     }
 
     LazyColumn(Modifier.fillMaxSize()) {

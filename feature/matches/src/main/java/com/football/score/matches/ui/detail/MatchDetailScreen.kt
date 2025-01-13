@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -158,6 +159,22 @@ private fun FixturePage(
     }
     LaunchedEffect(key1 = pagerState.currentPage) {
         tabIndex = pagerState.currentPage
+    }
+    LaunchedEffect(pagerState) {
+        // Collect from the a snapshotFlow reading the currentPage
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            // Do something with each page change, for example:
+            // viewModel.sendPageSelectedEvent(page)
+            when(tabs[page]){
+                MatchItem.EVENTS -> matchDetailViewModel.logEvent("Events")
+                MatchItem.PREDICTIONS -> matchDetailViewModel.logEvent("Predictions")
+                MatchItem.LINEUP -> matchDetailViewModel.logEvent("LineUp")
+                MatchItem.TABLE -> matchDetailViewModel.logEvent("Table")
+                MatchItem.STATS -> matchDetailViewModel.logEvent("Stats")
+                MatchItem.H2H ->  matchDetailViewModel.logEvent("H2H")
+
+            }
+        }
     }
     Column(Modifier) {
         NiaScrollableTabRow(
@@ -296,10 +313,9 @@ private fun FixtureHeader(
             )
         }
 
-
-        Spacer(modifier = Modifier.size(15.dp))
+        MinSpace()
         Column(
-            modifier = Modifier.weight(0.5f)
+            modifier = Modifier.weight(0.6f)
         ) {
 
             if (fixture != null) {
@@ -380,13 +396,14 @@ private fun FixtureHeader(
             } else {
                 CircularProgressIndicator(
                     modifier = Modifier
-                        .size(15.dp)
-                        .align(Alignment.CenterHorizontally)
+                        .size(20.dp)
+                        .align(Alignment.CenterHorizontally),
+                    color = Color.White
                 )
             }
 
         }
-        Spacer(modifier = Modifier.size(15.dp))
+        MinSpace()
         Column(
             modifier = (Modifier
                 .weight(0.5f)

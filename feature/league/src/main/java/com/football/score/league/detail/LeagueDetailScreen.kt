@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -259,6 +260,25 @@ fun LeagueHeader(
                                 )
                             )
 
+                        }
+                    }
+                    LaunchedEffect(pagerState) {
+                        // Collect from the a snapshotFlow reading the currentPage
+                        snapshotFlow { pagerState.currentPage }.collect { page ->
+                            // Do something with each page change, for example:
+                            // viewModel.sendPageSelectedEvent(page)
+                            when(tabs[page]){
+                                LeagueSeasonItem.FIXTURES -> leagueDetailViewModel.logEvent("matches")
+                                LeagueSeasonItem.TABLE -> leagueDetailViewModel.logEvent("table")
+                                LeagueSeasonItem.PLAYERS -> leagueDetailViewModel.logEvent("players")
+                                LeagueSeasonItem.TOP_SCORERS ->  leagueDetailViewModel.logEvent("top-scorers")
+                                LeagueSeasonItem.TOP_ASSISTS -> leagueDetailViewModel.logEvent("top-assists")
+                                LeagueSeasonItem.INJURIES -> leagueDetailViewModel.logEvent("injuries")
+                                LeagueSeasonItem.TOP_YELLOW_CARDS -> leagueDetailViewModel.logEvent("top-yellow-cards")
+                                LeagueSeasonItem.TOP_RED_CARDS -> leagueDetailViewModel.logEvent("top-red-cards")
+                                LeagueSeasonItem.PREDICTIONS -> leagueDetailViewModel.logEvent("predictions")
+                                LeagueSeasonItem.ODDS -> leagueDetailViewModel.logEvent("odds")
+                            }
                         }
                     }
                     HorizontalPager(

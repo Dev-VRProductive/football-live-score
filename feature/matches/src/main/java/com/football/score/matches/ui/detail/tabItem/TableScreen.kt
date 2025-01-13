@@ -83,7 +83,7 @@ fun TableScreen(
     var fixture by remember {
         mutableStateOf<FixtureDetail.Response?>(null)
     }
-    matchDetailViewModel.logEvent("Table")
+
 
     LaunchedEffect(Unit) {
         matchDetailViewModel.matchDetails.collectLatest {
@@ -174,8 +174,7 @@ fun TableListing(
         stringResource(id = R.string.form)
     )
     LazyColumn(
-        Modifier
-            .fillMaxSize()
+        Modifier.fillMaxSize()
     ) {
         item {
             Box(
@@ -207,8 +206,8 @@ fun TableListing(
                                     .fillMaxWidth()
                                     .padding(start = 10.dp, end = 10.dp),
                                 shape = RoundedCornerShape(16.dp),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-
+                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                             ) {
                                 Column {
                                     RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
@@ -275,8 +274,7 @@ fun TableListing(
                         first,
                         tint = second,
                         contentDescription = "",
-                        modifier = Modifier
-                            .align(Alignment.CenterVertically)
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     )
                 }
                 MinSpace()
@@ -288,8 +286,7 @@ fun TableListing(
                         first,
                         tint = second,
                         contentDescription = "",
-                        modifier = Modifier
-                            .align(Alignment.CenterVertically)
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     )
                 }
                 MinSpace()
@@ -311,19 +308,17 @@ private fun TeamInfo(
 ) {
 
 
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable {
-                item.team?.let { onTeamClick.invoke(it) }
-            }
-            .height(IntrinsicSize.Min)
-            .background(
-                if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id) Color(
-                    0x33D9D9D9
-                ) else Color.Transparent
-            )
-    ) {
+    Row(Modifier
+        .fillMaxWidth()
+        .clickable {
+            item.team?.let { onTeamClick.invoke(it) }
+        }
+        .height(IntrinsicSize.Min)
+        .background(
+            if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id) Color(
+                0x33D9D9D9
+            ) else Color.Transparent
+        )) {
 
         val iconBasedUponStatus = item.status.toTableStatus()
         if (iconBasedUponStatus != null) {
@@ -424,8 +419,7 @@ private fun TeamInfo(
                     ) {
                         Text(
                             text = it.toString(),
-                            modifier = Modifier
-                                .align(Alignment.Center),
+                            modifier = Modifier.align(Alignment.Center),
                             textAlign = TextAlign.Center,
                             style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
                         )
@@ -476,7 +470,8 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
             .padding(start = 10.dp)
     ) {
         Text(
-            text = "Pos  Team", modifier = Modifier
+            text = "Pos  Team",
+            modifier = Modifier
                 .padding(start = 10.dp)
                 .align(Alignment.CenterStart),
             style = TextStyle(fontSize = 14.sp)
@@ -553,33 +548,23 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
 @Composable
 private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 25.dp),
-        item.played.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.played.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 25.dp),
-        item.win.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.win.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 25.dp),
-        item.draw.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.draw.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 25.dp),
-        item.lose.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.lose.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 45.dp),
+        modifier = Modifier.defaultMinSize(minWidth = 45.dp),
         item.goals?.forX.toStringOrEmpty().plus("-").plus(item.goals?.against).toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 35.dp),
+        modifier = Modifier.defaultMinSize(minWidth = 35.dp),
         if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
 
     )
@@ -595,13 +580,10 @@ private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int
 @Composable
 private fun ShortForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 35.dp),
-        item.played.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 35.dp), item.played.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 35.dp),
+        modifier = Modifier.defaultMinSize(minWidth = 35.dp),
 
         if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
     )
@@ -624,8 +606,7 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
     var standingTypeSelected by remember { mutableIntStateOf(StandingType.OVERALL.string) }
     val standingType = StandingType.entries
     Card(
-        modifier = modifier,
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        modifier = modifier, elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
 
     ) {
         Row(

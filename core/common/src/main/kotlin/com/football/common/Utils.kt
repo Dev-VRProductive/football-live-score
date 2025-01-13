@@ -5,6 +5,7 @@ import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 
 
 object Utils {
@@ -32,6 +33,7 @@ object Utils {
             .toList()
     }
 
+    fun getLocalCountry(): String = if (Locale.getDefault().displayCountry.isNotEmpty()) Locale.getDefault().displayCountry else "Brazil"
     fun logNonFatalException(e: Throwable) {
         runCatching {
             FirebaseCrashlytics.getInstance().recordException(e)

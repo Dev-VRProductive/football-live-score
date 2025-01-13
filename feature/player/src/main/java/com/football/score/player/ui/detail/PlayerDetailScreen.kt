@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -241,6 +242,19 @@ fun PlayerHeader(
         }
         LaunchedEffect(tabIndex) {
             pagerState.animateScrollToPage(tabIndex)
+        }
+        LaunchedEffect(pagerState) {
+            // Collect from the a snapshotFlow reading the currentPage
+            snapshotFlow { pagerState.currentPage }.collect { page ->
+                // Do something with each page change, for example:
+                // viewModel.sendPageSelectedEvent(page)
+                when(page){
+                    0->viewModel.logEvent("profile")
+                    1->viewModel.logEvent("stats")
+                    2->viewModel.logEvent("transfers")
+
+                }
+            }
         }
         LaunchedEffect(key1 = pagerState.currentPage) {
             tabIndex = pagerState.currentPage

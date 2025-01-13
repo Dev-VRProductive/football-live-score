@@ -38,7 +38,7 @@ class TeamDetailViewModel @Inject constructor(
     private val teamUseCase: TeamUseCase,
     private val matchUseCase: MatchUseCase,
     private val leagueUseCase: LeagueUseCase,
-    private val followingUseCase: FavoriteUseCase,
+    private val favoriteUseCase: FavoriteUseCase,
     private val standingUseCase: StandingUseCase,
     private val analyticsHelper: AnalyticsHelper,
 ) :
@@ -50,15 +50,13 @@ class TeamDetailViewModel @Inject constructor(
     val isTeamFollowing: Flow<Boolean> get() = _isFollowing
 
     var playersIdsConcat = ""
-    private var teamId: String?=null
-    private var teamName: String?=null
     private var _teamInfo: MutableStateFlow<Teams.Response?> = MutableStateFlow(null)
     val teamInfo: Flow<Teams.Response?> get() = _teamInfo
 
     val teamDetailInfo= savedStateHandle.toRoute<TeamDetailRoute>()
     private fun loadTeamInfo(teamId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            teamUseCase.getTeamsById(hashMapOf("id" to teamId)).collectLatest {
+            teamUseCase.getTeamsById(hashMapOf(Param.ID to teamId)).collectLatest {
                 when (it) {
                     is Result.Success -> {
                         _teamInfo.emit(it.data.response.firstOrNull())
@@ -79,7 +77,6 @@ class TeamDetailViewModel @Inject constructor(
     fun appendPlayerIds(players: List<Player?>?, maxItems: Int = 20) {
         val playerIds = players?.take(maxItems)?.filterNotNull()?.map { it.id.toStringOrEmpty() }
         playersIdsConcat = playerIds?.joinToString("-").toStringOrEmpty()
-        Log.e("appendPlayerIds: ", playersIdsConcat)
     }
 
     fun getStanding(league: Int, season: Int) = standingUseCase.getStandings(
@@ -88,16 +85,12 @@ class TeamDetailViewModel @Inject constructor(
             Param.SEASON to season
         )
     )
-    fun addTeamInfo(teamId: String,name: String){
-        this.teamId=teamId
-        this.teamName=name
-    }
+
 
     fun loadTeamLeagues(teamId: String) {
 
         loadTeamInfo(teamId)
         viewModelScope.launch {
-            Log.e("loadTeamLeagues: ", "")
             leagueUseCase.getLeagues(
                 hashMapOf(
                     Param.TEAM to teamId,
@@ -116,7 +109,7 @@ class TeamDetailViewModel @Inject constructor(
                         _teamLeagueSeasons.emit(it.data)
                         val uniqueSeasons = mutableSetOf<Int>()
                         val league = it.data.response
-                        league?.firstOrNull() {
+                        league?.firstOrNull {
                             it?.seasons?.forEach {
                                 uniqueSeasons.add(it?.year ?: 0)
                             }
@@ -148,7 +141,7 @@ class TeamDetailViewModel @Inject constructor(
     fun getTeamSquads(teamId: String) = teamUseCase.getTeamSquads(hashMapOf(Param.TEAM to teamId))
 
     fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
-        followingUseCase.isTeamFollowing(teamId).collectLatest {
+        favoriteUseCase.isTeamFollowing(teamId).collectLatest {
             if (it?.teamId != null) {
                 _isFollowing.emit(true)
             } else {
@@ -161,17 +154,17 @@ class TeamDetailViewModel @Inject constructor(
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.SCREEN_VIEW,
-                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "teams|${teamId}|${tab}|${teamName}"))
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "teams|${teamDetailInfo.teamId}|${tab}|${teamDetailInfo.teamName}"))
             )
         )
     }
     fun addTeamToFollowing(team: Team) = viewModelScope.launch {
-        followingUseCase.addTeamToFavorite(team)
+        favoriteUseCase.addTeamToFavorite(team)
         _isFollowing.emit(true)
     }
 
     fun removeTeamToFollowing(team: Team) = viewModelScope.launch {
-        followingUseCase.removeTeamToFollowing(team)
+        favoriteUseCase.removeTeamToFollowing(team)
         _isFollowing.emit(false)
     }
 

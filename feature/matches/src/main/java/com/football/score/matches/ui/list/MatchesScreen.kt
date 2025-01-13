@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,6 +78,7 @@ import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toJson
 import com.football.common.extensions.toTimeFormat
+import com.football.data.util.MatchItem
 import com.football.model.AdItem
 import com.football.model.Filter
 import com.football.model.Fixtures
@@ -88,6 +90,7 @@ import com.football.ui.DevicePreviews
 import com.football.ui.ErrorType
 import com.football.ui.ShortStatus
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
@@ -118,6 +121,14 @@ fun MatchesScreen(
     }
     LaunchedEffect(key1 = pagerState.currentPage) {
         tabIndex = pagerState.currentPage
+    }
+    LaunchedEffect(pagerState) {
+        // Collect from the a snapshotFlow reading the currentPage
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            // Do something with each page change, for example:
+            // viewModel.sendPageSelectedEvent(page)
+            matchViewModel.logEvent(tabs[page].second)
+        }
     }
     Column(modifier = Modifier.fillMaxWidth()) {
 
@@ -159,8 +170,8 @@ fun MatchListing(
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(date) {
-        matchViewModel.logEvent(date)
-        matchViewModel.getMatches(date, false).collectLatest {result->
+
+        matchViewModel.getMatches(date, false).collectLatest { result ->
             fixtures = result
         }
 
@@ -302,7 +313,8 @@ fun SignInItem(modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.weight(0.9f)
                     )
-                    Icon(imageVector = Icons.Rounded.Close,
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
                         contentDescription = "",
                         modifier = Modifier
                             .weight(0.1f)
@@ -311,7 +323,8 @@ fun SignInItem(modifier: Modifier = Modifier) {
                             })
                 }
                 Spacer(modifier = Modifier.height(45.dp))
-                Image(painter = painterResource(id = R.drawable.android_neutral_sq_si),
+                Image(
+                    painter = painterResource(id = R.drawable.android_neutral_sq_si),
                     contentDescription = "Google signin",
                     modifier = Modifier.clickable {
 
@@ -390,13 +403,14 @@ fun FilterItem(modifier: Modifier = Modifier) {
 
 @Composable
 fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean) {
-    Card(modifier = modifier
-        .wrapContentWidth()
+    Card(
+        modifier = modifier
+            .wrapContentWidth()
 
-        .padding(10.dp)
-        .clickable {
-            onTap.invoke()
-        }) {
+            .padding(10.dp)
+            .clickable {
+                onTap.invoke()
+            }) {
 
         if (isHidden) {
             Text(text = stringResource(id = R.string.expand_all), modifier = Modifier.padding(5.dp))
@@ -430,7 +444,8 @@ fun FixtureItemByLeagues(
         Column {
             Box {
 
-                Row(verticalAlignment = Alignment.CenterVertically,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .padding(8.dp)
                         .fillMaxWidth()
@@ -456,7 +471,8 @@ fun FixtureItemByLeagues(
                     Text(
                         text = "${leagueItem.league?.country.toStringOrEmpty()} - ${leagueItem.league?.name.toStringOrEmpty()}",
                         style = TextStyle(fontWeight = FontWeight.Bold),
-                        fontSize = 18.sp
+                        fontSize = 16.sp,
+                        modifier = Modifier.weight(0.8f)
                     )
 
                 }
@@ -494,7 +510,7 @@ fun FixtureItemByLeagues(
                     )
                 }
             }
-            VerticalDivider( thickness = 1.dp)
+            VerticalDivider(thickness = 1.dp)
             if (canShowFixtures) {
                 leagueItem.leagueFixtures?.forEach { fixtureItem ->
                     MatchItem(fixtureItem, onFixtureClick, teamId)
@@ -512,19 +528,20 @@ fun MatchItem(
     fixtureType: FixtureType = FixtureType.LISTING
 ) {
     fixtureItem.apply {
-        Column(modifier = Modifier
-            .padding(8.dp)
-            .fillMaxWidth()
-            .clickable {
-                onFixtureClick.invoke(fixtureItem)
-            }) {
+        Column(
+            modifier = Modifier
+                .padding(4.dp)
+                .fillMaxWidth()
+                .clickable {
+                    onFixtureClick.invoke(fixtureItem)
+                }) {
             when (fixtureType) {
                 FixtureType.H2H -> {
                     HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .padding(4.dp)
+                            .padding(2.dp)
                     ) {
                         Text(
                             text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
@@ -532,12 +549,22 @@ fun MatchItem(
                             style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
                         )
 
-                        Text(
-                            text = league?.name.toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
 
-                        )
+                        Row(
+                            Modifier.align(Alignment.CenterEnd),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            SmallTeamIcon(
+                                url = league?.logo.toStringOrEmpty(),
+                                modifier = Modifier.size(15.dp)
+                            )
+                            MinSpace()
+                            Text(
+                                text = league?.name.toStringOrEmpty(),
+                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+
+                            )
+                        }
                     }
 
                 }
@@ -611,7 +638,7 @@ fun MatchItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
+                    .padding(start = 4.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
                     .align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.Start
             ) {
@@ -698,10 +725,11 @@ fun MatchItem(
                                 textAlign = TextAlign.Center,
 
                                 fontSize = 16.sp,
-                                style = TextStyle(fontWeight = FontWeight.Bold,
-                                    textDecoration = if (fixture?.status?.short=="PST") {
+                                style = TextStyle(
+                                    fontWeight = FontWeight.Bold,
+                                    textDecoration = if (fixture?.status?.short == "PST") {
                                         TextDecoration.LineThrough
-                                    }else{
+                                    } else {
                                         TextDecoration.None
                                     }
                                 )

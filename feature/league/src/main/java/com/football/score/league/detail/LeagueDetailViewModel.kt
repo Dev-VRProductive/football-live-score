@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
+import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.LeagueDetailRoute
 import com.football.common.result.Result
 import com.football.data.Param
@@ -31,7 +34,8 @@ class LeagueDetailViewModel @Inject constructor(
     private val matchesUseCase: MatchUseCase,
     private val standingUseCase: StandingUseCase,
     private val playerUseCase: PlayerUseCase,
-    private val followingUseCase: FavoriteUseCase
+    private val followingUseCase: FavoriteUseCase,
+    private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
 
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
@@ -110,6 +114,14 @@ class LeagueDetailViewModel @Inject constructor(
         }
     }
 
+    fun logEvent(tab: String){
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "league|${leagueId}|${tab}|${name}"))
+            )
+        )
+    }
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.addLeagueToFavorite(team)
         _isFollowing.emit(true)

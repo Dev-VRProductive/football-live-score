@@ -68,7 +68,7 @@ fun StatsScreen(
             }
         }
     }
-    matchDetailViewModel.logEvent("Stats")
+
 
     CommonPullToRefresh(
         isRefreshing,

@@ -94,20 +94,18 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
 
             }
-            var isOnboardingCompleted = myEntryPoint.provideDataStore().isBoardingCompleted()
-                .collectAsStateWithLifecycle(true)
+
             val navController = rememberNavController()
             val snackbarHostState = remember { SnackbarHostState() }
             CompositionLocalProvider(LocalConfiguration provides Configuration().apply {
                 this.setLocale(Locale("en"))
             }) {
-
-                FootballTheme(darkTheme) {
-                    val appState: NiaAppState = rememberNiaAppState(
-                        networkMonitor = networkMonitor,
-                        windowSizeClass = calculateWindowSizeClass(this@MainActivity),
-                        mainNavController = navController
-                    )
+                val appState: NiaAppState = rememberNiaAppState(
+                    networkMonitor = networkMonitor,
+                    windowSizeClass = calculateWindowSizeClass(this@MainActivity),
+                    mainNavController = navController
+                )
+                FootballTheme (darkTheme = darkTheme){
                     NiaBackground(Modifier.fillMaxSize()) {
                         Scaffold(
                             modifier = Modifier.semantics {
@@ -128,7 +126,7 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                startDestination = if (isOnboardingCompleted.value == true) HOME else TEAM_ONBOARDING,
+                                startDestination = HOME,
                             )
                         }
                     }

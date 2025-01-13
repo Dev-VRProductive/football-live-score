@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.football.common.Utils
 import com.football.common.result.Result
 import com.football.data.Param
 import com.football.domain.domain.FavoriteUseCase
@@ -35,8 +36,8 @@ class OnboardingViewModel @Inject constructor(
         followingUseCase.addLeagueToFavorite(team)
     }
 
-    suspend fun isLeagueFollowed(leagueId:String)=  followingUseCase.isLeagueFavorite(leagueId)
-    suspend fun isTeamFollowed(teamId:String)=  followingUseCase.isTeamFollowing(teamId)
+    suspend fun isLeagueFollowed(leagueId: String) = followingUseCase.isLeagueFavorite(leagueId)
+    suspend fun isTeamFollowed(teamId: String) = followingUseCase.isTeamFollowing(teamId)
     fun addTeamToFollowing(team: Team) = viewModelScope.launch {
         followingUseCase.addTeamToFavorite(team)
     }
@@ -47,9 +48,13 @@ class OnboardingViewModel @Inject constructor(
 
     suspend fun getSuggestedCountries() = leagueUseCase.getSuggestedCountries()
 
-    fun getCurrentTeams(): Flow<Result<Teams>> = teamUseCase.getTeams(hashMapOf(Param.COUNTRY to Locale.getDefault().displayCountry))
-    fun getSuggestedTeams(countries:List<String>) = teamUseCase.getCurrentTeams(countries)
-    fun getPlayersForTeams(leagueIds:List<Int>): Flow<PagingData<PlayerSquad.Response>> = playerUseCase.getPlayersForTeams(leagueIds).cachedIn(viewModelScope)
+    fun getCurrentTeams(): Flow<Result<Teams>> =
+        teamUseCase.getTeams(hashMapOf(Param.COUNTRY to Utils.getLocalCountry()))
+
+    fun getSuggestedTeams(countries: List<String>) = teamUseCase.getCurrentTeams(countries)
+    fun getPlayersForTeams(leagueIds: List<Int>): Flow<PagingData<PlayerSquad.Response>> =
+        playerUseCase.getPlayersForTeams(leagueIds).cachedIn(viewModelScope)
+
     fun onboardingCompleted() = viewModelScope.launch {
         followingUseCase.onBoardingCompleted()
     }

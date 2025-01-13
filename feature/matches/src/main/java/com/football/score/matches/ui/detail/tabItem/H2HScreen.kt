@@ -70,7 +70,6 @@ fun H2HScreen(
     }
     val h2h =
         fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
-    matchDetailViewModel.logEvent("H2H")
     LaunchedEffect(fixture) {
         matchDetailViewModel.matchDetails.collectLatest {
             when (it) {

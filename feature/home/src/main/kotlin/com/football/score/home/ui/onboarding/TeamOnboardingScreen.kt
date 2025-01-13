@@ -45,6 +45,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil.compose.AsyncImage
 import com.football.common.R
+import com.football.common.Utils
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Team
@@ -70,7 +71,7 @@ fun OnboardingTeamScreen(
     onNext: () -> Unit
 
 ) {
-    val tabs = listOf(Locale.getDefault().displayCountry, stringResource(R.string.suggested))
+    val tabs = listOf(Utils.getLocalCountry(), stringResource(R.string.suggested))
     var tabIndex by remember { mutableIntStateOf(0) }
     val pagerState = rememberPagerState {
         tabs.size

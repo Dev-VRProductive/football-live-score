@@ -86,7 +86,7 @@ fun LineUpScreen(
             Result.Loading()
         )
     }
-    matchDetailViewModel.logEvent("LineUp")
+
 
     var totalRows by remember { mutableIntStateOf(0) }
     val onRefresh: () -> Unit = {
@@ -628,7 +628,8 @@ fun PlayerLayout(
                 } else {
                     Image(
                         modifier = Modifier
-                            .size(25.dp)
+                            .size(40.dp)
+                            .align(Alignment.Center)
                             .clickable {
                                 onPlayerClick.invoke(
                                     PlayerNav(
@@ -833,6 +834,7 @@ fun PlayerItem(
                 AsyncImage(
                     model  = player.player?.photo.toStringOrEmpty(),
                     placeholder = painterResource(R.drawable.ic_default_user),
+                    error = painterResource(R.drawable.ic_default_user),
                     contentDescription = "",
                     modifier = Modifier
                         .size(40.dp)

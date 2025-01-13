@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.formatTimeStamp
+import designsystem.component.SmallSpace
 import designsystem.component.Space
 import java.time.Duration
 import java.time.Instant
@@ -50,7 +51,7 @@ fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:S
             textAlign = TextAlign.Center
 
         )
-        Space()
+        SmallSpace()
         Text(
             text = remainingTime,
             fontSize = 14.sp,
