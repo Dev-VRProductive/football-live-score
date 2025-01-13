@@ -47,6 +47,7 @@ val LightDefaultColorScheme = lightColorScheme(
 /**
  * Dark default theme color scheme
  */
+
 @VisibleForTesting
 val DarkDefaultColorScheme = darkColorScheme(
     primary = Color.White,
