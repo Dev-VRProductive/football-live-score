@@ -6,7 +6,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.football.common.result.Result
 import com.football.data.Param
-import com.football.domain.domain.FollowingUseCase
+import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.TeamUseCase
@@ -23,7 +23,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val followingUseCase: FollowingUseCase,
+    private val followingUseCase: FavoriteUseCase,
     private val leagueUseCase: LeagueUseCase,
     private val teamUseCase: TeamUseCase,
     private val playerUseCase: PlayerUseCase,
@@ -32,17 +32,17 @@ class OnboardingViewModel @Inject constructor(
     val leagues = leagueUseCase.getHomeLeagues()
     suspend fun followingTeams() = followingUseCase.getAllTeams()
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
-        followingUseCase.addLeagueToFollowing(team)
+        followingUseCase.addLeagueToFavorite(team)
     }
 
-    suspend fun isLeagueFollowed(leagueId:String)=  followingUseCase.isLeagueFollowing(leagueId)
+    suspend fun isLeagueFollowed(leagueId:String)=  followingUseCase.isLeagueFavorite(leagueId)
     suspend fun isTeamFollowed(teamId:String)=  followingUseCase.isTeamFollowing(teamId)
     fun addTeamToFollowing(team: Team) = viewModelScope.launch {
-        followingUseCase.addTeamToFollowing(team)
+        followingUseCase.addTeamToFavorite(team)
     }
 
     fun addPlayerToFollowing(player: Player) = viewModelScope.launch {
-        followingUseCase.addPlayerToFollowing(player)
+        followingUseCase.addPlayerToFavorite(player)
     }
 
     suspend fun getSuggestedCountries() = leagueUseCase.getSuggestedCountries()
@@ -50,4 +50,7 @@ class OnboardingViewModel @Inject constructor(
     fun getCurrentTeams(): Flow<Result<Teams>> = teamUseCase.getTeams(hashMapOf(Param.COUNTRY to Locale.getDefault().displayCountry))
     fun getSuggestedTeams(countries:List<String>) = teamUseCase.getCurrentTeams(countries)
     fun getPlayersForTeams(leagueIds:List<Int>): Flow<PagingData<PlayerSquad.Response>> = playerUseCase.getPlayersForTeams(leagueIds).cachedIn(viewModelScope)
+    fun onboardingCompleted() = viewModelScope.launch {
+        followingUseCase.onBoardingCompleted()
+    }
 }

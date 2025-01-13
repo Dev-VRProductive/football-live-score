@@ -16,6 +16,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Podcasts
 import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -64,9 +66,11 @@ import com.football.ui.DevicePreviews
 import com.football.ui.LiveStatus
 import com.football.ui.TimerWithFutureTimestamp
 import designsystem.component.FootballTopAppBar
+import designsystem.component.MinSpace
 import designsystem.component.NiaBackground
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
+import designsystem.component.SmallSpace
 import designsystem.icon.NiaIcons
 import kotlinx.coroutines.flow.collectLatest
 
@@ -76,7 +80,6 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun MatchDetailScreen(
     modifier: Modifier = Modifier,
-    fixture: MatchNav,
     onBack: (() -> Unit)? = null,
     onTeam: (Team) -> Unit,
     onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
@@ -85,8 +88,8 @@ fun MatchDetailScreen(
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
 
-    LaunchedEffect(fixture) {
-        viewModel.loadMatchDetails(fixture.id)
+    LaunchedEffect(viewModel.matchDetail) {
+        viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
     }
 
     DisposableEffect(Unit) {
@@ -98,7 +101,6 @@ fun MatchDetailScreen(
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             FixtureDetailScreen(
-                matchNav = fixture,
                 modifier = Modifier.align(Alignment.TopCenter),
                 onFlagClick = onFlagClick,
                 onBack = onBack,
@@ -114,7 +116,6 @@ fun MatchDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FixtureDetailScreen(
-    matchNav: MatchNav,
     modifier: Modifier = Modifier,
     onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
     onBack: (() -> Unit)?,
@@ -131,9 +132,9 @@ fun FixtureDetailScreen(
         modifier = modifier
     ) {
         FixtureDetailAppBar(onBack, Modifier)
-        FixtureHeader( matchNav,onFlagClick)
-        if (tabs.value.size>1){
-            FixturePage(matchNav, onPlayerClick, onFixtureClick, onTeam, tabs.value)
+        FixtureHeader(onFlagClick)
+        if (tabs.value.size > 1) {
+            FixturePage(onPlayerClick, onFixtureClick, onTeam, tabs.value)
         }
 
     }
@@ -141,7 +142,6 @@ fun FixtureDetailScreen(
 
 @Composable
 private fun FixturePage(
-    matchNav: MatchNav,
     onPlayerClick: (PlayerNav) -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onTeam: (Team) -> Unit,
@@ -178,7 +178,7 @@ private fun FixturePage(
                 .fillMaxWidth()
                 .weight(1f)
         ) { index ->
-            matchNav.id.apply {
+            matchDetailViewModel.matchDetail.matchId.apply {
 
                 when (tabs[index]) {
                     MatchItem.EVENTS -> EventScreen(fixtureId = this)
@@ -220,7 +220,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
         actions = {
             Row {
                 Icon(
-                    imageVector = NiaIcons.MoreVert, modifier = Modifier
+                    imageVector = Icons.Outlined.Star, modifier = Modifier
                         .padding(
                             start = 10.dp, end = 10.dp,
                         )
@@ -238,22 +238,23 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
 
 @Composable
 private fun FixtureHeader(
-    matchNav: MatchNav,
     onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)?,
-    matchDetailViewModel: MatchDetailViewModel= hiltViewModel()
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var fixture by remember {
         mutableStateOf<FixtureDetail.Response?>(null)
     }
     LaunchedEffect(fixture) {
         matchDetailViewModel.matchDetails.collectLatest {
-            when(it){
+            when (it) {
                 is Result.Error -> {
 
                 }
+
                 is Result.Loading -> {
 
                 }
+
                 is Result.Success -> {
                     fixture = it.data
 
@@ -274,7 +275,8 @@ private fun FixtureHeader(
                 .weight(0.5f)
                 .padding(start = 10.dp, end = 10.dp)
         ) {
-            AsyncImage(model = matchNav.team1Logo.toStringOrEmpty(),
+            AsyncImage(
+                model = matchDetailViewModel.matchDetail.team1Logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
                     .size(40.dp)
@@ -284,7 +286,7 @@ private fun FixtureHeader(
                     })
             Spacer(modifier = Modifier.size(10.dp))
             Text(
-                text =  matchNav.team1Name.toStringOrEmpty(),
+                text = matchDetailViewModel.matchDetail.team1Name.toStringOrEmpty(),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
                 fontSize = 14.sp,
@@ -300,7 +302,7 @@ private fun FixtureHeader(
             modifier = Modifier.weight(0.5f)
         ) {
 
-            if(fixture!=null){
+            if (fixture != null) {
                 fixture?.apply {
 
                     if (this.fixture?.status?.short.toStringOrEmpty() == "NS") {
@@ -314,7 +316,8 @@ private fun FixtureHeader(
                                 )
                             } else {
                                 Text(
-                                    text = this.fixture?.timestamp?.formatTimeStamp().toStringOrEmpty(),
+                                    text = this.fixture?.timestamp?.formatTimeStamp()
+                                        .toStringOrEmpty(),
                                     textAlign = TextAlign.Center,
                                     color = Color.White, // Text color
                                     modifier = Modifier.fillMaxWidth()
@@ -336,7 +339,11 @@ private fun FixtureHeader(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
                             )
-                            LiveStatus(modifier = Modifier.size(10.dp))
+                            LiveStatus(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .align(Alignment.CenterHorizontally)
+                            )
                         }
                         Text(
                             text = "${this.goals?.home.toStringOrEmpty()} - ${this.goals?.away.toStringOrEmpty()}",
@@ -346,14 +353,13 @@ private fun FixtureHeader(
                                 .align(Alignment.CenterHorizontally),
                             style = TextStyle(fontSize = 48.sp)
                         )
-                        Spacer(modifier = Modifier.size(20.dp))
+                        SmallSpace()
                         Text(
                             text = this.fixture?.status?.long.toStringOrEmpty(),
                             color = Color.White,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                , style = TextStyle(fontWeight = FontWeight.Light),
+                                .fillMaxWidth(), style = TextStyle(fontWeight = FontWeight.Light),
                             fontSize = 14.sp
                         )
                     } else {
@@ -364,8 +370,14 @@ private fun FixtureHeader(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
+                    MinSpace()
+                    VenueDisplay(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        venueName = fixture?.fixture?.venue?.name,
+                        city = fixture?.fixture?.venue?.city
+                    )
                 }
-            }else{
+            } else {
                 CircularProgressIndicator(
                     modifier = Modifier
                         .size(15.dp)
@@ -380,7 +392,8 @@ private fun FixtureHeader(
                 .weight(0.5f)
                 .padding(end = 5.dp))
         ) {
-            AsyncImage(model = matchNav.team2Logo.toStringOrEmpty(),
+            AsyncImage(
+                model = matchDetailViewModel.matchDetail.team2Logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
                     .size(40.dp)
@@ -390,7 +403,7 @@ private fun FixtureHeader(
                     })
             Spacer(modifier = Modifier.size(10.dp))
             Text(
-                text = matchNav.team2Name.toStringOrEmpty(),
+                text = matchDetailViewModel.matchDetail.team2Name.toStringOrEmpty(),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
                 fontSize = 14.sp,
@@ -405,4 +418,20 @@ private fun FixtureHeader(
     }
 }
 
+@Composable
+fun VenueDisplay(venueName: String?, city: String?, modifier: Modifier) {
+    Text(
+        modifier = modifier,
+        text = buildString {
+            append(venueName?.takeIf { it.isNotBlank() }?.plus(", "))
+            append(city?.takeIf { it.isNotBlank() } ?: "")
+        },
+        color = Color.White,
+        maxLines = 2,
+        lineHeight = 12.sp,
+        textAlign = TextAlign.Center,
+        fontSize = 11.sp,
+        overflow = TextOverflow.Ellipsis
+    )
+}
 

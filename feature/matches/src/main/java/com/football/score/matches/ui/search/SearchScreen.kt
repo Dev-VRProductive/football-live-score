@@ -58,7 +58,6 @@ import designsystem.component.NiaFilterChip
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
-    type:String,
     onLeagueClick: (League) -> Unit,
     onTeamClick: (Team?) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
@@ -79,7 +78,7 @@ fun SearchScreen(
         stringResource(id = R.string.leagues),
         stringResource(id = R.string.players),
     )
-    val defaultType= viewModel.getType(type,chipItems)
+    val defaultType= viewModel.getType(viewModel.search.type,chipItems)
     var selectedChip by remember { mutableStateOf(defaultType) }
     val result by viewModel.items.collectAsState(initial = emptyList())
     val error by viewModel.error.collectAsState(initial = false)

@@ -1,9 +1,8 @@
-package com.football.score.following.ui
+package com.football.score.favorites.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,34 +26,28 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
-import com.football.model.navigation.PlayerNav
-import com.football.score.database.model.Player
+import com.football.score.database.model.League
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
-import designsystem.component.Space
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun FollowingPlayer(
-    modifier: Modifier = Modifier,
-    followingViewModel: FollowingViewModel = hiltViewModel(),
-    onPlayerClick: (PlayerNav) -> Unit
-) {
+fun FavoritesLeague(modifier: Modifier = Modifier, onLeagueClick: (com.football.model.League) -> Unit, followingViewModel: FavoritesViewModel= hiltViewModel()) {
     var response by remember {
-        mutableStateOf<List<Player>>(emptyList())
+        mutableStateOf<List<League>>(emptyList())
     }
     LaunchedEffect(Unit) {
-        followingViewModel.getAllPlayers().collectLatest {
+        followingViewModel.getAllLeagues().collectLatest {
             response = it
         }
     }
-
     FootballTheme {
         Surface {
             Box(modifier = Modifier.fillMaxSize()) {
+
                 if (response.isEmpty()) {
                     Error(
                         modifier = Modifier.align(Alignment.Center),
@@ -66,7 +59,7 @@ fun FollowingPlayer(
                         modifier = modifier.fillMaxSize()
                     ) {
                         items(response) {
-                            FollowingPlayerItem(player = it, onPlayerClick = onPlayerClick)
+                            FollowingLeagueItem(league = it, onLeagueClick = onLeagueClick)
                         }
 
                     }
@@ -74,44 +67,28 @@ fun FollowingPlayer(
             }
         }
     }
-}
 
+}
 @Composable
-private fun FollowingPlayerItem(
-    modifier: Modifier = Modifier,
-    player: Player,
-    onPlayerClick: (PlayerNav) -> Unit
-) {
-    player.apply {
+private fun FollowingLeagueItem(modifier: Modifier = Modifier, league: League,onLeagueClick:(com.football.model.League)-> Unit) {
+    league.apply {
         Card(
             modifier = modifier
                 .width(250.dp)
-                .fillMaxWidth()
                 .padding(5.dp),
             onClick = {
-                onPlayerClick.invoke(
-                    PlayerNav(
-                        playerId.toStringOrEmpty(),
-                        teamId = "",
-                        teamName = "",
-                        name = name.toStringOrEmpty(),
-                        logo = photo.toStringOrEmpty()
-                    )
-                )
+                onLeagueClick.invoke(com.football.model.League(name = name, id = leagueId, logo = logo))
             }
 
         ) {
             Column(Modifier.padding(10.dp)) {
                 SmallTeamIcon(
-                    url = photo.toStringOrEmpty(),
+                    url = logo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier.size(40.dp)
                 )
                 SmallSpace()
-                Text(
-                    text = name.toStringOrEmpty(),
-                    style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                )
+                Text(text = name.toStringOrEmpty(),  style = TextStyle( fontSize = 16.sp, fontWeight = FontWeight.Medium))
             }
         }
     }

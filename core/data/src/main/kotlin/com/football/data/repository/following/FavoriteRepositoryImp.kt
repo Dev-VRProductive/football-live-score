@@ -7,37 +7,37 @@ import com.football.score.database.model.Team
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-class FollowingRepositoryImp @Inject constructor(private val footKickDatabase: FootKickDatabase):FollowingRepository {
-    override suspend fun addLeagueToFollowing(league: League) {
+class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: FootKickDatabase):FavoriteRepository {
+    override suspend fun addLeagueToFavorite(league: League) {
         footKickDatabase.leagueDao().insertLeague(league)
     }
 
-    override suspend fun removeLeagueToFollowing(league: League) {
+    override suspend fun removeLeagueToFavorite(league: League) {
         footKickDatabase.leagueDao().deleteLeague(league)
     }
 
-    override suspend fun isLeagueFollowing(leagueId: String): Flow<League> =
+    override suspend fun isLeagueFavorite(leagueId: String): Flow<League> =
         footKickDatabase.leagueDao().getLeagueById(leagueId)
 
-    override suspend fun addPlayerToFollowing(player: Player) {
+    override suspend fun addPlayerToFavorite(player: Player) {
         footKickDatabase.playerDao().insertPlayer(player)
     }
 
-    override suspend fun removePlayerToFollowing(player: Player) {
+    override suspend fun removePlayerToFavorite(player: Player) {
         footKickDatabase.playerDao().deletePlayer(player)
     }
 
-    override suspend fun isPlayerFollowing(playerId: String): Flow<Player> =
+    override suspend fun isPlayerFavorite(playerId: String): Flow<Player> =
         footKickDatabase.playerDao().getPlayerById(playerId)
 
-    override suspend fun addTeamToFollowing(teams: Team) =
+    override suspend fun addTeamToFavorite(teams: Team) =
         footKickDatabase.teamDao().insertTeam(teams)
 
-    override suspend fun removeTeamToFollowing(teams: Team) {
+    override suspend fun removeTeamToFavorite(teams: Team) {
         footKickDatabase.teamDao().deleteTeam(teams)
     }
 
-    override suspend fun isTeamFollowing(teamId: String):Flow<Team?> {
+    override suspend fun isTeamFavorite(teamId: String):Flow<Team?> {
         return footKickDatabase.teamDao().getTeamById(teamId)
     }
 

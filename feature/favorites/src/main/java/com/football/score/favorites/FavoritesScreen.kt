@@ -1,4 +1,4 @@
-package com.football.score.following
+package com.football.score.favorites
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,18 +13,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.R
 import com.football.model.League
 import com.football.model.Team
 import com.football.model.navigation.PlayerNav
-import com.football.score.following.ui.FollowingLeague
-import com.football.score.following.ui.FollowingPlayer
-import com.football.score.following.ui.FollowingTeam
+import com.football.score.favorites.ui.FavoritesLeague
+import com.football.score.favorites.ui.FavoritesTeam
+import com.football.score.favorites.ui.FavoritesViewModel
+import com.football.score.favorites.ui.FollowingPlayer
 import designsystem.component.NiaTab
 import designsystem.component.NiaTabRow
 
 @Composable
-fun FollowingScreen(
+fun FavoritesScreen(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
@@ -60,10 +62,9 @@ fun FollowingScreen(
                 .weight(1f)
         ) { index ->
             when (index) {
-                0 -> FollowingLeague(onLeagueClick = onLeagueClick)
+                0 -> FavoritesLeague(onLeagueClick = onLeagueClick)
                 1 -> FollowingPlayer(onPlayerClick = onPlayerClick)
-                2 -> FollowingTeam(onTeamClick = onTeamClick)
-
+                2 -> FavoritesTeam(onTeamClick = onTeamClick)
             }
         }
 

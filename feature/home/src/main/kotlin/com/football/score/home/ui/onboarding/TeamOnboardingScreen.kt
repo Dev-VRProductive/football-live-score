@@ -51,9 +51,9 @@ import com.football.model.Team
 import com.football.model.Teams
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import com.football.ui.FollowingThemeButton
+import com.football.ui.FavButton
 import com.football.ui.NextGreenButton
-import com.football.ui.UnFollowingThemeButton
+import com.football.ui.UnFavButton
 import designsystem.component.MinSpace
 import designsystem.component.NiaBackground
 import designsystem.component.SmallSpace
@@ -306,12 +306,12 @@ fun FollowTeamItem(
             Spacer(modifier = Modifier.size(10.dp))
 
             if (!followed) {
-                UnFollowingThemeButton(onFollowClick = {
+                UnFavButton(onFollowClick = {
                     followed = true
                     onFollow.invoke(it)
                 })
             } else {
-                FollowingThemeButton()
+                FavButton()
             }
 
         }

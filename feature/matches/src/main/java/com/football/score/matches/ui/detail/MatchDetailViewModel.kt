@@ -2,8 +2,14 @@ package com.football.score.matches.ui.detail
 
 import android.util.Log
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
+import com.football.analytics.AnalyticsHelper
+import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.shouldNotPollFixture
 import com.football.common.result.Result
 import com.football.data.Param
@@ -12,6 +18,7 @@ import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
 import com.football.model.FixtureEvents
+import com.football.model.navigation.MatchNav
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -23,10 +30,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MatchDetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val matchUseCase: MatchUseCase,
-    private val standingUseCase: StandingUseCase
-) :
-    ViewModel() {
+    private val standingUseCase: StandingUseCase,
+    private val analyticsHelper: AnalyticsHelper
+) : ViewModel() {
+
+
+
     private var pollingJob: Job? = null
 
     private var _matchDetail: MutableStateFlow<Result<FixtureDetail.Response>> =
@@ -35,8 +46,7 @@ class MatchDetailViewModel @Inject constructor(
 
     private var _tabs: MutableStateFlow<List<MatchItem>> = MutableStateFlow(arrayListOf())
     val tabs: Flow<List<MatchItem>> get() = _tabs
-
-
+    val matchDetail= savedStateHandle.toRoute<MatchDetailRoute>()
     fun loadMatchDetails(fixtureId: String) {
         // Ensure no duplicate jobs
         if (pollingJob == null || pollingJob?.isActive == false) {
@@ -67,6 +77,14 @@ class MatchDetailViewModel @Inject constructor(
         }
     }
 
+    fun logEvent(screenName: String){
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "matches|${matchDetail?.matchId}|${screenName.lowercase()}|${matchDetail?.team1Name} VS ${matchDetail?.team2Name}"))
+            )
+        )
+    }
     // Stop polling API
     fun stopPolling() {
         pollingJob?.cancel()
@@ -101,5 +119,7 @@ class MatchDetailViewModel @Inject constructor(
             Param.SEASON to season
         )
     )
+
+
 
 }

@@ -72,6 +72,7 @@ fun EventScreen(
             Result.Loading()
         )
     }
+    matchDetailViewModel.logEvent("Events")
 
     val onRefresh: () -> Unit = {
         isRefreshing = true

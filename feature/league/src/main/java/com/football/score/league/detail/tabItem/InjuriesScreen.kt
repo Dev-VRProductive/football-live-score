@@ -56,7 +56,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun InjuriesScreen(
     modifier: Modifier = Modifier,
-    leagueId: String,
     onPlayerClick: (PlayerNav) -> Unit,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
@@ -67,14 +66,14 @@ fun InjuriesScreen(
 
     LaunchedEffect(Unit) {
         // Initial fetch
-        viewModel.getInjuries(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
+        viewModel.getInjuries(leagueId = viewModel.leagueId.toInt(), season = season.toInt()).collectLatest {
             injuries = it
         }
     }
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            viewModel.getInjuries(leagueId = leagueId.toInt(), season = season.toInt())
+            viewModel.getInjuries(leagueId = viewModel.leagueId.toInt(), season = season.toInt())
                 .collectLatest {
                     injuries = it
                     delay(1000)
@@ -82,11 +81,7 @@ fun InjuriesScreen(
                 }
         }
     }
-    LaunchedEffect(Unit) {
-        viewModel.getInjuries(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
-            injuries = it
-        }
-    }
+
 
     CommonPullToRefresh(
         isRefreshing,

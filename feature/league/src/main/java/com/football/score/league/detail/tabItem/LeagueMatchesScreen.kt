@@ -73,7 +73,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun LeagueMatchesScreen(
     modifier: Modifier = Modifier,
-    leagueId: String,
     viewModel: LeagueDetailViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit
 ) {
@@ -84,14 +83,14 @@ fun LeagueMatchesScreen(
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(season) {
         // Initial fetch
-        viewModel.getMatches(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
+        viewModel.getMatches(leagueId = viewModel.leagueId.toInt(), season = season.toInt()).collectLatest {
             fixtures = it
         }
     }
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            viewModel.getMatches(leagueId = leagueId.toInt(), season = season.toInt())
+            viewModel.getMatches(leagueId = viewModel.leagueId.toInt(), season = season.toInt())
                 .collectLatest {
                     fixtures = it
                     delay(1000)

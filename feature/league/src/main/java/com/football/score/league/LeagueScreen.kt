@@ -55,25 +55,19 @@ import com.football.common.result.Result
 import com.football.model.AdItem
 import com.football.model.CountryLeagues
 import com.football.model.League
-import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import com.football.ui.FollowingThemeButton
-import com.football.ui.UnFollowingButton
-import com.football.ui.UnFollowingThemeButton
-import designsystem.component.MinSpace
 import kotlinx.coroutines.flow.collectLatest
 
-
 @Composable
-fun LeagueScreen(
+internal fun LeagueScreen(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
-    leagueViewModel: LeagueViewModel = hiltViewModel()
-) {
 
+    ) {
+    val leagueViewModel: LeagueViewModel = hiltViewModel()
     val leaguesResult =
         leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
     Box(
@@ -129,7 +123,11 @@ fun LeaguesItems(
         items(leagues) { fixture ->
             when (fixture) {
                 is CountryLeagues -> {
-                    CountryLeagues(countryLeagues = fixture, onLeagueClick = onLeagueClick)
+                    CountryLeagues(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(10.dp), countryLeagues = fixture, onLeagueClick = onLeagueClick
+                    )
                 }
 
 
@@ -156,6 +154,8 @@ fun FollowingLeaguesHeader(
                 )
                 leagues.forEach {
                     LeagueItem(
+                        modifier = Modifier
+                            .padding(5.dp),
                         leagueItem = it.toLeague(),
                         onLeagueClick = onLeagueClick,
                         isCountryWise = true
@@ -254,6 +254,8 @@ fun CountryLeagues(
             if (canShowFixtures) {
                 countryLeagues.response?.forEach { fixtureItem ->
                     LeagueItem(
+                        modifier = Modifier
+                            .padding(top = 5.dp, end = 5.dp, bottom = 5.dp),
                         leagueItem = fixtureItem?.league,
                         onLeagueClick = onLeagueClick,
                         isCountryWise = true
@@ -272,8 +274,7 @@ fun LeagueItem(
     isCountryWise: Boolean
 ) {
     Column(
-        modifier = Modifier
-            .padding(5.dp)
+        modifier = modifier
             .clickable {
                 leagueItem?.let { onLeagueClick.invoke(it) }
             }) {

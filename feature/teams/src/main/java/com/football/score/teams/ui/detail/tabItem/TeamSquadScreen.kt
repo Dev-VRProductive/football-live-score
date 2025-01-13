@@ -51,18 +51,20 @@ import kotlinx.coroutines.launch
 @Composable
 fun TeamSquadScreen(
     modifier: Modifier = Modifier,
-    teamId: String,
     onPlayerClick: ((PlayerNav) -> Unit),
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
+        teamDetailViewModel.logEvent("squad")
+    }
 
     var playerSquadResult by remember { mutableStateOf<Result<PlayerSquad>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            teamDetailViewModel.getTeamSquads(teamId).collectLatest {
+            teamDetailViewModel.getTeamSquads(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
                 playerSquadResult = it
                 delay(1000)
                 isRefreshing = false
@@ -70,9 +72,9 @@ fun TeamSquadScreen(
         }
     }
 
-    LaunchedEffect(teamId) {
+    LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
         // Initial fetch
-        teamDetailViewModel.getTeamSquads(teamId).collectLatest {
+        teamDetailViewModel.getTeamSquads(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
             playerSquadResult = it
         }
     }

@@ -47,6 +47,7 @@ import com.football.ui.Error
 import com.football.common.R
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrHypen
+import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -54,7 +55,6 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun PlayerStatsScreen(
-    teamid: Int,
     modifier: Modifier = Modifier,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
@@ -67,7 +67,7 @@ fun PlayerStatsScreen(
         isRefreshing = true
         coroutineScope.launch {
             selectedYear.value?.let {
-                viewModel.loadProfileStats(teamid, it)
+                viewModel.loadProfileStats(viewModel.playerId.toInt(), it)
                 isRefreshing = false
 
             }
@@ -82,7 +82,7 @@ fun PlayerStatsScreen(
         if (profileState.value != null) {
             TeamStats(modifier = modifier, profileState.value)
         } else {
-            Error()
+            Error(errorType = ErrorType.STATS)
         }
     }
 }

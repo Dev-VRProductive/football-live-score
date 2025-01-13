@@ -9,7 +9,7 @@ import com.football.common.extensions.execute
 import com.football.common.result.Result
 import com.football.data.Param
 import com.football.data.repository.datastore.DataStoreRepository
-import com.football.data.repository.following.FollowingRepository
+import com.football.data.repository.following.FavoriteRepository
 import com.football.data.repository.team.TeamRepository
 import com.football.model.TeamStats
 import com.football.model.Teams
@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
-class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository,private var dataStoreRepository: DataStoreRepository,private val followingRepository: FollowingRepository) {
+class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository,private var dataStoreRepository: DataStoreRepository,private val favoriteRepository: FavoriteRepository) {
 
     fun getTeams(hashMap: HashMap<String, Any>) = flow {
         mapResponse(hashMap)
@@ -99,6 +99,7 @@ class TeamUseCase @Inject constructor(private val teamRepository: TeamRepository
 
     private suspend fun FlowCollector<Result.Success<Transfers>>.mapTeamTransferResponse(hashMap: HashMap<String, Any>) {
         val response = teamRepository.getTeamTransfers(hashMap)
+        response.response=response.response?.reversed()
         emit(Result.Success(response))
     }
 

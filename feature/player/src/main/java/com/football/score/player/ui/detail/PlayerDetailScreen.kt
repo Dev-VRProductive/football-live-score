@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
@@ -55,13 +53,11 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.model.League
 import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
-import com.football.score.player.ui.detail.tabItem.PlayerCareerScreen
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
-import com.football.ui.FollowingBtn
+import com.football.ui.FavUnFavBtn
 import designsystem.component.FootballTopAppBar
-import designsystem.component.MinSpace
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
@@ -72,7 +68,6 @@ import designsystem.icon.NiaIcons
 @Composable
 fun PlayerDetailScreen(
     modifier: Modifier = Modifier,
-    playerNav: PlayerNav,
     onBack: (() -> Unit)? = null,
     onPlayerClick: ((PlayerNav) -> Unit),
     onLeagueClick: (League) -> Unit,
@@ -81,15 +76,15 @@ fun PlayerDetailScreen(
 
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
     val selectedSeason = viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
-    LaunchedEffect(playerNav.id) {
-        viewModel.loadPlayerSeasons(playerNav.id)
+    LaunchedEffect(viewModel.playerId) {
+        viewModel.loadPlayerSeasons(viewModel.playerId)
     }
     LaunchedEffect(selectedSeason.value) {
         if (selectedSeason.value != null) {
-            viewModel.loadProfileStats(playerNav.id.toInt(), selectedSeason.value.toIntOrDefault())
+            viewModel.loadProfileStats(viewModel.playerId.toInt(), selectedSeason.value.toIntOrDefault())
         }
     }
-    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else playerNav.id)
+    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else viewModel.playerId)
     val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
@@ -147,7 +142,7 @@ fun PlayerDetailScreen(
             actions = {
                 Row {
 
-                    FollowingBtn(onFollowClick = {
+                    FavUnFavBtn(onFollowClick = {
                         profileState.value?.player?.apply {
                             if (it) {
                                 viewModel.removePlayerToFollowing(this)
@@ -156,7 +151,7 @@ fun PlayerDetailScreen(
                             }
                         }
 
-                    }, isFollowing = isFollowing)
+                    }, isFollowing = isFollowing, modifier = Modifier.align(Alignment.CenterVertically))
                     SmallSpace()
                 }
 
@@ -167,7 +162,7 @@ fun PlayerDetailScreen(
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             PlayerHeader(
-                playerNav = playerNav, onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick
+              onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick
             )
         }
     }
@@ -176,7 +171,6 @@ fun PlayerDetailScreen(
 @Composable
 fun PlayerHeader(
     modifier: Modifier = Modifier,
-    playerNav: PlayerNav,
     onLeagueClick: (League) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     viewModel: PlayerDetailViewModel = hiltViewModel()
@@ -196,7 +190,7 @@ fun PlayerHeader(
 
 
             AsyncImage(
-                model = playerNav.logo.toStringOrEmpty(),
+                model = viewModel.logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
                     .size(50.dp)
@@ -206,14 +200,14 @@ fun PlayerHeader(
             Spacer(modifier = Modifier.size(15.dp))
             Column(modifier = (Modifier.weight(0.5f))) {
                 Text(
-                    text = playerNav.name.toStringOrEmpty(),
+                    text = viewModel.name.toStringOrEmpty(),
                     textAlign = TextAlign.Center,
                     fontSize = 20.sp,
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
 
                 )
                 Spacer(modifier = Modifier.size(5.dp))
-                val playerHeader = playerNav.teamName.ifEmpty {
+                val playerHeader = viewModel.teamName.ifEmpty {
                     profileState.value?.statistics?.firstOrNull()?.team?.name
                 }
                 Row(
@@ -268,9 +262,9 @@ fun PlayerHeader(
             ) { index ->
                 when (index) {
                     0 -> PlayerProfileScreen()
-                    1 -> PlayerStatsScreen(id)
+                    1 -> PlayerStatsScreen()
                     2 -> PlayerTransferScreen(
-                        teamId = id, onPlayerClick = onPlayerClick
+                        onPlayerClick = onPlayerClick
                     )
 
                 }

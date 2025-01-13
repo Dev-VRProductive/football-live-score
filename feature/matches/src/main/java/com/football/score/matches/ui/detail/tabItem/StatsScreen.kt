@@ -68,10 +68,13 @@ fun StatsScreen(
             }
         }
     }
+    matchDetailViewModel.logEvent("Stats")
+
     CommonPullToRefresh(
         isRefreshing,
         onRefresh,
     ) {
+
         when (fixtureStatsResult) {
             is Result.Error -> {
                 Error(errorType= ErrorType.STATS,)

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,11 +22,13 @@ import com.football.ui.ErrorType
 @Composable
 fun TeamMatchesScreen(
     modifier: Modifier = Modifier,
-    teamId: String,
     onFixtureClick: ((Fixtures.Response) -> Unit),
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
-    val lazyPagingItems = teamDetailViewModel.getMatches(teamId).collectAsLazyPagingItems()
+    val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId).collectAsLazyPagingItems()
+    LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
+        teamDetailViewModel.logEvent("matches")
+    }
 
     LazyColumn(Modifier.fillMaxSize()) {
         items(lazyPagingItems.itemCount) { index ->
@@ -35,7 +38,7 @@ fun TeamMatchesScreen(
                     MatchItem(
                         fixtureItem = item,
                         onFixtureClick = onFixtureClick,
-                        teamId = teamId,
+                        teamId = teamDetailViewModel.teamDetailInfo.teamId,
                         fixtureType = FixtureType.TEAMS
                     )
                 }

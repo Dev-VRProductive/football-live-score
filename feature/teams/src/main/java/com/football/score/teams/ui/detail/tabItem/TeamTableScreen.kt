@@ -36,13 +36,13 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun TeamTableScreen(
     modifier: Modifier = Modifier,
-    teamId: String,
     onTeamClick: (Team) -> Unit,
+    teamDetailViewModel: TeamDetailViewModel=hiltViewModel()
 ) {
     FootballTheme {
         Surface {
             TeamTableListing(
-                teamId = teamId, onTeamClick = onTeamClick
+                teamId = teamDetailViewModel.teamDetailInfo.teamId, onTeamClick = onTeamClick, teamDetailViewModel = teamDetailViewModel
             )
         }
     }
@@ -62,6 +62,10 @@ fun TeamTableListing(
             null
         )
     }
+    LaunchedEffect(teamId) {
+        teamDetailViewModel.logEvent("table")
+    }
+
 
     var teamStatsResult by remember { mutableStateOf<Result<Standings?>>(Result.Loading()) }
 

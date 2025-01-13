@@ -17,6 +17,8 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 apply("football.library")
                 apply("football.hilt")
                 apply("kotlin-parcelize")
+                apply("org.jetbrains.kotlin.plugin.serialization")
+
             }
             extensions.configure<LibraryExtension> {
                 configureGradleManagedDevices(this)
@@ -32,6 +34,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
 
                 add("testImplementation", kotlin("test"))
                 add("androidTestImplementation", kotlin("test"))
+                "implementation"(libs.findLibrary("kotlinx.serialization.json").get())
 
                 add("implementation", libs.findLibrary("coil.kt").get())
                 add("implementation", libs.findLibrary("coil.kt.compose").get())

@@ -1,4 +1,4 @@
-package com.football.score.following
+package com.football.score.favorites
 
 import org.junit.Test
 

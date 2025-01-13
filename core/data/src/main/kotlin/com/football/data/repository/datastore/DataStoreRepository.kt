@@ -6,4 +6,5 @@ interface DataStoreRepository {
     suspend fun getString(key:String):Flow<String>
     suspend fun setValue(key:String, value:Any)
     suspend fun onBoardingCompleted()
+    fun isBoardingCompleted(): Flow<Boolean>
 }

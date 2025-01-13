@@ -16,6 +16,7 @@
 
 package com.football.analytics
 
+import android.util.Log
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.logEvent
 import javax.inject.Inject
@@ -28,6 +29,7 @@ internal class FirebaseAnalyticsHelper @Inject constructor(
 ) : AnalyticsHelper {
 
     override fun logEvent(event: AnalyticsEvent) {
+        Log.e( "logEvent: ",event.toString() )
         firebaseAnalytics.logEvent(event.type) {
             for (extra in event.extras) {
                 // Truncate parameter keys and values according to firebase maximum length values.

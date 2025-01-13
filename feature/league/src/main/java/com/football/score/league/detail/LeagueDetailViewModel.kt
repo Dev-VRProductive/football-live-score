@@ -1,12 +1,15 @@
 package com.football.score.league.detail
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import com.football.common.extensions.LeagueDetailRoute
 import com.football.common.result.Result
 import com.football.data.Param
-import com.football.domain.domain.FollowingUseCase
+import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
@@ -23,11 +26,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LeagueDetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val leagueUseCase: LeagueUseCase,
     private val matchesUseCase: MatchUseCase,
     private val standingUseCase: StandingUseCase,
     private val playerUseCase: PlayerUseCase,
-    private val followingUseCase: FollowingUseCase
+    private val followingUseCase: FavoriteUseCase
 ) : ViewModel() {
 
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
@@ -37,6 +41,9 @@ class LeagueDetailViewModel @Inject constructor(
     val seasons: MutableStateFlow<List<Int>?> = _seasons
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isTeamFollowing: Flow<Boolean> get() = _isFollowing
+    val leagueId = savedStateHandle.toRoute<LeagueDetailRoute>().leagueId
+    val name = savedStateHandle.toRoute<LeagueDetailRoute>().name
+    val logo = savedStateHandle.toRoute<LeagueDetailRoute>().logo
 
     private var _leagues: MutableStateFlow<Leagues.Response?> = MutableStateFlow(null)
     val leagueItem: Flow<Leagues.Response?> get() = _leagues
@@ -93,7 +100,7 @@ class LeagueDetailViewModel @Inject constructor(
 
     fun getLeagueTabs() = leagueUseCase.getLeagueTabs()
     fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
-        followingUseCase.isLeagueFollowing(teamId).collectLatest {
+        followingUseCase.isLeagueFavorite(teamId).collectLatest {
             if (it != null && it.leagueId != null) {
                 _isFollowing.emit(true)
             } else {
@@ -104,12 +111,12 @@ class LeagueDetailViewModel @Inject constructor(
     }
 
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
-        followingUseCase.addLeagueToFollowing(team)
+        followingUseCase.addLeagueToFavorite(team)
         _isFollowing.emit(true)
     }
 
     fun removeLeagueToFollowing(team: League) = viewModelScope.launch {
-        followingUseCase.removeLeagueToFollowing(team)
+        followingUseCase.removeLeagueToFavorite(team)
         _isFollowing.emit(false)
     }
 }

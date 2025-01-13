@@ -4,26 +4,24 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.util.trace
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
-import com.football.common.navigators.LEAGUE_ROUTE
-import com.football.common.navigators.MATCHES_ROUTE
 import com.football.data.util.NetworkMonitor
 import com.football.score.home.navigation.TopLevelDestination
 import com.football.score.league.navigation.navigateToLeague
 import com.football.score.matches.navigation.navigateToMatches
-import com.football.score.more.navigation.MORE_ROUTE
 import com.football.score.more.navigation.navigateToMore
-import com.football.score.following.navigation.FOLLOWING_ROUTE
-import com.football.score.following.navigation.navigateToFollowing
+import com.football.score.favorites.navigation.navigateToFavorite
 import com.football.ui.TrackDisposableJank
 
 import kotlinx.coroutines.CoroutineScope
@@ -64,18 +62,30 @@ class NiaAppState(
     val networkMonitor: NetworkMonitor,
     val mainNavController: NavController,
 ) {
+    private val previousDestination = mutableStateOf<NavDestination?>(null)
+
     val currentDestination: NavDestination?
-        @Composable get() = navController
-            .currentBackStackEntryAsState().value?.destination
+        @Composable get() {
+            // Collect the currentBackStackEntryFlow as a state
+            val currentEntry = navController.currentBackStackEntryFlow
+                .collectAsState(initial = null)
+
+            // Fallback to previousDestination if currentEntry is null
+            return currentEntry.value?.destination.also { destination ->
+                if (destination != null) {
+                    previousDestination.value = destination
+                }
+            } ?: previousDestination.value
+        }
+
 
     val currentTopLevelDestination: TopLevelDestination?
-        @Composable get() = when (currentDestination?.route) {
-            LEAGUE_ROUTE -> TopLevelDestination.LEAGUES
-            MATCHES_ROUTE -> TopLevelDestination.MATCHES
-            FOLLOWING_ROUTE-> TopLevelDestination.FOLLOWING
-            MORE_ROUTE -> TopLevelDestination.MORE
-            else -> null
+        @Composable get() {
+            return TopLevelDestination.entries.firstOrNull { topLevelDestination ->
+                currentDestination?.hasRoute(route = topLevelDestination.baseRoute) == true
+            }
         }
+
 
     val shouldShowBottomBar: Boolean
         get() = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
@@ -117,13 +127,15 @@ class NiaAppState(
                 // Restore state when reselecting a previously selected item
                 restoreState = true
             }
+
             when (topLevelDestination) {
                 TopLevelDestination.LEAGUES -> navController.navigateToLeague(topLevelNavOptions)
                 TopLevelDestination.MATCHES -> navController.navigateToMatches(topLevelNavOptions)
-                TopLevelDestination.FOLLOWING -> navController.navigateToFollowing(topLevelNavOptions)
-                TopLevelDestination.MORE -> navController.navigateToMore(topLevelNavOptions)
+                TopLevelDestination.FAVORITE -> navController.navigateToFavorite(topLevelNavOptions)
+                TopLevelDestination.SETTINGS -> navController.navigateToMore(topLevelNavOptions)
             }
         }
+
     }
 
     fun navigateToSearch() /*= navController.navigateToSearch()*/ {}

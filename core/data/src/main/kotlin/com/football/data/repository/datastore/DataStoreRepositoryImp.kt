@@ -31,5 +31,11 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
         }
     }
 
+    override fun isBoardingCompleted(): Flow<Boolean> {
+        return context.data.map {
+            it[PreferencesKeys.isOnboardingDone] == true
+        }
+    }
+
 
 }

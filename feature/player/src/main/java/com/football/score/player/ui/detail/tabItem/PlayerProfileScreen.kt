@@ -33,6 +33,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toStringOrHypen
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
+import com.football.ui.Error
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -53,6 +54,10 @@ fun PlayerProfileScreen(
             item {
                 PlayerPosition(info)
             }
+        }
+    } else {
+        Box(Modifier.fillMaxSize()) {
+            Error(modifier = Modifier.align(Alignment.Center))
         }
     }
 
@@ -83,8 +88,6 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                         text = statistics?.firstOrNull()?.games?.position.toStringOrHypen(),
                         style = MaterialTheme.typography.titleSmall
                     )
-
-
 
 
                 }

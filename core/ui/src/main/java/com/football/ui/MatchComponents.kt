@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun ShortStatus(modifier: Modifier = Modifier, title: String) {
     if (title.lowercase() == "live") {
-        LiveStatus()
+        LiveStatus(Modifier.size(15.dp))
     } else {
 
         Box(
@@ -45,7 +45,7 @@ fun ShortStatus(modifier: Modifier = Modifier, title: String) {
 }
 
 @Composable
-fun LiveStatus(modifier: Modifier=Modifier.size(20.dp)){
+fun LiveStatus(modifier: Modifier=Modifier){
     Image(
         painter = painterResource(com.football.common.R.drawable.live_label),
         modifier = modifier,

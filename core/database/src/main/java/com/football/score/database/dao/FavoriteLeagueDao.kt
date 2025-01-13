@@ -9,7 +9,7 @@ import com.football.score.database.model.League
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface FollowingLeagueDao {
+interface FavoriteLeagueDao {
     @Query("SELECT * FROM following_leagues WHERE leagueId = :leagueId")
     fun getLeagueById(leagueId: String): Flow<League>
 

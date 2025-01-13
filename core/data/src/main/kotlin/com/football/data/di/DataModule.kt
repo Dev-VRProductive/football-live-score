@@ -2,8 +2,8 @@ package com.football.data.di
 
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.datastore.DataStoreRepositoryImp
-import com.football.data.repository.following.FollowingRepository
-import com.football.data.repository.following.FollowingRepositoryImp
+import com.football.data.repository.following.FavoriteRepository
+import com.football.data.repository.following.FavoriteRepositoryImp
 import com.football.data.repository.league.LeagueRepository
 import com.football.data.repository.league.LeagueRepositoryImp
 import com.football.data.repository.match.MatchRepository
@@ -44,9 +44,9 @@ abstract class DataModule {
     ): TeamRepository
 
     @Binds
-    internal abstract fun bindFollowingRepository(
-        followingRepositoryImp: FollowingRepositoryImp
-    ): FollowingRepository
+    internal abstract fun bindFavoriteRepository(
+        followingRepositoryImp: FavoriteRepositoryImp
+    ): FavoriteRepository
 
     @Binds
     internal abstract fun bindStandingRepository(

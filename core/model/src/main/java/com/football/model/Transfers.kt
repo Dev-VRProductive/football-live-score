@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Transfers(
     @SerializedName("response")
-    val response: List<Response?>? = listOf(),
+    var response: List<Response?>? = listOf(),
 
 ) {
     @Serializable

@@ -83,6 +83,7 @@ fun TableScreen(
     var fixture by remember {
         mutableStateOf<FixtureDetail.Response?>(null)
     }
+    matchDetailViewModel.logEvent("Table")
 
     LaunchedEffect(Unit) {
         matchDetailViewModel.matchDetails.collectLatest {
@@ -129,6 +130,7 @@ fun TableScreen(
         isRefreshing,
         onRefresh,
     ) {
+
         when (fixtureTableResult) {
             is Result.Error -> {
                 Error(errorType = ErrorType.TABLES)
@@ -139,7 +141,11 @@ fun TableScreen(
                 if (schedule.response?.isEmpty() == true) {
                     Error(errorType = ErrorType.TABLES)
                 } else {
-                    TableListing(standing = schedule.response, onTeamClick = onTeamClick)
+                    TableListing(
+                        standing = schedule.response,
+                        onTeamClick = onTeamClick,
+                        fixtureDetail = fixture
+                    )
                 }
             }
 
@@ -156,18 +162,11 @@ fun TableListing(
     modifier: Modifier = Modifier,
     standing: List<Standings.Response?>? = listOf(),
     onTeamClick: (Team) -> Unit,
-    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
+    fixtureDetail: FixtureDetail.Response? = null
 ) {
     var selectedOption by remember { mutableStateOf("Short") }
-    var standingTypeSelected by remember { mutableStateOf(StandingType.OVERALL.string) }
-    var fixture by remember { mutableStateOf(FixtureDetail.Response()) }
-    LaunchedEffect(Unit) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            if (it is Result.Success) {
-                fixture = it.data
-            }
-        }
-    }
+    var standingTypeSelected by remember { mutableIntStateOf(StandingType.OVERALL.string) }
+
 
     val options = listOf(
         stringResource(id = R.string.short_form),
@@ -216,7 +215,7 @@ fun TableListing(
                                     TopHeader(selectedOption, standingTypeSelected)
                                     standingList.forEach {
                                         TeamInfo(
-                                            fixture,
+                                            fixtureDetail,
                                             it,
                                             selectedOption,
                                             standingTypeSelected,
@@ -249,7 +248,7 @@ fun TableListing(
                             standingResponse?.league?.standings?.forEach { standingItem ->
                                 standingItem.forEach {
                                     TeamInfo(
-                                        fixture,
+                                        fixtureDetail,
                                         it,
                                         selectedOption,
                                         standingTypeSelected,
@@ -304,7 +303,7 @@ fun TableListing(
 
 @Composable
 private fun TeamInfo(
-    fixture: FixtureDetail.Response,
+    fixture: FixtureDetail.Response?,
     item: Standings.Response.League.Standing,
     selectedOption: String,
     standingTypeSelected: Int,
@@ -320,7 +319,7 @@ private fun TeamInfo(
             }
             .height(IntrinsicSize.Min)
             .background(
-                if (fixture.teams?.home?.id == item.team?.id || fixture.teams?.away?.id == item.team?.id) Color(
+                if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id) Color(
                     0x33D9D9D9
                 ) else Color.Transparent
             )

@@ -28,7 +28,7 @@ dependencies {
     implementation(project(":core:ads"))
     implementation(project(":feature:matches"))
     implementation(project(":feature:more"))
-    implementation(project(":feature:following"))
+    implementation(project(":feature:favorites"))
     implementation(project(":feature:league"))
     implementation(project(":feature:teams"))
     implementation(project(":feature:player"))

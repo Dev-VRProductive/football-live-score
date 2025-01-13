@@ -1,4 +1,4 @@
-package com.football.score.following.ui
+package com.football.score.favorites.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,34 +16,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
-import com.football.model.Leagues
 import com.football.score.database.model.Team
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
-import designsystem.component.Space
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun FollowingTeam(
+fun FavoritesTeam(
     modifier: Modifier = Modifier,
     onTeamClick: (com.football.model.Team) -> Unit,
-    followingViewModel: FollowingViewModel = hiltViewModel()
+    followingViewModel: FavoritesViewModel = hiltViewModel()
 ) {
     var response by remember {
         mutableStateOf<List<Team>>(emptyList())
@@ -62,7 +58,7 @@ fun FollowingTeam(
                 }else{
                     LazyVerticalGrid(columns = GridCells.Fixed(2), modifier = modifier.fillMaxSize()) {
                         items(response) {
-                            FollowingTeamItem(team = it, onTeamClick = onTeamClick)
+                            FavoriteTeamItem(team = it, onTeamClick = onTeamClick)
                         }
 
                     }
@@ -73,7 +69,7 @@ fun FollowingTeam(
 }
 
 @Composable
-private fun FollowingTeamItem(modifier: Modifier = Modifier, team: Team,onTeamClick:(com.football.model.Team)->Unit) {
+private fun FavoriteTeamItem(modifier: Modifier = Modifier, team: Team,onTeamClick:(com.football.model.Team)->Unit) {
     team.apply {
         Card(
             modifier = modifier

@@ -86,6 +86,7 @@ fun LineUpScreen(
             Result.Loading()
         )
     }
+    matchDetailViewModel.logEvent("LineUp")
 
     var totalRows by remember { mutableIntStateOf(0) }
     val onRefresh: () -> Unit = {
@@ -110,6 +111,7 @@ fun LineUpScreen(
         isRefreshing,
         onRefresh,
     ) {
+
         when (fixtureLineupResult) {
             is Result.Error -> {
                 Error(errorType = ErrorType.LINEUP)

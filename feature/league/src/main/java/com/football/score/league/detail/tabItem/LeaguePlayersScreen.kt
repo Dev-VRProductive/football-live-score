@@ -42,15 +42,15 @@ import designsystem.component.SmallTeamIcon
 @Composable
 fun LeaguePlayersScreen(
     modifier: Modifier = Modifier,
-    leagueId: String,
-    onPlayerClick: (PlayerNav) -> Unit
+    onPlayerClick: (PlayerNav) -> Unit,
+    viewModel: LeagueDetailViewModel= hiltViewModel()
 ) {
 
 
     Box(modifier = Modifier.fillMaxSize()) {
         LeaguePlayersListing(
             onPlayerClick = onPlayerClick,
-            leagueId = leagueId
+            leagueId = viewModel.leagueId
         )
 
     }

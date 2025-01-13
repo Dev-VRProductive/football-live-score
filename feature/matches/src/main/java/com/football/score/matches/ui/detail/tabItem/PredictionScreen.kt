@@ -86,6 +86,7 @@ fun PredictionScreen(
             }
         }
     }
+    matchDetailViewModel.logEvent("Predictions")
 
     LaunchedEffect(fixtureId) {
         matchDetailViewModel.getPredictions(fixtureId).collectLatest {
@@ -97,6 +98,7 @@ fun PredictionScreen(
         isRefreshing,
         onRefresh,
     ) {
+
         when (fixturePredictionsResult) {
             is Result.Error -> {
                 Error(errorType = ErrorType.PREDICTION)
@@ -181,7 +183,7 @@ fun MatchDetailItem(modifier: Modifier = Modifier, h2h: FixtureDetail.Response) 
     Card(
         Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(8.dp),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
     ) {
         Column(
@@ -217,7 +219,7 @@ fun Last5Matches(
         Card(
             Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(8.dp),
             elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
         ) {
             Column(
@@ -235,25 +237,28 @@ fun Last5Matches(
                     Text(
                         text = predictions.teams?.home?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.titleSmall
+                        , modifier = Modifier.weight(0.6f)
                     )
-                    val forms = predictions.teams?.home?.league?.form?.toCharArray()
-                    forms?.forEach {
-                        Box(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .align(Alignment.CenterVertically)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(it.standingFormColor())
-                        ) {
-                            Text(
-                                text = it.toString(),
+                    Row(modifier = Modifier.weight(0.3f)) {
+                        val forms = predictions.teams?.home?.league?.form?.toCharArray()
+                        forms?.take(5)?.forEach {
+                            Box(
                                 modifier = Modifier
-                                    .align(Alignment.Center),
-                                textAlign = TextAlign.Center,
-                                style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
-                            )
+                                    .size(20.dp)
+                                    .align(Alignment.CenterVertically)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(it.standingFormColor())
+                            ) {
+                                Text(
+                                    text = it.toString(),
+                                    modifier = Modifier
+                                        .align(Alignment.Center),
+                                    textAlign = TextAlign.Center,
+                                    style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
+                                )
+                            }
+                            Spacer(modifier = Modifier.size(8.dp))
                         }
-                        Spacer(modifier = Modifier.size(8.dp))
                     }
                 }
                 MinSpace()
@@ -267,25 +272,32 @@ fun Last5Matches(
                     Text(
                         text = predictions.teams?.away?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.titleSmall
+                        , modifier = Modifier.weight(0.6f)
+
                     )
-                    val forms = predictions.teams?.away?.league?.form?.toCharArray()
-                    forms?.forEach {
-                        Box(
-                            modifier = Modifier
-                                .size(20.dp)
-                                .align(Alignment.CenterVertically)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(it.standingFormColor())
-                        ) {
-                            Text(
-                                text = it.toString(),
+                    Row(modifier = Modifier.weight(0.3f)) {
+                        val forms = predictions.teams?.away?.league?.form?.toCharArray()
+                        forms?.take(5)?.forEach {
+                            Box(
                                 modifier = Modifier
-                                    .align(Alignment.Center),
-                                textAlign = TextAlign.Center,
-                                style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
-                            )
+                                    .size(20.dp)
+                                    .align(Alignment.CenterVertically)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(it.standingFormColor())
+                            ) {
+                                Text(
+                                    text = it.toString(),
+                                    modifier = Modifier
+                                        .align(Alignment.Center),
+                                    textAlign = TextAlign.Center,
+                                    style = TextStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                )
+                            }
+                            Spacer(modifier = Modifier.size(8.dp))
                         }
-                        Spacer(modifier = Modifier.size(8.dp))
                     }
                 }
             }
@@ -300,7 +312,7 @@ fun PredictionLeagueStats(
     Card(
         Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(8.dp),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
     ) {
 

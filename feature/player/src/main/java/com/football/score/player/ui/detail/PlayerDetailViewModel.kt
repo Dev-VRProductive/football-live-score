@@ -1,11 +1,12 @@
 package com.football.score.player.ui.detail
 
-import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.football.common.extensions.toStringOrEmpty
+import androidx.navigation.toRoute
+import com.football.common.extensions.PlayerDetailRoute
 import com.football.common.result.Result
-import com.football.domain.domain.FollowingUseCase
+import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.model.Player
 import com.football.model.PlayerStatistics
@@ -19,8 +20,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PlayerDetailViewModel @Inject constructor(
+    val savedStateHandle: SavedStateHandle,
     private val playerUseCase: PlayerUseCase,
-    private val followingUseCase: FollowingUseCase
+    private val favoriteUseCase: FavoriteUseCase
 ) : ViewModel() {
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
     var selectedYear: StateFlow<Int?> = _selectedYear
@@ -34,7 +36,10 @@ class PlayerDetailViewModel @Inject constructor(
     private val _profileState = MutableStateFlow<PlayerStatistics.Response?>(null)
     val profileState: StateFlow<PlayerStatistics.Response?> get() = _profileState
 
-
+    val playerId = savedStateHandle.toRoute<PlayerDetailRoute>().playerId
+    val name = savedStateHandle.toRoute<PlayerDetailRoute>().playerName
+    val logo = savedStateHandle.toRoute<PlayerDetailRoute>().playerImage
+    val teamName = savedStateHandle.toRoute<PlayerDetailRoute>().teamName
     fun loadPlayerSeasons(playerId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             playerUseCase.getPlayerSeason(playerId).collectLatest {
@@ -79,7 +84,7 @@ class PlayerDetailViewModel @Inject constructor(
 
     fun getTeamSquads(teamId: Int) = playerUseCase.getPlayerSquad(hashMapOf("player" to teamId))
     fun checkPlayerFollowing(teamId: String) = viewModelScope.launch {
-        followingUseCase.isPlayerFollowing(teamId).collectLatest {
+        favoriteUseCase.isPlayerFavorite(teamId).collectLatest {
             if (it != null && it.playerId != null) {
                 _isFollowing.emit(true)
             } else {
@@ -90,12 +95,12 @@ class PlayerDetailViewModel @Inject constructor(
     }
 
     fun addPlayerToFollowing(player: Player) = viewModelScope.launch {
-        followingUseCase.addPlayerToFollowing(player)
+        favoriteUseCase.addPlayerToFavorite(player)
         _isFollowing.emit(true)
     }
 
     fun removePlayerToFollowing(player:Player) = viewModelScope.launch {
-        followingUseCase.removePlayerToFollowing(player)
+        favoriteUseCase.removePlayerToFavorite(player)
         _isFollowing.emit(false)
     }
 

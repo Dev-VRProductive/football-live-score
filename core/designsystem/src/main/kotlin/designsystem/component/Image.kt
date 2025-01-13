@@ -24,23 +24,10 @@ import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Size
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
-import com.google.android.material.R
 import designsystem.icon.NiaIcons
 
-@Composable
-fun BackButton(modifier: Modifier = Modifier,onAction:()->Unit) {
-    Image(
-        painter = painterResource(id = R.drawable.ic_arrow_back_black_24),
-        modifier = Modifier
-            .padding(10.dp)
-            .clickable {
-                onAction.invoke()
-            },
-
-        contentDescription = "Back",
-    )
-}
 @Composable
 fun RoundedIcon(
     imageVector: ImageVector,

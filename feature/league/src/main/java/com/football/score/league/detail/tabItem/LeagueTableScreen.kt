@@ -27,7 +27,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun LeagueTableScreen(
     modifier: Modifier = Modifier,
-    leagueId: String,
     onTeamClick: (Team) -> Unit,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
@@ -40,7 +39,7 @@ fun LeagueTableScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            viewModel.getStanding(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
+            viewModel.getStanding(leagueId = viewModel.leagueId.toInt(), season = season.toInt()).collectLatest {
                 standingsResult = it
                 delay(1000)
                 isRefreshing = false
@@ -49,7 +48,7 @@ fun LeagueTableScreen(
     }
 
     LaunchedEffect(season) {
-        viewModel.getStanding(leagueId = leagueId.toInt(), season = season.toInt()).collectLatest {
+        viewModel.getStanding(leagueId = viewModel.leagueId.toInt(), season = season.toInt()).collectLatest {
             standingsResult = it
         }
     }

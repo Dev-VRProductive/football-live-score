@@ -1,58 +1,95 @@
 package com.football.common.extensions
 
-import android.net.Uri
 import androidx.navigation.NavController
-import com.football.common.navigators.BASE_LEAGUE_DETAILS
-import com.football.common.navigators.BASE_MATCHES_DETAILS
-import com.football.common.navigators.BASE_PLAYER_DETAILS
-import com.football.common.navigators.BASE_SEARCH
-import com.football.common.navigators.BASE_TEAM_DETAILS
 import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.League
 import com.football.model.Team
 import com.football.model.navigation.PlayerNav
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class LeagueDetailRoute(val leagueId: String, val name: String, val logo: String)
+
+@Serializable
+data class PlayerDetailRoute(
+    val playerId: String,
+    val teamName: String,
+    val playerName: String,
+    val playerImage: String
+)
+@Serializable
+data class SearchRoute(val type: String)
+
+@Serializable
+data class MatchDetailRoute(
+    val matchId: String,
+    val team1Name: String,
+    val team2Name: String,
+    val team2Logo: String,
+    val team1Logo: String,
+)
+
+@Serializable
+data class TeamDetailRoute(val teamId: String, val teamName: String, val logo: String)
 
 fun NavController.navigateToPlayerDetail(player: PlayerNav) {
-    val playerName = Uri.encode(player.name)
-    val playerLogo = Uri.encode(player.logo)
-    val playerId = Uri.encode(player.id)
-    val teamName = Uri.encode(player.teamName)
-    navigate("$BASE_PLAYER_DETAILS/${playerId}/${playerName}/$teamName/$playerLogo")
+    navigate(
+        route = PlayerDetailRoute(
+            playerId = player?.id.toStringOrEmpty(),
+            teamName = player.teamName.toStringOrEmpty(),
+            playerImage = player?.logo.toStringOrEmpty(),
+            playerName = player.name.toStringOrEmpty()
+        )
+    )
 }
-
 
 
 fun NavController.navigateToMatchDetail(
-    match: Fixtures.Response,
-){
-    val team1Name = Uri.encode(match.teams?.home?.name)
-    val team1Logo = Uri.encode(match.teams?.home?.logo)
-    val team2Name = Uri.encode(match.teams?.away?.name)
-    val team2Logo = Uri.encode(match.teams?.away?.logo)
-    navigate("$BASE_MATCHES_DETAILS/${match.fixture?.id}/${team1Name}/$team1Logo/$team2Name/$team2Logo")
+    match: Fixtures.Response, ) {
+    navigate(
+        MatchDetailRoute(
+            matchId = match.fixture?.id.toStringOrEmpty(),
+            team1Name = match.teams?.home?.name.toStringOrEmpty(),
+            team2Name = match.teams?.away?.name.toStringOrEmpty(),
+            team1Logo = match.teams?.home?.logo.toStringOrEmpty(),
+            team2Logo = match.teams?.away?.logo.toStringOrEmpty(),
+        )
+    )
+
 }
 
 fun NavController.navigateToTeamDetail(team: Team?) {
-    val teamName = Uri.encode(team?.name)
-    val teamLogo = Uri.encode(team?.logo)
-    navigate("$BASE_TEAM_DETAILS/${team?.id}/${teamName}/${teamLogo}")
+    navigate(
+        route = TeamDetailRoute(
+            teamId = team?.id.toStringOrEmpty(),
+            teamName = team?.name.toStringOrEmpty(),
+            logo = team?.logo.toStringOrEmpty()
+        )
+    )
 }
 
 fun NavController.navigateToTeamDetail(team: FixtureDetail.Response.Teams.Away?) {
-    val teamName = Uri.encode(team?.name)
-    val teamLogo = Uri.encode(team?.logo)
-    navigate("$BASE_TEAM_DETAILS/${team?.id}/${teamName}/${teamLogo}")
+    navigate(
+        route = TeamDetailRoute(
+            teamId = team?.id.toStringOrEmpty(),
+            teamName = team?.name.toStringOrEmpty(),
+            logo = team?.logo.toStringOrEmpty()
+        )
+    )
 }
 
 fun NavController.navigateToLeagueDetail(league: League) {
-    val name = Uri.encode(league?.name)
-    val logo = Uri.encode(league?.logo)
-    navigate("$BASE_LEAGUE_DETAILS/${league.id}/$name/$logo")
-
+    navigate(
+        route = LeagueDetailRoute(
+            leagueId = league.id.toStringOrEmpty(),
+            name = league.name.toStringOrEmpty(),
+            logo = league.logo.toStringOrEmpty()
+        ), navOptions = null
+    )
 }
 
-fun NavController.navigateToSearch(type: String) = navigate("$BASE_SEARCH/$type")
+fun NavController.navigateToSearch(type: String) = navigate(SearchRoute(type = type))
 fun NavController.onBack() {
     this.navigateUp()
 }

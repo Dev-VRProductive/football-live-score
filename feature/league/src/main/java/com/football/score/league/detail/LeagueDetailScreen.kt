@@ -62,7 +62,7 @@ import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
-import com.football.ui.FollowingBtn
+import com.football.ui.FavUnFavBtn
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
@@ -74,7 +74,6 @@ import designsystem.icon.NiaIcons
 @Composable
 fun LeagueDetailScreen(
     modifier: Modifier = Modifier,
-    leagueNav: LeagueNav,
     onBack: (() -> Unit)? = null,
     onPlayerClick: ((PlayerNav) -> Unit),
     onFixtureClick: (Fixtures.Response) -> Unit,
@@ -84,12 +83,12 @@ fun LeagueDetailScreen(
     var leagueExpand by remember { mutableStateOf(false) }
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val seasons = viewModel.seasons.collectAsStateWithLifecycle(null)
-    viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "39" else leagueNav.id.toStringOrEmpty())
+    viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "39" else viewModel.leagueId.toStringOrEmpty())
     val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem = viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
 
-    LaunchedEffect(leagueNav) {
-        leagueNav.id?.toInt()?.let {
+    LaunchedEffect(viewModel.leagueId) {
+        viewModel.leagueId.toInt().let {
             viewModel.getLeagueById(it)
         }
     }
@@ -144,13 +143,13 @@ fun LeagueDetailScreen(
             },
             actions = {
                 Row {
-                    FollowingBtn(onFollowClick = {
+                    FavUnFavBtn(onFollowClick = {
                         if (it) {
                             leagueItem.value?.league?.let { viewModel.removeLeagueToFollowing(it) }
                         } else {
                             leagueItem.value?.league?.let { viewModel.addLeagueToFollowing(it) }
                         }
-                    }, isFollowing = isFollowing)
+                    }, isFollowing = isFollowing, modifier = Modifier.align(Alignment.CenterVertically))
                     SmallSpace()
                 }
             },
@@ -159,7 +158,6 @@ fun LeagueDetailScreen(
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LeagueHeader(
-                leagueNav = leagueNav,
                 onFixtureClick = onFixtureClick,
                 onPlayerClick = onPlayerClick,
                 onTeamClick = onTeamClick
@@ -171,7 +169,6 @@ fun LeagueDetailScreen(
 @Composable
 fun LeagueHeader(
     modifier: Modifier = Modifier,
-    leagueNav: LeagueNav,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamClick: (Team) -> Unit,
@@ -198,10 +195,9 @@ fun LeagueHeader(
                 .padding(bottom = 10.dp, top = 10.dp, start = 20.dp)
                 .wrapContentHeight()
         ) {
-            leagueNav?.apply {
 
                 AsyncImage(
-                    model = logo.toStringOrEmpty(),
+                    model = leagueDetailViewModel.logo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier
                         .size(50.dp)
@@ -211,7 +207,7 @@ fun LeagueHeader(
                 Spacer(modifier = Modifier.size(15.dp))
                 Column(modifier = (Modifier.weight(0.5f))) {
                     Text(
-                        text = name.toStringOrEmpty(),
+                        text = leagueDetailViewModel.name.toStringOrEmpty(),
                         textAlign = TextAlign.Center,
                         fontSize = 22.sp,
                         color = Color.White
@@ -233,7 +229,7 @@ fun LeagueHeader(
 
 
 
-            }
+
 
 
         }
@@ -274,49 +270,35 @@ fun LeagueHeader(
                         when (tabs.get(index)) {
                             LeagueSeasonItem.FIXTURES -> {
                                 LeagueMatchesScreen(
-                                    leagueId = leagueNav.id.toStringOrEmpty(),
                                     onFixtureClick = onFixtureClick
                                 )
 
                             }
 
                             LeagueSeasonItem.TABLE -> LeagueTableScreen(
-                                leagueId = leagueNav.id.toStringOrEmpty(),
                                 onTeamClick = onTeamClick
                             )
 
                             LeagueSeasonItem.PLAYERS -> {
                                 LeaguePlayersScreen(
-                                    leagueId = leagueNav.id.toStringOrEmpty(),
                                     onPlayerClick = onPlayerClick
                                 )
                             }
 
-                            LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen(
-                                leagueId = leagueNav.id.toStringOrEmpty(),
-                            )
+                            LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
 
-                            LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen(
-                                leagueId = leagueNav.id.toStringOrEmpty(),
-                            )
+                            LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
 
-                            LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen(
-                                leagueId = leagueNav.id.toStringOrEmpty(),
-                            )
+                            LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
 
-                            LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen(
-                                leagueId = leagueNav.id.toStringOrEmpty(),
-                            )
+                            LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
 
                             LeagueSeasonItem.INJURIES -> InjuriesScreen(
-                                leagueId = leagueNav.id.toStringOrEmpty(),
                                 onPlayerClick= onPlayerClick
                             )
 
                             LeagueSeasonItem.PREDICTIONS -> {}
-                            LeagueSeasonItem.ODDS -> OddsScreen(
-                                leagueId = leagueNav.id.toStringOrEmpty(),
-                            )
+                            LeagueSeasonItem.ODDS -> OddsScreen()
                         }
                     }
 

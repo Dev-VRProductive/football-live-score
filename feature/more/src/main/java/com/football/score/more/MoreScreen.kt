@@ -1,37 +1,193 @@
 package com.football.score.more
 
-import androidx.compose.foundation.Image
+import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Stars
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.football.common.LocaleHelper
 import designsystem.component.SmallSpace
 
 import com.football.common.R
-import designsystem.component.NiaBackground
-import designsystem.component.Space
-import designsystem.icon.NiaIcons
+import designsystem.component.NiaChip
 import designsystem.theme.FootballTheme
+import java.util.Locale
+
+@Composable
+fun LanguageSelectionDialog(
+    dismissDialog: () -> Unit,
+    onConfirmation: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    var selectedOption = remember { mutableStateOf("en") }
+    val languages = listOf(
+        "en" to stringResource(id = R.string.english),
+        "pl" to stringResource(id = R.string.polish),
+        "pt-rBR" to stringResource(id = R.string.portuguese)
+    )
+
+    AlertDialogExample(
+        onDismissRequest =dismissDialog,
+        onConfirmation = {
+            onConfirmation.invoke(selectedOption.value)
+        },
+        dialogTitle = stringResource(R.string.language),
+        text = {
+            Column {
+                ChipGroup(
+                    options = languages,
+                    selectedOption = selectedOption.value,
+                    onOptionSelected = {selectedOption.value=it}
+                )
+            }
+        },
+        icon = Icons.Default.Language
+    )
+}
+
+@Composable
+fun AlertDialogExample(
+    onDismissRequest: () -> Unit,
+    onConfirmation: () -> Unit,
+    dialogTitle: String,
+    text: @Composable (() -> Unit)? = null,
+    icon: ImageVector,
+) {
+    AlertDialog(
+        icon = {
+            Icon(icon, contentDescription = "Example Icon")
+        },
+        title = {
+            Text(text = dialogTitle)
+        },
+        text = text,
+        onDismissRequest = {
+            onDismissRequest()
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onConfirmation()
+                }
+            ) {
+                Text("Confirm")
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = {
+                    onDismissRequest()
+                }
+            ) {
+                Text("Dismiss")
+            }
+        }
+    )
+}
+
+@Composable
+fun ChipGroup(
+    options: List<Pair<String, String>>,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentHeight(align = Alignment.CenterVertically)
+    ) {
+        options.forEachIndexed { index, option ->
+            NiaChip(
+                selected = selectedOption == option.first,
+                onSelectedChange = { onOptionSelected(option.first) },
+            ) {
+                Text(text = option.second)
+            }
+            if (index < options.size - 1) { // Add spacer only before all but the last chip
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+        }
+    }
+}
 
 @Composable
 fun MoreScreen() {
+    val canShowLanguageDialog= remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
+    if (canShowLanguageDialog.value){
+        LanguageSelectionDialog(onConfirmation = {
+            LocaleHelper.setLocale(context,it)
+            (context as Activity).recreate()
+        }, dismissDialog = {
+            canShowLanguageDialog.value=false
+        })
+    }
     FootballTheme {
         Surface {
-            Column(modifier = Modifier.padding(20.dp).fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .fillMaxSize()
+            ) {
+
+                SmallSpace()
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(4.dp)) {
+                        SmallSpace()
+                        Icon(
+                            imageVector = Icons.Default.Stars,
+                            contentDescription = ""
+                        )
+                        SmallSpace()
+                        Column {
+                            Text(text = stringResource(id = R.string.theme))
+                            Text(text = stringResource(id = R.string.english))
+                        }
+                    }
+                }
+                SmallSpace()
+                Card(modifier = Modifier.fillMaxWidth(),onClick ={
+                    canShowLanguageDialog.value=true
+                }) {
+                    Row(Modifier.padding(4.dp)) {
+                        SmallSpace()
+                        Icon(
+                            imageVector = Icons.Default.Language,
+                            contentDescription = ""
+                        )
+                        SmallSpace()
+                        Column {
+                            Text(text = stringResource(id = R.string.language))
+                            Text(text = stringResource(id = R.string.english))
+                        }
+                    }
+                }
                 /*Row {
                     Space()
                     Icon(imageVector = Icons.Rounded.Person, contentDescription = "")

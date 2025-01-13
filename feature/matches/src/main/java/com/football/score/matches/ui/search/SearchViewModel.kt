@@ -1,7 +1,10 @@
 package com.football.score.matches.ui.search
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.football.common.extensions.SearchRoute
 import com.football.common.result.Result
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.PlayerUseCase
@@ -15,6 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
+    val savedStateHandle: SavedStateHandle,
     private val leagueUseCase: LeagueUseCase,
     private val teamUseCase: TeamUseCase,
     private val playerUseCase: PlayerUseCase
@@ -25,6 +29,7 @@ class SearchViewModel @Inject constructor(
     private var _error = MutableSharedFlow<Boolean>()
     val error: Flow<Boolean> get() = _error
 
+    val search= savedStateHandle.toRoute<SearchRoute>()
     fun searchLeague(league: String) {
         viewModelScope.launch {
             if (league.isNotEmpty() && league.length > 3) {

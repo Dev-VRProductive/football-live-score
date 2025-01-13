@@ -33,7 +33,7 @@ data class AnalyticsEvent(
     // Standard analytics types.
     class Types {
         companion object {
-            const val SCREEN_VIEW = "screen_view" // (extras: SCREEN_NAME)
+            const val SCREEN_VIEW = "fz_screen_view" // (extras: SCREEN_NAME)
         }
     }
 
@@ -52,7 +52,7 @@ data class AnalyticsEvent(
     // Standard parameter keys.
     class ParamKeys {
         companion object {
-            const val SCREEN_NAME = "screen_name"
+            const val SCREEN_NAME = "fz_screen_name"
         }
     }
 }

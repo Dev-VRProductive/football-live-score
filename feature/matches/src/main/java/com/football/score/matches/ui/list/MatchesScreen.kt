@@ -103,11 +103,11 @@ import kotlinx.coroutines.launch
 @Composable
 fun MatchesScreen(
     modifier: Modifier = Modifier,
-    matchViewModel: MatchViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
 
     ) {
+    val matchViewModel: MatchViewModel = hiltViewModel()
     val tabs = matchViewModel.dates
     var tabIndex by remember { mutableIntStateOf(tabs.size.div(2).plus(1)) }
     val pagerState = rememberPagerState {
@@ -159,13 +159,9 @@ fun MatchListing(
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(date) {
-        matchViewModel.live.collectLatest {
-            it?.let {
-                matchViewModel.getMatches(date, it).collectLatest {result->
-                    Log.e("MatchListing: ", result.toJson().toStringOrEmpty())
-                    fixtures = result
-                }
-            }
+        matchViewModel.logEvent(date)
+        matchViewModel.getMatches(date, false).collectLatest {result->
+            fixtures = result
         }
 
     }

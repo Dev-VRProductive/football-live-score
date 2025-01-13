@@ -61,18 +61,19 @@ import kotlinx.coroutines.launch
 @Composable
 fun TeamTransferScreen(
     modifier: Modifier = Modifier,
-    teamId: String,
     onPlayerClick: (PlayerNav) -> Unit,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
-
+    LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
+        teamDetailViewModel.logEvent("transfers")
+    }
     var transfersResult by remember { mutableStateOf<Result<Transfers>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            teamDetailViewModel.getTeamTransfers(teamId).collectLatest {
+            teamDetailViewModel.getTeamTransfers(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
                 transfersResult = it
                 delay(1000)
                 isRefreshing = false
@@ -81,7 +82,7 @@ fun TeamTransferScreen(
     }
 
     LaunchedEffect(Unit) {
-        teamDetailViewModel.getTeamTransfers(teamId).collectLatest {
+        teamDetailViewModel.getTeamTransfers(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
             transfersResult = it
         }
     }

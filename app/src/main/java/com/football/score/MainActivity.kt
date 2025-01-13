@@ -1,10 +1,13 @@
 package com.football.score
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -21,13 +24,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
+import com.football.common.LocaleHelper
 import com.football.common.navigators.HOME
 import com.football.common.navigators.LEAGUE_ONBOARDING
 import com.football.common.navigators.TEAM_ONBOARDING
+import com.football.data.di.MyEntryPoint
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import com.football.data.util.NetworkMonitor
@@ -35,8 +42,11 @@ import com.football.data.util.TimeZoneMonitor
 import com.football.score.home.navigation.MainNiaNavHost
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
+import dagger.hilt.android.EntryPointAccessors
 import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
+import kotlinx.coroutines.flow.collectLatest
+import java.util.Locale
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -50,13 +60,25 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var analyticsHelper: AnalyticsHelper
+    private val myEntryPoint by lazy {
+        EntryPointAccessors.fromApplication(
+            this,
+            MyEntryPoint::class.java
+        )
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(
+            LocaleHelper.setLocale(newBase, FootKickApp.myLang)
+        )
+    }
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class, ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val darkTheme = true
+            val darkTheme = isSystemInDarkTheme()
 
             DisposableEffect(key1 = darkTheme) {
                 enableEdgeToEdge(
@@ -72,9 +94,13 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
 
             }
+            var isOnboardingCompleted = myEntryPoint.provideDataStore().isBoardingCompleted()
+                .collectAsStateWithLifecycle(true)
             val navController = rememberNavController()
             val snackbarHostState = remember { SnackbarHostState() }
-            CompositionLocalProvider {
+            CompositionLocalProvider(LocalConfiguration provides Configuration().apply {
+                this.setLocale(Locale("en"))
+            }) {
 
                 FootballTheme(darkTheme) {
                     val appState: NiaAppState = rememberNiaAppState(
@@ -102,14 +128,16 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                startDestination = HOME,
+                                startDestination = if (isOnboardingCompleted.value == true) HOME else TEAM_ONBOARDING,
                             )
                         }
                     }
 
+
                 }
             }
-        }}
+        }
+    }
 
 }
 

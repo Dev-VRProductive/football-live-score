@@ -92,7 +92,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         if (match?.fixture?.status?.short?.shouldShowEventsTab() == true) {
             tabs.add(MatchItem.EVENTS)
         }
-        if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true) {
+        if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true && match.lineups.isNullOrEmpty()==false && !match.lineups?.get(0)?.formation.isNullOrBlank()) {
             tabs.add(MatchItem.LINEUP)
         }
         tabs.add(MatchItem.TABLE)
@@ -338,10 +338,6 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         fixtureId: String
     ) {
         val response = matchRepository.getPredictions(fixtureId)
-        Log.e(
-            "EventScreen: ",
-            response.toStringOrEmpty()
-        )
         emit(Result.Success(response))
     }
 

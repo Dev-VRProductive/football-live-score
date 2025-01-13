@@ -153,7 +153,7 @@ fun MyTopAppBarWithNavigation(
     TopAppBar(
         title = {
             Text(
-                text = stringResource(id = titleTextId),
+                text = stringResource(id = com.football.common.R.string.app_name),
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentWidth(Alignment.Start),
@@ -189,15 +189,7 @@ fun MyTopAppBarWithNavigation(
                         contentDescription = ""
                     )
                 }
-                Icon(
-                    imageVector = NiaIcons.MoreVert,
-                    modifier = Modifier
-                        .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                        .clickable {
 
-                        },
-                    contentDescription = "", tint = Color.White
-                )
             }
         },
 

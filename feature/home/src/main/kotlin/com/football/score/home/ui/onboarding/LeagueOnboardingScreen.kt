@@ -48,9 +48,9 @@ import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import com.football.ui.FollowingThemeButton
+import com.football.ui.FavButton
 import com.football.ui.NextGreenButton
-import com.football.ui.UnFollowingThemeButton
+import com.football.ui.UnFavButton
 import designsystem.component.MinSpace
 import designsystem.component.NiaBackground
 import designsystem.component.SmallSpace
@@ -198,11 +198,11 @@ fun FollowLeagueItem(
                 modifier = Modifier.weight(0.6f)
             )
             if (!followed) {
-                UnFollowingThemeButton(onFollowClick = {
+                UnFavButton(onFollowClick = {
                     onFollow.invoke(it)
                 })
             } else {
-                FollowingThemeButton()
+                FavButton()
             }
 
         }

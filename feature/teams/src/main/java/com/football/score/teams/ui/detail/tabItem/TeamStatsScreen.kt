@@ -60,15 +60,17 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun TeamStatsScreen(
     modifier: Modifier = Modifier,
-    teamId: String,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
+    LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
+        teamDetailViewModel.logEvent("stats")
+    }
     var teamLeagueDetail = teamDetailViewModel.teamLeagueSeasons.collectAsStateWithLifecycle(null)
     if (teamLeagueDetail.value!=null){
         FootballTheme {
             Surface {
                 TeamStatList(
-                    teamId = teamId,
+                    teamId = teamDetailViewModel.teamDetailInfo.teamId,
                     teamLeagues = teamLeagueDetail.value!!
                 )
             }
