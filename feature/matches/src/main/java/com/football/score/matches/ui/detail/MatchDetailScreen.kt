@@ -195,22 +195,24 @@ private fun FixturePage(
                 .fillMaxWidth()
                 .weight(1f)
         ) { index ->
-            matchDetailViewModel.matchDetail.matchId.apply {
+            if (pagerState.currentPage==index){
+                matchDetailViewModel.matchDetail.matchId.apply {
 
-                when (tabs[index]) {
-                    MatchItem.EVENTS -> EventScreen(fixtureId = this)
-                    MatchItem.PREDICTIONS -> PredictionScreen(fixtureId = this)
-                    MatchItem.LINEUP -> LineUpScreen(
-                        fixtureId = this,
-                        onPlayerClick = onPlayerClick
-                    )
+                    when (tabs[index]) {
+                        MatchItem.EVENTS -> EventScreen(fixtureId = this)
+                        MatchItem.PREDICTIONS -> PredictionScreen(fixtureId = this)
+                        MatchItem.LINEUP -> LineUpScreen(
+                            fixtureId = this,
+                            onPlayerClick = onPlayerClick
+                        )
 
-                    MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
-                    MatchItem.STATS -> StatsScreen(fixtureId = this)
-                    MatchItem.H2H -> H2HScreen(
-                        onFixtureClick = onFixtureClick
-                    )
+                        MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
+                        MatchItem.STATS -> StatsScreen(fixtureId = this)
+                        MatchItem.H2H -> H2HScreen(
+                            onFixtureClick = onFixtureClick
+                        )
 
+                    }
                 }
             }
         }

@@ -145,12 +145,14 @@ fun MatchesScreen(
                 .fillMaxWidth()
                 .weight(1f),
         ) { index ->
-            MatchListing(
-                tabs[tabIndex].second,
-                onFixtureClick = onFixtureClick,
-                onLeagueClick = onLeagueClick,
-                matchViewModel = matchViewModel
-            )
+            if (pagerState.currentPage==index){
+                MatchListing(
+                    tabs[tabIndex].second,
+                    onFixtureClick = onFixtureClick,
+                    onLeagueClick = onLeagueClick,
+                    matchViewModel = matchViewModel
+                )
+            }
         }
 
     }

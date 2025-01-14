@@ -234,27 +234,28 @@ fun TeamHeader(
                     .weight(1f),
                 beyondViewportPageCount = 0
             ) { index ->
-
-                when (index) {
-                    0 -> TeamMatchesScreen(
-                        onFixtureClick = onFixtureClick,
-                    )
-
-                    1 -> {
-                        TeamTableScreen(
-                            onTeamClick = onTeamClick,
+                if (pagerState.currentPage==index){
+                    when (index) {
+                        0 -> TeamMatchesScreen(
+                            onFixtureClick = onFixtureClick,
                         )
+
+                        1 -> {
+                            TeamTableScreen(
+                                onTeamClick = onTeamClick,
+                            )
+                        }
+
+                        2 -> TeamStatsScreen()
+                        3 -> TeamTransferScreen(
+                            onPlayerClick = onPlayerClick,
+                        )
+
+                        4 -> TeamSquadScreen(
+                            onPlayerClick = onPlayerClick,
+                        )
+
                     }
-
-                    2 -> TeamStatsScreen()
-                    3 -> TeamTransferScreen(
-                        onPlayerClick = onPlayerClick,
-                    )
-
-                    4 -> TeamSquadScreen(
-                        onPlayerClick = onPlayerClick,
-                    )
-
                 }
             }
 

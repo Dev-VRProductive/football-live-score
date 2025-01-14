@@ -287,38 +287,40 @@ fun LeagueHeader(
 
                             .weight(1f)
                     ) { index ->
-                        when (tabs.get(index)) {
-                            LeagueSeasonItem.FIXTURES -> {
-                                LeagueMatchesScreen(
-                                    onFixtureClick = onFixtureClick
+                        if (pagerState.currentPage==index){
+                            when (tabs.get(index)) {
+                                LeagueSeasonItem.FIXTURES -> {
+                                    LeagueMatchesScreen(
+                                        onFixtureClick = onFixtureClick
+                                    )
+
+                                }
+
+                                LeagueSeasonItem.TABLE -> LeagueTableScreen(
+                                    onTeamClick = onTeamClick
                                 )
 
-                            }
+                                LeagueSeasonItem.PLAYERS -> {
+                                    LeaguePlayersScreen(
+                                        onPlayerClick = onPlayerClick
+                                    )
+                                }
 
-                            LeagueSeasonItem.TABLE -> LeagueTableScreen(
-                                onTeamClick = onTeamClick
-                            )
+                                LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
 
-                            LeagueSeasonItem.PLAYERS -> {
-                                LeaguePlayersScreen(
-                                    onPlayerClick = onPlayerClick
+                                LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
+
+                                LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
+
+                                LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
+
+                                LeagueSeasonItem.INJURIES -> InjuriesScreen(
+                                    onPlayerClick= onPlayerClick
                                 )
+
+                                LeagueSeasonItem.PREDICTIONS -> {}
+                                LeagueSeasonItem.ODDS -> OddsScreen()
                             }
-
-                            LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
-
-                            LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
-
-                            LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
-
-                            LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
-
-                            LeagueSeasonItem.INJURIES -> InjuriesScreen(
-                                onPlayerClick= onPlayerClick
-                            )
-
-                            LeagueSeasonItem.PREDICTIONS -> {}
-                            LeagueSeasonItem.ODDS -> OddsScreen()
                         }
                     }
 

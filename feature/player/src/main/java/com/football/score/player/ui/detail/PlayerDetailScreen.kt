@@ -244,10 +244,8 @@ fun PlayerHeader(
             pagerState.animateScrollToPage(tabIndex)
         }
         LaunchedEffect(pagerState) {
-            // Collect from the a snapshotFlow reading the currentPage
             snapshotFlow { pagerState.currentPage }.collect { page ->
-                // Do something with each page change, for example:
-                // viewModel.sendPageSelectedEvent(page)
+
                 when(page){
                     0->viewModel.logEvent("profile")
                     1->viewModel.logEvent("stats")
@@ -268,19 +266,21 @@ fun PlayerHeader(
 
                 }
             }
-            val id = profileState.value?.player?.id.toIntOrDefault()
             HorizontalPager(
                 state = pagerState, modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
             ) { index ->
-                when (index) {
-                    0 -> PlayerProfileScreen()
-                    1 -> PlayerStatsScreen()
-                    2 -> PlayerTransferScreen(
-                        onPlayerClick = onPlayerClick
-                    )
 
+                if (pagerState.currentPage==index){
+                    when (index) {
+                        0 -> PlayerProfileScreen()
+                        1 -> PlayerStatsScreen()
+                        2 -> PlayerTransferScreen(
+                            onPlayerClick = onPlayerClick
+                        )
+
+                    }
                 }
             }
 
