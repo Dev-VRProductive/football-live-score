@@ -84,7 +84,6 @@ internal fun LeagueScreen(
 
             is Result.Success -> {
                 val items = (leaguesResult.value as Result.Success<List<ListItem>>).data
-                Log.e("LeagueScreen: ", items.size.toString())
                 if (items.isEmpty()) {
                     Error(errorType = ErrorType.NoResult)
                 } else {
@@ -274,8 +273,19 @@ fun LeagueItem(
     isCountryWise: Boolean,
     leagueViewModel: LeagueViewModel= hiltViewModel()
 ) {
-    val isLeagueFavorite= leagueViewModel.isLeagueFollowing.collectAsStateWithLifecycle(false)
-    leagueViewModel.checkLeagueFavorite(leagueItem?.id.toStringOrEmpty())
+
+    var isFollowing by remember { mutableStateOf(false) }
+    LaunchedEffect(leagueItem?.id) {
+        leagueViewModel.checkLeagueFavorite(leagueItem?.id.toStringOrEmpty()).collectLatest {
+            if (it!=null && it.leagueId!=null){
+                isFollowing=true
+            }else{
+                isFollowing=false
+            }
+        }
+
+    }
+
 
 
     Column(
@@ -300,13 +310,15 @@ fun LeagueItem(
             Text(modifier = Modifier.weight(0.8f),text = if (isCountryWise) leagueItem?.name.toStringOrEmpty() else "${leagueItem?.country.toStringOrEmpty()} - ${leagueItem?.name.toStringOrEmpty()}")
 
             leagueItem?.apply {
-                if (!isLeagueFavorite.value) {
+                if (!isFollowing) {
                     UnFavButton(onFollowClick = {
                         leagueViewModel.addLeagueToFollowing(this)
+                        isFollowing=true
                     }, modifier = Modifier.align(Alignment.CenterVertically))
                 } else {
                     FavButton(onFollowClick = {
                         leagueViewModel.removeLeagueToFollowing(this)
+                        isFollowing=false
                     }, modifier = Modifier.align(Alignment.CenterVertically))
                 }
             }

@@ -37,6 +37,12 @@ import com.football.data.util.TimeZoneMonitor
 import com.football.score.home.navigation.MainNiaNavHost
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
+import com.google.android.play.core.review.ReviewException
+import com.google.android.play.core.review.ReviewInfo
+import com.google.android.play.core.review.ReviewManager
+import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.review.model.ReviewErrorCode
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import designsystem.component.NiaBackground
@@ -56,6 +62,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var analyticsHelper: AnalyticsHelper
+
+    lateinit var manager: ReviewManager
+    private var inAppReview: ReviewInfo?=null
     private val myEntryPoint by lazy {
         EntryPointAccessors.fromApplication(
             this,
@@ -69,9 +78,28 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    fun showInAppReview(){
+        try {
+            inAppReview?.apply {
+                val flow = manager.launchReviewFlow(this@MainActivity, this)
+                flow.addOnCompleteListener { _ ->
+                    // The flow has finished. The API does not indicate whether the user
+                    // reviewed or not, or even whether the review dialog was shown. Thus, no
+                    // matter the result, we continue our app flow.
+                }
+            }
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
+        }
+
+    }
+
+
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class, ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appReview()
         enableEdgeToEdge()
         setContent {
             val darkTheme = isSystemInDarkTheme()
@@ -130,6 +158,26 @@ class MainActivity : ComponentActivity() {
 
                 }
             }
+        }
+    }
+
+    private fun appReview() {
+        try {
+            manager = ReviewManagerFactory.create(this)
+            val request = manager.requestReviewFlow()
+            request.addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    // We got the ReviewInfo object
+                    inAppReview = task.result
+                    showInAppReview()
+                } else {
+                    // There was some problem, log or handle the error code.
+                    @ReviewErrorCode val reviewErrorCode =
+                        (task.getException() as ReviewException).errorCode
+                }
+            }
+        } catch (e: Exception) {
+            FirebaseCrashlytics.getInstance().recordException(e)
         }
     }
 

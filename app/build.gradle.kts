@@ -95,6 +95,8 @@ dependencies {
     implementation(libs.androidx.startup.runtime)
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
+    implementation(libs.app.update.ktx)
+    implementation(libs.review.ktx)
 
 }
 
