@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
@@ -34,6 +35,7 @@ import com.football.common.extensions.toStringOrHypen
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
+import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -44,20 +46,23 @@ fun PlayerProfileScreen(
     modifier: Modifier = Modifier, viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+    viewModel.logEvent(AnalyticsEvent.TabName.PROFILE)
     val info = profileState.value
-    if (info != null) {
+    BaseLayout{
+        if (info != null) {
 
-        LazyColumn(Modifier.fillMaxSize()) {
-            item {
-                PlayerBioData(info)
+            LazyColumn(Modifier.fillMaxSize()) {
+                item {
+                    PlayerBioData(info)
+                }
+                item {
+                    PlayerPosition(info)
+                }
             }
-            item {
-                PlayerPosition(info)
+        } else {
+            Box(Modifier.fillMaxSize()) {
+                Error(modifier = Modifier.align(Alignment.Center))
             }
-        }
-    } else {
-        Box(Modifier.fillMaxSize()) {
-            Error(modifier = Modifier.align(Alignment.Center))
         }
     }
 

@@ -7,9 +7,6 @@ import com.football.model.TeamCoach
 import com.football.model.TeamStats
 import com.football.model.Teams
 import com.football.model.Transfers
-import com.football.score.database.model.Team
-import kotlinx.coroutines.flow.Flow
-import retrofit2.Call
 
 interface TeamRepository {
     suspend fun getTeams(hashMap: HashMap<String, Any>): Teams

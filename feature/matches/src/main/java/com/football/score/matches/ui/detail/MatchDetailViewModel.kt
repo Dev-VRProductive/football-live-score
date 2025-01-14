@@ -1,7 +1,6 @@
 package com.football.score.matches.ui.detail
 
 import android.util.Log
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,15 +16,12 @@ import com.football.data.util.MatchItem
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
-import com.football.model.FixtureEvents
-import com.football.model.navigation.MatchNav
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel

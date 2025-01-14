@@ -29,12 +29,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -46,8 +48,9 @@ fun LeaguePlayersScreen(
     viewModel: LeagueDetailViewModel= hiltViewModel()
 ) {
 
+    viewModel.logEvent(AnalyticsEvent.TabName.PLAYERS)
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BaseLayout {
         LeaguePlayersListing(
             onPlayerClick = onPlayerClick,
             leagueId = viewModel.leagueId

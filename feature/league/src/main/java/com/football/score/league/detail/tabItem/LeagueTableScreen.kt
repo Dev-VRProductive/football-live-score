@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.analytics.AnalyticsEvent
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Standings
@@ -35,6 +36,7 @@ fun LeagueTableScreen(
     var standingsResult by remember { mutableStateOf<Result<Standings>>(Result.Loading()) }
     var isRefreshing by remember { mutableStateOf(false) }
     val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
+    viewModel.logEvent(AnalyticsEvent.TabName.TABLE)
 
     val onRefresh: () -> Unit = {
         isRefreshing = true

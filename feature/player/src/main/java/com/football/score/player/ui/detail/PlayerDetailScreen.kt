@@ -32,7 +32,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,7 +56,8 @@ import com.football.network.BuildConfig
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
-import com.football.ui.FavUnFavBtn
+import com.football.ui.FavButton
+import com.football.ui.UnFavButton
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
@@ -142,17 +142,18 @@ fun PlayerDetailScreen(
             },
             actions = {
                 Row {
-
-                    FavUnFavBtn(onFollowClick = {
-                        profileState.value?.player?.apply {
-                            if (it) {
-                                viewModel.removePlayerToFollowing(this)
-                            } else {
+                    SmallSpace()
+                    profileState.value?.player?.apply {
+                        if (!isFollowing) {
+                            UnFavButton(onFollowClick = {
                                 viewModel.addPlayerToFollowing(this)
-                            }
+                            }, modifier = Modifier.align(Alignment.CenterVertically))
+                        } else {
+                            FavButton(onFollowClick = {
+                                viewModel.removePlayerToFollowing(this)
+                            }, modifier = Modifier.align(Alignment.CenterVertically))
                         }
-
-                    }, isFollowing = isFollowing, modifier = Modifier.align(Alignment.CenterVertically))
+                    }
                     SmallSpace()
                 }
 
@@ -242,17 +243,6 @@ fun PlayerHeader(
         }
         LaunchedEffect(tabIndex) {
             pagerState.animateScrollToPage(tabIndex)
-        }
-        LaunchedEffect(pagerState) {
-            snapshotFlow { pagerState.currentPage }.collect { page ->
-
-                when(page){
-                    0->viewModel.logEvent("profile")
-                    1->viewModel.logEvent("stats")
-                    2->viewModel.logEvent("transfers")
-
-                }
-            }
         }
         LaunchedEffect(key1 = pagerState.currentPage) {
             tabIndex = pagerState.currentPage

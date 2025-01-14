@@ -22,7 +22,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toIntOrZero
@@ -51,9 +51,9 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.StatHeaderItem
 import com.football.ui.StatTableItem
+import designsystem.component.BaseLayout
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
-import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -62,19 +62,17 @@ fun TeamStatsScreen(
     modifier: Modifier = Modifier,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
-        teamDetailViewModel.logEvent("stats")
-    }
+    teamDetailViewModel.logEvent(AnalyticsEvent.TabName.STATS)
+
     var teamLeagueDetail = teamDetailViewModel.teamLeagueSeasons.collectAsStateWithLifecycle(null)
-    if (teamLeagueDetail.value!=null){
-        FootballTheme {
-            Surface {
-                TeamStatList(
-                    teamId = teamDetailViewModel.teamDetailInfo.teamId,
-                    teamLeagues = teamLeagueDetail.value!!
-                )
-            }
+    if (teamLeagueDetail.value != null) {
+        BaseLayout {
+            TeamStatList(
+                teamId = teamDetailViewModel.teamDetailInfo.teamId,
+                teamLeagues = teamLeagueDetail.value!!
+            )
         }
+
     }
 }
 
@@ -121,8 +119,8 @@ fun TeamStatList(
                         DropdownMenuItem(onClick = {
                             leagueExpand = false
                         }, text = {
-                            SelectLeagueItem(Pair(item,it)) {
-                                selectedLeagueSeason= it
+                            SelectLeagueItem(Pair(item, it)) {
+                                selectedLeagueSeason = it
                                 leagueExpand = false
                             }
                         })
@@ -134,7 +132,7 @@ fun TeamStatList(
             selectedLeagueSeason.apply {
                 teamDetailViewModel.getTeamStats(
                     teamId,
-                    first?.league?.id.toIntOrDefault() ,
+                    first?.league?.id.toIntOrDefault(),
                     second?.year.toIntOrDefault()
                 ).collectLatest {
                     teamStatsResult = it
@@ -186,7 +184,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(5.dp), elevation =
-                CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+                    CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
             ) {
                 Column(Modifier.padding(10.dp)) {
                     Box(modifier = Modifier.fillMaxWidth()) {
@@ -255,7 +253,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(5.dp), elevation =
-                CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+                    CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
             ) {
                 Column(Modifier.padding(10.dp)) {
                     Box(modifier = Modifier.fillMaxWidth()) {
@@ -376,7 +374,7 @@ fun SelectLeagueItem(
 @Composable
 fun SelectLeagueItem(
     selectedLeagueSeason: Pair<Leagues.Response?, Leagues.Response.Season?>,
-    onClick: (Pair<Leagues.Response?,Leagues.Response.Season?>) -> Unit
+    onClick: (Pair<Leagues.Response?, Leagues.Response.Season?>) -> Unit
 ) {
     Row(
         Modifier

@@ -32,7 +32,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +50,6 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.LeagueSeasonItem
 import com.football.model.Fixtures
 import com.football.model.Team
-import com.football.model.navigation.LeagueNav
 import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.league.detail.tabItem.InjuriesScreen
@@ -63,7 +61,8 @@ import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
-import com.football.ui.FavUnFavBtn
+import com.football.ui.FavButton
+import com.football.ui.UnFavButton
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
@@ -85,7 +84,7 @@ fun LeagueDetailScreen(
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val seasons = viewModel.seasons.collectAsStateWithLifecycle(null)
     viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "39" else viewModel.leagueId.toStringOrEmpty())
-    val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
+    val isFollowing by viewModel.isLeagueFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem = viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
 
     LaunchedEffect(viewModel.leagueId) {
@@ -144,13 +143,18 @@ fun LeagueDetailScreen(
             },
             actions = {
                 Row {
-                    FavUnFavBtn(onFollowClick = {
-                        if (it) {
-                            leagueItem.value?.league?.let { viewModel.removeLeagueToFollowing(it) }
+                    SmallSpace()
+                    leagueItem.value?.league?.apply {
+                        if (!isFollowing) {
+                            UnFavButton(onFollowClick = {
+                               viewModel.addLeagueToFollowing(this)
+                            }, modifier = Modifier.align(Alignment.CenterVertically))
                         } else {
-                            leagueItem.value?.league?.let { viewModel.addLeagueToFollowing(it) }
+                            FavButton(onFollowClick = {
+                                viewModel.removeLeagueToFollowing(this)
+                            }, modifier = Modifier.align(Alignment.CenterVertically))
                         }
-                    }, isFollowing = isFollowing, modifier = Modifier.align(Alignment.CenterVertically))
+                    }
                     SmallSpace()
                 }
             },
@@ -260,25 +264,6 @@ fun LeagueHeader(
                                 )
                             )
 
-                        }
-                    }
-                    LaunchedEffect(pagerState) {
-                        // Collect from the a snapshotFlow reading the currentPage
-                        snapshotFlow { pagerState.currentPage }.collect { page ->
-                            // Do something with each page change, for example:
-                            // viewModel.sendPageSelectedEvent(page)
-                            when(tabs[page]){
-                                LeagueSeasonItem.FIXTURES -> leagueDetailViewModel.logEvent("matches")
-                                LeagueSeasonItem.TABLE -> leagueDetailViewModel.logEvent("table")
-                                LeagueSeasonItem.PLAYERS -> leagueDetailViewModel.logEvent("players")
-                                LeagueSeasonItem.TOP_SCORERS ->  leagueDetailViewModel.logEvent("top-scorers")
-                                LeagueSeasonItem.TOP_ASSISTS -> leagueDetailViewModel.logEvent("top-assists")
-                                LeagueSeasonItem.INJURIES -> leagueDetailViewModel.logEvent("injuries")
-                                LeagueSeasonItem.TOP_YELLOW_CARDS -> leagueDetailViewModel.logEvent("top-yellow-cards")
-                                LeagueSeasonItem.TOP_RED_CARDS -> leagueDetailViewModel.logEvent("top-red-cards")
-                                LeagueSeasonItem.PREDICTIONS -> leagueDetailViewModel.logEvent("predictions")
-                                LeagueSeasonItem.ODDS -> leagueDetailViewModel.logEvent("odds")
-                            }
                         }
                     }
                     HorizontalPager(

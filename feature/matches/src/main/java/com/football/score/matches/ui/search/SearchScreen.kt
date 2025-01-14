@@ -44,7 +44,6 @@ import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.League
 import com.football.model.Leagues
-import com.football.model.Player
 import com.football.model.PlayerProfile
 import com.football.model.Team
 import com.football.model.Teams

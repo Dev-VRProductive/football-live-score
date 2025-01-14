@@ -2,15 +2,13 @@ package com.football.score
 
 import android.app.Application
 import android.content.Context
-import android.util.Log
-import androidx.work.Configuration
-import dagger.hilt.android.HiltAndroidApp
 import android.content.pm.ApplicationInfo
-import android.os.StrictMode
-import android.os.StrictMode.ThreadPolicy.Builder
+import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.football.common.LocaleHelper
+import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp

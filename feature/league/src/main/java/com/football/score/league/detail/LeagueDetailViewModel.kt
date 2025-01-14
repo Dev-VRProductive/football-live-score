@@ -44,7 +44,7 @@ class LeagueDetailViewModel @Inject constructor(
     private var _seasons: MutableStateFlow<List<Int>?> = MutableStateFlow(null)
     val seasons: MutableStateFlow<List<Int>?> = _seasons
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isTeamFollowing: Flow<Boolean> get() = _isFollowing
+    val isLeagueFollowing: Flow<Boolean> get() = _isFollowing
     val leagueId = savedStateHandle.toRoute<LeagueDetailRoute>().leagueId
     val name = savedStateHandle.toRoute<LeagueDetailRoute>().name
     val logo = savedStateHandle.toRoute<LeagueDetailRoute>().logo
@@ -103,8 +103,8 @@ class LeagueDetailViewModel @Inject constructor(
     }
 
     fun getLeagueTabs() = leagueUseCase.getLeagueTabs()
-    fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
-        followingUseCase.isLeagueFavorite(teamId).collectLatest {
+    fun checkTeamFollowing(leagueId: String) = viewModelScope.launch {
+        followingUseCase.isLeagueFavorite(leagueId).collectLatest {
             if (it != null && it.leagueId != null) {
                 _isFollowing.emit(true)
             } else {

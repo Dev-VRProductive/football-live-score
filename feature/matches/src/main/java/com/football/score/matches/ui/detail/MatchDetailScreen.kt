@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Podcasts
-import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,7 +53,6 @@ import com.football.data.util.MatchItem
 import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.Team
-import com.football.model.navigation.MatchNav
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen

@@ -1,6 +1,7 @@
 package com.football.network.retrofit
 
 import android.util.Log
+import com.football.common.result.Result
 import okhttp3.Request
 import okio.Timeout
 import retrofit2.Call
@@ -8,8 +9,6 @@ import retrofit2.Callback
 import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
-import com.football.common.result.Result
-import java.lang.RuntimeException
 
 class ResultCall<T>(val delegate: Call<T>) :
     Call<Result<T>> {

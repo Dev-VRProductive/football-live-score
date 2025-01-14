@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.analytics.AnalyticsEvent
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.drawable.EventType
@@ -72,6 +73,8 @@ fun EventScreen(
             Result.Loading()
         )
     }
+    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.EVENTS)
+
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {

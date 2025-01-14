@@ -1,38 +1,27 @@
 package com.football.score.player.ui.detail.tabItem
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toCustomDateFormat
 import com.football.common.extensions.toStringOrEmpty
@@ -51,13 +41,9 @@ import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FillSegmentedControl
-import com.football.ui.SegmentedControl
-import designsystem.component.CommonPullToRefresh
+import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 @Composable
 fun PlayerTransferScreen(
@@ -65,49 +51,30 @@ fun PlayerTransferScreen(
     onPlayerClick: (PlayerNav) -> Unit,
     teamDetailViewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
-    var isRefreshing by remember { mutableStateOf(false) }
+    teamDetailViewModel.logEvent(AnalyticsEvent.TabName.TRANSFERS)
 
     var transfersResult by remember { mutableStateOf<Result<Transfers>>(Result.Loading()) }
-    val coroutineScope = rememberCoroutineScope()
-    val onRefresh: () -> Unit = {
-        isRefreshing = true
-        coroutineScope.launch {
-            teamDetailViewModel.getPlayerTransfers(teamDetailViewModel.playerId.toInt()).collectLatest {
-                transfersResult = it
-                delay(1000)
-                isRefreshing = false
-            }
-        }
-    }
 
-    LaunchedEffect(Unit) {
-        teamDetailViewModel.getPlayerTransfers(teamDetailViewModel.playerId.toInt()).collectLatest {
-            transfersResult = it
-        }
-    }
-    CommonPullToRefresh(
-        isRefreshing,
-        onRefresh,
-    ) {
-        when (transfersResult) {
-            is Result.Error -> {
-                Error(errorType = ErrorType.TRANSFERS)
-            }
-
-            is Result.Success -> {
-                val transfers = (transfersResult as Result.Success).data.response
-                if (transfers?.isNotEmpty() == true) {
-                    TeamTransferList(transfers = transfers, onPlayerClick = onPlayerClick)
-                } else {
+    BaseLayout{
+            when (transfersResult) {
+                is Result.Error -> {
                     Error(errorType = ErrorType.TRANSFERS)
                 }
-            }
 
-            is Result.Loading -> {
-                CircularProgressIndicator()
+                is Result.Success -> {
+                    val transfers = (transfersResult as Result.Success).data.response
+                    if (transfers?.isNotEmpty() == true) {
+                        TeamTransferList(transfers = transfers, onPlayerClick = onPlayerClick)
+                    } else {
+                        Error(errorType = ErrorType.TRANSFERS)
+                    }
+                }
+
+                is Result.Loading -> {
+                    CircularProgressIndicator()
+                }
             }
         }
-    }
 }
 
 @Composable

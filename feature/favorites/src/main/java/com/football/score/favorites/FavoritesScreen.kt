@@ -13,14 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.R
 import com.football.model.League
 import com.football.model.Team
 import com.football.model.navigation.PlayerNav
 import com.football.score.favorites.ui.FavoritesLeague
 import com.football.score.favorites.ui.FavoritesTeam
-import com.football.score.favorites.ui.FavoritesViewModel
 import com.football.score.favorites.ui.FollowingPlayer
 import designsystem.component.NiaTab
 import designsystem.component.NiaTabRow

@@ -59,20 +59,20 @@ import com.football.model.ListItem
 import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.FavButton
+import com.football.ui.UnFavButton
+import designsystem.component.BaseLayout
+import designsystem.component.MinSpace
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 internal fun LeagueScreen(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
-
+    leagueViewModel: LeagueViewModel = hiltViewModel()
     ) {
-    val leagueViewModel: LeagueViewModel = hiltViewModel()
-    val leaguesResult =
-        leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
-    Box(
-        modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center,
-    ) {
+    val leaguesResult = leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
+    BaseLayout {
         when (leaguesResult.value) {
             is Result.Error -> {
                 Error(errorType = ErrorType.NoResult)
@@ -271,8 +271,13 @@ fun LeagueItem(
     modifier: Modifier = Modifier,
     leagueItem: League?,
     onLeagueClick: (League) -> Unit,
-    isCountryWise: Boolean
+    isCountryWise: Boolean,
+    leagueViewModel: LeagueViewModel= hiltViewModel()
 ) {
+    val isLeagueFavorite= leagueViewModel.isLeagueFollowing.collectAsStateWithLifecycle(false)
+    leagueViewModel.checkLeagueFavorite(leagueItem?.id.toStringOrEmpty())
+
+
     Column(
         modifier = modifier
             .clickable {
@@ -280,19 +285,32 @@ fun LeagueItem(
             }) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
+
             modifier = Modifier
+                .padding(5.dp)
                 .fillMaxWidth()
-                .padding(10.dp)
         ) {
-            Spacer(modifier = Modifier.size(20.dp))
+            MinSpace()
             AsyncImage(
                 model = leagueItem?.logo.toStringOrEmpty(),
                 modifier = Modifier.size(30.dp),
                 contentDescription = "League"
             )
             Spacer(modifier = Modifier.size(10.dp))
+            Text(modifier = Modifier.weight(0.8f),text = if (isCountryWise) leagueItem?.name.toStringOrEmpty() else "${leagueItem?.country.toStringOrEmpty()} - ${leagueItem?.name.toStringOrEmpty()}")
 
-            Text(text = if (isCountryWise) leagueItem?.name.toStringOrEmpty() else "${leagueItem?.country.toStringOrEmpty()} - ${leagueItem?.name.toStringOrEmpty()}")
+            leagueItem?.apply {
+                if (!isLeagueFavorite.value) {
+                    UnFavButton(onFollowClick = {
+                        leagueViewModel.addLeagueToFollowing(this)
+                    }, modifier = Modifier.align(Alignment.CenterVertically))
+                } else {
+                    FavButton(onFollowClick = {
+                        leagueViewModel.removeLeagueToFollowing(this)
+                    }, modifier = Modifier.align(Alignment.CenterVertically))
+                }
+            }
+
         }
 
     }

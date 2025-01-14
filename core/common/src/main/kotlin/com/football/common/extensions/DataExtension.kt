@@ -1,6 +1,5 @@
 package com.football.common.extensions
 
-import com.football.model.PlayerStatistics
 import com.football.score.database.model.League
 import com.football.score.database.model.Player
 import com.football.score.database.model.Team

@@ -9,7 +9,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.football.analytics.AnalyticsEvent
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.result.Result
 import com.football.model.Leagues
@@ -30,28 +30,26 @@ import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import designsystem.theme.FootballTheme
+import designsystem.component.BaseLayout
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun TeamTableScreen(
     modifier: Modifier = Modifier,
     onTeamClick: (Team) -> Unit,
-    teamDetailViewModel: TeamDetailViewModel=hiltViewModel()
+    teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
-    FootballTheme {
-        Surface {
-            TeamTableListing(
-                teamId = teamDetailViewModel.teamDetailInfo.teamId, onTeamClick = onTeamClick, teamDetailViewModel = teamDetailViewModel
-            )
-        }
+    teamDetailViewModel.logEvent(AnalyticsEvent.TabName.TABLE)
+    BaseLayout {
+        TeamTableListing(
+            onTeamClick = onTeamClick, teamDetailViewModel = teamDetailViewModel
+        )
     }
 }
 
 @Composable
 fun TeamTableListing(
     modifier: Modifier = Modifier,
-    teamId: String,
     onTeamClick: (Team) -> Unit,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
@@ -61,9 +59,6 @@ fun TeamTableListing(
         mutableStateOf<Pair<Leagues.Response?, Leagues.Response.Season?>?>(
             null
         )
-    }
-    LaunchedEffect(teamId) {
-        teamDetailViewModel.logEvent("table")
     }
 
 
@@ -124,7 +119,7 @@ fun TeamTableListing(
                 when (teamStatsResult) {
                     is Result.Error -> {
                         Error(
-                            modifier = Modifier.align(Alignment.Center), errorType = ErrorType.STATS
+                            modifier = Modifier.align(Alignment.Center), errorType = ErrorType.TABLES
                         )
                     }
 
@@ -139,7 +134,7 @@ fun TeamTableListing(
                         } else {
                             Error(
                                 modifier = Modifier.align(Alignment.Center),
-                                errorType = ErrorType.STATS
+                                errorType = ErrorType.TABLES
                             )
                         }
                     }

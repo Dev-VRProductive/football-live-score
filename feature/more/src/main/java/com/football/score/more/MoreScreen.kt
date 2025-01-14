@@ -1,7 +1,6 @@
 package com.football.score.more
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,17 +24,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.football.common.LocaleHelper
-import designsystem.component.SmallSpace
-
 import com.football.common.R
 import designsystem.component.NiaChip
+import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
-import java.util.Locale
 
 @Composable
 fun LanguageSelectionDialog(

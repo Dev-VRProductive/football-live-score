@@ -17,13 +17,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.football.data.util.NetworkMonitor
+import com.football.score.favorites.navigation.navigateToFavorite
 import com.football.score.home.navigation.TopLevelDestination
 import com.football.score.league.navigation.navigateToLeague
 import com.football.score.matches.navigation.navigateToMatches
 import com.football.score.more.navigation.navigateToMore
-import com.football.score.favorites.navigation.navigateToFavorite
 import com.football.ui.TrackDisposableJank
-
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map

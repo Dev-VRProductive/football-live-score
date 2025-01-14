@@ -1,12 +1,8 @@
 package com.football.score.league.detail.tabItem
 
-import android.util.Log
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,19 +30,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
 import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Injuries
 import com.football.model.navigation.PlayerNav
-import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
-import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
 import kotlinx.coroutines.delay
@@ -63,6 +58,7 @@ fun InjuriesScreen(
     var injuries by remember { mutableStateOf<Result<Injuries>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
+    viewModel.logEvent(AnalyticsEvent.TabName.INJURIES)
 
     LaunchedEffect(Unit) {
         // Initial fetch

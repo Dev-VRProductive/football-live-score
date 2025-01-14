@@ -27,24 +27,46 @@ fun CommonPullToRefresh(
         coroutineScope.launch { onRefresh() }
     }
 
-   FootballTheme {
-      Surface {
-          PullToRefreshBox(
-              modifier = Modifier.background(MaterialTheme.colorScheme.surface)
-              ,
-              state = rememberPullToRefreshState(),
-              isRefreshing = isRefreshing,
-              onRefresh = refreshAction,
-          ){
-              Box(
-                  Modifier
-                      .fillMaxSize(), contentAlignment = Alignment.Center
-              ) {
-                  content()
+    FootballTheme {
+        Surface {
+            PullToRefreshBox(
+                modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+                state = rememberPullToRefreshState(),
+                isRefreshing = isRefreshing,
+                onRefresh = refreshAction,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxSize(), contentAlignment = Alignment.Center
+                ) {
+                    content()
 
-              }
-          }
-      }
-   }
+                }
+            }
+        }
+    }
+
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BaseLayout(
+
+    content: @Composable () -> Unit
+) {
+    FootballTheme {
+        Surface {
+
+            Box(
+                Modifier
+                    .background(MaterialTheme.colorScheme.surface)
+                    .fillMaxSize(), contentAlignment = Alignment.Center
+            ) {
+                content()
+
+            }
+
+        }
+    }
 
 }

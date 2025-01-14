@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.defaultPersonColor
 import com.football.common.extensions.extractLastName
@@ -86,6 +87,7 @@ fun LineUpScreen(
             Result.Loading()
         )
     }
+    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.LINEUPS)
 
 
     var totalRows by remember { mutableIntStateOf(0) }

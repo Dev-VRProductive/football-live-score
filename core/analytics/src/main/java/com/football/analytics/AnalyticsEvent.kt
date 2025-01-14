@@ -55,4 +55,21 @@ data class AnalyticsEvent(
             const val SCREEN_NAME = "fz_screen_name"
         }
     }
+
+    class TabName {
+        companion object {
+            const val H2H = "h2h"
+            const val EVENTS = "events"
+            const val MATCHES = "matches"
+            const val TABLE = "table"
+            const val STATS = "stats"
+            const val TRANSFERS = "transfers"
+            const val SQUAD = "squad"
+            const val PLAYERS = "players"
+            const val PROFILE = "profile"
+            const val INJURIES = "injuries"
+            const val PREDICTIONS = "predictions"
+            const val LINEUPS="lineups"
+        }
+    }
 }

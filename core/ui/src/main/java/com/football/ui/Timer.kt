@@ -17,7 +17,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.formatTimeStamp
 import designsystem.component.SmallSpace
-import designsystem.component.Space
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId

@@ -1,15 +1,9 @@
 package com.football.data.repository.team
 
-import com.football.common.result.Result
 import com.football.model.Fixtures
-import com.football.model.PlayerSquad
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoNiaNetworkDataSource
-import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
-import com.football.score.database.FootKickDatabase
-import com.football.score.database.model.Team
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class TeamRepositoryImp @Inject constructor(

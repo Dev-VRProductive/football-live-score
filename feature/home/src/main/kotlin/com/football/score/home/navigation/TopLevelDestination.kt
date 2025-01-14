@@ -4,18 +4,13 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.Star
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.football.common.R
 import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
 import com.football.score.matches.navigation.MatchRoute
 import com.football.score.more.navigation.SettingRoute
-
-import designsystem.icon.NiaIcons
 import kotlin.reflect.KClass
 
 

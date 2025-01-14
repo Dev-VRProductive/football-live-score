@@ -21,7 +21,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
@@ -43,10 +43,8 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import designsystem.component.CommonPullToRefresh
-import kotlinx.coroutines.delay
+import designsystem.component.BaseLayout
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 @Composable
 fun TeamSquadScreen(
@@ -54,56 +52,38 @@ fun TeamSquadScreen(
     onPlayerClick: ((PlayerNav) -> Unit),
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
-    var isRefreshing by remember { mutableStateOf(false) }
-    LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
-        teamDetailViewModel.logEvent("squad")
-    }
-
+    teamDetailViewModel.logEvent(AnalyticsEvent.TabName.SQUAD)
     var playerSquadResult by remember { mutableStateOf<Result<PlayerSquad>>(Result.Loading()) }
-    val coroutineScope = rememberCoroutineScope()
-    val onRefresh: () -> Unit = {
-        isRefreshing = true
-        coroutineScope.launch {
-            teamDetailViewModel.getTeamSquads(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
-                playerSquadResult = it
-                delay(1000)
-                isRefreshing = false
-            }
-        }
-    }
-
     LaunchedEffect(teamDetailViewModel.teamDetailInfo.teamId) {
-        // Initial fetch
         teamDetailViewModel.getTeamSquads(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
             playerSquadResult = it
         }
     }
 
-    CommonPullToRefresh(
-        isRefreshing,
-        onRefresh,
-    ) {
-        when (playerSquadResult) {
-            is Result.Error -> {
-                Error(errorType = ErrorType.SQUADS)
-            }
+    BaseLayout {
 
-            is Result.Success -> {
-                val squad = (playerSquadResult as Result.Success).data.response
-                if (squad.isNotEmpty()) {
-                    teamDetailViewModel.appendPlayerIds(squad.firstOrNull()?.players)
-                    TeamSquadList(squad = squad.firstOrNull(), onPlayerClick = onPlayerClick)
-                } else {
+            when (playerSquadResult) {
+                is Result.Error -> {
                     Error(errorType = ErrorType.SQUADS)
                 }
-            }
 
-            is Result.Loading -> {
-                CircularProgressIndicator()
+                is Result.Success -> {
+                    val squad = (playerSquadResult as Result.Success).data.response
+                    if (squad.isNotEmpty()) {
+                        teamDetailViewModel.appendPlayerIds(squad.firstOrNull()?.players)
+                        TeamSquadList(squad = squad.firstOrNull(), onPlayerClick = onPlayerClick)
+                    } else {
+                        Error(errorType = ErrorType.SQUADS)
+                    }
+                }
+
+                is Result.Loading -> {
+                    CircularProgressIndicator()
+                }
             }
         }
     }
-}
+
 
 @Composable
 fun TeamSquadList(

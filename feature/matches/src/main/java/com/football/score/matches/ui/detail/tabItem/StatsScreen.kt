@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.analytics.AnalyticsEvent
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
@@ -50,6 +51,7 @@ fun StatsScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     var fixtureStatsResult by remember { mutableStateOf<Result<List<FixtureDetail.Response.Statistic?>?>>(Result.Loading()) }
+    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.STATS)
 
     val onRefresh: () -> Unit = {
         isRefreshing = true

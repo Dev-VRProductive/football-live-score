@@ -27,26 +27,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.navigators.HOME
-import com.football.common.navigators.LEAGUE_ONBOARDING
-import com.football.common.navigators.TEAM_ONBOARDING
 import com.football.data.di.MyEntryPoint
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.score.home.navigation.MainNiaNavHost
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
+import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
-import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

@@ -20,10 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,7 +48,8 @@ import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
 import com.football.score.teams.ui.detail.tabItem.TeamStatsScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTableScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTransferScreen
-import com.football.ui.FavUnFavBtn
+import com.football.ui.FavButton
+import com.football.ui.UnFavButton
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
 import designsystem.component.NiaScrollableTabRow
@@ -75,7 +74,9 @@ fun TeamDetailScreen(
         viewModel.loadTeamLeagues(viewModel.teamDetailInfo.teamId)
         viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "33" else viewModel.teamDetailInfo.teamId)
     }
+    val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
 
+    val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
 
     Column {
         FootballTopAppBar(
@@ -106,22 +107,19 @@ fun TeamDetailScreen(
                             },
                         contentDescription = "", tint = Color.White
                     )
-                    val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(
-                        initialValue = false
-                    )
-                    val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
+
                     MinSpace()
-                    FavUnFavBtn(
-                        onFollowClick = {
-                            if (it) {
-                                teamInfo?.team?.let { viewModel.removeTeamToFollowing(it) }
-                            } else {
-                                teamInfo?.team?.let { viewModel.addTeamToFollowing(it) }
-                            }
-                        },
-                        isFollowing = isFollowing,
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
+                    teamInfo?.team?.apply {
+                        if (!isFollowing) {
+                            UnFavButton(onFollowClick = {
+                                viewModel.addTeamToFollowing(this)
+                            }, modifier = Modifier.align(Alignment.CenterVertically))
+                        } else {
+                            FavButton(onFollowClick = {
+                                viewModel.removeTeamToFollowing(this)
+                            }, modifier = Modifier.align(Alignment.CenterVertically))
+                        }
+                    }
                     SmallSpace()
                 }
 
@@ -199,20 +197,6 @@ fun TeamHeader(
         val pagerState = rememberPagerState {
             tabs.size
         }
-        LaunchedEffect(pagerState) {
-            // Collect from the a snapshotFlow reading the currentPage
-            snapshotFlow { pagerState.currentPage }.collect { page ->
-                // Do something with each page change, for example:
-                // viewModel.sendPageSelectedEvent(page)
-                when(page){
-                    0->viewModel.logEvent("matches")
-                    1->viewModel.logEvent("table")
-                    2->viewModel.logEvent("stats")
-                    3->viewModel.logEvent("transfers")
-                    4->viewModel.logEvent("squad")
-                }
-            }
-        }
         LaunchedEffect(tabIndex) {
             pagerState.animateScrollToPage(tabIndex)
         }
@@ -236,25 +220,11 @@ fun TeamHeader(
             ) { index ->
                 if (pagerState.currentPage==index){
                     when (index) {
-                        0 -> TeamMatchesScreen(
-                            onFixtureClick = onFixtureClick,
-                        )
-
-                        1 -> {
-                            TeamTableScreen(
-                                onTeamClick = onTeamClick,
-                            )
-                        }
-
+                        0 -> TeamMatchesScreen(onFixtureClick = onFixtureClick,)
+                        1 -> TeamTableScreen(onTeamClick = onTeamClick)
                         2 -> TeamStatsScreen()
-                        3 -> TeamTransferScreen(
-                            onPlayerClick = onPlayerClick,
-                        )
-
-                        4 -> TeamSquadScreen(
-                            onPlayerClick = onPlayerClick,
-                        )
-
+                        3 -> TeamTransferScreen(onPlayerClick = onPlayerClick,)
+                        4 -> TeamSquadScreen(onPlayerClick = onPlayerClick,)
                     }
                 }
             }

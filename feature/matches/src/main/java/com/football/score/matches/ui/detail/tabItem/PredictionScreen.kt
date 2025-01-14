@@ -42,8 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
-import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.standingFormColor
 import com.football.common.extensions.toDayDateTimeFormatYear
 import com.football.common.extensions.toIntOrDefault
@@ -87,6 +87,7 @@ fun PredictionScreen(
             }
         }
     }
+    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.PREDICTIONS)
 
 
     LaunchedEffect(fixtureId) {

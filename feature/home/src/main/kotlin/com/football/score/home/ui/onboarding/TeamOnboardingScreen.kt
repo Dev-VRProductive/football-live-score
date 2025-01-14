@@ -62,7 +62,6 @@ import designsystem.component.TransparentNiaTab
 import designsystem.component.TransparentTabRow
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
-import java.util.Locale
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable

@@ -3,7 +3,6 @@ package com.football.score.player.ui.detail.tabItem
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,13 +39,14 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
+import com.football.common.R
+import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toStringOrHypen
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
-import com.football.common.R
-import com.football.common.extensions.toIntOrZero
-import com.football.common.extensions.toStringOrHypen
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -61,6 +61,7 @@ fun PlayerStatsScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+    viewModel.logEvent(AnalyticsEvent.TabName.STATS)
 
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {

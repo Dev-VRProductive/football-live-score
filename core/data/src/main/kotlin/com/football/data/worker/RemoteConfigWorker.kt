@@ -1,10 +1,10 @@
 package com.football.data.worker
 
-import kotlinx.coroutines.tasks.await
 import android.content.Context
 import android.util.Log
 import androidx.hilt.work.HiltWorker
-import androidx.work.*
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.remoteconfig.RemoteConfigKeys.FOLLOWING_ONBOARDING
 import com.football.data.di.MyEntryPoint
@@ -23,6 +23,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 @HiltWorker

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.standingFormColor
 import com.football.common.extensions.toIntOrDefault
@@ -83,6 +84,7 @@ fun TableScreen(
     var fixture by remember {
         mutableStateOf<FixtureDetail.Response?>(null)
     }
+    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.TABLE)
 
 
     LaunchedEffect(Unit) {

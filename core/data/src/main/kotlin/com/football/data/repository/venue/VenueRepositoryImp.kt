@@ -2,7 +2,6 @@ package com.football.data.repository.venue
 
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoNiaNetworkDataSource
-import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import javax.inject.Inject
 
