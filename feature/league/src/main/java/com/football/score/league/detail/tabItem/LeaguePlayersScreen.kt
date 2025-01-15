@@ -45,7 +45,7 @@ import designsystem.component.SmallTeamIcon
 fun LeaguePlayersScreen(
     modifier: Modifier = Modifier,
     onPlayerClick: (PlayerNav) -> Unit,
-    viewModel: LeagueDetailViewModel= hiltViewModel()
+    viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
 
     viewModel.logEvent(AnalyticsEvent.TabName.PLAYERS)
@@ -83,7 +83,7 @@ fun LeaguePlayersListing(
 
         when (lazyPagingItems.loadState.refresh) {
             is LoadState.Loading -> {
-                item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
+                item { ShowLoading() }
             }
 
             is LoadState.Error -> {
@@ -101,7 +101,9 @@ fun LeaguePlayersListing(
 
         when (lazyPagingItems.loadState.append) {
             is LoadState.Loading -> {
-                item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
+                item {
+                    ShowLoading()
+                }
             }
 
             is LoadState.Error -> {
@@ -119,7 +121,14 @@ fun LeaguePlayersListing(
 }
 
 @Composable
-private fun NoPlayersFound(modifier: Modifier= Modifier) {
+fun ShowLoading(modifier: Modifier = Modifier) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Composable
+private fun NoPlayersFound(modifier: Modifier = Modifier) {
     Box(modifier = modifier) {
         Error(errorType = ErrorType.PLAYER, modifier = Modifier.align(Alignment.Center))
     }
@@ -188,7 +197,7 @@ fun LeaguePlayerItem(
                     SmallSpace()
                     Column {
                         Text(text = name.toStringOrEmpty())
-                        Row (verticalAlignment = Alignment.CenterVertically){
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             SmallTeamIcon(
                                 url = players?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(),
                                 modifier = Modifier.size(20.dp)

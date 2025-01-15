@@ -1,6 +1,7 @@
 package com.football.score.matches.ui.list
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -227,7 +228,7 @@ fun FixtureItems(
     modifier: Modifier = Modifier,
     fixtures: List<ListItem>,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    teamId: String? = "",
+    teamId: String? =null,
     onLeagueClick: (League) -> Unit,
     fixtureType: FixtureType
 
@@ -683,7 +684,8 @@ fun MatchItem(
                 ) {
 
                     if (goals != null && goals?.home != null && goals?.away != null) {
-                        val color = if (teamId.toIntOrDefault() != -1) {
+                        Log.e( "MatchItem: ", "TeamId $teamId :->Home ${teams?.home?.id} Away ${teams?.away?.id} --> Goals Home ${goals?.home} Away ${goals?.away}")
+                        val color = if (teamId!=null) {
                             if (goals?.away == goals?.home) {
                                 Color.LightGray
                             } else if ((teamId.toIntOrDefault() == teams?.away?.id && (goals?.away
@@ -712,7 +714,7 @@ fun MatchItem(
                                 textAlign = TextAlign.Center,
                                 fontSize = 17.sp,
                                 style = TextStyle(fontWeight = FontWeight.Bold),
-                                color = if (teamId.toIntOrDefault() != -1) Color.White else MaterialTheme.colorScheme.primary
+                                color = if (teamId!=null) Color.White else MaterialTheme.colorScheme.primary
                             )
                         }
                     } else {

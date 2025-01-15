@@ -1,5 +1,3 @@
-
-
 package designsystem.component
 
 import androidx.compose.foundation.layout.ColumnScope
@@ -67,7 +65,7 @@ fun RowScope.NiaNavigationBarItem(
             unselectedIconColor = NiaNavigationDefaults.navigationContentColor(),
             selectedTextColor = NiaNavigationDefaults.navigationSelectedItemColor(),
             unselectedTextColor = NiaNavigationDefaults.navigationContentColor(),
-            indicatorColor = NiaNavigationDefaults.navigationIndicatorColor(),
+            indicatorColor = Color.Transparent,
         ),
     )
 }
@@ -183,7 +181,7 @@ fun NiaNavigationSuiteScaffold(
             unselectedIconColor = NiaNavigationDefaults.navigationContentColor(),
             selectedTextColor = NiaNavigationDefaults.navigationSelectedItemColor(),
             unselectedTextColor = NiaNavigationDefaults.navigationContentColor(),
-            indicatorColor = NiaNavigationDefaults.navigationIndicatorColor(),
+            indicatorColor = Color.Transparent,
         ),
         navigationRailItemColors = NavigationRailItemDefaults.colors(
             selectedIconColor = NiaNavigationDefaults.navigationSelectedItemColor(),

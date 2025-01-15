@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.FAV_TYPE
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.LeagueDetailRoute
@@ -21,8 +22,10 @@ import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.PlayerStatistics
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -40,7 +43,8 @@ class LeagueDetailViewModel @Inject constructor(
 
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
     var selectedYear: MutableStateFlow<Int?> = _selectedYear
-
+    private val _profileState = MutableStateFlow<List<PlayerStatistics.Response?>?>(null)
+    val profileState: StateFlow<List<PlayerStatistics.Response?>?> get() = _profileState
     private var _seasons: MutableStateFlow<List<Int>?> = MutableStateFlow(null)
     val seasons: MutableStateFlow<List<Int>?> = _seasons
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -91,7 +95,12 @@ class LeagueDetailViewModel @Inject constructor(
         matchesUseCase.getFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
     fun getPlayers(leagueId: Int, season: Int) =
-        playerUseCase.getPlayerStatistics(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
+        playerUseCase.getPlayerStatistics(
+            hashMapOf(
+                Param.LEAGUE to leagueId,
+                Param.SEASON to season
+            )
+        )
 
     fun getLeaguePlayers(leagueId: Int, season: Int): Flow<PagingData<PlayerStatistics.Response>> =
         playerUseCase.loadPlayerStats(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
@@ -114,7 +123,31 @@ class LeagueDetailViewModel @Inject constructor(
         }
     }
 
-    fun logEvent(tab: String){
+    fun getPlayerStats(leagueId: String, season: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            playerUseCase.getPlayerStatistics(
+                hashMapOf(
+                    Param.LEAGUE to leagueId,
+                    Param.SEASON to season
+                )
+            ).collectLatest {
+                when (it) {
+                    is Result.Error -> {
+                    }
+
+                    is Result.Loading -> {
+
+                    }
+
+                    is Result.Success -> {
+                        _profileState.emit(it.data.response)
+                    }
+                }
+            }
+        }
+    }
+
+    fun logEvent(tab: String) {
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.SCREEN_VIEW,
@@ -122,6 +155,19 @@ class LeagueDetailViewModel @Inject constructor(
             )
         )
     }
+
+    fun logFavoriteAction() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.FAV_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(key = SCREEN_NAME, "league|${leagueId}|${name}"),
+                    AnalyticsEvent.Param(key = FAV_TYPE, AnalyticsEvent.FavoriteType.LEAGUE)
+                )
+            )
+        )
+    }
+
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.addLeagueToFavorite(team)
         _isFollowing.emit(true)

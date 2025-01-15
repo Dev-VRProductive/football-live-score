@@ -12,15 +12,14 @@ data class FixtureH2H(
 
     @Serializable
     data class TopHeader(
-        var home:Header?=Header(),
-        var away:Header?=Header()
+        var header:Header?=Header(),
     )
 
     @Serializable
     data class Header(
         var matches: List<Fixtures.Response> = arrayListOf(),
-        var totalWins: Int = 0,
-        var totalLoss: Int = 0,
+        var totalAwayWins: Int = 0,
+        var totalHomeWins: Int = 0,
         var totalDraws: Int = 0,
         var totalMatches: Int = 0
     )

@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-class DataStoreRepositoryImp @Inject constructor(private val context: androidx.datastore.core.DataStore<Preferences>) : DataStoreRepository {
+class DataStoreRepositoryImp @Inject constructor(private val context: androidx.datastore.core.DataStore<Preferences>) :
+    DataStoreRepository {
 
 
     override suspend fun getString(key: String): Flow<String> {
@@ -34,6 +35,18 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override fun isBoardingCompleted(): Flow<Boolean> {
         return context.data.map {
             it[PreferencesKeys.isOnboardingDone] == true
+        }
+    }
+
+    override suspend fun saveLanguage(ln: String) {
+        context.edit {
+            it[PreferencesKeys.LANGUAGE] = ln
+        }
+    }
+
+    override suspend fun getAppLanguage(): Flow<String> {
+        return context.data.map {
+            it[PreferencesKeys.LANGUAGE]?:"en"
         }
     }
 

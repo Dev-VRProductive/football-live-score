@@ -23,7 +23,7 @@ import javax.inject.Inject
 
 class LeagueUseCase @Inject constructor(
     private val leagueRepository: LeagueRepository,
-    private val dataStoreRepository: DataStoreRepository
+    private val dataStoreRepository: DataStoreRepository,
 ) {
 
     private val leagueTabs = hashMapOf<Int, List<LeagueSeasonItem>>()
@@ -126,6 +126,9 @@ class LeagueUseCase @Inject constructor(
 
         if (coverage?.players == true) {
             tabs.add(LeagueSeasonItem.PLAYERS)
+        }
+        if (coverage?.fixtures?.statisticsPlayers==true){
+            tabs.add(LeagueSeasonItem.PLAYERS_STATS)
         }
 
         /*if (coverage?.predictions == true) {

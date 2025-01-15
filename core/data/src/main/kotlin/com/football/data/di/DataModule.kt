@@ -2,6 +2,8 @@ package com.football.data.di
 
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.datastore.DataStoreRepositoryImp
+import com.football.data.repository.firestore.FireStoreRepository
+import com.football.data.repository.firestore.FireStoreRepositoryImp
 import com.football.data.repository.following.FavoriteRepository
 import com.football.data.repository.following.FavoriteRepositoryImp
 import com.football.data.repository.league.LeagueRepository
@@ -76,4 +78,9 @@ abstract class DataModule {
 
     @Binds
     internal abstract fun binds(impl: TimeZoneBroadcastMonitor): TimeZoneMonitor
+
+    @Binds
+    internal abstract fun firestoreRepository(
+        fireStoreRepositoryImp: FireStoreRepositoryImp
+    ): FireStoreRepository
 }

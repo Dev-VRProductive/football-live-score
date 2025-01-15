@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.FAV_TYPE
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.TeamDetailRoute
@@ -52,7 +53,7 @@ class TeamDetailViewModel @Inject constructor(
     private var _teamInfo: MutableStateFlow<Teams.Response?> = MutableStateFlow(null)
     val teamInfo: Flow<Teams.Response?> get() = _teamInfo
 
-    val teamDetailInfo= savedStateHandle.toRoute<TeamDetailRoute>()
+    val teamDetailInfo = savedStateHandle.toRoute<TeamDetailRoute>()
     private fun loadTeamInfo(teamId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             teamUseCase.getTeamsById(hashMapOf(Param.ID to teamId)).collectLatest {
@@ -149,14 +150,36 @@ class TeamDetailViewModel @Inject constructor(
             }
         }
     }
-    fun logEvent(tab: String){
+
+    fun logEvent(tab: String) {
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.SCREEN_VIEW,
-                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "teams|${teamDetailInfo.teamId}|${tab}|${teamDetailInfo.teamName}"))
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = SCREEN_NAME,
+                        "teams|${teamDetailInfo.teamId}|${tab}|${teamDetailInfo.teamName}"
+                    )
+                )
             )
         )
     }
+
+    fun logFavoriteAction() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.FAV_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = SCREEN_NAME,
+                        "teams|${teamDetailInfo.teamId}|${teamDetailInfo.teamName}"
+                    ),
+                    AnalyticsEvent.Param(key = FAV_TYPE, AnalyticsEvent.FavoriteType.TEAM)
+                )
+            )
+        )
+    }
+
     fun addTeamToFollowing(team: Team) = viewModelScope.launch {
         favoriteUseCase.addTeamToFavorite(team)
         _isFollowing.emit(true)

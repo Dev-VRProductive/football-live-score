@@ -1,3 +1,5 @@
+import kotlin.collections.plusAssign
+
 /*
  * Copyright 2022 The Android Open Source Project
  *
@@ -27,6 +29,14 @@ plugins {
 
 android {
     namespace = "com.football.common"
+    defaultConfig{
+        resourceConfigurations += listOf("en", "pl","pt-rBR")
+    }
+    lint {
+        baseline = file("lint-baseline.xml")
+        disable += "MissingTranslation" + "ExtraTranslation"
+    }
+
 }
 
 dependencies {

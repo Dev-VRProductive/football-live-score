@@ -23,7 +23,7 @@ val LightDefaultColorScheme = lightColorScheme(
     onPrimaryContainer = DarkPurpleGray10,
     secondary = Purple80,
     onSecondary = Color.White,
-    secondaryContainer = Orange90,
+    secondaryContainer = Purple80,
     onSecondaryContainer = Orange10,
     tertiary = Blue40,
     onTertiary = Color.White,
@@ -41,7 +41,7 @@ val LightDefaultColorScheme = lightColorScheme(
     onSurfaceVariant = PurpleGray30,
     inverseSurface = DarkPurpleGray20,
     inverseOnSurface = DarkPurpleGray95,
-    outline = PurpleGray50,
+    outline = Purple80,
 )
 
 /**
@@ -56,7 +56,7 @@ val DarkDefaultColorScheme = darkColorScheme(
     onPrimaryContainer = Purple90,
     secondary =  Purple80,
     onSecondary = Orange20,
-    secondaryContainer = Orange30,
+    secondaryContainer = Purple80,
     onSecondaryContainer = Orange90,
     tertiary = Blue80,
     onTertiary = Blue20,

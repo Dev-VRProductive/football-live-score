@@ -112,6 +112,7 @@ fun TeamDetailScreen(
                     teamInfo?.team?.apply {
                         if (!isFollowing) {
                             UnFavButton(onFollowClick = {
+                                viewModel.logFavoriteAction()
                                 viewModel.addTeamToFollowing(this)
                             }, modifier = Modifier.align(Alignment.CenterVertically))
                         } else {
@@ -152,7 +153,7 @@ fun TeamHeader(
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(bottom = 10.dp, start = 20.dp)
+                .padding( start = 20.dp)
                 .wrapContentHeight()
         ) {
 

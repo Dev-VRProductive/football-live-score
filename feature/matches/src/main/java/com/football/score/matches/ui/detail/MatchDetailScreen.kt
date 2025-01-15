@@ -48,6 +48,7 @@ import com.football.common.R
 import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.isTimestampToday
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toStringOrHypen
 import com.football.common.result.Result
 import com.football.data.util.MatchItem
 import com.football.model.FixtureDetail
@@ -439,9 +440,9 @@ fun VenueDisplay(venueName: String?, city: String?, modifier: Modifier) {
     Text(
         modifier = modifier,
         text = buildString {
-            append(venueName?.takeIf { it.isNotBlank() }?.plus(", "))
+            append(venueName?.takeIf { it.isNotBlank() }?.plus(", ").toStringOrEmpty())
             append(city?.takeIf { it.isNotBlank() } ?: "")
-        },
+        }.toStringOrHypen(),
         color = Color.White,
         maxLines = 2,
         lineHeight = 12.sp,

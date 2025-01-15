@@ -34,6 +34,7 @@ data class AnalyticsEvent(
     class Types {
         companion object {
             const val SCREEN_VIEW = "fz_screen_view" // (extras: SCREEN_NAME)
+            const val FAV_ACTION="fz_favorite"
         }
     }
 
@@ -53,6 +54,15 @@ data class AnalyticsEvent(
     class ParamKeys {
         companion object {
             const val SCREEN_NAME = "fz_screen_name"
+            const val FAV_TYPE = "fz_favorite"
+        }
+    }
+
+    class FavoriteType{
+        companion object {
+            const val LEAGUE = "league"
+            const val TEAM = "team"
+            const val PLAYER = "player"
         }
     }
 
@@ -70,6 +80,7 @@ data class AnalyticsEvent(
             const val INJURIES = "injuries"
             const val PREDICTIONS = "predictions"
             const val LINEUPS="lineups"
+            const val PLAYER_STATS="player_stats"
         }
     }
 }

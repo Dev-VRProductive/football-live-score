@@ -1,6 +1,7 @@
 package com.football.datastore.keys
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 
 object PreferencesKeys {
 
@@ -9,4 +10,5 @@ object PreferencesKeys {
     const val MINIMUM_TEAM_SELECTION = "minimum_team_selection"
     const val MINIMUM_PLAYER_SELECTION = "minimum_player_selection"
     const val SUGGESTED_COUNTRY="suggested_country"
+    val LANGUAGE = stringPreferencesKey("language")
 }

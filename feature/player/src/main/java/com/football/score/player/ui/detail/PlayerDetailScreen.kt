@@ -95,7 +95,7 @@ fun PlayerDetailScreen(
         FootballTopAppBar(
             title = {
                 if (selectedYear.value != null) {
-                    Box(Modifier.padding(8.dp)) {
+                    Box(Modifier.padding(start = 8.dp)) {
                         Row(modifier = Modifier.clickable {
                             leagueExpand = !leagueExpand
                         }) {
@@ -146,6 +146,7 @@ fun PlayerDetailScreen(
                     profileState.value?.player?.apply {
                         if (!isFollowing) {
                             UnFavButton(onFollowClick = {
+                                viewModel.logFavoriteAction()
                                 viewModel.addPlayerToFollowing(this)
                             }, modifier = Modifier.align(Alignment.CenterVertically))
                         } else {
@@ -186,7 +187,7 @@ fun PlayerHeader(
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(bottom = 10.dp,  start = 20.dp)
+                .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
 
@@ -223,7 +224,7 @@ fun PlayerHeader(
                     Text(
                         text = playerHeader.toStringOrEmpty(),
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.align(Alignment.CenterVertically).padding(5.dp),
+                        modifier = Modifier.align(Alignment.CenterVertically).padding(start = 5.dp),
                         style = TextStyle(fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.Light)
                     )
                 }

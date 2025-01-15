@@ -1,5 +1,6 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -209,7 +210,7 @@ fun TableListing(
                                     .padding(start = 10.dp, end = 10.dp),
                                 shape = RoundedCornerShape(16.dp),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                                colors = CardDefaults.cardColors(contentColor = Color.Transparent)
                             ) {
                                 Column {
                                     RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
@@ -309,7 +310,7 @@ private fun TeamInfo(
     onTeamClick: (Team) -> Unit
 ) {
 
-
+    Log.e( "TeamInfo: ","${fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id}" )
     Row(Modifier
         .fillMaxWidth()
         .clickable {
@@ -318,7 +319,7 @@ private fun TeamInfo(
         .height(IntrinsicSize.Min)
         .background(
             if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id) Color(
-                0x33D9D9D9
+                0x33A17C7C
             ) else Color.Transparent
         )) {
 

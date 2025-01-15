@@ -3,6 +3,7 @@ package com.football.score
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -20,13 +21,20 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.hilt.navigation.compose.hiltViewModel
+
 import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
 import com.football.common.LocaleHelper
@@ -47,6 +55,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
+import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 import javax.inject.Inject
 
@@ -64,7 +73,7 @@ class MainActivity : ComponentActivity() {
     lateinit var analyticsHelper: AnalyticsHelper
 
     lateinit var manager: ReviewManager
-    private var inAppReview: ReviewInfo?=null
+    private var inAppReview: ReviewInfo? = null
     private val myEntryPoint by lazy {
         EntryPointAccessors.fromApplication(
             this,
@@ -73,12 +82,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(
-            LocaleHelper.setLocale(newBase, FootKickApp.myLang)
-        )
+        super.attachBaseContext(LocaleHelper.setLocale(newBase, FootKickApp.myLang))
     }
 
-    fun showInAppReview(){
+    fun showInAppReview() {
         try {
             inAppReview?.apply {
                 val flow = manager.launchReviewFlow(this@MainActivity, this)
@@ -95,7 +102,6 @@ class MainActivity : ComponentActivity() {
     }
 
 
-
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class, ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,6 +109,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val darkTheme = isSystemInDarkTheme()
+            val mainViewModel: MainViewModel = hiltViewModel()
 
             DisposableEffect(key1 = darkTheme) {
                 enableEdgeToEdge(
@@ -119,17 +126,31 @@ class MainActivity : ComponentActivity() {
 
             }
 
+            var currentLanguage by remember { mutableStateOf("") }
+            val items = stringResource(com.football.common.R.string.leagues)
+
+            LaunchedEffect(Unit) {
+                mainViewModel.getAppLanguage().collectLatest { language ->
+                    currentLanguage=language
+                    Log.e("MoreScreen: ",language )
+                    LocaleHelper.setLocale(context = this@MainActivity,language)
+                    Log.e("MainActivity: ",items )
+
+                }
+            }
+
             val navController = rememberNavController()
             val snackbarHostState = remember { SnackbarHostState() }
+
             CompositionLocalProvider(LocalConfiguration provides Configuration().apply {
-                this.setLocale(Locale("en"))
+                this.setLocale(Locale(currentLanguage))
             }) {
                 val appState: NiaAppState = rememberNiaAppState(
                     networkMonitor = networkMonitor,
                     windowSizeClass = calculateWindowSizeClass(this@MainActivity),
                     mainNavController = navController
                 )
-                FootballTheme (darkTheme = darkTheme){
+                FootballTheme(darkTheme = darkTheme) {
                     NiaBackground(Modifier.fillMaxSize()) {
                         Scaffold(
                             modifier = Modifier.semantics {

@@ -54,6 +54,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
+import com.football.score.league.detail.tabItem.LeaguePlayerStatsScreen
 import com.football.score.league.detail.tabItem.LeaguePlayersScreen
 import com.football.score.league.detail.tabItem.LeagueTableScreen
 import com.football.score.league.detail.tabItem.OddsScreen
@@ -97,18 +98,19 @@ fun LeagueDetailScreen(
         FootballTopAppBar(
             title = {
                 if (selectedYear.value!=null){
-                    Box(Modifier.padding(8.dp)) {
+                    Box(Modifier.padding(start = 8.dp)) {
                         Row(modifier = Modifier.clickable {
                             leagueExpand = !leagueExpand
                         }) {
-                            Text(selectedYear.value.toStringOrEmpty(), color = Color.White)
+                            Text(selectedYear.value.toStringOrEmpty(), modifier = Modifier.align(
+                                Alignment.CenterVertically), color = Color.White, fontSize = 14.sp)
                             Spacer(modifier = Modifier.size(4.dp))
                             Image(
                                 imageVector = Icons.Outlined.KeyboardArrowDown,
                                 colorFilter = ColorFilter.tint(Color.White),
                                 contentDescription = "League",
                                 modifier = Modifier
-                                    .size(15.dp)
+                                    .size(10.dp)
                                     .align(Alignment.CenterVertically)
                             )
                         }
@@ -147,6 +149,7 @@ fun LeagueDetailScreen(
                     leagueItem.value?.league?.apply {
                         if (!isFollowing) {
                             UnFavButton(onFollowClick = {
+                                viewModel.logFavoriteAction()
                                viewModel.addLeagueToFollowing(this)
                             }, modifier = Modifier.align(Alignment.CenterVertically))
                         } else {
@@ -197,7 +200,7 @@ fun LeagueHeader(
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(bottom = 10.dp, top = 10.dp, start = 20.dp)
+                .padding( start = 20.dp)
                 .wrapContentHeight()
         ) {
 
@@ -214,7 +217,7 @@ fun LeagueHeader(
                     Text(
                         text = leagueDetailViewModel.name.toStringOrEmpty(),
                         textAlign = TextAlign.Center,
-                        fontSize = 22.sp,
+                        fontSize = 18.sp,
                         color = Color.White
                     )
 
@@ -289,6 +292,9 @@ fun LeagueHeader(
                                     LeaguePlayersScreen(
                                         onPlayerClick = onPlayerClick
                                     )
+                                }
+                                LeagueSeasonItem.PLAYERS_STATS->{
+                                    LeaguePlayerStatsScreen()
                                 }
 
                                 LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()

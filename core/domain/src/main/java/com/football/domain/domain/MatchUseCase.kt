@@ -37,6 +37,8 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
     private var teamName1: Int = 0
 
+    private var team1Id:Int=0
+
     private val matchStatsSum = hashMapOf<String, Pair<Int, ArrayList<Int>>>()
 
     fun getTeam1Id() = teamName1
@@ -189,6 +191,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     ) {
         matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()?.apply {
             teamName1 = this.teams?.home?.id ?: 0
+            team1Id = this.teams?.home?.id ?: 0
             var totalRows=0
             this.lineups?.forEach { lineup ->
                 totalRows += lineup?.formation?.split("-")?.size?:0
@@ -217,7 +220,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         // Map and transform data
         response.apply {
             teamName1 = this.teams?.home?.id ?: 0
-
+            team1Id = this.teams?.home?.id ?: 0
             this.lineups?.forEach { lineup ->
                 totalRows += lineup?.formation?.split("-")?.size?:0
                 val player = players?.firstOrNull { player ->
@@ -305,25 +308,16 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     private suspend fun FlowCollector<Result.Success<FixtureH2H>>.mapHead2Head(hashMap: HashMap<String, Any>) {
         val response = matchRepository.getHeadToHead(hashMap)
         val totalMatches = response.response.size
-        val totalHomeWins = response.response.filter { it.teams?.home?.winner == true }.size
-        val totalHomeLoss = response.response.filter { it.teams?.home?.winner == false }.size
-        val totalHomeDraw = response.response.filter { it.teams?.home?.winner == null }.size
+        val totalHomeWins = response.response.filter {( it.teams?.home?.id==team1Id && it.teams?.home?.winner == true)||( it.teams?.away?.id==team1Id && it.teams?.away?.winner == true) }.size
+        val totalAwayWins = response.response.filter { ( it.teams?.home?.id==team1Id && it.teams?.home?.winner == false)||( it.teams?.away?.id==team1Id && it.teams?.away?.winner == false)}.size
+        val totalHomeDraw = response.response.filter { it.teams?.home?.winner == null && it.fixture?.status?.short=="FT" }.size
 
-        val totalAwayWins = response.response.filter { it.teams?.away?.winner == true }.size
-        val totalAwayLoss = response.response.filter { it.teams?.away?.winner == false }.size
-        val totalAwayDraw = response.response.filter { it.teams?.away?.winner == null }.size
-        response.header.home = FixtureH2H.Header(
+        response.header.header = FixtureH2H.Header(
 
             totalMatches = totalMatches,
-            totalWins = totalHomeWins,
-            totalLoss = totalHomeLoss,
+            totalAwayWins = totalAwayWins ,
+            totalHomeWins = totalHomeWins,
             totalDraws = totalHomeDraw
-        )
-        response.header.away = FixtureH2H.Header(
-            totalMatches = totalMatches,
-            totalWins = totalAwayWins,
-            totalLoss = totalAwayLoss,
-            totalDraws = totalAwayDraw
         )
         response.response= response.response.reversed()
         emit(Result.Success(response))

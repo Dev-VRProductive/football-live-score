@@ -132,12 +132,12 @@ fun FixtureEventList(
                 Spacer(Modifier.height(40.dp))
             }
 
-            itemsIndexed(lineUps) {index, event ->
+            itemsIndexed(lineUps) { index, event ->
 
                 if (event != null) {
                     FixtureEventItem(
                         fixtureEvent = event,
-                        isLastItem =  index.plus(1)== lineUps.size
+                        isLastItem = index.plus(1) == lineUps.size
                     )
                 }
             }
@@ -151,17 +151,22 @@ fun FixtureEventList(
 fun FixtureEventItem(
     modifier: Modifier = Modifier,
     fixtureEvent: FixtureDetail.Response.Event,
-    isLastItem: Boolean=false,
+    isLastItem: Boolean = false,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     Box(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
     ) {
-        if (!isLastItem){
+        if (!isLastItem) {
             VerticalDivider(
                 color = if (isSystemInDarkTheme()) Color.White else greyColor,
                 thickness = 1.dp,
-                modifier = Modifier.fillMaxHeight().width(1.dp).align(Alignment.Center)
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(1.dp)
+                    .align(Alignment.Center)
             )
         }
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -169,7 +174,9 @@ fun FixtureEventItem(
             if (fixtureEvent.team?.id != matchDetailViewModel.getTeam1()) {
 
                 EventItem(
-                    fixtureEvent, Modifier.fillMaxWidth().weight(0.5f)
+                    fixtureEvent, Modifier
+                        .fillMaxWidth()
+                        .weight(0.5f)
                 )
                 Spacer(modifier = Modifier.weight(0.5f))
 
@@ -177,24 +184,33 @@ fun FixtureEventItem(
 
                 Spacer(modifier = Modifier.weight(0.5f))
                 EventItem(
-                    fixtureEvent, Modifier.fillMaxWidth().weight(0.5f).padding(start = 20.dp)
+                    fixtureEvent, Modifier
+                        .fillMaxWidth()
+                        .weight(0.5f)
+                        .padding(start = 20.dp)
                 )
             }
 
         }
         val text = buildString {
-            append(fixtureEvent.time?.elapsed?.toStringOrEmpty().plus("'") ?: "")
+            append(fixtureEvent.time?.elapsed?.toStringOrEmpty().plus("'"))
             if (fixtureEvent.time?.extra != null) {
                 append(" + ${fixtureEvent.time?.extra}'")
             }
         }
 
         Box(
-            modifier = Modifier.align(Alignment.TopCenter).background(Color.White, shape = CircleShape)
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .background(Color.White, shape = CircleShape)
                 .border(
-                    BorderStroke(1.dp,if (isSystemInDarkTheme()) Color.White else greyColor), // Border width and color
+                    BorderStroke(
+                        1.dp,
+                        if (isSystemInDarkTheme()) Color.White else greyColor
+                    ), // Border width and color
                     shape = CircleShape // Circular border
-                ).sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
+                )
+                .sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
         ) {
             Text(
                 text,
@@ -210,10 +226,10 @@ fun FixtureEventItem(
     }
 }
 
-val greenColor= Color(android.graphics.Color.parseColor("#1DB954"))
-val redColor= Color(android.graphics.Color.parseColor("#FF3322"))
-val greyColor= Color(android.graphics.Color.parseColor("#4FC2B754"))
-val headerColor= Color(android.graphics.Color.parseColor("#4F00004F"))
+val greenColor = Color(android.graphics.Color.parseColor("#1DB954"))
+val redColor = Color(android.graphics.Color.parseColor("#FF3322"))
+val greyColor = Color(android.graphics.Color.parseColor("#4FC2B754"))
+val headerColor = Color(android.graphics.Color.parseColor("#4F00004F"))
 
 @Composable
 private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modifier = Modifier) {
@@ -228,11 +244,16 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
             ) else null,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        if (fixtureEvent.type == EventType.RED_CARD.eventType || fixtureEvent.type == EventType.YELLOW_CARD.eventType){
+        if (fixtureEvent.type == EventType.RED_CARD.eventType || fixtureEvent.type == EventType.YELLOW_CARD.eventType) {
             MinSpace()
         }
-        if (fixtureEvent.type==EventType.SUBSTITUTION.eventType){
-            Row (modifier = Modifier.padding(2.dp).align(Alignment.CenterHorizontally),verticalAlignment = Alignment.CenterVertically){
+        if (fixtureEvent.type == EventType.SUBSTITUTION.eventType) {
+            Row(
+                modifier = Modifier
+                    .padding(2.dp)
+                    .align(Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = fixtureEvent.player?.name.toStringOrEmpty(),
                     modifier = Modifier.weight(1f),
@@ -250,10 +271,12 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
                     color = greenColor
                 )
             }
-        }else{
+        } else {
             Text(
                 text = fixtureEvent.player?.name.toStringOrEmpty(),
-                modifier = Modifier.wrapContentWidth().align(Alignment.CenterHorizontally),
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .align(Alignment.CenterHorizontally),
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
                 style = TextStyle(fontWeight = FontWeight.Light)
@@ -263,7 +286,9 @@ private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modi
             Text(
                 text = fixtureEvent.type.handleTitle(),
                 fontSize = 12.sp,
-                modifier = Modifier.wrapContentWidth().align(Alignment.CenterVertically),
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .align(Alignment.CenterVertically),
                 textAlign = TextAlign.Center,
                 style = TextStyle(fontWeight = FontWeight.Light),
                 color = if (isSystemInDarkTheme()) Color.LightGray else headerColor

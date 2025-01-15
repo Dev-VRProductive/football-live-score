@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.FAV_TYPE
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.PlayerDetailRoute
@@ -31,8 +32,8 @@ class PlayerDetailViewModel @Inject constructor(
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
     var selectedYear: StateFlow<Int?> = _selectedYear
 
-    private var _seasons:MutableStateFlow<List<Int?>?> = MutableStateFlow(arrayListOf())
-    val seasons: StateFlow<List<Int?>?> get() =  _seasons
+    private var _seasons: MutableStateFlow<List<Int?>?> = MutableStateFlow(arrayListOf())
+    val seasons: StateFlow<List<Int?>?> get() = _seasons
 
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isPlayerFollowing: StateFlow<Boolean> get() = _isFollowing
@@ -47,15 +48,17 @@ class PlayerDetailViewModel @Inject constructor(
     fun loadPlayerSeasons(playerId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             playerUseCase.getPlayerSeason(playerId).collectLatest {
-                when(it){
+                when (it) {
                     is Result.Error -> {
 
                     }
-                    is Result.Loading ->{
+
+                    is Result.Loading -> {
 
                     }
+
                     is Result.Success -> {
-                        if (it.data.response?.isNotEmpty() == true){
+                        if (it.data.response?.isNotEmpty() == true) {
                             _seasons.emit(it.data.response?.reversed())
                             _selectedYear.emit(it.data.response?.last())
                         }
@@ -65,20 +68,23 @@ class PlayerDetailViewModel @Inject constructor(
         }
     }
 
-    fun loadProfileStats(playerId: Int, season: Int){
+    fun loadProfileStats(playerId: Int, season: Int) {
         viewModelScope.launch(Dispatchers.IO) {
-            playerUseCase.getPlayerStatistics(hashMapOf("id" to playerId,"season" to season)).collectLatest {
-                when(it){
-                    is Result.Error -> {
+            playerUseCase.getPlayerStatistics(hashMapOf("id" to playerId, "season" to season))
+                .collectLatest {
+                    when (it) {
+                        is Result.Error -> {
                         }
-                    is Result.Loading ->{
 
-                    }
-                    is Result.Success -> {
-                        it.data.response?.firstOrNull()?.let { it1 -> _profileState.emit(it1) }
+                        is Result.Loading -> {
+
+                        }
+
+                        is Result.Success -> {
+                            it.data.response?.firstOrNull()?.let { it1 -> _profileState.emit(it1) }
+                        }
                     }
                 }
-            }
         }
     }
 
@@ -103,11 +109,12 @@ class PlayerDetailViewModel @Inject constructor(
         _isFollowing.emit(true)
     }
 
-    fun removePlayerToFollowing(player:Player) = viewModelScope.launch {
+    fun removePlayerToFollowing(player: Player) = viewModelScope.launch {
         favoriteUseCase.removePlayerToFavorite(player)
         _isFollowing.emit(false)
     }
-    fun logEvent(tab: String){
+
+    fun logEvent(tab: String) {
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.SCREEN_VIEW,
@@ -115,6 +122,19 @@ class PlayerDetailViewModel @Inject constructor(
             )
         )
     }
+
+    fun logFavoriteAction() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.FAV_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(key = SCREEN_NAME, "player|${playerId}|${name}"),
+                    AnalyticsEvent.Param(key = FAV_TYPE, AnalyticsEvent.FavoriteType.PLAYER)
+                )
+            )
+        )
+    }
+
     fun updateSelectedYear(item: Int) {
         viewModelScope.launch {
             _selectedYear.emit(item)

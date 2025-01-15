@@ -1,3 +1,4 @@
+import java.util.Locale
 
 plugins {
     alias(libs.plugins.football.application)
@@ -26,8 +27,18 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-    }
+        resourceConfigurations += listOf("en", "pl","pt-rBR")
 
+    }
+    lint {
+        baseline = file("lint-baseline.xml")
+        disable += "MissingTranslation" + "ExtraTranslation"
+    }
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     signingConfigs {
         create("release") {
             storeFile =file("keystore/Untitled")
@@ -81,7 +92,7 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:network"))
     implementation(project(":core:model"))
-    implementation(project(":core:common"))
+    api(project(":core:common"))
     implementation(project(":core:analytics"))
     implementation(project(":core:ads"))
     implementation(project(":core:ui"))
@@ -97,6 +108,5 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     implementation(libs.app.update.ktx)
     implementation(libs.review.ktx)
-
 }
 

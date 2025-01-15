@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,6 +28,7 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -33,23 +37,27 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import com.football.common.extensions.navigateToSearch
 import com.football.score.home.navigation.NiaNavHost
-import com.football.score.home.navigation.TopLevelDestination
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaBackground
+import designsystem.component.NiaNavigationDefaults
 import designsystem.component.NiaNavigationSuiteScaffold
 import designsystem.theme.FootballTheme
 import kotlin.reflect.KClass
+
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -95,21 +103,33 @@ fun NiaApp(
                                         colorFilter = ColorFilter.tint(iconColor)
 
                                     )
+
                                 }
                             },
                             selectedIcon = {
-                                if (destination.selectedIcon is ImageVector) {
-
-                                    Icon(
-                                        imageVector = destination.selectedIcon,
-                                        contentDescription = null,
-
-                                        )
-                                } else {
-                                    Image(
-                                        painter = painterResource(destination.selectedIcon as Int),
-                                        contentDescription = null,
+                                Column {
+                                    HorizontalDivider(
+                                        thickness = 3.dp,
+                                        modifier = Modifier
+                                            .width(30.dp)
+                                            .offset(y = (-12).dp)
+                                            .align(Alignment.CenterHorizontally),
+                                        color = NiaNavigationDefaults.navigationIndicatorColor()
                                     )
+                                    if (destination.selectedIcon is ImageVector) {
+                                        Icon(
+                                            imageVector = destination.selectedIcon,
+                                            contentDescription = null,
+                                            tint = NiaNavigationDefaults.navigationIndicatorColor()
+                                        )
+                                    } else {
+                                        Image(
+                                            painter = painterResource(destination.selectedIcon as Int),
+                                            contentDescription = null,
+                                            colorFilter = ColorFilter.tint(NiaNavigationDefaults.navigationIndicatorColor())
+                                        )
+
+                                    }
                                 }
                             },
                             label = { Text(stringResource(destination.iconTextId)) },
@@ -192,7 +212,6 @@ fun NiaApp(
 }
 
 
-
 private fun Modifier.notificationDot(): Modifier =
     composed {
         val tertiaryColor = MaterialTheme.colorScheme.tertiary
@@ -217,7 +236,3 @@ private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) =
         it.hasRoute(route)
     } ?: false
 
-private fun NavDestination?.isTopLevelDestinationInHierarchy(destination: TopLevelDestination): Boolean? =
-    this?.hierarchy?.any {
-        it.route?.contains(destination.name, true) == true
-    }

@@ -1,8 +1,15 @@
 package designsystem.component
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LeadingIconTab
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.ScrollableTabRow
@@ -14,10 +21,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.football.common.R
+import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
 
 /**
@@ -52,8 +62,7 @@ fun NiaTab(
                     Text(
                         text = text,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.wrapContentWidth()
-                        , style = TextStyle(
+                        modifier = Modifier.wrapContentWidth(), style = TextStyle(
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -61,6 +70,26 @@ fun NiaTab(
                 },
             )
         },
+    )
+}
+
+@Composable
+fun NiaBottomTab(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+    label: @Composable () -> Unit
+
+    ) {
+    LeadingIconTab(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        text = label,
+        icon = content
     )
 }
 
@@ -86,8 +115,7 @@ fun TransparentNiaTab(
                     Text(
                         text = text,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.wrapContentWidth()
-                        , style = TextStyle(
+                        modifier = Modifier.wrapContentWidth(), style = TextStyle(
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
@@ -130,6 +158,7 @@ fun NiaTabRow(
         tabs = tabs,
     )
 }
+
 @Composable
 fun TransparentTabRow(
     selectedTabIndex: Int,
@@ -165,7 +194,7 @@ fun NiaScrollableTabRow(
 
     ScrollableTabRow(
         selectedTabIndex = selectedTabIndex,
-        modifier = modifier,
+        modifier = modifier.height(38.dp),
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         edgePadding = 0.dp,
@@ -174,9 +203,38 @@ fun NiaScrollableTabRow(
             PrimaryIndicator(
                 modifier = Modifier
                     .width(currentTabWidth)
+                    .offset(y = (-6).dp)
                     .tabIndicatorOffset(tabPositions[selectedTabIndex]),
                 height = 3.dp,
                 color = Color.White,
+            )
+        },
+
+        tabs = tabs,
+    )
+}
+
+@Composable
+fun BottomTabRow(
+    selectedTabIndex: Int,
+    modifier: Modifier = Modifier,
+    tabs: @Composable () -> Unit,
+) {
+
+    TabRow(
+        selectedTabIndex = selectedTabIndex,
+        modifier = modifier.height(50.dp),
+        containerColor = MaterialTheme.colorScheme.onPrimary,
+        contentColor = MaterialTheme.colorScheme.primary,
+        indicator = { tabPositions ->
+            val currentTabWidth = tabPositions[selectedTabIndex].contentWidth
+            PrimaryIndicator(
+                modifier = Modifier
+                    .width(currentTabWidth)
+                    .offset(y = (-45).dp)
+                    .tabIndicatorOffset(tabPositions[selectedTabIndex]),
+                height = 3.dp,
+                color = MaterialTheme.colorScheme.primary,
             )
         },
 
@@ -195,6 +253,43 @@ fun TabsPreview() {
                     selected = index == 0,
                     onClick = { },
                     text = title,
+                )
+            }
+        }
+    }
+}
+
+@ThemePreviews
+@Composable
+fun BottomTabsPreview() {
+    FootballTheme {
+        val icons = listOf(
+            NiaIcons.UpcomingBorder,
+            NiaIcons.BookmarksBorder,
+            NiaIcons.Grid3x3,
+        )
+        val selectedIcons = listOf(
+            NiaIcons.Upcoming,
+            NiaIcons.Bookmarks,
+            NiaIcons.Grid3x3,
+        )
+        val titles = listOf("Topics", "People", "Topics", "People")
+        BottomTabRow(selectedTabIndex = 0) {
+            titles.forEachIndexed { index, title ->
+                NiaBottomTab(
+                    selected = index == 0,
+                    onClick = { },
+                    content = {
+                        Column {
+
+                            Text(titles[index])
+                        }
+
+                    },
+
+                    label = {
+
+                    },
                 )
             }
         }

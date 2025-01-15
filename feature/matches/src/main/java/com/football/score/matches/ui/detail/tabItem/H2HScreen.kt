@@ -1,16 +1,23 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -37,11 +45,15 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
+import com.football.score.ads.ui.AdmobAdaptiveInline
+import com.football.score.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.MinSpace
+import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -59,20 +71,16 @@ fun H2HScreen(
     }
     matchDetailViewModel.logEvent(AnalyticsEvent.TabName.H2H)
 
-    val h2h = fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
+    val h2h =
+        fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
     LaunchedEffect(fixture) {
         matchDetailViewModel.matchDetails.collectLatest {
             when (it) {
-                is Result.Error -> {
-
-                }
-
-                is Result.Loading -> {
-
-                }
-
                 is Result.Success -> {
                     fixture = it.data
+                }
+
+                else -> {
 
                 }
             }
@@ -141,7 +149,7 @@ fun H2HListScreen(
     LazyColumn(Modifier.fillMaxSize()) {
 
         item {
-            header.home?.let { TopHeaderItem(it) }
+            header.header?.let { TopH2HHeaderItem(it) }
         }
         items(lineUps) { lineUp ->
             MatchItem(lineUp, onFixtureClick = onFixtureClick, fixtureType = FixtureType.H2H)
@@ -152,80 +160,141 @@ fun H2HListScreen(
 }
 
 @Composable
-private fun TopHeaderItem(header: FixtureH2H.Header) {
-    Row(
-        Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = header.totalWins.toStringOrEmpty(),
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-                textAlign = TextAlign.Center,
-                fontSize = 18.sp,
-                color = Color.White
-            )
-            SmallSpace()
-            Text(
-                text = stringResource(id = R.string.wins),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.CenterHorizontally),
-                textAlign = TextAlign.Center
-            )
+fun TopH2HHeaderItem(header: FixtureH2H.Header) {
+    var home by remember { mutableStateOf(false) }
+    Column {
+
+        NiaChip(
+            modifier = Modifier
+                .wrapContentWidth()
+                .wrapContentHeight()
+                .padding(5.dp),
+            selected = home,
+            onSelectedChange = {
+                home = !home
+            }) {
+            Text(text = stringResource(R.string.home), textAlign = TextAlign.Center)
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = header.totalDraws.toStringOrEmpty(),
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color.Gray)
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-                textAlign = TextAlign.Center,
-                fontSize = 18.sp,
-                color = Color.White
-
-            )
-            SmallSpace()
-
-            Text(
-                text = stringResource(id = R.string.draws),
-                modifier = Modifier
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, bottom = 10.dp, end = 10.dp)
+                .border(
+                    border = BorderStroke(2.dp, color = MaterialTheme.colorScheme.primary),
+                    shape = RoundedCornerShape(20.dp)
+                )
+        ) {
+            Column(
+                Modifier
                     .fillMaxWidth()
-                    .align(Alignment.CenterHorizontally),
-                textAlign = TextAlign.Center
+                    .padding(all = 10.dp)
+            ) {
+                Row(
+                    Modifier
+                        .fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Row(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(id = R.string.wins),
+                            modifier = Modifier
+                                .wrapContentWidth()
+                                .align(Alignment.CenterVertically),
+                            textAlign = TextAlign.Center
+                        )
+                        MinSpace()
+                        Text(
+                            text = if (home) header.totalHomeWins.toStringOrEmpty() else header.totalAwayWins.toStringOrEmpty(),
+                            modifier = Modifier
+                                .wrapContentWidth()
+                                .align(Alignment.CenterVertically),
+                            textAlign = TextAlign.Center
+                        )
 
-            )
+                    }
+                    Row(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(id = R.string.draws),
+                            modifier = Modifier
+                                .wrapContentWidth()
+                                .align(Alignment.CenterVertically),
+                            textAlign = TextAlign.Center
+                        )
+                        MinSpace()
+                        Text(
+                            text = header.totalDraws.toStringOrEmpty(),
+                            modifier = Modifier
+                                .wrapContentWidth()
+                                .align(Alignment.CenterVertically),
+                            textAlign = TextAlign.Center
+                        )
+
+                    }
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
+
+                        Text(
+                            text = if (home) header.totalAwayWins.toStringOrEmpty() else header.totalHomeWins.toStringOrEmpty(),
+                            modifier = Modifier
+                                .wrapContentWidth()
+                                .align(Alignment.CenterVertically),
+                            textAlign = TextAlign.Center
+                        )
+                        MinSpace()
+
+                        Text(
+                            text = stringResource(id = R.string.loss),
+                            modifier = Modifier
+                                .wrapContentWidth()
+                                .align(Alignment.CenterVertically),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+
+                }
+                SmallSpace()
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    header.apply {
+                        val wins = if (home) header.totalHomeWins else header.totalAwayWins
+                        val losses = if (home) header.totalAwayWins else header.totalHomeWins
+                        val winPercentage = if (totalMatches > 0) (wins.toFloat() / totalMatches) * 100 else 0f
+                        val drawPercentage = if (totalMatches > 0) (totalDraws.toFloat() / totalMatches) * 100 else 0f
+                        val lossPercentage = if (totalMatches > 0) (losses.toFloat() / totalMatches) * 100 else 0f
+
+                        if (winPercentage>0){
+                            LinearProgressIndicator(
+                                progress ={
+                                    winPercentage
+                                },
+                                modifier = Modifier.weight(winPercentage),
+                                color = Color.Green
+                            )
+                        }
+                        MinSpace()
+                        if (drawPercentage>0){
+                            LinearProgressIndicator(
+                                progress = { drawPercentage },
+                                modifier = Modifier.weight(drawPercentage),
+                                color = Color.Gray
+                            )
+                        }
+                        MinSpace()
+                        if (lossPercentage>0){
+                            LinearProgressIndicator(
+                                progress = { lossPercentage},
+                                modifier = Modifier.weight(lossPercentage),
+                                color = Color.Red
+                            )
+                        }
+                    }
+
+                }
+            }
         }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = header.totalLoss.toStringOrEmpty(),
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp),
-                textAlign = TextAlign.Center,
-                fontSize = 18.sp,
-                color = Color.White
-
-
-            )
-            SmallSpace()
-
-            Text(
-                text = stringResource(id = R.string.wins),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.CenterHorizontally),
-                textAlign = TextAlign.Center
-
-            )
-        }
+        AdmobBanner()
 
     }
 }

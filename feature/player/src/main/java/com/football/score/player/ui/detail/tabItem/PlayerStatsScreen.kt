@@ -718,7 +718,7 @@ private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Sta
             model = playerStatByLeague?.league?.logo.toStringOrEmpty(),
             contentDescription = "Photo",
             modifier = Modifier
-                .weight(0.2f)
+                .size(30.dp)
                 .clip(CircleShape)
                 .align(Alignment.CenterVertically)
         )

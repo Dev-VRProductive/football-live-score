@@ -1,6 +1,7 @@
 package com.football.score.more
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,27 +20,31 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.LocaleHelper
 import com.football.common.R
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun LanguageSelectionDialog(
     dismissDialog: () -> Unit,
     onConfirmation: (String) -> Unit,
 ) {
-    val context = LocalContext.current
-    var selectedOption = remember { mutableStateOf("en") }
+    var selectedOption by remember { mutableStateOf("en") }
     val languages = listOf(
         "en" to stringResource(id = R.string.english),
         "pl" to stringResource(id = R.string.polish),
@@ -47,17 +52,17 @@ fun LanguageSelectionDialog(
     )
 
     AlertDialogExample(
-        onDismissRequest =dismissDialog,
+        onDismissRequest = dismissDialog,
         onConfirmation = {
-            onConfirmation.invoke(selectedOption.value)
+            onConfirmation.invoke(selectedOption)
         },
         dialogTitle = stringResource(R.string.language),
         text = {
             Column {
                 ChipGroup(
                     options = languages,
-                    selectedOption = selectedOption.value,
-                    onOptionSelected = {selectedOption.value=it}
+                    selectedOption = selectedOption,
+                    onOptionSelected = { selectedOption = it }
                 )
             }
         },
@@ -132,16 +137,31 @@ fun ChipGroup(
 }
 
 @Composable
-fun MoreScreen() {
-    val canShowLanguageDialog= remember { mutableStateOf(false) }
+fun MoreScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
+    val canShowLanguageDialog = remember { mutableStateOf(false) }
+    var currentLanguage by remember { mutableStateOf("") }
     val context = LocalContext.current
+    val languages = listOf(
+        "en" to stringResource(id = R.string.english),
+        "pl" to stringResource(id = R.string.polish),
+        "pt-rBR" to stringResource(id = R.string.portuguese)
+    )
 
-    if (canShowLanguageDialog.value){
+    LaunchedEffect(Unit) {
+        settingViewModel.getAppLanguage().collectLatest { language ->
+            currentLanguage =
+                languages.firstOrNull { it.first == language }?.second ?: languages.first().second
+        }
+    }
+    if (canShowLanguageDialog.value) {
         LanguageSelectionDialog(onConfirmation = {
-            LocaleHelper.setLocale(context,it)
+            Log.e("MoreScreen: ",it )
+            canShowLanguageDialog.value = false
+            LocaleHelper.setLocale(context, it)
+            settingViewModel.saveLanguage(it)
             (context as Activity).recreate()
         }, dismissDialog = {
-            canShowLanguageDialog.value=false
+            canShowLanguageDialog.value = false
         })
     }
     FootballTheme {
@@ -168,8 +188,8 @@ fun MoreScreen() {
                     }
                 }
                 SmallSpace()
-                Card(modifier = Modifier.fillMaxWidth(),onClick ={
-                    canShowLanguageDialog.value=true
+                Card(modifier = Modifier.fillMaxWidth(), onClick = {
+                    canShowLanguageDialog.value = true
                 }) {
                     Row(Modifier.padding(4.dp)) {
                         SmallSpace()
@@ -180,7 +200,7 @@ fun MoreScreen() {
                         SmallSpace()
                         Column {
                             Text(text = stringResource(id = R.string.language))
-                            Text(text = stringResource(id = R.string.english))
+                            Text(text = currentLanguage)
                         }
                     }
                 }

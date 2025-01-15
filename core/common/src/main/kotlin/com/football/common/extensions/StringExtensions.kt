@@ -1,5 +1,9 @@
 package com.football.common.extensions
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.ui.graphics.Color
 import com.football.model.FixtureDetail
 import com.google.gson.Gson
@@ -53,7 +57,14 @@ fun String.shouldShowLineupTab( lineups: List<FixtureDetail.Response.Lineup?>?):
         else -> false
     }
 }
-
+@SuppressLint("HardwareIds")
+fun getAndroidId(context: Context): String? {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+    } else {
+        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+    }
+}
 fun String?.stringToLongSafely(): Long {
     return try {
         this?.toLong()?:0L
