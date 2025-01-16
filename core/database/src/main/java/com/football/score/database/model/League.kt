@@ -14,5 +14,8 @@ data class League(
     @SerializedName("name")
     val name: String? = "",
     @SerializedName("type")
-    val type: String? = ""
+    val type: String? = "",
+    @SerializedName("synced")
+    val synced: Boolean=false
+
 )

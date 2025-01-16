@@ -57,7 +57,7 @@ fun SegmentedControl(
         Row(
             modifier = modifier
                 .background(
-                    MaterialTheme.colorScheme.inverseOnSurface
+                    MaterialTheme.colorScheme.inverseSurface
                 )
                 .padding(4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -69,15 +69,14 @@ fun SegmentedControl(
                     modifier = Modifier.height(30.dp),
                     onClick = { onOptionSelected(option) },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) Color.Gray else Color.Transparent,
-                        contentColor = Color.White
+                        containerColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,
+                        contentColor = if (isSelected)  MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
                     ),
                     shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
                 ) {
                     Text(
                         text = option,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

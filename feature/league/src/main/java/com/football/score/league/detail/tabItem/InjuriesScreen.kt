@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
+import com.football.common.R
 import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
@@ -40,6 +42,7 @@ import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallTeamIcon
@@ -85,7 +88,7 @@ fun InjuriesScreen(
     ) {
         when (injuries) {
             is Result.Error -> {
-                Error(errorType = ErrorType.INJURY)
+                InjuriesError()
             }
 
             is Result.Success -> {
@@ -96,7 +99,7 @@ fun InjuriesScreen(
                         onPlayerClick = onPlayerClick
                     )
                 } else {
-                    Error(errorType = ErrorType.INJURY)
+                    InjuriesError()
                 }
             }
 
@@ -105,6 +108,14 @@ fun InjuriesScreen(
             }
         }
     }
+}
+
+@Composable
+private fun InjuriesError() {
+    ItemError(
+        type =stringResource(R.string.league),
+        item = stringResource(R.string.injuries)
+    )
 }
 
 @Composable

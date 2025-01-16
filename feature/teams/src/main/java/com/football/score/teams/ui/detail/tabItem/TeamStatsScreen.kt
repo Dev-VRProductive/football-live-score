@@ -49,6 +49,7 @@ import com.football.model.TeamStats
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import com.football.ui.StatHeaderItem
 import com.football.ui.StatTableItem
 import designsystem.component.BaseLayout
@@ -145,7 +146,7 @@ fun TeamStatList(
         Box(modifier = Modifier.fillMaxSize()) {
             when (teamStatsResult) {
                 is Result.Error -> {
-                    Error(modifier = Modifier.align(Alignment.Center), errorType = ErrorType.STATS)
+                    TeamsStatsError()
                 }
 
                 is Result.Loading -> {
@@ -157,10 +158,7 @@ fun TeamStatList(
                     if (data != null) {
                         TeamStatsList(response = data)
                     } else {
-                        Error(
-                            modifier = Modifier.align(Alignment.Center),
-                            errorType = ErrorType.STATS
-                        )
+                        TeamsStatsError()
                     }
                 }
             }
@@ -172,6 +170,15 @@ fun TeamStatList(
     }
 
 }
+
+@Composable
+private fun TeamsStatsError() {
+    ItemError(
+        type =stringResource(R.string.team),
+        item = stringResource(R.string.stats)
+    )
+}
+
 
 @Composable
 fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {

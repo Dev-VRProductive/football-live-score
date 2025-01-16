@@ -23,6 +23,7 @@ class FootKickApp : Application(), Configuration.Provider{
     override fun onCreate() {
         super.onCreate()
         setStrictModePolicy()
+
         FirebaseApp.initializeApp(this)
     }
 

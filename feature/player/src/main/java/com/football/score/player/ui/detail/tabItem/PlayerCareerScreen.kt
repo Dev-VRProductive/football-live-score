@@ -34,6 +34,7 @@ import com.football.model.Player
 import com.football.model.PlayerSquad
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -71,13 +72,13 @@ fun PlayerCareerScreen(
     ) {
         when (playerSquadResult) {
             is Result.Error -> {
-                Error()
+                CareerError()
             }
 
             is Result.Success -> {
                 val squad = (playerSquadResult as Result.Success).data.response?.firstOrNull()
                 if (squad == null) {
-                    Error()
+                    CareerError()
                 } else {
                     TeamSquadList(squad = squad)
                 }
@@ -89,6 +90,14 @@ fun PlayerCareerScreen(
         }
     }
 }
+@Composable
+private fun CareerError() {
+    ItemError(
+        type =stringResource(R.string.players),
+        item = stringResource(R.string.career)
+    )
+}
+
 
 @Composable
 fun TeamSquadList(modifier: Modifier = Modifier, squad: PlayerSquad.Response?) {

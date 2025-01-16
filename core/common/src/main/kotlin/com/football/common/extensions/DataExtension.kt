@@ -4,7 +4,7 @@ import com.football.score.database.model.League
 import com.football.score.database.model.Player
 import com.football.score.database.model.Team
 
-fun com.football.model.Team.toTeams(): Team =
+fun com.football.model.Team.toTeams(isSync: Boolean): Team =
     Team(
         code = code.toStringOrEmpty(),
         country = country.toStringOrEmpty(),
@@ -12,26 +12,29 @@ fun com.football.model.Team.toTeams(): Team =
         teamId = id.toIntOrDefault(),
         logo = logo.toStringOrEmpty(),
         name = name.toStringOrEmpty(),
-        national = national ?: false
+        national = national ?: false,
+        synced = isSync
     )
 
 
-fun com.football.model.Player.toPlayer(): Player =
+fun com.football.model.Player.toPlayer(isSync: Boolean): Player =
     Player(
         age = age.toIntOrDefault(),
         playerId = id.toIntOrDefault(),
         name = name.toStringOrEmpty(),
         number = 0,
         photo = photo.toStringOrEmpty(),
-        position = ""
+        position = "",
+        synced = isSync
     )
 
-fun com.football.model.League.toLeague(): League =
+fun com.football.model.League.toLeague(isSync: Boolean): League =
     League(
         leagueId = id.toIntOrDefault(),
         logo = logo.toStringOrEmpty(),
         name = name.toStringOrEmpty(),
-        type = ""
+        type = "",
+        synced = isSync
     )
 
 fun League.toLeague(): com.football.model.League =

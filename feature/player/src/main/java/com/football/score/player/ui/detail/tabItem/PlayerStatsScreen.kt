@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -44,10 +45,12 @@ import com.football.common.R
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toStringOrHypen
+import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -60,7 +63,7 @@ fun PlayerStatsScreen(
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
-    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     viewModel.logEvent(AnalyticsEvent.TabName.STATS)
 
     val coroutineScope = rememberCoroutineScope()
@@ -80,12 +83,28 @@ fun PlayerStatsScreen(
         onRefresh,
     ) {
         isRefreshing = false
-        if (profileState.value != null) {
-            TeamStats(modifier = modifier, profileState.value)
-        } else {
-            Error(errorType = ErrorType.STATS)
+        when(profileState.value){
+            is Result.Error ->{
+                PlayerStatsError()
+
+            }
+            is Result.Loading -> {
+                CircularProgressIndicator()
+            }
+            is Result.Success ->{
+                TeamStats(modifier = modifier, (profileState.value as Result.Success<PlayerStatistics.Response?>).data)
+
+            }
         }
     }
+}
+
+@Composable
+private fun PlayerStatsError() {
+    ItemError(
+        type =stringResource(R.string.player),
+        item = stringResource(R.string.player_stats)
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -726,7 +745,8 @@ private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Sta
         Text(
             text = playerStatByLeague?.league?.name.toStringOrEmpty().plus(" ")
                 .plus(playerStatByLeague?.league?.season),
-            modifier = Modifier.align(Alignment.CenterVertically).weight(0.7f)
+            modifier = Modifier.align(Alignment.CenterVertically).weight(0.7f),
+            fontSize = 12.sp
         )
         if (!isDropMenuItem){
 

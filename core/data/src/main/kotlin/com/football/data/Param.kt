@@ -7,4 +7,5 @@ object Param {
     const val PAGE = "page"
     const val ID = "id"
     const val COUNTRY = "country"
+    const val PLAYER = "player"
 }

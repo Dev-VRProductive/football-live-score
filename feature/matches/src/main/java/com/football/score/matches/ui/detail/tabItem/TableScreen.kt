@@ -210,9 +210,8 @@ fun TableListing(
                                     .padding(start = 10.dp, end = 10.dp),
                                 shape = RoundedCornerShape(16.dp),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                                colors = CardDefaults.cardColors(contentColor = Color.Transparent)
                             ) {
-                                Column {
+                                Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
                                     RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
                                     TopHeader(selectedOption, standingTypeSelected)
                                     standingList.forEach {
@@ -244,7 +243,7 @@ fun TableListing(
 
 
                     ) {
-                        Column {
+                        Column (Modifier.background(MaterialTheme.colorScheme.onPrimary)){
                             LeagueHeader(standingResponse?.league)
                             TopHeader(selectedOption, standingTypeSelected)
                             standingResponse?.league?.standings?.forEach { standingItem ->
@@ -310,18 +309,22 @@ private fun TeamInfo(
     onTeamClick: (Team) -> Unit
 ) {
 
-    Log.e( "TeamInfo: ","${fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id}" )
-    Row(Modifier
-        .fillMaxWidth()
-        .clickable {
-            item.team?.let { onTeamClick.invoke(it) }
-        }
-        .height(IntrinsicSize.Min)
-        .background(
-            if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id) Color(
-                0x33A17C7C
-            ) else Color.Transparent
-        )) {
+    Log.e(
+        "TeamInfo: ",
+        "${fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id}"
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable {
+                item.team?.let { onTeamClick.invoke(it) }
+            }
+            .height(IntrinsicSize.Min)
+            .background(
+                if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id) Color(
+                    0x33A17C7C
+                ) else Color.Transparent
+            )) {
 
         val iconBasedUponStatus = item.status.toTableStatus()
         if (iconBasedUponStatus != null) {

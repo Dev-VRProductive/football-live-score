@@ -140,5 +140,9 @@
     <string name="polish">Polish</string>
     <string name="portuguese">Portuguese</string>
     <string name="player_stats">Player stats</string>
+    <string name="no_item_available_for_this_item">No " <b>%s</b> " Data Found </string>
+    <string name="for_this">for this %s</string>
+    <string name="match">Match</string>
+    <string name="player">Player</string>
 
 </resources>

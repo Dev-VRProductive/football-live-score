@@ -50,7 +50,9 @@ import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
 import com.football.model.League
+import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
@@ -75,8 +77,24 @@ fun PlayerDetailScreen(
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
 
-    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     val selectedSeason = viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
+
+    var profileInfo by remember { mutableStateOf<PlayerStatistics.Response?>(null) }
+
+    LaunchedEffect(profileState) {
+        when(profileState.value){
+            is Result.Error -> {
+
+            }
+            is Result.Loading-> {
+
+            }
+            is Result.Success -> {
+                profileInfo=(profileState.value as Result.Success<PlayerStatistics.Response?>).data
+            }
+        }
+    }
     LaunchedEffect(viewModel.playerId) {
         viewModel.loadPlayerSeasons(viewModel.playerId)
     }
@@ -143,7 +161,7 @@ fun PlayerDetailScreen(
             actions = {
                 Row {
                     SmallSpace()
-                    profileState.value?.player?.apply {
+                    profileInfo?.player?.apply {
                         if (!isFollowing) {
                             UnFavButton(onFollowClick = {
                                 viewModel.logFavoriteAction()
@@ -165,7 +183,8 @@ fun PlayerDetailScreen(
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             PlayerHeader(
-              onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick
+              onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick,
+               profile =  profileInfo
             )
         }
     }
@@ -176,6 +195,7 @@ fun PlayerHeader(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
+    profile:PlayerStatistics.Response?,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
@@ -211,7 +231,7 @@ fun PlayerHeader(
                 )
                 Spacer(modifier = Modifier.size(5.dp))
                 val playerHeader = viewModel.teamName.ifEmpty {
-                    profileState.value?.statistics?.firstOrNull()?.team?.name
+                   profile?.statistics?.firstOrNull()?.team?.name
                 }
                 Row(
                     modifier = Modifier
@@ -219,7 +239,7 @@ fun PlayerHeader(
                     SmallTeamIcon(
                         modifier = Modifier
                             .size(25.dp),
-                        url = profileState.value?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty()
+                        url = profile?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty()
                     )
                     Text(
                         text = playerHeader.toStringOrEmpty(),

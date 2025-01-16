@@ -10,9 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.FixtureType
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Fixtures
@@ -21,6 +23,7 @@ import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.score.matches.ui.list.FixtureItems
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -62,8 +65,7 @@ fun LeagueMatchesScreen(
     ) {
         when (fixtures) {
             is Result.Error -> {
-                Error(errorType = ErrorType.MATCHES)
-
+                MatchError()
             }
 
             is Result.Success -> {
@@ -75,7 +77,7 @@ fun LeagueMatchesScreen(
                         }, fixtureType = FixtureType.LEAGUES
                     )
                 } else {
-                    Error(errorType = ErrorType.MATCHES)
+                    MatchError()
                 }
             }
 
@@ -85,3 +87,11 @@ fun LeagueMatchesScreen(
         }
     }
 }
+@Composable
+private fun MatchError() {
+    ItemError(
+        type =stringResource(R.string.league),
+        item = stringResource(R.string.match)
+    )
+}
+

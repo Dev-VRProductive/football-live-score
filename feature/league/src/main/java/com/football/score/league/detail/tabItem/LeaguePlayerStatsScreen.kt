@@ -6,13 +6,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent.TabName.Companion.PLAYER_STATS
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 
 @Composable
@@ -30,7 +33,10 @@ fun LeaguePlayerStatsScreen(
 
     BaseLayout{
         if (profileState.value?.isNotEmpty() == false){
-            Error(errorType = ErrorType.STATS)
+            ItemError(
+                type =stringResource(R.string.league),
+                item = stringResource(R.string.player_stats)
+            )
         }else{
             LazyColumn {
                 profileState.value?.apply {

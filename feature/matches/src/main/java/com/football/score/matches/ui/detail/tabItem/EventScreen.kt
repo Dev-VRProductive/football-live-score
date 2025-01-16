@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.drawable.EventType
@@ -53,6 +55,7 @@ import com.football.model.FixtureDetail
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.Space
@@ -99,13 +102,13 @@ fun EventScreen(
     ) {
         when (fixtureEventsResult) {
             is Result.Error -> {
-                Error(errorType = ErrorType.COMMENTARY)
+                EventError()
             }
 
             is Result.Success -> {
                 val schedule = (fixtureEventsResult as Result.Success).data
                 if (schedule?.isEmpty() == true) {
-                    Error(errorType = ErrorType.COMMENTARY)
+                    EventError()
                 } else {
                     FixtureEventList(
                         lineUps = schedule
@@ -122,9 +125,16 @@ fun EventScreen(
 }
 
 @Composable
+private fun EventError() {
+    ItemError(
+        type =stringResource(R.string.match),
+        item = stringResource(R.string.events)
+    )
+}
+
+@Composable
 fun FixtureEventList(
-    modifier: Modifier = Modifier,
-    lineUps: List<FixtureDetail.Response.Event?>?
+    modifier: Modifier = Modifier, lineUps: List<FixtureDetail.Response.Event?>?
 ) {
     lineUps?.let {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -136,8 +146,7 @@ fun FixtureEventList(
 
                 if (event != null) {
                     FixtureEventItem(
-                        fixtureEvent = event,
-                        isLastItem = index.plus(1) == lineUps.size
+                        fixtureEvent = event, isLastItem = index.plus(1) == lineUps.size
                     )
                 }
             }
@@ -205,8 +214,7 @@ fun FixtureEventItem(
                 .background(Color.White, shape = CircleShape)
                 .border(
                     BorderStroke(
-                        1.dp,
-                        if (isSystemInDarkTheme()) Color.White else greyColor
+                        1.dp, if (isSystemInDarkTheme()) Color.White else greyColor
                     ), // Border width and color
                     shape = CircleShape // Circular border
                 )

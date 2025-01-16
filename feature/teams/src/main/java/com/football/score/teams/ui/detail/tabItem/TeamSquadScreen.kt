@@ -158,7 +158,7 @@ private fun PlayerList(
     }
     Card(Modifier.padding(5.dp)) {
         Column(Modifier.padding(10.dp)) {
-            Text(text = headerName, fontSize = 16.sp)
+            Text(text = headerName, fontSize = 14.sp)
             Spacer(modifier = Modifier.size(5.dp))
             playerItems.forEach { playerItem ->
                 playerItem?.apply {
@@ -181,7 +181,7 @@ private fun PlayerList(
                                 model = photo.toStringOrEmpty(),
                                 contentDescription = "Photo",
                                 modifier = Modifier
-                                    .size(50.dp)
+                                    .size(40.dp)
                                     .align(Alignment.Center)
                                     .clip(CircleShape)
                             )
@@ -205,10 +205,10 @@ private fun PlayerList(
 
                         }
                         Spacer(modifier = Modifier.size(15.dp))
-                        Column {
-                            Text(text = name.toStringOrEmpty())
+                        Column(Modifier.align(Alignment.CenterVertically)) {
+                            Text(text = name.toStringOrEmpty(), style = TextStyle(fontSize = 14.sp))
                             age?.let {
-                                Text(text = "$age yrs", fontSize = 14.sp)
+                                Text(text = "$age yrs", fontSize = 12.sp)
                             }
                         }
                     }

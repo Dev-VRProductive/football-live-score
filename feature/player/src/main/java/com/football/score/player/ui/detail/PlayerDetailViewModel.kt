@@ -10,12 +10,14 @@ import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.PlayerDetailRoute
 import com.football.common.result.Result
+import com.football.data.Param
 import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.model.Player
 import com.football.model.PlayerStatistics
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -30,16 +32,16 @@ class PlayerDetailViewModel @Inject constructor(
     private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
-    var selectedYear: StateFlow<Int?> = _selectedYear
+    var selectedYear: Flow<Int?> = _selectedYear
 
     private var _seasons: MutableStateFlow<List<Int?>?> = MutableStateFlow(arrayListOf())
-    val seasons: StateFlow<List<Int?>?> get() = _seasons
+    val seasons: Flow<List<Int?>?> get() = _seasons
 
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val isPlayerFollowing: StateFlow<Boolean> get() = _isFollowing
+    val isPlayerFollowing: Flow<Boolean> get() = _isFollowing
 
-    private val _profileState = MutableStateFlow<PlayerStatistics.Response?>(null)
-    val profileState: StateFlow<PlayerStatistics.Response?> get() = _profileState
+    private val _profileState = MutableStateFlow<Result<PlayerStatistics.Response?>>(Result.Loading())
+    val profileState: Flow<Result<PlayerStatistics.Response?>> get() = _profileState
 
     val playerId = savedStateHandle.toRoute<PlayerDetailRoute>().playerId
     val name = savedStateHandle.toRoute<PlayerDetailRoute>().playerName
@@ -81,7 +83,7 @@ class PlayerDetailViewModel @Inject constructor(
                         }
 
                         is Result.Success -> {
-                            it.data.response?.firstOrNull()?.let { it1 -> _profileState.emit(it1) }
+                            it.data.response?.firstOrNull()?.let { it1 -> _profileState.emit(Result.Success(it1)) }
                         }
                     }
                 }
@@ -89,10 +91,10 @@ class PlayerDetailViewModel @Inject constructor(
     }
 
 
-    fun getPlayerTransfers(teamId: Int) =
-        playerUseCase.getPlayerTransfers(hashMapOf("player" to teamId))
+    fun getPlayerTransfers(teamId: String) =
+        playerUseCase.getPlayerTransfers(hashMapOf(Param.PLAYER to teamId))
 
-    fun getTeamSquads(teamId: Int) = playerUseCase.getPlayerSquad(hashMapOf("player" to teamId))
+    fun getTeamSquads(teamId: Int) = playerUseCase.getPlayerSquad(hashMapOf(Param.PLAYER to teamId))
     fun checkPlayerFollowing(teamId: String) = viewModelScope.launch {
         favoriteUseCase.isPlayerFavorite(teamId).collectLatest {
             if (it != null && it.playerId != null) {

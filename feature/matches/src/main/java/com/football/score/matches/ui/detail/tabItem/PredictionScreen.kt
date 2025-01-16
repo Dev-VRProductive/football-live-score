@@ -57,6 +57,7 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
+import com.football.ui.ItemError
 import com.football.ui.TableItem
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -103,14 +104,13 @@ fun PredictionScreen(
 
         when (fixturePredictionsResult) {
             is Result.Error -> {
-                Error(errorType = ErrorType.PREDICTION)
-
+                PredictionsError()
             }
 
             is Result.Success -> {
                 val schedule = (fixturePredictionsResult as Result.Success).data.response
                 if (schedule?.isEmpty() == true) {
-                    Error(errorType = ErrorType.PREDICTION)
+                    PredictionsError()
                 } else {
                     PredictionListing(predictions = (fixturePredictionsResult as Result.Success).data.response)
                 }
@@ -121,6 +121,14 @@ fun PredictionScreen(
             }
         }
     }
+}
+
+@Composable
+private fun PredictionsError() {
+    ItemError(
+        type =stringResource(R.string.match),
+        item = stringResource(R.string.predictions)
+    )
 }
 
 @Composable

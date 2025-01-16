@@ -42,6 +42,7 @@ import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FillSegmentedControl
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -82,7 +83,7 @@ fun TeamTransferScreen(
     ) {
         when (transfersResult) {
             is Result.Error -> {
-                Error(errorType = ErrorType.TRANSFERS)
+                TransfersError()
             }
 
             is Result.Success -> {
@@ -90,7 +91,7 @@ fun TeamTransferScreen(
                 if (transfers?.isNotEmpty() == true) {
                     TeamTransferList(transfers = transfers, onPlayerClick = onPlayerClick)
                 } else {
-                    Error(errorType = ErrorType.TRANSFERS)
+                    TransfersError()
                 }
             }
 
@@ -107,7 +108,8 @@ fun TeamTransferList(
     transfers: List<Transfers.Response?>?,
     onPlayerClick: (PlayerNav) -> Unit,
 ) {
-    var selectedOption by remember { mutableStateOf("Players in") }
+    val playersIn=stringResource(R.string.players_in)
+    var selectedOption by remember { mutableStateOf(playersIn) }
 
     val tabs = listOf(
         stringResource(id = R.string.players_in),
@@ -126,13 +128,20 @@ fun TeamTransferList(
         }
         TeamPlayerTransferList(
             transfers = transfers,
-            isIN = selectedOption == "Players in",
+            isIN = selectedOption == playersIn,
             onPlayerClick = onPlayerClick
         )
 
     }
 }
 
+@Composable
+private fun TransfersError() {
+    ItemError(
+        type =stringResource(R.string.team),
+        item = stringResource(R.string.transfers)
+    )
+}
 
 
 @Composable

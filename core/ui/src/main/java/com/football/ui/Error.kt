@@ -1,9 +1,8 @@
 package com.football.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -21,27 +20,97 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.text.HtmlCompat
 import com.football.common.R
+import com.football.common.extensions.toStringOrEmpty
 
 @Composable
 @DevicePreviews
-fun Error(modifier: Modifier = Modifier, errorType: ErrorType = ErrorType.COMMON, message: String? = null) {
+fun Error(
+    modifier: Modifier = Modifier,
+    errorType: ErrorType = ErrorType.COMMON,
+    message: String? = null
+) {
 
-    Box(modifier) {
+    Column(modifier) {
         Image(
-            painterResource(id = R.drawable.ic_no_result),
+            painterResource(id = R.drawable.ic_venue_icon),
             contentDescription = "Error",
             modifier = Modifier
-                .size(100.dp).align(Alignment.Center)
+                .size(100.dp)
+                .align(Alignment.CenterHorizontally),
+            colorFilter = ColorFilter.tint(Color.Gray)
 
         )
+        val annotatedString = buildAnnotatedString {
+            append(HtmlCompat.fromHtml(message.toStringOrEmpty(), HtmlCompat.FROM_HTML_MODE_LEGACY))
+        }
+
+        if (message != null) {
+            Text(
+                text = annotatedString,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                textAlign = TextAlign.Center,
+                color = Color.Gray
+
+            )
+        } else {
+            Text(
+                text = stringResource(id = errorType.message),
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                textAlign = TextAlign.Center,
+                color = Color.Gray
+
+            )
+
+        }
+    }
+}
+
+@Composable
+@DevicePreviews
+fun ItemError(
+    modifier: Modifier = Modifier,
+    type: String? = null,
+    item: String =""
+) {
+
+    Column(modifier) {
+        Image(
+            painterResource(id = R.drawable.ic_venue_icon),
+            contentDescription = "Error",
+            modifier = Modifier
+                .size(100.dp)
+                .align(Alignment.CenterHorizontally),
+            colorFilter = ColorFilter.tint(Color.Gray)
+
+        )
+        val annotatedString = buildAnnotatedString {
+            append(
+                HtmlCompat.fromHtml(
+                    stringResource(
+                        R.string.no_item_available_for_this_item,
+                        item.toStringOrEmpty()
+                    ), HtmlCompat.FROM_HTML_MODE_LEGACY
+                )
+            )
+                .append("\n ${stringResource(R.string.for_this, type.toStringOrEmpty())}")
+
+        }
+
         Text(
-            text =if (message!= null) message else stringResource(id = errorType.message),
-            modifier = Modifier.width(90.dp).align(Alignment.Center)
+            text = annotatedString,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            textAlign = TextAlign.Center,
+            color = Color.Gray
 
         )
     }

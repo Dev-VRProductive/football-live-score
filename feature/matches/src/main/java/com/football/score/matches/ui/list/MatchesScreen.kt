@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -263,7 +264,9 @@ fun FixtureItems(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(8.dp)
+                            .padding(8.dp),
+                        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+
                     ) {
                         MatchItem(
                             fixtureItem = fixture,
@@ -439,16 +442,18 @@ fun FixtureItemByLeagues(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp)
+            .padding(8.dp),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+
     ) {
-        Column {
-            Box {
+        Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
+            Row {
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .padding(8.dp)
-                        .fillMaxWidth()
+                        .weight(.85f)
                         .clickable {
                             leagueItem.league?.let { onLeagueClick.invoke(it) }
                         }) {
@@ -471,14 +476,15 @@ fun FixtureItemByLeagues(
                     Text(
                         text = "${leagueItem.league?.country.toStringOrEmpty()} - ${leagueItem.league?.name.toStringOrEmpty()}",
                         style = TextStyle(fontWeight = FontWeight.Bold),
-                        fontSize = 16.sp,
-                        modifier = Modifier.weight(0.8f)
+                        fontSize = 14.sp,
+                        modifier = Modifier.fillMaxWidth()
                     )
 
                 }
                 Row(
                     Modifier
-                        .align(Alignment.CenterEnd)
+                        .align(Alignment.CenterVertically)
+                        .weight(0.15f)
                         .clickable {
                             canShowFixtures = !canShowFixtures
                         }) {
@@ -498,6 +504,8 @@ fun FixtureItemByLeagues(
                                 style = MaterialTheme.typography.titleSmall // Text style
                             )
                         }
+                    }else{
+                        Spacer(Modifier.size(20.dp))
                     }
 
                     Icon(
@@ -530,8 +538,10 @@ fun MatchItem(
     fixtureItem.apply {
         Column(
             modifier = Modifier
-                .padding(4.dp)
                 .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.onPrimary)
+                .padding(4.dp)
+
                 .clickable {
                     onFixtureClick.invoke(fixtureItem)
                 }) {
@@ -664,7 +674,7 @@ fun MatchItem(
                             modifier = Modifier.weight(0.5f),
                             fontSize = 16.sp,
                             textAlign = TextAlign.End,
-
+                            style = if (fixtureType== FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(fontWeight = FontWeight.Medium)
                             )
                         Spacer(modifier = Modifier.size(4.dp))
                         SmallTeamIcon(
@@ -712,8 +722,8 @@ fun MatchItem(
                             Text(
                                 text = "${goals?.home.toStringOrEmpty()} - ${goals?.away.toStringOrEmpty()}",
                                 textAlign = TextAlign.Center,
-                                fontSize = 17.sp,
-                                style = TextStyle(fontWeight = FontWeight.Bold),
+                                fontSize = 16.sp,
+                                style = TextStyle(fontWeight = FontWeight.Medium),
                                 color = if (teamId!=null) Color.White else MaterialTheme.colorScheme.primary
                             )
                         }
@@ -727,7 +737,7 @@ fun MatchItem(
 
                                 fontSize = 16.sp,
                                 style = TextStyle(
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.Medium,
                                     textDecoration = if (fixture?.status?.short == "PST") {
                                         TextDecoration.LineThrough
                                     } else {
@@ -754,7 +764,9 @@ fun MatchItem(
                         Text(
                             text = teams?.away?.name.toStringOrEmpty(),
                             fontSize = 14.sp,
-                            textAlign = TextAlign.Start
+                            textAlign = TextAlign.Start,
+                            style = if (fixtureType== FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(fontWeight = FontWeight.Medium)
+
                         )
                         Spacer(modifier = Modifier.size(2.dp))
 

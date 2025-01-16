@@ -16,6 +16,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,9 +42,11 @@ import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FillSegmentedControl
+import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun PlayerTransferScreen(
@@ -52,29 +55,33 @@ fun PlayerTransferScreen(
     teamDetailViewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.TRANSFERS)
-
     var transfersResult by remember { mutableStateOf<Result<Transfers>>(Result.Loading()) }
 
-    BaseLayout{
-            when (transfersResult) {
-                is Result.Error -> {
-                    Error(errorType = ErrorType.TRANSFERS)
-                }
+    LaunchedEffect(Unit) {
+       teamDetailViewModel.getPlayerTransfers(teamDetailViewModel.playerId).collectLatest {
+           transfersResult=it
+       }
+    }
+    BaseLayout {
+        when (transfersResult) {
+            is Result.Error -> {
+                TransfersError()
+            }
 
-                is Result.Success -> {
-                    val transfers = (transfersResult as Result.Success).data.response
-                    if (transfers?.isNotEmpty() == true) {
-                        TeamTransferList(transfers = transfers, onPlayerClick = onPlayerClick)
-                    } else {
-                        Error(errorType = ErrorType.TRANSFERS)
-                    }
-                }
-
-                is Result.Loading -> {
-                    CircularProgressIndicator()
+            is Result.Success -> {
+                val transfers = (transfersResult as Result.Success).data.response
+                if (transfers?.isNotEmpty() == true) {
+                    TeamTransferList(transfers = transfers, onPlayerClick = onPlayerClick)
+                } else {
+                    TransfersError()
                 }
             }
+
+            is Result.Loading -> {
+                CircularProgressIndicator()
+            }
         }
+    }
 }
 
 @Composable
@@ -83,7 +90,8 @@ fun TeamTransferList(
     transfers: List<Transfers.Response?>?,
     onPlayerClick: (PlayerNav) -> Unit,
 ) {
-    var selectedOption by remember { mutableStateOf("Players in") }
+    val players_in=stringResource(R.string.players_in)
+    var selectedOption by remember { mutableStateOf(players_in) }
 
     val tabs = listOf(
         stringResource(id = R.string.players_in),
@@ -91,7 +99,7 @@ fun TeamTransferList(
     )
     Column(modifier = Modifier.fillMaxSize()) {
         SmallSpace()
-        Box(Modifier.padding( 5.dp)) {
+        Box(Modifier.padding(5.dp)) {
             FillSegmentedControl(
                 Modifier
                     .fillMaxWidth()
@@ -102,11 +110,18 @@ fun TeamTransferList(
         }
         TeamPlayerTransferList(
             transfers = transfers,
-            isIN = selectedOption == "Players in",
+            isIN = selectedOption == players_in,
             onPlayerClick = onPlayerClick
         )
 
     }
+}
+@Composable
+private fun TransfersError() {
+    ItemError(
+        type =stringResource(R.string.player),
+        item = stringResource(R.string.transfers)
+    )
 }
 
 

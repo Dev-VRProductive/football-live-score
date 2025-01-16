@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         appReview()
         enableEdgeToEdge()
         setContent {
-            val darkTheme = isSystemInDarkTheme()
+            var darkTheme = isSystemInDarkTheme()
             val mainViewModel: MainViewModel = hiltViewModel()
 
             DisposableEffect(key1 = darkTheme) {
@@ -150,7 +150,7 @@ class MainActivity : ComponentActivity() {
                     windowSizeClass = calculateWindowSizeClass(this@MainActivity),
                     mainNavController = navController
                 )
-                FootballTheme(darkTheme = darkTheme) {
+                FootballTheme(darkTheme = darkTheme, androidTheme = true) {
                     NiaBackground(Modifier.fillMaxSize()) {
                         Scaffold(
                             modifier = Modifier.semantics {
@@ -193,8 +193,10 @@ class MainActivity : ComponentActivity() {
                     showInAppReview()
                 } else {
                     // There was some problem, log or handle the error code.
-                    @ReviewErrorCode val reviewErrorCode =
-                        (task.getException() as ReviewException).errorCode
+                    if (task.exception is ReviewException){
+                        @ReviewErrorCode val reviewErrorCode =
+                            (task.getException() as ReviewException).errorCode
+                    }
                 }
             }
         } catch (e: Exception) {

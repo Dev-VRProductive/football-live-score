@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,13 +28,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.FixtureType
@@ -45,15 +41,13 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
-import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.score.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
-import com.football.ui.Error
-import com.football.ui.ErrorType
+import com.football.ui.ItemError
+import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
-import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -115,13 +109,13 @@ fun H2HScreen(
 
         when (fixtureH2HResult) {
             is Result.Error -> {
-                Error(errorType = ErrorType.H2H)
+                H2HError()
             }
 
             is Result.Success -> {
                 val schedule = (fixtureH2HResult as Result.Success).data.response
                 if (schedule.isEmpty()) {
-                    Error(errorType = ErrorType.H2H)
+                    H2HError()
                 } else {
                     H2HListScreen(
                         lineUps = schedule,
@@ -137,6 +131,14 @@ fun H2HScreen(
         }
     }
 
+}
+
+@Composable
+private fun H2HError() {
+    ItemError(
+        type =stringResource(R.string.match),
+        item = stringResource(R.string.h2h)
+    )
 }
 
 @Composable
@@ -161,39 +163,59 @@ fun H2HListScreen(
 
 @Composable
 fun TopH2HHeaderItem(header: FixtureH2H.Header) {
-    var home by remember { mutableStateOf(false) }
-    Column {
+    val homeString = stringResource(R.string.home)
+    var selectedOption by remember { mutableStateOf(homeString) }
 
-        NiaChip(
-            modifier = Modifier
-                .wrapContentWidth()
-                .wrapContentHeight()
-                .padding(5.dp),
-            selected = home,
-            onSelectedChange = {
-                home = !home
-            }) {
-            Text(text = stringResource(R.string.home), textAlign = TextAlign.Center)
+    val homeSelection = selectedOption == homeString
+    val wins = if (homeSelection) header.totalHomeWins else header.totalAwayWins
+    val losses = if (homeSelection) header.totalAwayWins else header.totalHomeWins
+    var winPercentage =
+        if (header.totalMatches > 0) (wins.toFloat() / header.totalMatches) else 0f
+    var drawPercentage =
+        if (header.totalMatches > 0) (header.totalDraws.toFloat() / header.totalMatches) else 0f
+    var lossPercentage =
+        if (header.totalMatches > 0) (losses.toFloat() / header.totalMatches) else 0f
+
+    Log.e( "TopH2HHeaderItem: ","$winPercentage $drawPercentage $lossPercentage" )
+    val options = listOf(
+        stringResource(id = R.string.home),
+        stringResource(id = R.string.away),
+    )
+    Column {
+        SmallSpace()
+        Row(horizontalArrangement = Arrangement.Center) {
+            SmallSpace()
+            SegmentedControl(
+                Modifier
+                    .wrapContentWidth(),
+                options = options,
+                selectedOption = selectedOption,
+                onOptionSelected = { selectedOption = it })
         }
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 10.dp, bottom = 10.dp, end = 10.dp)
+                .padding(10.dp)
                 .border(
                     border = BorderStroke(2.dp, color = MaterialTheme.colorScheme.primary),
-                    shape = RoundedCornerShape(20.dp)
+                    shape = RoundedCornerShape(25.dp)
                 )
         ) {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(all = 10.dp)
+                    .background(MaterialTheme.colorScheme.onPrimary)
+                    .padding(all = 15.dp)
             ) {
                 Row(
                     Modifier
                         .fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    Row(Modifier.weight(1f)) {
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .padding(start = 5.dp)
+                    ) {
                         Text(
                             text = stringResource(id = R.string.wins),
                             modifier = Modifier
@@ -203,7 +225,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                         )
                         MinSpace()
                         Text(
-                            text = if (home) header.totalHomeWins.toStringOrEmpty() else header.totalAwayWins.toStringOrEmpty(),
+                            text = if (homeSelection) header.totalHomeWins.toStringOrEmpty() else header.totalAwayWins.toStringOrEmpty(),
                             modifier = Modifier
                                 .wrapContentWidth()
                                 .align(Alignment.CenterVertically),
@@ -211,7 +233,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                         )
 
                     }
-                    Row(Modifier.weight(1f)) {
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
                         Text(
                             text = stringResource(id = R.string.draws),
                             modifier = Modifier
@@ -229,10 +251,15 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                         )
 
                     }
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
+                    Row(
+                        Modifier
+                            .weight(1f)
+                            .padding(end = 5.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
 
                         Text(
-                            text = if (home) header.totalAwayWins.toStringOrEmpty() else header.totalHomeWins.toStringOrEmpty(),
+                            text = if (homeSelection) header.totalAwayWins.toStringOrEmpty() else header.totalHomeWins.toStringOrEmpty(),
                             modifier = Modifier
                                 .wrapContentWidth()
                                 .align(Alignment.CenterVertically),
@@ -257,41 +284,35 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    header.apply {
-                        val wins = if (home) header.totalHomeWins else header.totalAwayWins
-                        val losses = if (home) header.totalAwayWins else header.totalHomeWins
-                        val winPercentage = if (totalMatches > 0) (wins.toFloat() / totalMatches) * 100 else 0f
-                        val drawPercentage = if (totalMatches > 0) (totalDraws.toFloat() / totalMatches) * 100 else 0f
-                        val lossPercentage = if (totalMatches > 0) (losses.toFloat() / totalMatches) * 100 else 0f
 
-                        if (winPercentage>0){
-                            LinearProgressIndicator(
-                                progress ={
-                                    winPercentage
-                                },
-                                modifier = Modifier.weight(winPercentage),
-                                color = Color.Green
-                            )
-                        }
-                        MinSpace()
-                        if (drawPercentage>0){
-                            LinearProgressIndicator(
-                                progress = { drawPercentage },
-                                modifier = Modifier.weight(drawPercentage),
-                                color = Color.Gray
-                            )
-                        }
-                        MinSpace()
-                        if (lossPercentage>0){
-                            LinearProgressIndicator(
-                                progress = { lossPercentage},
-                                modifier = Modifier.weight(lossPercentage),
-                                color = Color.Red
-                            )
-                        }
+
+                    if (winPercentage > 0.0) {
+                        LinearProgressIndicator(
+                            progress = {
+                                1f
+                            },
+                            modifier = Modifier.weight(winPercentage),
+                            color = Color.Green
+                        )
                     }
-
+                    MinSpace()
+                    if (drawPercentage > 0.0) {
+                        LinearProgressIndicator(
+                            progress = { 1f },
+                            modifier = Modifier.weight(drawPercentage),
+                            color = Color.Gray
+                        )
+                    }
+                    MinSpace()
+                    if (lossPercentage > 0.0) {
+                        LinearProgressIndicator(
+                            progress = { 1f },
+                            modifier = Modifier.weight(lossPercentage),
+                            color = Color.Red
+                        )
+                    }
                 }
+
             }
         }
         AdmobBanner()

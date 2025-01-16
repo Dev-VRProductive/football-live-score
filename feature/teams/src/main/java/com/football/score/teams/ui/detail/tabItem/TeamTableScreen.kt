@@ -17,10 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent
+import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.result.Result
 import com.football.model.Leagues
@@ -30,6 +32,7 @@ import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import kotlinx.coroutines.flow.collectLatest
 
@@ -118,9 +121,7 @@ fun TeamTableListing(
             Box(modifier = Modifier.fillMaxSize()) {
                 when (teamStatsResult) {
                     is Result.Error -> {
-                        Error(
-                            modifier = Modifier.align(Alignment.Center), errorType = ErrorType.TABLES
-                        )
+                        TableError()
                     }
 
                     is Result.Loading -> {
@@ -132,14 +133,19 @@ fun TeamTableListing(
                         if (!data.isNullOrEmpty()) {
                             TableListing(standing = data, onTeamClick = onTeamClick)
                         } else {
-                            Error(
-                                modifier = Modifier.align(Alignment.Center),
-                                errorType = ErrorType.TABLES
-                            )
+                            TableError()
                         }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun TableError() {
+    ItemError(
+        type =stringResource(R.string.team),
+        item = stringResource(R.string.table)
+    )
 }

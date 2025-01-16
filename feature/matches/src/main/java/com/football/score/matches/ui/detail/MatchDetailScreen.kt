@@ -163,13 +163,13 @@ private fun FixturePage(
         snapshotFlow { pagerState.currentPage }.collect { page ->
             // Do something with each page change, for example:
             // viewModel.sendPageSelectedEvent(page)
-            when(tabs[page]){
+            when (tabs[page]) {
                 MatchItem.EVENTS -> matchDetailViewModel.logEvent("Events")
                 MatchItem.PREDICTIONS -> matchDetailViewModel.logEvent("Predictions")
                 MatchItem.LINEUP -> matchDetailViewModel.logEvent("LineUp")
                 MatchItem.TABLE -> matchDetailViewModel.logEvent("Table")
                 MatchItem.STATS -> matchDetailViewModel.logEvent("Stats")
-                MatchItem.H2H ->  matchDetailViewModel.logEvent("H2H")
+                MatchItem.H2H -> matchDetailViewModel.logEvent("H2H")
 
             }
         }
@@ -193,15 +193,14 @@ private fun FixturePage(
                 .fillMaxWidth()
                 .weight(1f)
         ) { index ->
-            if (pagerState.currentPage==index){
+            if (pagerState.currentPage == index) {
                 matchDetailViewModel.matchDetail.matchId.apply {
 
                     when (tabs[index]) {
                         MatchItem.EVENTS -> EventScreen(fixtureId = this)
                         MatchItem.PREDICTIONS -> PredictionScreen(fixtureId = this)
                         MatchItem.LINEUP -> LineUpScreen(
-                            fixtureId = this,
-                            onPlayerClick = onPlayerClick
+                            fixtureId = this, onPlayerClick = onPlayerClick
                         )
 
                         MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
@@ -363,7 +362,8 @@ private fun FixtureHeader(
                         }
                         Text(
                             text = "${this.goals?.home.toStringOrEmpty()} - ${this.goals?.away.toStringOrEmpty()}",
-                            color = Color.White, textAlign = TextAlign.Center,
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.CenterHorizontally),
@@ -374,8 +374,8 @@ private fun FixtureHeader(
                             text = this.fixture?.status?.long.toStringOrEmpty(),
                             color = Color.White,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth(), style = TextStyle(fontWeight = FontWeight.Light),
+                            modifier = Modifier.fillMaxWidth(),
+                            style = TextStyle(fontWeight = FontWeight.Light),
                             fontSize = 14.sp
                         )
                     } else {
@@ -390,7 +390,7 @@ private fun FixtureHeader(
                     VenueDisplay(
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         venueName = fixture?.fixture?.venue?.name,
-                        city = fixture?.fixture?.venue?.city
+                        city = fixture?.fixture?.venue?.city,
                     )
                 }
             } else {
@@ -423,9 +423,9 @@ private fun FixtureHeader(
                 text = matchDetailViewModel.matchDetail.team2Name.toStringOrEmpty(),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
-                fontSize = 14.sp,
                 style = TextStyle(
-                    color = Color.White, fontWeight = FontWeight.Bold
+                    color = Color.White, fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
                 )
 
             )
@@ -447,8 +447,10 @@ fun VenueDisplay(venueName: String?, city: String?, modifier: Modifier) {
         maxLines = 2,
         lineHeight = 12.sp,
         textAlign = TextAlign.Center,
-        fontSize = 11.sp,
-        overflow = TextOverflow.Ellipsis
+        overflow = TextOverflow.Ellipsis,
+        style = TextStyle(
+            fontSize = 11.sp, fontWeight = FontWeight.Medium
+        )
     )
 }
 

@@ -28,27 +28,33 @@ class FireStoreRepositoryImp @Inject constructor(private val context: Context) :
 
     override suspend fun addFavorite(
         leagueId: String,
-        type: String
+        type: String,
+        onSuccess: (Boolean) -> Unit
     ) {
-
         db.collection(USERS)
             .document(getAndroidId(context).toStringOrEmpty())
             .update(type,FieldValue.arrayUnion(*listOf(leagueId).toTypedArray()))
-            .addOnSuccessListener { Log.d(TAG, "DocumentSnapshot added with ID: ${it}") }
-            .addOnFailureListener { e -> Log.w(TAG, "Error adding document", e) }
+            .addOnSuccessListener { Log.d(TAG, "DocumentSnapshot added with ID: ${it}")
+                onSuccess.invoke(true)}
+            .addOnFailureListener { e -> Log.w(TAG, "Error adding document", e)
+            onSuccess.invoke(false)}
     }
 
     override suspend fun removeFavorite(
         leagueId: String,
-        type: String
+        type: String,
+        onSuccess: (Boolean) -> Unit
     ) {
-
         db.collection(USERS)
             .document(getAndroidId(context).toStringOrEmpty())
             .update(type,FieldValue.arrayRemove(leagueId))
-            .addOnSuccessListener { Log.d(TAG, "DocumentSnapshot added with ID: ${it}") }
-            .addOnFailureListener { e -> Log.w(TAG, "Error adding document", e) }
+            .addOnSuccessListener { Log.d(TAG, "DocumentSnapshot added with ID: ${it}")
+                onSuccess.invoke(true)}
+            .addOnFailureListener { e -> Log.w(TAG, "Error adding document", e)
+            onSuccess.invoke(false)}
     }
+
+
 
 
 }

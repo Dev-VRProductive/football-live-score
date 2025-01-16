@@ -20,5 +20,8 @@ data class Team(
     @SerializedName("name")
     val name: String,
     @SerializedName("national")
-    val national: Boolean
+    val national: Boolean,
+    @SerializedName("synced")
+    val synced: Boolean = false
+
 )

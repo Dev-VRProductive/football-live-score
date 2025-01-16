@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,9 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -32,9 +38,11 @@ import com.football.common.R
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toStringOrHypen
+import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.Error
+import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -45,27 +53,43 @@ import designsystem.component.Space
 fun PlayerProfileScreen(
     modifier: Modifier = Modifier, viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
-    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+    val profileState =
+        viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     viewModel.logEvent(AnalyticsEvent.TabName.PROFILE)
     val info = profileState.value
-    BaseLayout{
-        if (info != null) {
-
-            LazyColumn(Modifier.fillMaxSize()) {
-                item {
-                    PlayerBioData(info)
-                }
-                item {
-                    PlayerPosition(info)
+    BaseLayout {
+        when (info) {
+            is Result.Error -> {
+                Box(Modifier.fillMaxSize()) {
+                    PlayerProfileError()
                 }
             }
-        } else {
-            Box(Modifier.fillMaxSize()) {
-                Error(modifier = Modifier.align(Alignment.Center))
+
+            is Result.Loading<*> -> {
+                CircularProgressIndicator()
+            }
+
+            is Result.Success -> {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    item {
+                        info.data?.let { PlayerBioData(it) }
+                    }
+                    item {
+                        info.data?.let { PlayerPosition(it) }
+                    }
+                }
             }
         }
     }
 
+}
+
+@Composable
+private fun PlayerProfileError() {
+    ItemError(
+        type =stringResource(R.string.player),
+        item = stringResource(R.string.profile)
+    )
 }
 
 @Composable
@@ -75,23 +99,36 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
         Card(
             Modifier
                 .fillMaxWidth()
-                .padding(30.dp)
+                .padding(10.dp)
         ) {
             Row {
                 Column(
                     Modifier
                         .weight(1f)
-                        .padding(top = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(start = 10.dp, top = 10.dp),
+                    horizontalAlignment = Alignment.Start
                 ) {
 
                     Text(
-                        text = stringResource(id = R.string.position)
+                        text = stringResource(id = R.string.position), style = TextStyle(
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ), fontSize = 12.sp
+                    )
+                    SmallSpace()
+
+                    Text(
+                        text = stringResource(id = R.string.primary),
+                        style = TextStyle(fontWeight = FontWeight.Bold),
+                        fontSize = 12.sp
+
                     )
                     MinSpace()
                     Text(
                         text = statistics?.firstOrNull()?.games?.position.toStringOrHypen(),
-                        style = MaterialTheme.typography.titleSmall
+                        style = MaterialTheme.typography.titleSmall,
+                        fontSize = 12.sp
+
                     )
 
 
@@ -116,21 +153,25 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                             if (position != null) {
                                 when (position.lowercase()) {
                                     "goalkeeper" -> {
+                                        MinSpace()
                                         Position("GK")
                                     }
 
                                     "defender" -> {
+                                        MinSpace()
                                         Position("D")
                                         Space()
                                     }
 
                                     "midfielder" -> {
+                                        MinSpace()
                                         Position("DM")
                                         Space()
                                         Space()
                                     }
 
                                     "forward" -> {
+                                        MinSpace()
                                         Position("F")
                                         Space()
                                         Space()
@@ -138,6 +179,7 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                                     }
 
                                     "attacker" -> {
+                                        MinSpace()
                                         Position("A")
                                         Space()
                                         Space()
@@ -157,12 +199,16 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
 @Composable
 private fun Position(s: String) {
     Text(
-        s, modifier = Modifier
-            .clip(
-                RoundedCornerShape(10.dp)
+        s,
+        modifier = Modifier
+            .background(
+                MaterialTheme.colorScheme.primaryContainer, CircleShape
             )
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(start = 5.dp, end = 5.dp, top = 2.dp, bottom = 2.dp), fontSize = 11.sp
+            .padding(
+                start = 8.dp, end = 8.dp, top = 2.dp, bottom = 2.dp
+            ),
+        fontSize = 11.sp,
+        style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
     )
 }
 
@@ -172,15 +218,18 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
 
         Card(Modifier.padding(10.dp)) {
             Column {
-                Row(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
+                Row(Modifier.padding(top = 5.dp, bottom = 5.dp)) {
                     Column(
                         Modifier
                             .weight(1f)
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = player?.height.toStringOrHypen())
-                        Text(text = stringResource(id = R.string.height))
+                        Text(text = player?.height.toStringOrHypen(), fontSize = 12.sp)
+                        Text(
+                            text = stringResource(id = R.string.height),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                     Column(
                         Modifier
@@ -188,8 +237,14 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = player?.age.toStringOrHypen())
-                        Text(text = player?.birth?.date.toStringOrHypen())
+                        Text(
+                            text = player?.age.toStringOrHypen().plus(" yrs"),
+                            style = TextStyle(fontSize = 12.sp)
+                        )
+                        Text(
+                            text = player?.birth?.date.toStringOrHypen(),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                     Column(
                         Modifier
@@ -197,19 +252,31 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = player?.nationality.toStringOrHypen())
-                        Text(text = stringResource(id = R.string.country))
+                        Text(
+                            text = player?.nationality.toStringOrHypen(),
+                            style = TextStyle(fontSize = 12.sp)
+                        )
+                        Text(
+                            text = stringResource(id = R.string.country),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                 }
-                Row(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
+                Row(Modifier.padding(top = 5.dp, bottom = 5.dp)) {
                     Column(
                         Modifier
                             .weight(1f)
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = statistics?.firstOrNull()?.games?.number.toStringOrHypen())
-                        Text(text = stringResource(id = R.string.shirt))
+                        Text(
+                            text = statistics?.firstOrNull()?.games?.number.toStringOrHypen(),
+                            fontSize = 12.sp
+                        )
+                        Text(
+                            text = stringResource(id = R.string.shirt),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                     Column(
                         Modifier
@@ -217,8 +284,11 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = player?.weight.toStringOrHypen())
-                        Text(text = stringResource(id = R.string.weight))
+                        Text(text = player?.weight.toStringOrHypen(), fontSize = 12.sp)
+                        Text(
+                            text = stringResource(id = R.string.weight),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                     Column(
                         Modifier
@@ -226,29 +296,40 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = player?.birth?.place.toStringOrHypen())
-                        Text(text = stringResource(id = R.string.birth_place))
+                        Text(
+                            text = player?.birth?.place.toStringOrHypen(),
+                            textAlign = TextAlign.Center,
+                            fontSize = 12.sp
+                        )
+                        Text(
+                            text = stringResource(id = R.string.birth_place),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                 }
                 HorizontalDivider()
                 Row(
                     Modifier
                         .align(Alignment.CenterHorizontally)
-                        .padding(10.dp)
+                        .padding(5.dp)
                 ) {
                     SmallTeamIcon(
                         modifier = Modifier.size(25.dp),
                         url = statistics?.firstOrNull()?.team?.logo.toStringOrEmpty()
                     )
-                    Space()
-                    Text(text = statistics?.firstOrNull()?.team?.name.toStringOrEmpty())
-                    SmallSpace()
-                    Text(text = statistics?.firstOrNull()?.league?.season.toStringOrEmpty())
+                    MinSpace()
+                    Text(
+                        text = statistics?.firstOrNull()?.team?.name.toStringOrEmpty().plus(",")
+                            .plus(
+                                statistics?.firstOrNull()?.league?.season.toStringOrEmpty(),
+                            ), fontSize = 12.sp
+
+                    )
                 }
                 Row(
                     Modifier
                         .align(Alignment.CenterHorizontally)
-                        .padding(10.dp)
+                        .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
                 ) {
                     Column(
                         Modifier
@@ -256,8 +337,14 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = statistics?.firstOrNull()?.games?.appearences.toStringOrHypen())
-                        Text(text = stringResource(id = R.string.matches))
+                        Text(
+                            text = statistics?.firstOrNull()?.games?.appearences.toStringOrHypen(),
+                            fontSize = 12.sp
+                        )
+                        Text(
+                            text = stringResource(id = R.string.matches),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                     Column(
                         Modifier
@@ -265,8 +352,14 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
                             .padding(5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(text = "${statistics?.firstOrNull()?.penalty?.saved.toIntOrZero()}/${statistics?.firstOrNull()?.penalty?.won.toIntOrZero()}")
-                        Text(text = stringResource(id = R.string.saved_penalties))
+                        Text(
+                            text = "${statistics?.firstOrNull()?.penalty?.saved.toIntOrZero()}/${statistics?.firstOrNull()?.penalty?.won.toIntOrZero()}",
+                            fontSize = 12.sp
+                        )
+                        Text(
+                            text = stringResource(id = R.string.saved_penalties),
+                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                        )
                     }
                 }
             }

@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -30,12 +31,14 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -130,7 +133,11 @@ fun ShowLoading(modifier: Modifier = Modifier) {
 @Composable
 private fun NoPlayersFound(modifier: Modifier = Modifier) {
     Box(modifier = modifier) {
-        Error(errorType = ErrorType.PLAYER, modifier = Modifier.align(Alignment.Center))
+        ItemError(
+            type =stringResource(R.string.league),
+            item = stringResource(R.string.players)
+        )
+
     }
 }
 
