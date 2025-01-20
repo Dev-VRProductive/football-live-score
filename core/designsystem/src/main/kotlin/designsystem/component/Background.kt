@@ -136,7 +136,7 @@ annotation class ThemePreviews
 @ThemePreviews
 @Composable
 fun BackgroundDefault() {
-    FootballTheme() {
+    FootballTheme {
         NiaBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -144,7 +144,7 @@ fun BackgroundDefault() {
 @ThemePreviews
 @Composable
 fun BackgroundDynamic() {
-    FootballTheme() {
+    FootballTheme {
         NiaBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -152,7 +152,7 @@ fun BackgroundDynamic() {
 @ThemePreviews
 @Composable
 fun BackgroundAndroid() {
-    FootballTheme() {
+    FootballTheme {
         NiaBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -160,7 +160,7 @@ fun BackgroundAndroid() {
 @ThemePreviews
 @Composable
 fun GradientBackgroundDefault() {
-    FootballTheme() {
+    FootballTheme {
         NiaGradientBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -168,7 +168,7 @@ fun GradientBackgroundDefault() {
 @ThemePreviews
 @Composable
 fun GradientBackgroundDynamic() {
-    FootballTheme() {
+    FootballTheme {
         NiaGradientBackground(Modifier.size(100.dp), content = {})
     }
 }
@@ -176,7 +176,7 @@ fun GradientBackgroundDynamic() {
 @ThemePreviews
 @Composable
 fun GradientBackgroundAndroid() {
-    FootballTheme() {
+    FootballTheme {
         NiaGradientBackground(Modifier.size(100.dp), content = {})
     }
 }

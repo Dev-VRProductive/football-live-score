@@ -126,7 +126,7 @@ fun MatchesScreen(
         snapshotFlow { pagerState.currentPage }.collect { page ->
             // Do something with each page change, for example:
             // viewModel.sendPageSelectedEvent(page)
-            matchViewModel.logEvent(tabs[page].second)
+            matchViewModel.logScreenEvent(tabs[page].second)
         }
     }
     Column(modifier = Modifier.fillMaxWidth()) {

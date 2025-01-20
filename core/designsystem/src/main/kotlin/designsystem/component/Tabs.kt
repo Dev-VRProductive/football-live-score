@@ -1,14 +1,11 @@
 package designsystem.component
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LeadingIconTab
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -21,12 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.football.common.R
 import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
 
@@ -263,12 +258,12 @@ fun TabsPreview() {
 @Composable
 fun BottomTabsPreview() {
     FootballTheme {
-        val icons = listOf(
+        listOf(
             NiaIcons.UpcomingBorder,
             NiaIcons.BookmarksBorder,
             NiaIcons.Grid3x3,
         )
-        val selectedIcons = listOf(
+        listOf(
             NiaIcons.Upcoming,
             NiaIcons.Bookmarks,
             NiaIcons.Grid3x3,

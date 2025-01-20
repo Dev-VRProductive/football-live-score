@@ -9,9 +9,9 @@ data class Player(
     @SerializedName("grid") val grid: String? = "",
     @SerializedName("reason") val reason: String? = "",
     @SerializedName("type") val type: String? = "",
-    @SerializedName("number") val number: Int? = 0,
+    @SerializedName("number") val number: Int? = null,
     @SerializedName("pos") val pos: String? = "",
-    @SerializedName("position") val position: String = "",
+    @SerializedName("position") val position: String ?=null,
     @SerializedName("age")
     val age: Int? = 0,
     @SerializedName("birth")

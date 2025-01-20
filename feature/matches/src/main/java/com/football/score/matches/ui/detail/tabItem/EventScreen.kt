@@ -53,8 +53,6 @@ import com.football.data.drawable.handleEvent
 import com.football.data.drawable.handleTitle
 import com.football.model.FixtureDetail
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -180,7 +178,7 @@ fun FixtureEventItem(
         }
         Row(modifier = Modifier.fillMaxWidth()) {
 
-            if (fixtureEvent.team?.id != matchDetailViewModel.getTeam1()) {
+            if (fixtureEvent.team?.id == matchDetailViewModel.getTeam1()) {
 
                 EventItem(
                     fixtureEvent, Modifier

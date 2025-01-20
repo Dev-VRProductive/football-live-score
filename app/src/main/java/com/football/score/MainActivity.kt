@@ -8,7 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -33,29 +33,39 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
-
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.navigators.HOME
+import com.football.common.result.Result
 import com.football.data.di.MyEntryPoint
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.score.home.navigation.MainNiaNavHost
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
+import com.football.score.ui.isSystemInDarkTheme
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.ReviewManager
 import com.google.android.play.core.review.ReviewManagerFactory
-import com.google.android.play.core.review.model.ReviewErrorCode
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.EntryPointAccessors
 import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
 
@@ -71,6 +81,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var analyticsHelper: AnalyticsHelper
+
+    val mainViewModel: MainViewModel by viewModels()
 
     lateinit var manager: ReviewManager
     private var inAppReview: ReviewInfo? = null
@@ -96,7 +108,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         } catch (e: Exception) {
-            FirebaseCrashlytics.getInstance().recordException(e)
+            e.printStackTrace()
         }
 
     }
@@ -104,53 +116,80 @@ class MainActivity : ComponentActivity() {
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class, ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+
         super.onCreate(savedInstanceState)
         appReview()
-        enableEdgeToEdge()
-        setContent {
-            var darkTheme = isSystemInDarkTheme()
-            val mainViewModel: MainViewModel = hiltViewModel()
+        var themeSettings by mutableStateOf(
+            AppSetting(
+                isDarkTheme = true,
+                language ="en",
+            ),
+        )
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(
+                    isSystemInDarkTheme(),
+                    mainViewModel.userConfig,
+                ) { systemDark, uiState ->
+                    AppSetting(
+                        isDarkTheme = systemDark,
+                        language = "en"
+                    )
+                }
+                    .onEach { themeSettings = it }
+                    .map { it.isDarkTheme }
+                    .distinctUntilChanged()
+                    .collect { darkTheme ->
+                        trace("niaEdgeToEdge") {
+                            enableEdgeToEdge(
+                                statusBarStyle = SystemBarStyle.auto(
+                                    android.graphics.Color.TRANSPARENT,
+                                    android.graphics.Color.TRANSPARENT,
+                                ) { darkTheme },
+                                navigationBarStyle = SystemBarStyle.auto(
+                                    lightScrim,
+                                    darkScrim,
+                                ) { darkTheme },
+                            )
+                            // Turn off the decor fitting system windows, which allows us to handle insets,
+                            // including IME animations, and go edge-to-edge.
+                            // This is the same parameters as the default enableEdgeToEdge call, but we manually
+                            // resolve whether or not to show dark theme using uiState, since it can be different
+                            // than the configuration's dark theme value based on the user preference.
 
-            DisposableEffect(key1 = darkTheme) {
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.auto(
-                        android.graphics.Color.TRANSPARENT,
-                        android.graphics.Color.TRANSPARENT,
-                    ) { darkTheme },
-                    navigationBarStyle = SystemBarStyle.auto(
-                        lightScrim,
-                        darkScrim,
-                    ) { darkTheme },
-                )
-                onDispose {}
-
+                        }
+                    }
             }
+        }
+        splashScreen.setKeepOnScreenCondition { mainViewModel.userConfig.value== Result.Loading }
 
+        setContent {
             var currentLanguage by remember { mutableStateOf("") }
-            val items = stringResource(com.football.common.R.string.leagues)
 
-            LaunchedEffect(Unit) {
-                mainViewModel.getAppLanguage().collectLatest { language ->
+            /*LaunchedEffect(Unit) {
+                mainViewModel.userConfig.collectLatest { language ->
                     currentLanguage=language
                     Log.e("MoreScreen: ",language )
                     LocaleHelper.setLocale(context = this@MainActivity,language)
                     Log.e("MainActivity: ",items )
 
                 }
-            }
-
+            }*/
             val navController = rememberNavController()
+
+            val appState: NiaAppState = rememberNiaAppState(
+                networkMonitor = networkMonitor,
+                windowSizeClass = calculateWindowSizeClass(this@MainActivity),
+                mainNavController = navController
+            )
             val snackbarHostState = remember { SnackbarHostState() }
 
             CompositionLocalProvider(LocalConfiguration provides Configuration().apply {
                 this.setLocale(Locale(currentLanguage))
             }) {
-                val appState: NiaAppState = rememberNiaAppState(
-                    networkMonitor = networkMonitor,
-                    windowSizeClass = calculateWindowSizeClass(this@MainActivity),
-                    mainNavController = navController
-                )
-                FootballTheme(darkTheme = darkTheme, androidTheme = true) {
+
+                FootballTheme(darkTheme = themeSettings.isDarkTheme, androidTheme = true, language = themeSettings.language) {
                     NiaBackground(Modifier.fillMaxSize()) {
                         Scaffold(
                             modifier = Modifier.semantics {
@@ -194,8 +233,7 @@ class MainActivity : ComponentActivity() {
                 } else {
                     // There was some problem, log or handle the error code.
                     if (task.exception is ReviewException){
-                        @ReviewErrorCode val reviewErrorCode =
-                            (task.getException() as ReviewException).errorCode
+                        (task.exception as ReviewException).errorCode
                     }
                 }
             }

@@ -35,6 +35,8 @@ data class AnalyticsEvent(
         companion object {
             const val SCREEN_VIEW = "fz_screen_view" // (extras: SCREEN_NAME)
             const val FAV_ACTION="fz_favorite"
+            const val ERROR_REPORT ="fz_error_report"
+
         }
     }
 

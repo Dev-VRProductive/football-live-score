@@ -62,8 +62,7 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
@@ -116,14 +115,14 @@ fun LineUpScreen(
 
         when (fixtureLineupResult) {
             is Result.Error -> {
-                Error(errorType = ErrorType.LINEUP)
+                LineupError()
 
             }
 
             is Result.Success -> {
                 val schedule = (fixtureLineupResult as Result.Success).data
                 if (schedule?.isEmpty() == true || schedule?.get(0)?.formation.isNullOrBlank()) {
-                    Error(errorType = ErrorType.LINEUP)
+                    LineupError()
                 } else {
                     LineUpListScreen(
                         lineUps = (fixtureLineupResult as Result.Success).data,
@@ -141,7 +140,13 @@ fun LineUpScreen(
 
 
 }
-
+@Composable
+private fun LineupError() {
+    ItemError(
+        type =stringResource(R.string.match),
+        item = stringResource(R.string.lineup)
+    )
+}
 @Composable
 fun LineUpListScreen(
     modifier: Modifier = Modifier,

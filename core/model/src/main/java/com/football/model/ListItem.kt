@@ -1,4 +1,3 @@
 package com.football.model
 
-interface ListItem {
-}
+interface ListItem

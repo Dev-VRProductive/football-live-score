@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -30,12 +31,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -79,13 +80,13 @@ fun StatsScreen(
 
         when (fixtureStatsResult) {
             is Result.Error -> {
-                Error(errorType= ErrorType.STATS,)
+                StatsError()
             }
 
             is Result.Success -> {
                 val schedule = (fixtureStatsResult as Result.Success).data
                 if (schedule?.isEmpty() == true) {
-                    Error(errorType= ErrorType.STATS,)
+                    StatsError()
                 } else {
                     StatsListScreen(
                         stats = (fixtureStatsResult as Result.Success).data,
@@ -100,6 +101,13 @@ fun StatsScreen(
         }
     }
 
+}
+@Composable
+private fun StatsError() {
+    ItemError(
+        type =stringResource(R.string.match),
+        item = stringResource(R.string.stats)
+    )
 }
 
 @Composable

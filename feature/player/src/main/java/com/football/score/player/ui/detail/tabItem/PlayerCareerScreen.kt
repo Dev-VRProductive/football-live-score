@@ -33,7 +33,6 @@ import com.football.common.result.Result
 import com.football.model.Player
 import com.football.model.PlayerSquad
 import com.football.score.player.ui.detail.PlayerDetailViewModel
-import com.football.ui.Error
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay

@@ -61,9 +61,8 @@ import com.football.model.FixtureDetail
 import com.football.model.Standings
 import com.football.model.Team
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
+import com.football.ui.ItemError
 import com.football.ui.SegmentedControl
 import com.football.ui.TableItem
 import designsystem.component.CommonPullToRefresh
@@ -136,13 +135,13 @@ fun TableScreen(
 
         when (fixtureTableResult) {
             is Result.Error -> {
-                Error(errorType = ErrorType.TABLES)
+                TableError()
             }
 
             is Result.Success -> {
                 val schedule = (fixtureTableResult as Result.Success).data
                 if (schedule.response?.isEmpty() == true) {
-                    Error(errorType = ErrorType.TABLES)
+                    TableError()
                 } else {
                     TableListing(
                         standing = schedule.response,
@@ -159,13 +158,21 @@ fun TableScreen(
     }
 }
 
+@Composable
+private fun TableError() {
+    ItemError(
+        type = stringResource(R.string.match),
+        item = stringResource(R.string.table)
+    )
+}
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TableListing(
     modifier: Modifier = Modifier,
     standing: List<Standings.Response?>? = listOf(),
     onTeamClick: (Team) -> Unit,
-    fixtureDetail: FixtureDetail.Response? = null
+    fixtureDetail: FixtureDetail.Response? = null,
+    teamId:String?=null
 ) {
     var selectedOption by remember { mutableStateOf("Short") }
     var standingTypeSelected by remember { mutableIntStateOf(StandingType.OVERALL.string) }
@@ -220,7 +227,8 @@ fun TableListing(
                                             it,
                                             selectedOption,
                                             standingTypeSelected,
-                                            onTeamClick
+                                            onTeamClick,
+                                            teamId = teamId
                                         )
                                     }
 
@@ -253,7 +261,8 @@ fun TableListing(
                                         it,
                                         selectedOption,
                                         standingTypeSelected,
-                                        onTeamClick
+                                        onTeamClick,
+                                        teamId = teamId
                                     )
                                 }
 
@@ -306,7 +315,8 @@ private fun TeamInfo(
     item: Standings.Response.League.Standing,
     selectedOption: String,
     standingTypeSelected: Int,
-    onTeamClick: (Team) -> Unit
+    onTeamClick: (Team) -> Unit,
+    teamId: String?=null
 ) {
 
     Log.e(
@@ -321,7 +331,7 @@ private fun TeamInfo(
             }
             .height(IntrinsicSize.Min)
             .background(
-                if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id) Color(
+                if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id || teamId== item.team?.id.toStringOrEmpty()) Color(
                     0x33A17C7C
                 ) else Color.Transparent
             )) {

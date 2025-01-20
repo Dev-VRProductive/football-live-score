@@ -53,11 +53,11 @@ fun SegmentedControl(
     selectedOption: String,
     onOptionSelected: (String) -> Unit
 ) {
-    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)) {
+    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)), shape = RoundedCornerShape(15.dp)) {
         Row(
             modifier = modifier
                 .background(
-                    MaterialTheme.colorScheme.inverseSurface
+                    Color(0x66D9D9D9)
                 )
                 .padding(4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -72,12 +72,13 @@ fun SegmentedControl(
                         containerColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,
                         contentColor = if (isSelected)  MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
                     ),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(15.dp),
                     contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
                 ) {
                     Text(
                         text = option,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -92,11 +93,11 @@ fun FillSegmentedControl(
     selectedOption: String,
     onOptionSelected: (String) -> Unit
 ) {
-    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)) {
+    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp), colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)), shape = RoundedCornerShape(15.dp)) {
         Row(
             modifier = modifier
                 .background(
-                    MaterialTheme.colorScheme.inverseOnSurface
+                    Color(0x66D9D9D9)
                 )
                 .padding(4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -108,16 +109,16 @@ fun FillSegmentedControl(
                     modifier = Modifier.height(30.dp).weight(1f),
                     onClick = { onOptionSelected(option) },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) Color.Gray else Color.Transparent,
-                        contentColor = Color.White
+                        containerColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,
+                        contentColor = if (isSelected)  MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
                     ),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(15.dp),
                     contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
                 ) {
                     Text(
                         text = option,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }

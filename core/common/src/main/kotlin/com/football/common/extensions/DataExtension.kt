@@ -12,7 +12,7 @@ fun com.football.model.Team.toTeams(isSync: Boolean): Team =
         teamId = id.toIntOrDefault(),
         logo = logo.toStringOrEmpty(),
         name = name.toStringOrEmpty(),
-        national = national ?: false,
+        national = national == true,
         synced = isSync
     )
 

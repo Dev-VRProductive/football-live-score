@@ -40,8 +40,6 @@ import com.football.model.Injuries
 import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.DevicePreviews
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace

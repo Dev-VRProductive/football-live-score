@@ -39,8 +39,6 @@ import com.football.common.result.Result
 import com.football.model.Transfers
 import com.football.model.navigation.PlayerNav
 import com.football.score.player.ui.detail.PlayerDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.FillSegmentedControl
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
@@ -208,7 +206,7 @@ fun TeamPlayerTransferItem(
                             .wrapContentWidth()
                             .align(Alignment.Center),
                         textAlign = TextAlign.Center,
-                        style = androidx.compose.ui.text.TextStyle(
+                        style = TextStyle(
                             fontWeight = FontWeight.Bold, fontSize = 18.sp
                         )
                     )

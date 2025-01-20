@@ -198,7 +198,7 @@ fun PlayerHeader(
     profile:PlayerStatistics.Response?,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
-    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
+    viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
 
     Column {
         Row(
@@ -216,7 +216,7 @@ fun PlayerHeader(
                 model = viewModel.logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
-                    .size(50.dp)
+                    .size(60.dp)
                     .clip(CircleShape)
                     .align(Alignment.CenterVertically)
             )

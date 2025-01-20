@@ -37,15 +37,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale
-import androidx.core.content.ContextCompat
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -53,7 +50,6 @@ import com.football.common.extensions.navigateToSearch
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaBackground
-import designsystem.component.NiaNavigationDefaults
 import designsystem.component.NiaNavigationSuiteScaffold
 import designsystem.theme.FootballTheme
 import kotlin.reflect.KClass
@@ -81,6 +77,7 @@ fun NiaApp(
                     appState.topLevelDestinations.forEach { destination ->
                         val selected = currentDestination
                             .isRouteInHierarchy(destination.baseRoute)
+
                         item(
                             selected = selected,
                             onClick = { appState.navigateToTopLevelDestination(destination) },
@@ -107,32 +104,38 @@ fun NiaApp(
                                 }
                             },
                             selectedIcon = {
-                                Column {
+                                Column (horizontalAlignment = Alignment.CenterHorizontally){
+                                    val iconColor =
+                                        if (isSystemInDarkTheme()) Color.White else Color(0xFF1A1C1A)
                                     HorizontalDivider(
                                         thickness = 3.dp,
                                         modifier = Modifier
-                                            .width(30.dp)
+                                            .width(40.dp)
                                             .offset(y = (-12).dp)
-                                            .align(Alignment.CenterHorizontally),
-                                        color = NiaNavigationDefaults.navigationIndicatorColor()
+                                        ,
+                                        color = iconColor
                                     )
                                     if (destination.selectedIcon is ImageVector) {
                                         Icon(
                                             imageVector = destination.selectedIcon,
                                             contentDescription = null,
-                                            tint = NiaNavigationDefaults.navigationIndicatorColor()
+                                            tint = iconColor
                                         )
                                     } else {
                                         Image(
                                             painter = painterResource(destination.selectedIcon as Int),
                                             contentDescription = null,
-                                            colorFilter = ColorFilter.tint(NiaNavigationDefaults.navigationIndicatorColor())
+                                            colorFilter = ColorFilter.tint(iconColor)
                                         )
 
                                     }
                                 }
                             },
-                            label = { Text(stringResource(destination.iconTextId)) },
+                            label = {
+                                val iconColor =
+                                    if (isSystemInDarkTheme()) Color.White else Color(0xFF1A1C1A)
+                                Text(stringResource(destination.iconTextId), color = iconColor)
+                                    },
                             modifier =
                                 Modifier
                                     .testTag("NiaNavItem"),
@@ -234,5 +237,5 @@ private fun Modifier.notificationDot(): Modifier =
 private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) =
     this?.hierarchy?.any {
         it.hasRoute(route)
-    } ?: false
+    } == true
 

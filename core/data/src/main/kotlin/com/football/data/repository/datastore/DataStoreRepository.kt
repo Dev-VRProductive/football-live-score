@@ -8,5 +8,5 @@ interface DataStoreRepository {
     suspend fun onBoardingCompleted()
     fun isBoardingCompleted(): Flow<Boolean>
     suspend fun saveLanguage(ln: String)
-    suspend fun getAppLanguage(): Flow<String>
+    fun getAppLanguage(): Flow<String>
 }

@@ -54,8 +54,6 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixturePredictions
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.HeaderItem
 import com.football.ui.ItemError
 import com.football.ui.TableItem

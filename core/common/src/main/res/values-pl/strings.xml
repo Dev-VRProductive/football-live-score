@@ -94,7 +94,7 @@
     <string name="hide_all">Hide All</string>
     <string name="expand_all">Expand All</string>
     <string name="teams">Teams</string>
-    <string name="nothing_following">Nothing Following</string>
+    <string name="nothing_fav">Nothing Favorite</string>
     <string name="cancel">Cancel</string>
     <string name="no_result_found_for">No results found for "%s"</string>
     <string name="live">Live</string>

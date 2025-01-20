@@ -13,8 +13,6 @@ import com.football.analytics.AnalyticsEvent.TabName.Companion.PLAYER_STATS
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.league.detail.LeagueDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 

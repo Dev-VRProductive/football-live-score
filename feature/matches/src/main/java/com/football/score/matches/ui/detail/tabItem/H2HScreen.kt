@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -291,24 +292,24 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                             progress = {
                                 1f
                             },
-                            modifier = Modifier.weight(winPercentage),
-                            color = Color.Green
+                            modifier = Modifier.weight(winPercentage).clip(RoundedCornerShape(percent = 15)),
+                            color = Color(0xFF1DB954)
                         )
                     }
                     MinSpace()
                     if (drawPercentage > 0.0) {
                         LinearProgressIndicator(
                             progress = { 1f },
-                            modifier = Modifier.weight(drawPercentage),
-                            color = Color.Gray
+                            modifier = Modifier.weight(drawPercentage).clip(RoundedCornerShape(percent = 15)),
+                            color = Color(0x66D9D9D9)
                         )
                     }
                     MinSpace()
                     if (lossPercentage > 0.0) {
                         LinearProgressIndicator(
                             progress = { 1f },
-                            modifier = Modifier.weight(lossPercentage),
-                            color = Color.Red
+                            modifier = Modifier.weight(lossPercentage).clip(RoundedCornerShape(percent = 15)),
+                            color = Color(0xFFFF3322)
                         )
                     }
                 }

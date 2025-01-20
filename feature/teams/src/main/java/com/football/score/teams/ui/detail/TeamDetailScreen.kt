@@ -161,7 +161,7 @@ fun TeamHeader(
                 model = viewModel.teamDetailInfo.logo,
                 contentDescription = "Away",
                 modifier = Modifier
-                    .size(50.dp)
+                    .size(60.dp)
                     .align(Alignment.CenterVertically)
             )
             Spacer(modifier = Modifier.size(15.dp))

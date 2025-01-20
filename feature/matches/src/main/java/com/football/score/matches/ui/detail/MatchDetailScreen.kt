@@ -295,7 +295,7 @@ private fun FixtureHeader(
                 model = matchDetailViewModel.matchDetail.team1Logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(60.dp)
                     .align(Alignment.CenterHorizontally)
                     .clickable {
                         onFlagClick?.invoke(fixture?.teams?.home)
@@ -367,7 +367,7 @@ private fun FixtureHeader(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .align(Alignment.CenterHorizontally),
-                            style = TextStyle(fontSize = 48.sp)
+                            style = TextStyle(fontSize = 32.sp)
                         )
                         SmallSpace()
                         Text(
@@ -413,7 +413,7 @@ private fun FixtureHeader(
                 model = matchDetailViewModel.matchDetail.team2Logo.toStringOrEmpty(),
                 contentDescription = "Away",
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(60.dp)
                     .align(Alignment.CenterHorizontally)
                     .clickable {
                         onFlagClick?.invoke(fixture?.teams?.away)

@@ -14,6 +14,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.football.common.LocaleHelper
 
 @VisibleForTesting
 val LightDefaultColorScheme = lightColorScheme(
@@ -175,6 +176,7 @@ fun FootballTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     androidTheme: Boolean = false,
     disableDynamicTheming: Boolean = true,
+    language: String="en",
     content: @Composable () -> Unit,
 ) {
     // Color scheme
@@ -187,6 +189,8 @@ fun FootballTheme(
 
         else -> if (darkTheme) DarkDefaultColorScheme else LightDefaultColorScheme
     }
+    LocaleHelper.setLocale(context = LocalContext.current,language)
+
     // Gradient colors
     val emptyGradientColors = GradientColors(container = colorScheme.surfaceColorAtElevation(2.dp))
     val defaultGradientColors = GradientColors(

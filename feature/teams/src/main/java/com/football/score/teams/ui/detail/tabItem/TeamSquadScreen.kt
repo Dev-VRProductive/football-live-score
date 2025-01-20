@@ -41,8 +41,7 @@ import com.football.model.Player
 import com.football.model.PlayerSquad
 import com.football.model.navigation.PlayerNav
 import com.football.score.teams.ui.detail.TeamDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
+import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import kotlinx.coroutines.flow.collectLatest
 
@@ -62,28 +61,35 @@ fun TeamSquadScreen(
 
     BaseLayout {
 
-            when (playerSquadResult) {
-                is Result.Error -> {
-                    Error(errorType = ErrorType.SQUADS)
-                }
+        when (playerSquadResult) {
+            is Result.Error -> {
+                SquadError()
+            }
 
-                is Result.Success -> {
-                    val squad = (playerSquadResult as Result.Success).data.response
-                    if (squad.isNotEmpty()) {
-                        teamDetailViewModel.appendPlayerIds(squad.firstOrNull()?.players)
-                        TeamSquadList(squad = squad.firstOrNull(), onPlayerClick = onPlayerClick)
-                    } else {
-                        Error(errorType = ErrorType.SQUADS)
-                    }
+            is Result.Success -> {
+                val squad = (playerSquadResult as Result.Success).data.response
+                if (squad.isNotEmpty()) {
+                    teamDetailViewModel.appendPlayerIds(squad.firstOrNull()?.players)
+                    TeamSquadList(squad = squad.firstOrNull(), onPlayerClick = onPlayerClick)
+                } else {
+                    SquadError()
                 }
+            }
 
-                is Result.Loading -> {
-                    CircularProgressIndicator()
-                }
+            is Result.Loading -> {
+                CircularProgressIndicator()
             }
         }
     }
+}
 
+@Composable
+private fun SquadError() {
+    ItemError(
+        type = stringResource(R.string.team),
+        item = stringResource(R.string.squad)
+    )
+}
 
 @Composable
 fun TeamSquadList(
@@ -99,7 +105,6 @@ fun TeamSquadList(
     Column(
         Modifier
             .fillMaxSize()
-            .padding(5.dp)
             .verticalScroll(rememberScrollState())
     ) {
 
@@ -153,68 +158,64 @@ private fun PlayerList(
     teamName: String,
     onPlayerClick: (PlayerNav) -> Unit
 ) {
-    if (playerItems.isNullOrEmpty()){
+    if (playerItems.isNullOrEmpty()) {
         return
     }
-    Card(Modifier.padding(5.dp)) {
-        Column(Modifier.padding(10.dp)) {
-            Text(text = headerName, fontSize = 14.sp)
-            Spacer(modifier = Modifier.size(5.dp))
-            playerItems.forEach { playerItem ->
-                playerItem?.apply {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                onPlayerClick.invoke(
-                                    PlayerNav(
-                                        id = id.toStringOrEmpty(),
-                                        teamName = teamName.toStringOrEmpty(),
-                                        name = name.toStringOrEmpty(),
-                                        logo = photo.toStringOrEmpty()
-                                    )
+    Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)) {
+        Text(text = headerName, fontSize = 14.sp)
+        playerItems.forEach { playerItem ->
+            playerItem?.apply {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onPlayerClick.invoke(
+                                PlayerNav(
+                                    id = id.toStringOrEmpty(),
+                                    teamName = teamName.toStringOrEmpty(),
+                                    name = name.toStringOrEmpty(),
+                                    logo = photo.toStringOrEmpty()
                                 )
-                            }
-                            .padding(top = 5.dp)) {
-                        Box(Modifier.size(60.dp)) {
-                            AsyncImage(
-                                model = photo.toStringOrEmpty(),
-                                contentDescription = "Photo",
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .align(Alignment.Center)
-                                    .clip(CircleShape)
                             )
-                            if (number != null) {
-
-                                Text(
-                                    text = number.toStringOrEmpty(),
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .clip(CircleShape)
-                                        .background(color = Color.Black)
-                                        .padding(start = 6.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
-                                    style = TextStyle(
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 10.sp,
-                                        color = Color.White
-                                    )
+                        }
+                        .padding(top = 5.dp)) {
+                    Box(Modifier.size(40.dp)) {
+                        AsyncImage(
+                            model = photo.toStringOrEmpty(),
+                            contentDescription = "Photo",
+                            modifier = Modifier
+                                .size(40.dp)
+                                .align(Alignment.Center)
+                                .clip(CircleShape)
+                        )
+                        if (number != null) {
+                            Text(
+                                text = number.toStringOrEmpty(),
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .clip(CircleShape)
+                                    .background(color = Color.Black)
+                                    .padding(start = 6.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
+                                style = TextStyle(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp,
+                                    color = Color.White
                                 )
-
-                            }
+                            )
 
                         }
-                        Spacer(modifier = Modifier.size(15.dp))
-                        Column(Modifier.align(Alignment.CenterVertically)) {
-                            Text(text = name.toStringOrEmpty(), style = TextStyle(fontSize = 14.sp))
-                            age?.let {
-                                Text(text = "$age yrs", fontSize = 12.sp)
-                            }
+
+                    }
+                    Spacer(modifier = Modifier.size(15.dp))
+                    Column(Modifier.align(Alignment.CenterVertically)) {
+                        Text(text = name.toStringOrEmpty(), style = TextStyle(fontSize = 14.sp))
+                        age?.let {
+                            Text(text = "$age yrs", fontSize = 12.sp)
                         }
                     }
                 }
             }
-
         }
+
     }
 }

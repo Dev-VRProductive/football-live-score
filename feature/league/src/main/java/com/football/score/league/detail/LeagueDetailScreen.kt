@@ -208,7 +208,7 @@ fun LeagueHeader(
                     model = leagueDetailViewModel.logo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier
-                        .size(50.dp)
+                        .size(60.dp)
                         .clip(CircleShape)
                         .align(Alignment.CenterVertically)
                 )

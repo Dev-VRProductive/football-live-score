@@ -21,8 +21,6 @@ import com.football.model.Fixtures
 import com.football.model.ListItem
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.score.matches.ui.list.FixtureItems
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay

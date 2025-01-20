@@ -35,13 +35,12 @@ import javax.inject.Inject
 
 class MatchUseCase @Inject constructor(private val matchRepository: MatchRepository) {
 
-    private var teamName1: Int = 0
 
     private var team1Id:Int=0
 
     private val matchStatsSum = hashMapOf<String, Pair<Int, ArrayList<Int>>>()
 
-    fun getTeam1Id() = teamName1
+    fun getTeam1Id() = team1Id
     fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): HashMap<String, Pair<Int, ArrayList<Int>>> {
         if (stats?.isNotEmpty() == true) {
             stats.map {
@@ -114,7 +113,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                 // listItems.add(Filter())
             }*/
             if (hashMap.contains("id") || hashMap.contains("team") || hashMap.contains("season")) {
-                teamName1 = this[0].teams?.home?.id ?: 0
+                team1Id = this[0].teams?.home?.id ?: 0
                 listItems.addAll(this)
             } else if (hashMap.contains("league")) {
                 groupBy {
@@ -190,7 +189,6 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         hashMap: HashMap<String, Any>
     ) {
         matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()?.apply {
-            teamName1 = this.teams?.home?.id ?: 0
             team1Id = this.teams?.home?.id ?: 0
             var totalRows=0
             this.lineups?.forEach { lineup ->
@@ -219,7 +217,6 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
         // Map and transform data
         response.apply {
-            teamName1 = this.teams?.home?.id ?: 0
             team1Id = this.teams?.home?.id ?: 0
             this.lineups?.forEach { lineup ->
                 totalRows += lineup?.formation?.split("-")?.size?:0
@@ -266,7 +263,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                     age = age.toIntOrZero(),
                     defended = dribbles,
                     country = team?.logo,
-                    isCaptain = captain?:false
+                    isCaptain = captain == true
                 )
             }
             lineupPlayer

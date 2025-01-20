@@ -1,6 +1,5 @@
 package com.football.score.league
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,7 +74,7 @@ internal fun LeagueScreen(
     BaseLayout {
         when (leaguesResult.value) {
             is Result.Error -> {
-                Error(errorType = ErrorType.NoResult)
+                Error(errorType = ErrorType.COMMON)
             }
 
             is Result.Loading -> {
@@ -85,7 +84,7 @@ internal fun LeagueScreen(
             is Result.Success -> {
                 val items = (leaguesResult.value as Result.Success<List<ListItem>>).data
                 if (items.isEmpty()) {
-                    Error(errorType = ErrorType.NoResult)
+                    Error(errorType = ErrorType.COMMON)
                 } else {
                     LeaguesItems(leagues = items, onLeagueClick = onLeagueClick)
                 }
@@ -96,6 +95,7 @@ internal fun LeagueScreen(
 
 
 }
+
 
 @Composable
 fun LeaguesItems(
@@ -277,11 +277,7 @@ fun LeagueItem(
     var isFollowing by remember { mutableStateOf(false) }
     LaunchedEffect(leagueItem?.id) {
         leagueViewModel.checkLeagueFavorite(leagueItem?.id.toStringOrEmpty()).collectLatest {
-            if (it!=null && it.leagueId!=null){
-                isFollowing=true
-            }else{
-                isFollowing=false
-            }
+            isFollowing = it!=null && it.leagueId!=null
         }
 
     }

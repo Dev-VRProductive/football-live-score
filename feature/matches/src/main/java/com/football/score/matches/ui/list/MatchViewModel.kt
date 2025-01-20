@@ -56,10 +56,19 @@ class MatchViewModel @Inject constructor(
         )
     )
 
-    fun logEvent(date: String){
+    fun logScreenEvent(date: String){
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "matches|${date}"))
+            )
+        )
+    }
+
+    fun logErrorReportEvent(date: String){
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.ERROR_REPORT,
                 listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "matches|${date}"))
             )
         )

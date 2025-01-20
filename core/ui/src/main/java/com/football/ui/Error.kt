@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.text.HtmlCompat
@@ -59,7 +61,8 @@ fun Error(
                 text = annotatedString,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
-                color = Color.Gray
+                color = Color.Gray,
+                style = TextStyle(fontWeight = FontWeight.Light)
 
             )
         } else {
@@ -67,7 +70,9 @@ fun Error(
                 text = stringResource(id = errorType.message),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
-                color = Color.Gray
+                color = Color.Gray,
+                style = TextStyle(fontWeight = FontWeight.Light)
+
 
             )
 
@@ -110,6 +115,7 @@ fun ItemError(
             text = annotatedString,
             modifier = Modifier.align(Alignment.CenterHorizontally),
             textAlign = TextAlign.Center,
+            style = TextStyle(fontWeight = FontWeight.Light),
             color = Color.Gray
 
         )
@@ -129,7 +135,7 @@ enum class ErrorType(val icon: ImageVector, val message: Int) {
     PLAYER(Icons.Default.SportsFootball, R.string.no_players_found),
     SQUADS(Icons.Default.People, R.string.no_squad_found),
     TRANSFERS(Icons.Default.Moving, R.string.no_transfer_found),
-    FOLLOWING(Icons.Default.Stars, R.string.nothing_following),
+    FOLLOWING(Icons.Default.Stars, R.string.nothing_fav),
     NoResult(Icons.Default.Search, R.string.no_result_found_for),
     NoTeamsFound(Icons.Default.Search, R.string.no_team_found),
 }

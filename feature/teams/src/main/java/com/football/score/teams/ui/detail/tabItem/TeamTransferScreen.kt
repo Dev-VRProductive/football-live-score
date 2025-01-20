@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,8 +41,6 @@ import com.football.common.result.Result
 import com.football.model.Transfers
 import com.football.model.navigation.PlayerNav
 import com.football.score.teams.ui.detail.TeamDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.FillSegmentedControl
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
@@ -217,7 +217,7 @@ fun TeamPlayerTransferItem(
                             .wrapContentWidth()
                             .align(alignment = Alignment.TopEnd),
                         textAlign = TextAlign.End,
-                        fontSize = 14.sp,
+                        style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
                     )
                     Text(
                         text = transfer.player?.name?.toStringOrEmpty().toStringOrEmpty(),
@@ -225,7 +225,7 @@ fun TeamPlayerTransferItem(
                             .wrapContentWidth()
                             .align(Alignment.Center),
                         textAlign = TextAlign.Center,
-                        style = androidx.compose.ui.text.TextStyle(
+                        style = TextStyle(
                             fontWeight = FontWeight.Bold, fontSize = 18.sp
                         )
                     )

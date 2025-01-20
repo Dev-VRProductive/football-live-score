@@ -30,8 +30,6 @@ import com.football.model.Standings
 import com.football.model.Team
 import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.teams.ui.detail.TeamDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import kotlinx.coroutines.flow.collectLatest
@@ -118,10 +116,10 @@ fun TeamTableListing(
                 }
 
             }
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 when (teamStatsResult) {
                     is Result.Error -> {
-                        TableError()
+                        SquadError()
                     }
 
                     is Result.Loading -> {
@@ -131,9 +129,9 @@ fun TeamTableListing(
                     is Result.Success -> {
                         val data = (teamStatsResult as Result.Success).data?.response
                         if (!data.isNullOrEmpty()) {
-                            TableListing(standing = data, onTeamClick = onTeamClick)
+                            TableListing(standing = data, onTeamClick = onTeamClick, teamId = teamDetailViewModel.teamDetailInfo.teamId)
                         } else {
-                            TableError()
+                            SquadError()
                         }
                     }
                 }
@@ -143,7 +141,7 @@ fun TeamTableListing(
 }
 
 @Composable
-private fun TableError() {
+private fun SquadError() {
     ItemError(
         type =stringResource(R.string.team),
         item = stringResource(R.string.table)

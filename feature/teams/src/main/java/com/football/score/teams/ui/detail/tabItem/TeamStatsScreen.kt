@@ -47,8 +47,6 @@ import com.football.common.result.Result
 import com.football.model.Leagues
 import com.football.model.TeamStats
 import com.football.score.teams.ui.detail.TeamDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import com.football.ui.StatHeaderItem
 import com.football.ui.StatTableItem

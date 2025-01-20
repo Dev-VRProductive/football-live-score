@@ -44,7 +44,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
         }
     }
 
-    override suspend fun getAppLanguage(): Flow<String> {
+    override fun getAppLanguage(): Flow<String> {
         return context.data.map {
             it[PreferencesKeys.LANGUAGE]?:"en"
         }
