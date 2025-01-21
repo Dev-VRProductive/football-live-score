@@ -177,16 +177,6 @@ fun MyTopAppBarWithNavigation(
                             },
                         contentDescription = ""
                     )
-                }else if (titleTextId == com.football.common.R.string.matches){
-                    Icon(
-                        imageVector = if (isLive) Icons.Filled.AccessTimeFilled else Icons.Filled.Schedule,
-                        modifier = Modifier
-                            .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                            .clickable {
-                                live?.invoke()
-                            },
-                        contentDescription = ""
-                    )
                 }
 
             }

@@ -79,20 +79,22 @@ fun PlayerDetailScreen(
 
     val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     val selectedSeason = viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
-
+    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else viewModel.playerId)
+    val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
+    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
+    val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
+    var leagueExpand by remember { mutableStateOf(false) }
     var profileInfo by remember { mutableStateOf<PlayerStatistics.Response?>(null) }
 
-    LaunchedEffect(profileState) {
-        when(profileState.value){
-            is Result.Error -> {
+    when(profileState.value){
+        is Result.Error -> {
 
-            }
-            is Result.Loading-> {
+        }
+        is Result.Loading-> {
 
-            }
-            is Result.Success -> {
-                profileInfo=(profileState.value as Result.Success<PlayerStatistics.Response?>).data
-            }
+        }
+        is Result.Success -> {
+            profileInfo=(profileState.value as Result.Success<PlayerStatistics.Response?>).data
         }
     }
     LaunchedEffect(viewModel.playerId) {
@@ -103,11 +105,7 @@ fun PlayerDetailScreen(
             viewModel.loadProfileStats(viewModel.playerId.toInt(), selectedSeason.value.toIntOrDefault())
         }
     }
-    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else viewModel.playerId)
-    val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
-    val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
-    val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
-    var leagueExpand by remember { mutableStateOf(false) }
+
 
     Column {
         FootballTopAppBar(
@@ -198,7 +196,6 @@ fun PlayerHeader(
     profile:PlayerStatistics.Response?,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
-    viewModel.profileState.collectAsStateWithLifecycle(initialValue = null)
 
     Column {
         Row(

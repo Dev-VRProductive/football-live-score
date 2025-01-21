@@ -33,8 +33,8 @@ fun FavoritesScreen(
     var tabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf(
         stringResource(id = R.string.leagues),
-        stringResource(id = R.string.players),
         stringResource(id = R.string.teams),
+        stringResource(id = R.string.players),
     )
     val pagerState = rememberPagerState {
         tabs.size
@@ -61,8 +61,8 @@ fun FavoritesScreen(
         ) { index ->
             when (index) {
                 0 -> FavoritesLeague(onLeagueClick = onLeagueClick)
-                1 -> FollowingPlayer(onPlayerClick = onPlayerClick)
-                2 -> FavoritesTeam(onTeamClick = onTeamClick)
+                1 -> FavoritesTeam(onTeamClick = onTeamClick)
+                2 -> FollowingPlayer(onPlayerClick = onPlayerClick)
             }
         }
 

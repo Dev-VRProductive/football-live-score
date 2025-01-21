@@ -37,6 +37,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.FixtureType
 import com.football.common.R
+import com.football.common.extensions.*
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
@@ -50,6 +51,7 @@ import com.football.ui.SegmentedControl
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
+
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -293,7 +295,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                                 1f
                             },
                             modifier = Modifier.weight(winPercentage).clip(RoundedCornerShape(percent = 15)),
-                            color = Color(0xFF1DB954)
+                            color = GreenColor
                         )
                     }
                     MinSpace()
@@ -301,7 +303,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                         LinearProgressIndicator(
                             progress = { 1f },
                             modifier = Modifier.weight(drawPercentage).clip(RoundedCornerShape(percent = 15)),
-                            color = Color(0x66D9D9D9)
+                            color = DrawColor
                         )
                     }
                     MinSpace()
@@ -309,7 +311,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                         LinearProgressIndicator(
                             progress = { 1f },
                             modifier = Modifier.weight(lossPercentage).clip(RoundedCornerShape(percent = 15)),
-                            color = Color(0xFFFF3322)
+                            color = RedColor
                         )
                     }
                 }

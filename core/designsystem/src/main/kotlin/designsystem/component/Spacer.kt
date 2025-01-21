@@ -27,9 +27,3 @@ fun DpSpace(size: Dp) {
     Spacer(modifier = Modifier.size(size))
 
 }
-
-@Composable
-fun BottomBarSpace() {
-    Spacer(modifier = Modifier.size(50.dp))
-
-}

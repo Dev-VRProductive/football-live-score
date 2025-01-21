@@ -145,5 +145,10 @@
     <string name="no_item_available_for_this_item">No " <b>%s</b> " Data Found</string>
     <string name="for_this">for this %s</string>
     <string name="player">Player</string>
-
+    <string name="fx_winner_predictor">FZ Winner Predictor</string>
+    <string name="goal_predictions">Goal Predictions</string>
+    <string name="advice">Advice</string>
+    <string name="home_goals">Home: <b>%s</b></string>
+    <string name="away_goals">Away: <b>%s</b></string>
+    <string name="change_your_theme">Change your theme</string>
 </resources>

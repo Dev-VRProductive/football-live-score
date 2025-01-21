@@ -1,6 +1,8 @@
 package com.football.score.teams.ui.detail.tabItem
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +12,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -102,48 +112,58 @@ fun TeamSquadList(
     val midFielders = squad?.players?.filter { it?.position == "Midfielder" }
     val forwards = squad?.players?.filter { it?.position == "Attacker" }
     val teamName = squad?.team?.name.toStringOrEmpty()
-    Column(
-        Modifier
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(count = 2),
+        modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
     ) {
 
         if (keepers?.isNotEmpty() == true) {
-            PlayerList(
-                keepers,
-                stringResource(id = R.string.keepers),
-                teamName = teamName,
-                onPlayerClick
-            )
+            item {
+                PlayerList(
+                    keepers,
+                    stringResource(id = R.string.keepers),
+                    teamName = teamName,
+                    onPlayerClick
+                )
+            }
         }
 
-        if (defenders?.isNotEmpty() == true) {
 
-            PlayerList(
-                defenders,
-                stringResource(id = R.string.defenders),
-                teamName = teamName,
-                onPlayerClick
-            )
+        if (defenders?.isNotEmpty() == true) {
+            item {
+
+                PlayerList(
+                    defenders,
+                    stringResource(id = R.string.defenders),
+                    teamName = teamName,
+                    onPlayerClick
+                )
+            }
         }
 
         if (midFielders?.isNotEmpty() == true) {
-            PlayerList(
-                midFielders,
-                stringResource(id = R.string.midfielders),
-                teamName = teamName,
-                onPlayerClick
-            )
+            item {
+
+                PlayerList(
+                    midFielders,
+                    stringResource(id = R.string.midfielders),
+                    teamName = teamName,
+                    onPlayerClick
+                )
+            }
 
         }
 
         if (forwards?.isNotEmpty() == true) {
-            PlayerList(
-                forwards,
-                stringResource(id = R.string.forwards),
-                teamName = teamName,
-                onPlayerClick
-            )
+            item {
+                PlayerList(
+                    forwards,
+                    stringResource(id = R.string.forwards),
+                    teamName = teamName,
+                    onPlayerClick
+                )
+            }
         }
 
 
@@ -161,7 +181,7 @@ private fun PlayerList(
     if (playerItems.isNullOrEmpty()) {
         return
     }
-    Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)) {
+    Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 5.dp)) {
         Text(text = headerName, fontSize = 14.sp)
         playerItems.forEach { playerItem ->
             playerItem?.apply {
@@ -179,12 +199,12 @@ private fun PlayerList(
                             )
                         }
                         .padding(top = 5.dp)) {
-                    Box(Modifier.size(40.dp)) {
+                    Box(Modifier.size(50.dp)) {
                         AsyncImage(
                             model = photo.toStringOrEmpty(),
                             contentDescription = "Photo",
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(50.dp)
                                 .align(Alignment.Center)
                                 .clip(CircleShape)
                         )
@@ -193,13 +213,17 @@ private fun PlayerList(
                                 text = number.toStringOrEmpty(),
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
-                                    .clip(CircleShape)
-                                    .background(color = Color.Black)
-                                    .padding(start = 6.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
+                                    .background(color = MaterialTheme.colorScheme.onPrimary,CircleShape)
+                                    .border(
+                                        border = BorderStroke(1.dp, Color.LightGray),
+                                        CircleShape
+                                    ).sizeIn(minWidth = 15.dp, minHeight = 15.dp)
+                                    ,
+                                textAlign = TextAlign.Center,
                                 style = TextStyle(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 10.sp,
-                                    color = Color.White
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             )
 

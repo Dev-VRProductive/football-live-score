@@ -37,6 +37,8 @@ class LeagueViewModel @Inject constructor(
     fun removeLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.removeLeagueToFavorite(team)
     }
+
+
     suspend fun checkLeagueFavorite(leagueId: String) = followingUseCase.isLeagueFavorite(leagueId)
 
 }

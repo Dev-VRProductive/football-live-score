@@ -22,11 +22,14 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
 
         data object Loading : MainActivityUiState
 
-        data class Success(val userData: String) :
+        data class Success(val language: String) :
            MainActivityUiState {
             override val shouldDisableDynamicTheming = true
 
             override val shouldUseAndroidTheme: Boolean = true
+
+            override val appLanguage: String
+                get() =language
 
         }
         /**
@@ -44,9 +47,12 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
          */
         val shouldUseAndroidTheme: Boolean get() = false
 
+        val appLanguage: String get() = ""
+
+
         /**
          * Returns `true` if dark theme should be used.
          */
-        fun shouldUseDarkTheme(isSystemDarkTheme: Boolean) = isSystemDarkTheme
+        fun getAppLanguage(appLanguage: String) = appLanguage
     }
 }

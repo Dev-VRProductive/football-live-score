@@ -10,7 +10,7 @@ data class Player(
     @PrimaryKey
     @SerializedName("playerId") val playerId: Int? = 0,
     @SerializedName("name") val name: String? = "",
-    @SerializedName("number") val number: Int? = 0,
+    @SerializedName("number") val number: Int? = null,
     @SerializedName("photo") val photo: String? = "",
     @SerializedName("position") val position: String? = "",
     @SerializedName("synced") val synced: Boolean=false

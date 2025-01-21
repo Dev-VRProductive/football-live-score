@@ -86,12 +86,6 @@ class MainActivity : ComponentActivity() {
 
     lateinit var manager: ReviewManager
     private var inAppReview: ReviewInfo? = null
-    private val myEntryPoint by lazy {
-        EntryPointAccessors.fromApplication(
-            this,
-            MyEntryPoint::class.java
-        )
-    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.setLocale(newBase, FootKickApp.myLang))
@@ -122,8 +116,8 @@ class MainActivity : ComponentActivity() {
         appReview()
         var themeSettings by mutableStateOf(
             AppSetting(
-                isDarkTheme = true,
-                language ="en",
+                isDarkTheme = resources.configuration.isSystemInDarkTheme,
+                language ="",
             ),
         )
         lifecycleScope.launch {
@@ -134,11 +128,13 @@ class MainActivity : ComponentActivity() {
                 ) { systemDark, uiState ->
                     AppSetting(
                         isDarkTheme = systemDark,
-                        language = "en"
+                        language = uiState.appLanguage
                     )
                 }
                     .onEach { themeSettings = it }
-                    .map { it.isDarkTheme }
+                    .map { it
+
+                    }
                     .distinctUntilChanged()
                     .collect { darkTheme ->
                         trace("niaEdgeToEdge") {
@@ -146,11 +142,11 @@ class MainActivity : ComponentActivity() {
                                 statusBarStyle = SystemBarStyle.auto(
                                     android.graphics.Color.TRANSPARENT,
                                     android.graphics.Color.TRANSPARENT,
-                                ) { darkTheme },
+                                ) { darkTheme.isDarkTheme },
                                 navigationBarStyle = SystemBarStyle.auto(
                                     lightScrim,
                                     darkScrim,
-                                ) { darkTheme },
+                                ) { darkTheme.isDarkTheme },
                             )
                             // Turn off the decor fitting system windows, which allows us to handle insets,
                             // including IME animations, and go edge-to-edge.
@@ -165,17 +161,6 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { mainViewModel.userConfig.value== Result.Loading }
 
         setContent {
-            var currentLanguage by remember { mutableStateOf("") }
-
-            /*LaunchedEffect(Unit) {
-                mainViewModel.userConfig.collectLatest { language ->
-                    currentLanguage=language
-                    Log.e("MoreScreen: ",language )
-                    LocaleHelper.setLocale(context = this@MainActivity,language)
-                    Log.e("MainActivity: ",items )
-
-                }
-            }*/
             val navController = rememberNavController()
 
             val appState: NiaAppState = rememberNiaAppState(
@@ -185,9 +170,7 @@ class MainActivity : ComponentActivity() {
             )
             val snackbarHostState = remember { SnackbarHostState() }
 
-            CompositionLocalProvider(LocalConfiguration provides Configuration().apply {
-                this.setLocale(Locale(currentLanguage))
-            }) {
+            CompositionLocalProvider() {
 
                 FootballTheme(darkTheme = themeSettings.isDarkTheme, androidTheme = true, language = themeSettings.language) {
                     NiaBackground(Modifier.fillMaxSize()) {

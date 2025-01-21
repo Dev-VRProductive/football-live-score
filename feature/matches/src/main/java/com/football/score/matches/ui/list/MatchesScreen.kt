@@ -32,12 +32,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,6 +70,7 @@ import coil.request.ImageRequest
 import coil.size.Size
 import com.football.common.FixtureType
 import com.football.common.R
+import com.football.common.extensions.*
 import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
@@ -95,8 +97,6 @@ import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
-import designsystem.theme.GreenColor
-import designsystem.theme.RedColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -129,31 +129,53 @@ fun MatchesScreen(
             matchViewModel.logScreenEvent(tabs[page].second)
         }
     }
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxSize()) {
 
-        NiaScrollableTabRow(selectedTabIndex = tabIndex) {
-            tabs.forEachIndexed { index, title ->
-                NiaTab(
-                    selected = tabIndex == index, onClick = { tabIndex = index }, text = title.first
-                )
+        Column(modifier = Modifier.fillMaxWidth()) {
+
+            NiaScrollableTabRow(selectedTabIndex = tabIndex) {
+                tabs.forEachIndexed { index, title ->
+                    NiaTab(
+                        selected = tabIndex == index,
+                        onClick = { tabIndex = index },
+                        text = title.first
+                    )
+                }
             }
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) { index ->
+                if (pagerState.currentPage == index) {
+                    MatchListing(
+                        tabs[tabIndex].second,
+                        onFixtureClick = onFixtureClick,
+                        onLeagueClick = onLeagueClick,
+                        matchViewModel = matchViewModel
+                    )
+                }
+            }
+
         }
-        HorizontalPager(
-            state = pagerState,
+        FloatingActionButton(
+            onClick = {
+
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = CircleShape,
+            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-        ) { index ->
-            if (pagerState.currentPage==index){
-                MatchListing(
-                    tabs[tabIndex].second,
-                    onFixtureClick = onFixtureClick,
-                    onLeagueClick = onLeagueClick,
-                    matchViewModel = matchViewModel
-                )
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 40.dp)
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(painter = painterResource(R.drawable.ic_live_ball), contentDescription = null)
+                Text(stringResource(R.string.live))
             }
-        }
 
+        }
     }
 }
 
@@ -229,7 +251,7 @@ fun FixtureItems(
     modifier: Modifier = Modifier,
     fixtures: List<ListItem>,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    teamId: String? =null,
+    teamId: String? = null,
     onLeagueClick: (League) -> Unit,
     fixtureType: FixtureType
 
@@ -237,7 +259,6 @@ fun FixtureItems(
     var hideAll by remember {
         mutableStateOf(false)
     }
-
 
     LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()
@@ -249,7 +270,11 @@ fun FixtureItems(
                 }
 
                 is HideAll -> {
-                    HideAll(modifier = Modifier, onTap = { hideAll = !hideAll }, isHidden = hideAll)
+                    HideAll(
+                        modifier = Modifier,
+                        onTap = { hideAll = !hideAll },
+                        isHidden = hideAll
+                    )
                 }
 
                 is Filter -> {
@@ -289,7 +314,9 @@ fun FixtureItems(
             }
         }
 
+
     }
+
 
 }
 
@@ -461,6 +488,8 @@ fun FixtureItemByLeagues(
                         model = ImageRequest.Builder(LocalContext.current)
                             .decoderFactory(SvgDecoder.Factory())
                             .data(leagueItem.league?.flag.toStringOrEmpty())
+                            .error(R.drawable.ic_league_default)
+                            .placeholder(R.drawable.ic_league_default)
                             .size(Size.ORIGINAL) // Set the target size to load the image at.
                             .build()
                     )
@@ -504,7 +533,7 @@ fun FixtureItemByLeagues(
                                 style = MaterialTheme.typography.titleSmall // Text style
                             )
                         }
-                    }else{
+                    } else {
                         Spacer(Modifier.size(20.dp))
                     }
 
@@ -518,7 +547,7 @@ fun FixtureItemByLeagues(
                     )
                 }
             }
-            VerticalDivider(thickness = 1.dp)
+            HorizontalDivider(thickness = 1.dp)
             if (canShowFixtures) {
                 leagueItem.leagueFixtures?.forEach { fixtureItem ->
                     MatchItem(fixtureItem, onFixtureClick, teamId)
@@ -674,8 +703,10 @@ fun MatchItem(
                             modifier = Modifier.weight(0.5f),
                             fontSize = 16.sp,
                             textAlign = TextAlign.End,
-                            style = if (fixtureType== FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(fontWeight = FontWeight.Medium)
+                            style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
+                                fontWeight = FontWeight.Medium
                             )
+                        )
                         Spacer(modifier = Modifier.size(4.dp))
                         SmallTeamIcon(
                             url = teams?.home?.logo.toStringOrEmpty(),
@@ -694,10 +725,13 @@ fun MatchItem(
                 ) {
 
                     if (goals != null && goals?.home != null && goals?.away != null) {
-                        Log.e( "MatchItem: ", "TeamId $teamId :->Home ${teams?.home?.id} Away ${teams?.away?.id} --> Goals Home ${goals?.home} Away ${goals?.away}")
-                        val color = if (teamId!=null) {
+                        Log.e(
+                            "MatchItem: ",
+                            "TeamId $teamId :->Home ${teams?.home?.id} Away ${teams?.away?.id} --> Goals Home ${goals?.home} Away ${goals?.away}"
+                        )
+                        val color = if (teamId != null) {
                             if (goals?.away == goals?.home) {
-                                Color.LightGray
+                                DrawColor
                             } else if ((teamId.toIntOrDefault() == teams?.away?.id && (goals?.away
                                     ?: 0) > (goals?.home
                                     ?: 0)) || teamId.toIntOrDefault() == teams?.home?.id && (goals?.home
@@ -724,7 +758,7 @@ fun MatchItem(
                                 textAlign = TextAlign.Center,
                                 fontSize = 16.sp,
                                 style = TextStyle(fontWeight = FontWeight.Medium),
-                                color = if (teamId!=null) Color.White else MaterialTheme.colorScheme.primary
+                                color = if (teamId != null) Color.White else MaterialTheme.colorScheme.primary
                             )
                         }
                     } else {
@@ -765,7 +799,9 @@ fun MatchItem(
                             text = teams?.away?.name.toStringOrEmpty(),
                             fontSize = 14.sp,
                             textAlign = TextAlign.Start,
-                            style = if (fixtureType== FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(fontWeight = FontWeight.Medium)
+                            style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
+                                fontWeight = FontWeight.Medium
+                            )
 
                         )
                         Spacer(modifier = Modifier.size(2.dp))

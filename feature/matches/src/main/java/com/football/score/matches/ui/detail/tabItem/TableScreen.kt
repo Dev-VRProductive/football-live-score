@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -430,7 +431,7 @@ private fun TeamInfo(
                         modifier = Modifier
                             .size(20.dp)
                             .align(Alignment.CenterVertically)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(CircleShape)
                             .background(it.standingFormColor())
                     ) {
                         Text(

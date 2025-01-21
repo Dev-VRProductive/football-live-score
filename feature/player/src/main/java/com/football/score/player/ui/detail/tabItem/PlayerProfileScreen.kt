@@ -50,8 +50,7 @@ import designsystem.component.Space
 fun PlayerProfileScreen(
     modifier: Modifier = Modifier, viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
-    val profileState =
-        viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
+    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     viewModel.logEvent(AnalyticsEvent.TabName.PROFILE)
     val info = profileState.value
     BaseLayout {

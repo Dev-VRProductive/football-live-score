@@ -1,11 +1,17 @@
 package com.football.score.teams.ui.detail.tabItem
 
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -29,8 +35,13 @@ fun TeamMatchesScreen(
 ) {
     val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId).collectAsLazyPagingItems()
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.MATCHES)
+    var showEmptyView by remember { mutableStateOf(false) }
     BaseLayout{
+        if (showEmptyView){
+            MatchError()
+        }
         LazyColumn(Modifier.fillMaxSize()) {
+
             items(lazyPagingItems.itemCount) { index ->
                 val item = lazyPagingItems[index]
                 item?.let {
@@ -50,12 +61,14 @@ fun TeamMatchesScreen(
                 }
 
                 is LoadState.Error -> {
-                    item {
-                        MatchError()
+                    showEmptyView= true
+                }
+                is LoadState.NotLoading -> {
+                    if (lazyPagingItems.itemCount==0){
+                        showEmptyView= true
+
                     }
                 }
-
-                else -> {}
             }
         }
     }
@@ -63,8 +76,10 @@ fun TeamMatchesScreen(
 }
 @Composable
 private fun MatchError() {
-    ItemError(
-        type =stringResource(R.string.team),
-        item = stringResource(R.string.matches)
-    )
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+        ItemError(
+            type =stringResource(R.string.team),
+            item = stringResource(R.string.matches)
+        )
+    }
 }

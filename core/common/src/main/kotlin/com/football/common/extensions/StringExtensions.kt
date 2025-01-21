@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import com.football.model.FixtureDetail
 import com.google.gson.Gson
 
+
 fun Any?.toStringOrEmpty() = this?.toString() ?: ""
 fun Any?.toStringOrHypen() = this?.toString() ?: " - "
 
@@ -18,9 +19,9 @@ fun String.isNumericRegex() :Boolean {
 }
 fun Char.standingFormColor(): Color {
     return when(this){
-        'W'-> Color(0xFF265A28)
-        'L'-> Color(0xFF9C281F)
-        else-> Color.Gray
+        'W'-> GreenColor
+        'L'-> RedColor
+        else-> DrawColor
     }
 }
 fun <A> String.fromJson(type: Class<A>): A {

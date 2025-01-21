@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +16,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.football.common.extensions.DrawColor
 
 @Composable
 fun ShortStatus(modifier: Modifier = Modifier, title: String) {
@@ -30,7 +30,7 @@ fun ShortStatus(modifier: Modifier = Modifier, title: String) {
                 .clip(
                     CircleShape
                 )
-                .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape),
+                .border(1.dp, DrawColor, CircleShape),
             contentAlignment = Alignment.Center
         ) {
 

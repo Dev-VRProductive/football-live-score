@@ -141,7 +141,7 @@ fun TeamStatList(
 
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when (teamStatsResult) {
                 is Result.Error -> {
                     TeamsStatsError()
@@ -183,7 +183,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
     val points =
         response.fixtures?.wins?.home.toIntOrDefault() * 3 + response.fixtures?.draws?.home.toIntOrDefault() + response.fixtures?.wins?.away.toIntOrDefault() * 3 + response.fixtures?.draws?.away.toIntOrDefault()
 
-    LazyColumn {
+    LazyColumn(Modifier.fillMaxSize()) {
         item {
             Card(
                 modifier = Modifier

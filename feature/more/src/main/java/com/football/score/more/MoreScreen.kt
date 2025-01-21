@@ -2,6 +2,7 @@ package com.football.score.more
 
 import android.app.Activity
 import android.util.Log
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,8 +14,10 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Stars
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,10 +33,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.LocaleHelper
 import com.football.common.R
+import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
@@ -137,7 +143,7 @@ fun ChipGroup(
 }
 
 @Composable
-fun MoreScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
+fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
     val canShowLanguageDialog = remember { mutableStateOf(false) }
     var currentLanguage by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -174,33 +180,36 @@ fun MoreScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
 
                 SmallSpace()
                 Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(4.dp)) {
-                        SmallSpace()
-                        Icon(
-                            imageVector = Icons.Default.Stars,
-                            contentDescription = ""
-                        )
-                        SmallSpace()
-                        Column {
-                            Text(text = stringResource(id = R.string.theme))
-                            Text(text = stringResource(id = R.string.english))
+                    Column {
+                        Row(Modifier.fillMaxWidth().padding(4.dp)) {
+                            SmallSpace()
+                            Icon(
+                                imageVector = Icons.Default.WbSunny,
+                                contentDescription = ""
+                            )
+                            SmallSpace()
+                            Column {
+                                Text(text = stringResource(id = R.string.theme))
+                                Text(text = stringResource(id = R.string.english), fontSize = 13.sp, fontWeight = FontWeight.Light)
+                            }
                         }
-                    }
-                }
-                SmallSpace()
-                Card(modifier = Modifier.fillMaxWidth(), onClick = {
-                    canShowLanguageDialog.value = true
-                }) {
-                    Row(Modifier.padding(4.dp)) {
-                        SmallSpace()
-                        Icon(
-                            imageVector = Icons.Default.Language,
-                            contentDescription = ""
-                        )
-                        SmallSpace()
-                        Column {
-                            Text(text = stringResource(id = R.string.language))
-                            Text(text = currentLanguage)
+                        MinSpace()
+                        HorizontalDivider()
+                        MinSpace()
+                        Row(Modifier.fillMaxWidth().clickable{
+                            canShowLanguageDialog.value = true
+
+                        }.padding(4.dp)) {
+                            SmallSpace()
+                            Icon(
+                                imageVector = Icons.Default.Language,
+                                contentDescription = ""
+                            )
+                            SmallSpace()
+                            Column {
+                                Text(text = stringResource(id = R.string.language))
+                                Text(text = currentLanguage,fontSize = 13.sp, fontWeight = FontWeight.Light)
+                            }
                         }
                     }
                 }
