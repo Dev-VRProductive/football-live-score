@@ -55,5 +55,6 @@ dependencies {
     implementation(libs.firebase.crashlytics)
     api(project(":core:model"))
     api(project(":core:database"))
+    implementation(libs.androidx.palette)
 
 }

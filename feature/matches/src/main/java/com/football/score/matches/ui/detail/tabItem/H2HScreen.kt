@@ -1,15 +1,22 @@
 package com.football.score.matches.ui.detail.tabItem
 
 import android.util.Log
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -129,7 +137,9 @@ fun H2HScreen(
             }
 
             is Result.Loading -> {
-                CircularProgressIndicator()
+                H2HLoading(
+                    modifier = Modifier.padding(5.dp)
+                )
             }
         }
     }
@@ -139,8 +149,7 @@ fun H2HScreen(
 @Composable
 private fun H2HError() {
     ItemError(
-        type =stringResource(R.string.match),
-        item = stringResource(R.string.h2h)
+        type = stringResource(R.string.match), item = stringResource(R.string.h2h)
     )
 }
 
@@ -172,14 +181,13 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
     val homeSelection = selectedOption == homeString
     val wins = if (homeSelection) header.totalHomeWins else header.totalAwayWins
     val losses = if (homeSelection) header.totalAwayWins else header.totalHomeWins
-    var winPercentage =
-        if (header.totalMatches > 0) (wins.toFloat() / header.totalMatches) else 0f
+    var winPercentage = if (header.totalMatches > 0) (wins.toFloat() / header.totalMatches) else 0f
     var drawPercentage =
         if (header.totalMatches > 0) (header.totalDraws.toFloat() / header.totalMatches) else 0f
     var lossPercentage =
         if (header.totalMatches > 0) (losses.toFloat() / header.totalMatches) else 0f
 
-    Log.e( "TopH2HHeaderItem: ","$winPercentage $drawPercentage $lossPercentage" )
+    Log.e("TopH2HHeaderItem: ", "$winPercentage $drawPercentage $lossPercentage")
     val options = listOf(
         stringResource(id = R.string.home),
         stringResource(id = R.string.away),
@@ -189,8 +197,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
         Row(horizontalArrangement = Arrangement.Center) {
             SmallSpace()
             SegmentedControl(
-                Modifier
-                    .wrapContentWidth(),
+                Modifier.wrapContentWidth(),
                 options = options,
                 selectedOption = selectedOption,
                 onOptionSelected = { selectedOption = it })
@@ -211,8 +218,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                     .padding(all = 15.dp)
             ) {
                 Row(
-                    Modifier
-                        .fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     Row(
                         Modifier
@@ -294,7 +300,9 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                             progress = {
                                 1f
                             },
-                            modifier = Modifier.weight(winPercentage).clip(RoundedCornerShape(percent = 15)),
+                            modifier = Modifier
+                                .weight(winPercentage)
+                                .clip(RoundedCornerShape(percent = 15)),
                             color = GreenColor
                         )
                     }
@@ -302,7 +310,9 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                     if (drawPercentage > 0.0) {
                         LinearProgressIndicator(
                             progress = { 1f },
-                            modifier = Modifier.weight(drawPercentage).clip(RoundedCornerShape(percent = 15)),
+                            modifier = Modifier
+                                .weight(drawPercentage)
+                                .clip(RoundedCornerShape(percent = 15)),
                             color = DrawColor
                         )
                     }
@@ -310,7 +320,9 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
                     if (lossPercentage > 0.0) {
                         LinearProgressIndicator(
                             progress = { 1f },
-                            modifier = Modifier.weight(lossPercentage).clip(RoundedCornerShape(percent = 15)),
+                            modifier = Modifier
+                                .weight(lossPercentage)
+                                .clip(RoundedCornerShape(percent = 15)),
                             color = RedColor
                         )
                     }
@@ -323,4 +335,54 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
     }
 }
 
+@Composable
+fun H2HLoading(
+    modifier: Modifier = Modifier, colors: List<Color> = listOf(
+        Color.LightGray.copy(alpha = 0.4f),
+        Color.LightGray.copy(alpha = 0.1f),
+        Color.LightGray.copy(alpha = 0.4f)
+    )
+) {
+    val transition = rememberInfiniteTransition()
+    val translateX by transition.animateFloat(
+        initialValue = 0f, targetValue = 1000f, animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500)
+        )
+    )
+    LazyColumn {
+        item {
+            Column {
+                MinSpace()
+
+                Box(Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = modifier
+                            .width(100.dp)
+                            .height(30.dp)
+                            .align(Alignment.TopStart)
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    colors = colors, startX = translateX, endX = translateX + 500f
+                                ), RoundedCornerShape(4.dp)
+                            )
+                    )
+                }
+                SmallSpace()
+            }
+        }
+        items(1) {
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .height(800.dp)
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = colors, startX = translateX, endX = translateX + 500f
+                        ), RoundedCornerShape(4.dp)
+                    )
+            )
+            MinSpace()
+        }
+    }
+}
 

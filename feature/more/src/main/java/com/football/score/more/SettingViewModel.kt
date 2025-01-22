@@ -10,9 +10,10 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingViewModel @Inject constructor(private val dataStoreRepository: DataStoreRepository) : ViewModel() {
 
+
     fun saveLanguage(en: String) = viewModelScope.launch {
         dataStoreRepository.saveLanguage(en)
     }
 
-    suspend fun getAppLanguage() = dataStoreRepository.getAppLanguage()
+    suspend fun getAppConfiguration() = dataStoreRepository.getAppConfiguration()
 }

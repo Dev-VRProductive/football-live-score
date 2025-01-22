@@ -60,12 +60,12 @@ import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
 import com.football.ui.FavButton
 import com.football.ui.UnFavButton
+import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
-import designsystem.icon.NiaIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -146,14 +146,8 @@ fun PlayerDetailScreen(
                 }
             },
             navigationIcon = {
-                IconButton(onClick = {
-                    onBack?.invoke()
-                }) {
-                    Icon(
-                        imageVector = NiaIcons.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White,
-                    )
+                if (onBack != null) {
+                    BackItem(onBack)
                 }
             },
             actions = {

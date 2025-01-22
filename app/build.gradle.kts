@@ -108,5 +108,6 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     implementation(libs.app.update.ktx)
     implementation(libs.review.ktx)
+
 }
 

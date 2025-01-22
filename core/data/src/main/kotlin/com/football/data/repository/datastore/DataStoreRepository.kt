@@ -1,5 +1,6 @@
 package com.football.data.repository.datastore
 
+import com.football.data.util.AppConfiguration
 import kotlinx.coroutines.flow.Flow
 
 interface DataStoreRepository {
@@ -9,4 +10,5 @@ interface DataStoreRepository {
     fun isBoardingCompleted(): Flow<Boolean>
     suspend fun saveLanguage(ln: String)
     fun getAppLanguage(): Flow<String>
+    fun getAppConfiguration(): Flow<AppConfiguration>
 }

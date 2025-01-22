@@ -2,6 +2,7 @@ package com.football.score
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.common.AppTheme
 import com.football.data.repository.datastore.DataStoreRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,8 +12,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(private val dataStoreRepository: DataStoreRepository) : ViewModel(){
-    val userConfig = dataStoreRepository.getAppLanguage().map {
-        MainActivityUiState.Success(it)
+    val userConfig = dataStoreRepository.getAppConfiguration().map {
+        MainActivityUiState.Success(it.language,it.appTheme)
     }.stateIn(
         scope = viewModelScope,
         initialValue = MainActivityUiState.Loading,
@@ -22,7 +23,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
 
         data object Loading : MainActivityUiState
 
-        data class Success(val language: String) :
+        data class Success(val language: String,val theme: String) :
            MainActivityUiState {
             override val shouldDisableDynamicTheming = true
 
@@ -30,6 +31,21 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
 
             override val appLanguage: String
                 get() =language
+
+            override fun appTheme(appTheme: String): String {
+               return when(appTheme){
+                    AppTheme.DARK.name->{
+                        AppTheme.DARK.name
+                    }
+                   AppTheme.LIGHT.name->{
+                        AppTheme.DARK.name
+                    }
+
+                   else -> {
+                       AppTheme.APP_THEME.name
+                   }
+               }
+            }
 
         }
         /**
@@ -54,5 +70,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
          * Returns `true` if dark theme should be used.
          */
         fun getAppLanguage(appLanguage: String) = appLanguage
+
+        fun appTheme(appTheme: String) = appTheme
     }
 }

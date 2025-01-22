@@ -33,4 +33,6 @@ dependencies {
     api(libs.androidx.compose.material.iconsExtended)
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.foundation.layout)
+    implementation(libs.androidx.palette)
+
 }

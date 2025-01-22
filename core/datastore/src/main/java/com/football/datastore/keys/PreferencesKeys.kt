@@ -11,4 +11,5 @@ object PreferencesKeys {
     const val MINIMUM_PLAYER_SELECTION = "minimum_player_selection"
     const val SUGGESTED_COUNTRY="suggested_country"
     val LANGUAGE = stringPreferencesKey("language")
+    val APP_THEME = stringPreferencesKey("app_theme")
 }

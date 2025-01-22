@@ -1,6 +1,11 @@
 package com.football.score.teams.ui.detail.tabItem
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlightTakeoff
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -31,10 +38,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,11 +56,13 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Leagues
 import com.football.model.TeamStats
+import com.football.score.matches.ui.detail.tabItem.TableLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import com.football.ui.StatHeaderItem
 import com.football.ui.StatTableItem
 import designsystem.component.BaseLayout
+import designsystem.component.MinSpace
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.flow.collectLatest
@@ -148,7 +160,12 @@ fun TeamStatList(
                 }
 
                 is Result.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    StatsLoading(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .size(Dp.Infinity, 100.dp)
+                            .padding(5.dp) // Adjust size as needed
+                    )
                 }
 
                 is Result.Success -> {
@@ -373,6 +390,42 @@ fun SelectLeagueItem(
                 .size(15.dp)
                 .align(Alignment.CenterVertically)
         )
+    }
+}
+@Composable
+fun StatsLoading(
+    modifier: Modifier = Modifier,
+    colors: List<Color> = listOf(
+        Color.LightGray.copy(alpha = 0.4f),
+        Color.LightGray.copy(alpha = 0.1f),
+        Color.LightGray.copy(alpha = 0.4f)
+    )
+) {
+    val transition = rememberInfiniteTransition()
+    val translateX by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500)
+        )
+    )
+    LazyColumn {
+
+        items(2) {
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .height(800.dp)
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = colors,
+                            startX = translateX,
+                            endX = translateX + 500f
+                        ),RoundedCornerShape(4.dp)
+                    )
+            )
+            MinSpace()
+        }
     }
 }
 

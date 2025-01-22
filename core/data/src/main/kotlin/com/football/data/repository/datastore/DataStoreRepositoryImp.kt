@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.football.common.extensions.toStringOrEmpty
+import com.football.data.util.AppConfiguration
 import com.football.datastore.keys.PreferencesKeys
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -47,6 +48,12 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override fun getAppLanguage(): Flow<String> {
         return context.data.map {
             it[PreferencesKeys.LANGUAGE]?:"en"
+        }
+    }
+
+    override fun getAppConfiguration(): Flow<AppConfiguration> {
+        return context.data.map {
+            AppConfiguration(it[PreferencesKeys.LANGUAGE]?:"en",it[PreferencesKeys.APP_THEME]?:"")
         }
     }
 

@@ -1,5 +1,9 @@
 package com.football.score.league
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -19,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -38,11 +43,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,6 +68,7 @@ import com.football.model.CountryLeagues
 import com.football.model.League
 import com.football.model.ListItem
 import com.football.score.ads.ui.AdmobAdaptiveInline
+import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavButton
@@ -83,7 +92,11 @@ internal fun LeagueScreen(
             }
 
             is Result.Loading -> {
-                CircularProgressIndicator()
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 50.dp)
+                        .padding(5.dp) // Adjust size as needed
+                )
             }
 
             is Result.Success -> {
@@ -347,3 +360,37 @@ fun LeagueItem(
 
 }
 
+@Composable
+fun ShimmerLoading(
+    modifier: Modifier = Modifier,
+    colors: List<Color> = listOf(
+        Color.LightGray.copy(alpha = 0.4f),
+        Color.LightGray.copy(alpha = 0.1f),
+        Color.LightGray.copy(alpha = 0.4f)
+    )
+) {
+    val transition = rememberInfiniteTransition()
+    val translateX by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500)
+        )
+    )
+    LazyColumn {
+        items(20) {
+            Box(
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = colors,
+                            startX = translateX,
+                            endX = translateX + 500f
+                        ),RoundedCornerShape(4.dp)
+                    )
+            )
+            MinSpace()
+        }
+    }
+}

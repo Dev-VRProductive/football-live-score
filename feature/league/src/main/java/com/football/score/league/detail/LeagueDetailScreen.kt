@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.LeagueSeasonItem
 import com.football.model.Fixtures
@@ -64,6 +65,7 @@ import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
 import com.football.ui.FavButton
 import com.football.ui.UnFavButton
+import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
@@ -133,14 +135,8 @@ fun LeagueDetailScreen(
                 }
             },
             navigationIcon = {
-                IconButton(onClick = {
-                    onBack?.invoke()
-                }) {
-                    Icon(
-                        imageVector = NiaIcons.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White,
-                    )
+                if (onBack != null) {
+                    BackItem(onBack)
                 }
             },
             actions = {

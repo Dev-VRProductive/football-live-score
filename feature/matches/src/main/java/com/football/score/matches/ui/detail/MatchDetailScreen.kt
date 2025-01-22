@@ -18,7 +18,6 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,13 +63,13 @@ import com.football.score.matches.ui.detail.tabItem.TableScreen
 import com.football.ui.DevicePreviews
 import com.football.ui.LiveStatus
 import com.football.ui.TimerWithFutureTimestamp
+import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
 import designsystem.component.NiaBackground
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
-import designsystem.icon.NiaIcons
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -223,14 +222,8 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
 
     FootballTopAppBar(
         navigationIcon = {
-            IconButton(onClick = {
-                onBack?.invoke()
-            }) {
-                Icon(
-                    imageVector = NiaIcons.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.White,
-                )
+            if (onBack != null) {
+                BackItem(onBack)
             }
         },
         actions = {

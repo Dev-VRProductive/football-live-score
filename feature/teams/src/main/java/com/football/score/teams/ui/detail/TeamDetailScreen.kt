@@ -1,5 +1,8 @@
 package com.football.score.teams.ui.detail
 
+import android.graphics.Bitmap
+import android.util.Log
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -20,11 +23,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -35,7 +43,11 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
 import com.football.common.R
+import com.football.common.extensions.GreenColor
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.League
@@ -50,6 +62,8 @@ import com.football.score.teams.ui.detail.tabItem.TeamTableScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTransferScreen
 import com.football.ui.FavButton
 import com.football.ui.UnFavButton
+import com.football.ui.getDominantColor
+import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
 import designsystem.component.NiaScrollableTabRow
@@ -74,6 +88,7 @@ fun TeamDetailScreen(
         viewModel.loadTeamLeagues(viewModel.teamDetailInfo.teamId)
         viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "33" else viewModel.teamDetailInfo.teamId)
     }
+    var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(Color(0xFF4CAF50))
     val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
 
     val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
@@ -83,16 +98,11 @@ fun TeamDetailScreen(
             title = {
             },
             navigationIcon = {
-                IconButton(onClick = {
-                    onBack?.invoke()
-                }) {
-                    Icon(
-                        imageVector = NiaIcons.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White,
-                    )
+                if (onBack != null) {
+                    BackItem(onBack)
                 }
             },
+            color = teamColor.value,
             actions = {
                 Row {
                     Icon(
@@ -131,7 +141,8 @@ fun TeamDetailScreen(
             onFixtureClick = onFixtureClick,
             onPlayerClick = onPlayerClick,
             onLeagueClick = onLeagueClick,
-            onTeamClick = onTeamClick
+            onTeamClick = onTeamClick,
+            dominantColor = teamColor.value
         )
     }
 }
@@ -143,6 +154,7 @@ fun TeamHeader(
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamClick: (Team) -> Unit,
     onLeagueClick: (League) -> Unit,
+    dominantColor:Color,
     viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     val teamInfo = viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = null)
@@ -152,18 +164,42 @@ fun TeamHeader(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding( start = 20.dp)
+                .background(dominantColor)
+                .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
+            val painter = rememberAsyncImagePainter(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data( viewModel.teamDetailInfo.logo)
+                    .allowHardware(true)
+                    .size(coil.size.Size.ORIGINAL) // Set the target size to load the image at.
+                    .build())
+            var bitmap: Bitmap? = null
 
-            AsyncImage(
-                model = viewModel.teamDetailInfo.logo,
-                contentDescription = "Away",
-                modifier = Modifier
-                    .size(60.dp)
-                    .align(Alignment.CenterVertically)
-            )
+            when (val state = painter.state) {
+                is AsyncImagePainter.State.Success -> {
+                    bitmap = (state.result.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+                    getDominantColor(bitmap) {
+                        viewModel.updateTabColor(it)
+                    }
+                    Image(
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = "Away",
+                        modifier = Modifier
+                            .size(60.dp)
+                            .align(Alignment.CenterVertically)
+                    )
+                }
+                is AsyncImagePainter.State.Error->{
+                    Log.e("TeamHeader: ", state.result.throwable.localizedMessage)
+                }
+                else -> {
+                    // Handle other states (e.g., loading, error)
+                    Log.e("TeamHeader: ", state.toStringOrEmpty())
+
+                }
+            }
+
             Spacer(modifier = Modifier.size(15.dp))
             Column(modifier = (Modifier.weight(0.5f))) {
                 Text(
@@ -235,3 +271,19 @@ fun TeamHeader(
 }
 
 
+@Composable
+fun getBitmapFromAsyncImage(imageUrl: String): Bitmap? {
+    val painter = rememberAsyncImagePainter(model = imageUrl)
+    var bitmap: Bitmap? = null
+
+    when (val state = painter.state) {
+        is AsyncImagePainter.State.Success -> {
+             bitmap = (state.result.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+        }
+        else -> {
+            // Handle other states (e.g., loading, error)
+        }
+    }
+
+    return bitmap
+}

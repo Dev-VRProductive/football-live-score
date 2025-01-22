@@ -2,6 +2,10 @@ package com.football.score.matches.ui.list
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,7 +34,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -52,6 +55,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +65,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -171,7 +176,7 @@ fun MatchesScreen(
                 .padding(end = 20.dp, bottom = 40.dp)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painter = painterResource(R.drawable.ic_live_ball), contentDescription = null)
+                Image(painter = painterResource(R.drawable.ic_live_ball), contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(stringResource(R.string.live))
             }
 
@@ -237,7 +242,11 @@ fun MatchListing(
             }
 
             is Result.Loading -> {
-                CircularProgressIndicator()
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp) // Adjust size as needed
+                )
             }
         }
     }
@@ -813,6 +822,41 @@ fun MatchItem(
             }
 
 
+        }
+    }
+}
+
+@Composable
+fun ShimmerLoading(
+    modifier: Modifier = Modifier,
+    colors: List<Color> = listOf(
+        Color.LightGray.copy(alpha = 0.4f),
+        Color.LightGray.copy(alpha = 0.1f),
+        Color.LightGray.copy(alpha = 0.4f)
+    )
+) {
+    val transition = rememberInfiniteTransition()
+    val translateX by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500)
+        )
+    )
+    LazyColumn {
+        items(20) {
+            Box(
+                modifier = modifier
+                    .fillMaxSize()
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = colors,
+                            startX = translateX,
+                            endX = translateX + 500f
+                        ),RoundedCornerShape(4.dp)
+                    )
+            )
+            MinSpace()
         }
     }
 }

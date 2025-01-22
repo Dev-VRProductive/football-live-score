@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import com.football.model.Leagues
 import com.football.model.Standings
 import com.football.model.Team
 import com.football.score.matches.ui.detail.tabItem.TableListing
+import com.football.score.matches.ui.detail.tabItem.TableLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
@@ -68,8 +68,8 @@ fun TeamTableListing(
     teamLeagues.value?.let {
         LaunchedEffect(teamLeagues) {
             teamLeagues.value?.let {
-                selectedLeagueSeason = it.response?.first()?.seasons?.last()
-                    ?.let { it1 -> Pair(it.response?.first(), it1) }
+                selectedLeagueSeason = it.response?.firstOrNull()?.seasons?.last()
+                    ?.let { it1 -> Pair(it.response?.firstOrNull(), it1) }
             }
         }
 
@@ -123,7 +123,10 @@ fun TeamTableListing(
                     }
 
                     is Result.Loading -> {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                        TableLoading(
+                            modifier = Modifier
+                                .padding(5.dp) // Adjust size as needed
+                        )
                     }
 
                     is Result.Success -> {

@@ -3,7 +3,7 @@ accompanist = "0.34.0"
 accompanistPlaceholderMaterial = "0.30.1"
 androidDesugarJdkLibs = "2.1.2"
 # AGP and tools should be updated together
-androidGradlePlugin = "8.7.3"
+androidGradlePlugin = "8.8.0"
 androidTools = "31.7.1"
 androidxActivity = "1.9.3"
 androidxAppCompat = "1.7.0"
@@ -50,6 +50,7 @@ ksp = "2.1.0-1.0.29"
 okhttp = "4.12.0"
 pagingCompose = "3.3.5"
 pagingRuntime = "3.3.5"
+palette = "1.0.0"
 playServicesAds = "22.3.0"
 protobuf = "3.24.4"
 protobufPlugin = "0.9.4"
@@ -113,6 +114,7 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 androidx-navigation-testing = { group = "androidx.navigation", name = "navigation-testing", version.ref = "androidxNavigation" }
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "pagingCompose" }
 androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "pagingRuntime" }
+androidx-palette = { module = "androidx.palette:palette", version.ref = "palette" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "androidxProfileinstaller" }
 androidx-startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startupRuntime" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTestCore" }

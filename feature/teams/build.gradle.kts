@@ -29,5 +29,4 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation (libs.androidx.paging.runtime )   // Core Paging library
     implementation (libs.androidx.paging.compose)
-
 }

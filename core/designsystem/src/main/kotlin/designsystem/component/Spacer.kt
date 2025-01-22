@@ -12,16 +12,19 @@ fun Space() {
     Spacer(modifier = Modifier.size(25.dp))
 
 }
+
 @Composable
-    fun SmallSpace() {
+fun SmallSpace() {
     Spacer(modifier = Modifier.size(10.dp))
 
 }
+
 @Composable
 fun MinSpace() {
     Spacer(modifier = Modifier.size(5.dp))
 
 }
+
 @Composable
 fun DpSpace(size: Dp) {
     Spacer(modifier = Modifier.size(size))

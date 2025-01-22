@@ -119,11 +119,12 @@ fun NiaTopAppBar(
 fun FootballTopAppBar(
     title: @Composable () -> Unit = {},
     navigationIcon: @Composable () -> Unit = {},
+    color: Color=MaterialTheme.colorScheme.primaryContainer,
     actions: @Composable RowScope.() -> Unit = {},
     modifier: Modifier = Modifier,
     colors: TopAppBarColors = TopAppBarColors(
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        scrolledContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        containerColor = color,
+        scrolledContainerColor = color,
         navigationIconContentColor = Color.White,
         titleContentColor = Color.White,
         actionIconContentColor = Color.White

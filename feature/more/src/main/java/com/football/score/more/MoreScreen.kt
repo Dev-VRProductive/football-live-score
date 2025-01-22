@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DatasetLinked
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
 import designsystem.component.MinSpace
@@ -46,78 +48,184 @@ import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-fun LanguageSelectionDialog(
-    dismissDialog: () -> Unit,
-    onConfirmation: (String) -> Unit,
-) {
-    var selectedOption by remember { mutableStateOf("en") }
+fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
+    val canShowLanguageDialog = remember { mutableStateOf(false) }
+    val canShowAppThemeDialog = remember { mutableStateOf(false) }
+    var currentLanguage by remember { mutableStateOf("en") }
+    val appThemes = listOf(
+        stringResource(R.string.system_default),
+        stringResource(R.string.light_theme),
+        stringResource(
+            R.string.dark_theme
+        )
+    )
     val languages = listOf(
         "en" to stringResource(id = R.string.english),
         "pl" to stringResource(id = R.string.polish),
         "pt-rBR" to stringResource(id = R.string.portuguese)
     )
 
-    AlertDialogExample(
-        onDismissRequest = dismissDialog,
-        onConfirmation = {
-            onConfirmation.invoke(selectedOption)
-        },
-        dialogTitle = stringResource(R.string.language),
-        text = {
-            Column {
-                ChipGroup(
-                    options = languages,
-                    selectedOption = selectedOption,
-                    onOptionSelected = { selectedOption = it }
-                )
+    var currentAppTheme by remember { mutableStateOf(appThemes[0]) }
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        settingViewModel.getAppConfiguration().collectLatest { language ->
+            currentLanguage = languages.firstOrNull { it.first == language.language }?.second
+                ?: languages.first().second
+            currentAppTheme = when (language.appTheme) {
+                AppTheme.LIGHT.name -> {
+                    appThemes[1]
+                }
+
+                AppTheme.DARK.name -> {
+                    appThemes[2]
+                }
+
+                else -> {
+                    appThemes[0]
+                }
             }
-        },
-        icon = Icons.Default.Language
+        }
+    }
+    if (canShowLanguageDialog.value) {
+        LanguageSelectionDialog(
+            onConfirmation = {
+            Log.e("MoreScreen: ", it)
+            canShowLanguageDialog.value = false
+            LocaleHelper.setLocale(context, it)
+            settingViewModel.saveLanguage(it)
+            (context as Activity).recreate()
+        }, dismissDialog = {
+            canShowLanguageDialog.value = false
+        }, selectedOption = currentLanguage
+        )
+    }
+    if (canShowAppThemeDialog.value) {
+        AppThemeSelectionDialog(
+            onConfirmation = {
+            Log.e("MoreScreen: ", it)
+            canShowAppThemeDialog.value = false/* canShowLanguageDialog.value = false
+             LocaleHelper.setLocale(context, it)
+             settingViewModel.saveLanguage(it)
+             (context as Activity).recreate()*/
+        }, dismissDialog = {
+            canShowAppThemeDialog.value = false
+        }, selectedOption = currentAppTheme
+        )
+    }
+    FootballTheme {
+        Surface {
+            Column(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .fillMaxSize()
+            ) {
+
+                SmallSpace()
+                Card(Modifier.fillMaxWidth()) {
+                    Column {
+                        AppThemeItem(canShowAppThemeDialog, currentAppTheme)
+                        SpacerItem()
+                        LanguageItem(canShowLanguageDialog, currentLanguage)
+                        SpacerItem()
+                        PrivacyItem()
+                        SpacerItem()
+                        TermsOfUseItem()
+                        MinSpace()
+                    }
+                }
+            }
+
+
+        }
+    }
+}
+
+@Composable
+fun LanguageSelectionDialog(
+    dismissDialog: () -> Unit, onConfirmation: (String) -> Unit, selectedOption: String
+) {
+    var selectedOption by remember { mutableStateOf(selectedOption) }
+    val languages = listOf(
+        "en" to stringResource(id = R.string.english),
+        "pl" to stringResource(id = R.string.polish),
+        "pt-rBR" to stringResource(id = R.string.portuguese)
+    )
+
+    AlertDialog(
+        onDismissRequest = dismissDialog, onConfirmation = {
+        onConfirmation.invoke(selectedOption)
+    }, dialogTitle = stringResource(R.string.language), text = {
+        Column {
+            LangChipGroup(
+                options = languages,
+                selectedOption = selectedOption,
+                onOptionSelected = { selectedOption = it })
+        }
+    }, icon = Icons.Default.Language
     )
 }
 
 @Composable
-fun AlertDialogExample(
+fun AppThemeSelectionDialog(
+    dismissDialog: () -> Unit, onConfirmation: (String) -> Unit, selectedOption: String
+) {
+    var selectedOption by remember { mutableStateOf(selectedOption) }
+    val appThemes = listOf(
+        stringResource(R.string.system_default),
+        stringResource(R.string.light_theme),
+        stringResource(
+            R.string.dark_theme
+        )
+    )
+
+    AlertDialog(
+        onDismissRequest = dismissDialog, onConfirmation = {
+        onConfirmation.invoke(selectedOption)
+    }, dialogTitle = stringResource(R.string.theme), text = {
+        Column {
+            ChipGroup(
+                options = appThemes,
+                selectedOption = selectedOption,
+                onOptionSelected = { selectedOption = it })
+        }
+    }, icon = Icons.Default.WbSunny
+    )
+}
+
+@Composable
+fun AlertDialog(
     onDismissRequest: () -> Unit,
     onConfirmation: () -> Unit,
     dialogTitle: String,
     text: @Composable (() -> Unit)? = null,
     icon: ImageVector,
 ) {
-    AlertDialog(
-        icon = {
-            Icon(icon, contentDescription = "Example Icon")
-        },
-        title = {
-            Text(text = dialogTitle)
-        },
-        text = text,
-        onDismissRequest = {
-            onDismissRequest()
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirmation()
-                }
-            ) {
-                Text("Confirm")
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = {
-                    onDismissRequest()
-                }
-            ) {
-                Text("Dismiss")
-            }
+    AlertDialog(icon = {
+        Icon(icon, contentDescription = "Example Icon")
+    }, title = {
+        Text(text = dialogTitle)
+    }, text = text, onDismissRequest = {
+        onDismissRequest()
+    }, confirmButton = {
+        TextButton(
+            onClick = {
+                onConfirmation()
+            }) {
+            Text("Confirm")
         }
-    )
+    }, dismissButton = {
+        TextButton(
+            onClick = {
+                onDismissRequest()
+            }) {
+            Text("Dismiss")
+        }
+    })
 }
 
 @Composable
-fun ChipGroup(
+fun LangChipGroup(
     options: List<Pair<String, String>>,
     selectedOption: String,
     onOptionSelected: (String) -> Unit,
@@ -143,136 +251,119 @@ fun ChipGroup(
 }
 
 @Composable
-fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
-    val canShowLanguageDialog = remember { mutableStateOf(false) }
-    var currentLanguage by remember { mutableStateOf("") }
-    val context = LocalContext.current
-    val languages = listOf(
-        "en" to stringResource(id = R.string.english),
-        "pl" to stringResource(id = R.string.polish),
-        "pt-rBR" to stringResource(id = R.string.portuguese)
-    )
-
-    LaunchedEffect(Unit) {
-        settingViewModel.getAppLanguage().collectLatest { language ->
-            currentLanguage =
-                languages.firstOrNull { it.first == language }?.second ?: languages.first().second
+fun ChipGroup(
+    options: List<String>,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentHeight(align = Alignment.CenterVertically)
+    ) {
+        options.forEachIndexed { index, option ->
+            NiaChip(
+                selected = selectedOption == option,
+                onSelectedChange = { onOptionSelected(option) },
+            ) {
+                Text(text = option)
+            }
+            if (index < options.size - 1) { // Add spacer only before all but the last chip
+                Spacer(modifier = Modifier.width(8.dp))
+            }
         }
     }
-    if (canShowLanguageDialog.value) {
-        LanguageSelectionDialog(onConfirmation = {
-            Log.e("MoreScreen: ",it )
-            canShowLanguageDialog.value = false
-            LocaleHelper.setLocale(context, it)
-            settingViewModel.saveLanguage(it)
-            (context as Activity).recreate()
-        }, dismissDialog = {
-            canShowLanguageDialog.value = false
-        })
+}
+
+
+@Composable
+private fun SpacerItem() {
+    MinSpace()
+    HorizontalDivider()
+    MinSpace()
+}
+
+@Composable
+private fun TermsOfUseItem() {
+    Row(Modifier
+        .fillMaxWidth()
+        .clickable {
+
+        }
+        .padding(4.dp)) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Default.DatasetLinked, contentDescription = ""
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.terms_of_use))
+        }
     }
-    FootballTheme {
-        Surface {
-            Column(
-                modifier = Modifier
-                    .padding(10.dp)
-                    .fillMaxSize()
-            ) {
+}
 
-                SmallSpace()
-                Card(Modifier.fillMaxWidth()) {
-                    Column {
-                        Row(Modifier.fillMaxWidth().padding(4.dp)) {
-                            SmallSpace()
-                            Icon(
-                                imageVector = Icons.Default.WbSunny,
-                                contentDescription = ""
-                            )
-                            SmallSpace()
-                            Column {
-                                Text(text = stringResource(id = R.string.theme))
-                                Text(text = stringResource(id = R.string.english), fontSize = 13.sp, fontWeight = FontWeight.Light)
-                            }
-                        }
-                        MinSpace()
-                        HorizontalDivider()
-                        MinSpace()
-                        Row(Modifier.fillMaxWidth().clickable{
-                            canShowLanguageDialog.value = true
+@Composable
+private fun PrivacyItem() {
+    Row(Modifier
+        .fillMaxWidth()
+        .clickable {
 
-                        }.padding(4.dp)) {
-                            SmallSpace()
-                            Icon(
-                                imageVector = Icons.Default.Language,
-                                contentDescription = ""
-                            )
-                            SmallSpace()
-                            Column {
-                                Text(text = stringResource(id = R.string.language))
-                                Text(text = currentLanguage,fontSize = 13.sp, fontWeight = FontWeight.Light)
-                            }
-                        }
-                    }
-                }
-                /*Row {
-                    Space()
-                    Icon(imageVector = Icons.Rounded.Person, contentDescription = "")
-                    SmallSpace()
-                    Text(text = stringResource(id = R.string.we_can_keep_your_settings_safe))
-                }
-                Row {
-                    Space()
-                    Space()
-                    Button(onClick = { }) {
+        }
+        .padding(4.dp)) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Default.DatasetLinked, contentDescription = ""
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.privacy_policy))
+        }
+    }
+}
 
-                        Text(text = stringResource(id = R.string.signin))
-                    }
-                }
-                Space()
-                Row {
-                    Space()
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_transfer),
-                        contentDescription = ""
-                    )
-                    SmallSpace()
-                    Column {
-                        Text(text = stringResource(id = R.string.app_plus))
-                        Text(text = stringResource(id = R.string.remove_ads_exclusive))
-                    }
-                }
-                Space()
-                Row {
-                    Space()
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_transfer),
-                        contentDescription = ""
-                    )
-                    SmallSpace()
-                    Text(text = stringResource(id = R.string.transfers))
-                }*/
+@Composable
+private fun AppThemeItem( showAppThemeSelect: MutableState<Boolean>,theme: String,) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(4.dp)
+            .clickable {
+                showAppThemeSelect.value = true
+            }) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Default.WbSunny, contentDescription = ""
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.theme))
+            Text(
+                text = theme, fontSize = 13.sp, fontWeight = FontWeight.Light
+            )
+        }
+    }
+}
 
-                /*Space()
-                Row {
-                    Space()
-                    Icon(imageVector = Icons.Default.Notifications, contentDescription = "")
-                    SmallSpace()
-                    Column {
-                        Text(text = stringResource(id = R.string.app_plus))
-                        Text(text = stringResource(id = R.string.remove_ads_exclusive))
-                    }
-                }*/
+@Composable
+private fun LanguageItem(
+    canShowLanguageDialog: MutableState<Boolean>, currentLanguage: String
+) {
+    Row(Modifier
+        .fillMaxWidth()
+        .clickable {
+            canShowLanguageDialog.value = true
 
-                /*Space()
-                Row {
-                    Space()
-                    Icon(imageVector = Icons.Default.Settings, contentDescription = "")
-
-                    SmallSpace()
-                    Text(text = stringResource(id = R.string.settings))
-                }*/
-            }
-
-
+        }
+        .padding(4.dp)) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Default.Language, contentDescription = ""
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.language))
+            Text(text = currentLanguage, fontSize = 13.sp, fontWeight = FontWeight.Light)
         }
     }
 }

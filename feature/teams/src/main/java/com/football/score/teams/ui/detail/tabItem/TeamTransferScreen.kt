@@ -1,5 +1,10 @@
 package com.football.score.teams.ui.detail.tabItem
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,11 +12,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -24,11 +32,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -64,18 +75,20 @@ fun TeamTransferScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            teamDetailViewModel.getTeamTransfers(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
-                transfersResult = it
-                delay(1000)
-                isRefreshing = false
-            }
+            teamDetailViewModel.getTeamTransfers(teamDetailViewModel.teamDetailInfo.teamId)
+                .collectLatest {
+                    transfersResult = it
+                    delay(1000)
+                    isRefreshing = false
+                }
         }
     }
 
     LaunchedEffect(Unit) {
-        teamDetailViewModel.getTeamTransfers(teamDetailViewModel.teamDetailInfo.teamId).collectLatest {
-            transfersResult = it
-        }
+        teamDetailViewModel.getTeamTransfers(teamDetailViewModel.teamDetailInfo.teamId)
+            .collectLatest {
+                transfersResult = it
+            }
     }
     CommonPullToRefresh(
         isRefreshing,
@@ -96,7 +109,11 @@ fun TeamTransferScreen(
             }
 
             is Result.Loading -> {
-                CircularProgressIndicator()
+                TeamTransfersLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp) // Adjust size as needed)
+                )
             }
         }
     }
@@ -108,7 +125,7 @@ fun TeamTransferList(
     transfers: List<Transfers.Response?>?,
     onPlayerClick: (PlayerNav) -> Unit,
 ) {
-    val playersIn=stringResource(R.string.players_in)
+    val playersIn = stringResource(R.string.players_in)
     var selectedOption by remember { mutableStateOf(playersIn) }
 
     val tabs = listOf(
@@ -138,7 +155,7 @@ fun TeamTransferList(
 @Composable
 private fun TransfersError() {
     ItemError(
-        type =stringResource(R.string.team),
+        type = stringResource(R.string.team),
         item = stringResource(R.string.transfers)
     )
 }
@@ -287,6 +304,60 @@ fun TeamPlayerTransferItem(
                     fontSize = 11.sp
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun TeamTransfersLoading(
+    modifier: Modifier = Modifier,
+    colors: List<Color> = listOf(
+        Color.LightGray.copy(alpha = 0.4f),
+        Color.LightGray.copy(alpha = 0.1f),
+        Color.LightGray.copy(alpha = 0.4f)
+    )
+) {
+    val transition = rememberInfiniteTransition()
+    val translateX by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500)
+        )
+    )
+    LazyColumn {
+        item {
+            Column {
+                MinSpace()
+                Box(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .height(30.dp)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors,
+                                startX = translateX,
+                                endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
+                SmallSpace()
+            }
+        }
+        items(20) {
+            Box(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .height(800.dp)
+                    .background(
+                        brush = Brush.horizontalGradient(
+                            colors = colors,
+                            startX = translateX,
+                            endX = translateX + 500f
+                        ), RoundedCornerShape(4.dp)
+                    )
+            )
+            MinSpace()
         }
     }
 }
