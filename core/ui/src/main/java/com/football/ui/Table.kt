@@ -2,10 +2,13 @@ package com.football.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -22,6 +25,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.football.common.extensions.standingFormColor
 
 @Composable
 fun TableItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
@@ -31,9 +36,15 @@ fun TableItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
 
 @Composable
 fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
-    Text(text = title, modifier = modifier, style = TextStyle(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
+    Text(
+        text = title,
+        modifier = modifier,
+        style = TextStyle(fontWeight = FontWeight.Bold),
+        textAlign = TextAlign.Center
+    )
 
 }
+
 @Composable
 fun StatHeaderItem(modifier: Modifier = Modifier, title: String) {
     HeaderItem(title = title, modifier = Modifier.width(30.dp))
@@ -53,7 +64,11 @@ fun SegmentedControl(
     selectedOption: String,
     onOptionSelected: (String) -> Unit
 ) {
-    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)), shape = RoundedCornerShape(15.dp)) {
+    Card(
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)),
+        shape = RoundedCornerShape(15.dp)
+    ) {
         Row(
             modifier = modifier
                 .background(
@@ -70,7 +85,7 @@ fun SegmentedControl(
                     onClick = { onOptionSelected(option) },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,
-                        contentColor = if (isSelected)  MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
+                        contentColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
                     ),
                     shape = RoundedCornerShape(15.dp),
                     contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
@@ -87,13 +102,32 @@ fun SegmentedControl(
 }
 
 @Composable
+fun Form(modifier: Modifier = Modifier, it: Char) {
+    Box(
+        modifier = modifier
+            .background(it.standingFormColor()), contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = it.toString(),
+            textAlign = TextAlign.Center,
+            style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White, fontSize = 11.sp)
+        )
+    }
+    Spacer(modifier = Modifier.size(8.dp))
+}
+
+@Composable
 fun FillSegmentedControl(
     modifier: Modifier,
     options: List<String>,
     selectedOption: String,
     onOptionSelected: (String) -> Unit
 ) {
-    Card(elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp), colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)), shape = RoundedCornerShape(15.dp)) {
+    Card(
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)),
+        shape = RoundedCornerShape(15.dp)
+    ) {
         Row(
             modifier = modifier
                 .background(
@@ -106,11 +140,13 @@ fun FillSegmentedControl(
             options.forEach { option ->
                 val isSelected = option == selectedOption
                 Button(
-                    modifier = Modifier.height(30.dp).weight(1f),
+                    modifier = Modifier
+                        .height(30.dp)
+                        .weight(1f),
                     onClick = { onOptionSelected(option) },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,
-                        contentColor = if (isSelected)  MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
+                        contentColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
                     ),
                     shape = RoundedCornerShape(15.dp),
                     contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),

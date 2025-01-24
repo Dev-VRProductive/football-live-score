@@ -25,8 +25,8 @@ class MatchViewModel @Inject constructor(
 ) : ViewModel() {
     val dates = matchUseCase.get20Dates()
 
-    private var _isLive: MutableStateFlow<Boolean?> = MutableStateFlow(null)
-    val live: StateFlow<Boolean?> get() = _isLive
+    private var _isLive: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val live: StateFlow<Boolean> get() = _isLive
 
     init {
         initLive()

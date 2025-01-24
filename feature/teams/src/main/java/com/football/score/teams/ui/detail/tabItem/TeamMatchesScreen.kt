@@ -3,9 +3,10 @@ package com.football.score.teams.ui.detail.tabItem
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,7 @@ import com.football.common.FixtureType
 import com.football.common.R
 import com.football.model.Fixtures
 import com.football.score.matches.ui.list.MatchItem
+import com.football.score.matches.ui.list.TeamMatchesLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
@@ -57,16 +59,18 @@ fun TeamMatchesScreen(
             }
             when (lazyPagingItems.loadState.append) {
                 is LoadState.Loading -> {
-                    item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
+                    items(20)  {
+                        Loading()
+                    }
                 }
 
                 is LoadState.Error -> {
                     showEmptyView= true
                 }
                 is LoadState.NotLoading -> {
-                    if (lazyPagingItems.itemCount==0){
-                        showEmptyView= true
-
+                    showEmptyView= false
+                    items(20) {
+                        Loading()
                     }
                 }
             }
@@ -74,6 +78,17 @@ fun TeamMatchesScreen(
     }
 
 }
+
+@Composable
+private fun Loading() {
+    TeamMatchesLoading(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp)
+            .padding(5.dp) // Adjust size as needed
+    )
+}
+
 @Composable
 private fun MatchError() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center){

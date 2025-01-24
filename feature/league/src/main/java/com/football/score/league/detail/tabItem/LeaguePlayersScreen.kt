@@ -39,6 +39,7 @@ import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.ItemError
+import designsystem.FzCard
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -148,7 +149,7 @@ fun LeaguePlayerItem(
     onPlayerClick: ((PlayerNav) -> Unit)? = null
 ) {
 
-    Card(Modifier.padding(8.dp)) {
+    FzCard(Modifier.padding(8.dp)) {
         Column(Modifier.padding(5.dp)) {
             players?.player?.apply {
                 Row(

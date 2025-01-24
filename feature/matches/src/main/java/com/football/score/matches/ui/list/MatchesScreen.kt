@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +70,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
@@ -94,6 +96,7 @@ import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.ShortStatus
+import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
@@ -112,14 +115,14 @@ fun MatchesScreen(
     modifier: Modifier = Modifier,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
-
-    ) {
-    val matchViewModel: MatchViewModel = hiltViewModel()
+    matchViewModel: MatchViewModel = hiltViewModel()
+) {
     val tabs = matchViewModel.dates
     var tabIndex by remember { mutableIntStateOf(tabs.size.div(2).plus(1)) }
     val pagerState = rememberPagerState {
         tabs.size
     }
+    var isLiveSelected by remember { mutableStateOf(false) }
     LaunchedEffect(tabIndex) {
         pagerState.animateScrollToPage(tabIndex)
     }
@@ -166,17 +169,25 @@ fun MatchesScreen(
         }
         FloatingActionButton(
             onClick = {
-
+                matchViewModel.toggleLive()
+                isLiveSelected = !isLiveSelected
             },
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = if (isLiveSelected) Color(0xFFB5DC88) else MaterialTheme.colorScheme.surface,
             shape = CircleShape,
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 20.dp, bottom = 40.dp)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painter = painterResource(R.drawable.ic_live_ball), contentDescription = null, modifier = Modifier.size(20.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_live_ball),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
                 Text(stringResource(R.string.live))
             }
 
@@ -196,13 +207,12 @@ fun MatchListing(
     var isRefreshing by remember { mutableStateOf(false) }
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
+    val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
+    LaunchedEffect(liveMatch) {
 
-    LaunchedEffect(date) {
-
-        matchViewModel.getMatches(date, false).collectLatest { result ->
+        matchViewModel.getMatches(date, liveMatch).collectLatest { result ->
             fixtures = result
         }
-
     }
 
     val onRefresh: () -> Unit = {
@@ -222,7 +232,7 @@ fun MatchListing(
     ) {
         when (fixtures) {
             is Result.Error -> {
-                Error(errorType = ErrorType.MATCHES)
+                Error(liveMatch)
             }
 
             is Result.Success -> {
@@ -235,9 +245,7 @@ fun MatchListing(
                         fixtureType = FixtureType.LISTING
                     )
                 } else {
-                    Error(
-                        errorType = ErrorType.MATCHES
-                    )
+                    Error(liveMatch)
                 }
             }
 
@@ -252,6 +260,15 @@ fun MatchListing(
     }
 
 
+}
+
+@Composable
+private fun Error(liveMatch: Boolean) {
+    if (liveMatch) {
+        Error(errorType = ErrorType.LIVE_MATCHES)
+    } else {
+        Error(errorType = ErrorType.MATCHES)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -295,12 +312,10 @@ fun FixtureItems(
                 }
 
                 is Fixtures.Response -> {
-                    Card(
+                    FzCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(8.dp),
-                        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-
                     ) {
                         MatchItem(
                             fixtureItem = fixture,
@@ -442,7 +457,7 @@ fun FilterItem(modifier: Modifier = Modifier) {
 
 @Composable
 fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean) {
-    Card(
+    FzCard(
         modifier = modifier
             .wrapContentWidth()
 
@@ -475,12 +490,10 @@ fun FixtureItemByLeagues(
         mutableStateOf(true)
     }
     canShowFixtures = !hideAll
-    Card(
+    FzCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-
     ) {
         Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
             Row {
@@ -577,7 +590,6 @@ fun MatchItem(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.onPrimary)
                 .padding(4.dp)
 
                 .clickable {
@@ -853,10 +865,43 @@ fun ShimmerLoading(
                             colors = colors,
                             startX = translateX,
                             endX = translateX + 500f
-                        ),RoundedCornerShape(4.dp)
+                        ), RoundedCornerShape(4.dp)
                     )
             )
             MinSpace()
         }
+    }
+}
+
+@Composable
+fun TeamMatchesLoading(
+    modifier: Modifier = Modifier,
+    colors: List<Color> = listOf(
+        Color.LightGray.copy(alpha = 0.4f),
+        Color.LightGray.copy(alpha = 0.1f),
+        Color.LightGray.copy(alpha = 0.4f)
+    )
+) {
+    val transition = rememberInfiniteTransition()
+    val translateX by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500)
+        )
+    )
+    Column {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(
+                    brush = Brush.horizontalGradient(
+                        colors = colors,
+                        startX = translateX,
+                        endX = translateX + 500f
+                    ), RoundedCornerShape(4.dp)
+                )
+        )
+        MinSpace()
     }
 }

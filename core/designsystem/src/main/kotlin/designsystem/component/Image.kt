@@ -20,6 +20,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Size
+import com.football.common.R
 
 @Composable
 fun RoundedIcon(
@@ -78,6 +79,8 @@ fun SmallFlagIcon(modifier: Modifier=Modifier,url:String,contentDescription: Str
         model = ImageRequest.Builder(LocalContext.current)
             .decoderFactory(SvgDecoder.Factory())
             .data(url)
+            .placeholder(R.drawable.ic_league_default)
+            .error(R.drawable.ic_league_default)
             .size(Size.ORIGINAL) // Set the target size to load the image at.
             .build()
     )

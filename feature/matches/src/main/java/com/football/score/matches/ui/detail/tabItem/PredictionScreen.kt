@@ -23,8 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +36,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -50,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
-import com.football.common.extensions.standingFormColor
 import com.football.common.extensions.toDayDateTimeFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toIntOrZero
@@ -60,10 +57,11 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixturePredictions
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.score.matches.ui.list.ShimmerLoading
+import com.football.ui.Form
 import com.football.ui.HeaderItem
 import com.football.ui.ItemError
 import com.football.ui.TableItem
+import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallFlagIcon
@@ -132,6 +130,7 @@ fun PredictionScreen(
         }
     }
 }
+
 @Composable
 fun PredictionLoading(
     modifier: Modifier = Modifier,
@@ -159,13 +158,14 @@ fun PredictionLoading(
                             colors = colors,
                             startX = translateX,
                             endX = translateX + 500f
-                        ),RoundedCornerShape(4.dp)
+                        ), RoundedCornerShape(4.dp)
                     )
             )
             MinSpace()
         }
     }
 }
+
 @Composable
 private fun PredictionsError() {
     ItemError(
@@ -219,14 +219,8 @@ fun PredictionsUI(
             Last5Matches(predictions)
         }
 
-        /*  item {
-              fixtureEventsResult?.let {
-                  MatchDetailItem(h2h = it)
-              }
-          }*/
-
         item {
-            PredictionLeagueStats(predictions, fixtureEventsResult)
+            PredictionLeagueStats(predictions)
         }
 
     }
@@ -237,11 +231,10 @@ private fun WinnerPredictions(
     predictions: FixturePredictions.Response.Predictions,
     fixtureEventsResult: FixtureDetail.Response?
 ) {
-    Card(
+    FzCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
     ) {
 
         Column(
@@ -298,7 +291,7 @@ private fun WinnerPredictions(
                         painter = painterResource(R.drawable.ic_matches),
                         tint = MaterialTheme.colorScheme.primary,
                         contentDescription = null,
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(55.dp)
                     )
                     SmallSpace()
                     Text(
@@ -393,70 +386,21 @@ private fun WinnerPredictions(
     }
 }
 
-@Composable
-fun MatchDetailItem(modifier: Modifier = Modifier, h2h: FixtureDetail.Response) {
-    Card(
-        Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row {
-                Icon(Icons.Filled.CalendarToday, contentDescription = "")
-                SmallSpace()
-                Text(
-                    text = h2h.fixture?.timestamp?.toDayDateTimeFormatYear().toStringOrEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            MinSpace()
-
-            Row {
-                SmallTeamIcon(
-                    url = h2h.league?.logo.toStringOrEmpty(),
-                    modifier = Modifier.size(25.dp)
-                )
-                SmallSpace()
-                Text(
-                    text = "${h2h.league?.name.toStringOrEmpty()}-${h2h.league?.round.toStringOrEmpty()}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            MinSpace()
-
-            Row {
-                Image(
-                    painter = painterResource(R.drawable.ic_venue_icon),
-                    modifier = Modifier.size(25.dp),
-                    contentDescription = ""
-                )
-                SmallSpace()
-                Text(
-                    text = "${h2h.fixture?.venue?.name.toStringOrEmpty()},${h2h.fixture?.venue?.city.toStringOrEmpty()}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-
-    }
-}
 
 @Composable
 fun Last5Matches(
     predictions: FixturePredictions.Response
 ) {
     predictions.teams?.home?.league?.form?.let {
-        Card(
+        FzCard(
             Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
-            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+                .padding(start = 16.dp,end= 16.dp, top = 8.dp, bottom = 8.dp),
         ) {
             Column(
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
             ) {
                 Row {
                     Icon(
@@ -479,7 +423,7 @@ fun Last5Matches(
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.weight(0.6f)
                     )
-                    Row(modifier = Modifier.weight(0.3f),horizontalArrangement = Arrangement.End ) {
+                    Row(modifier = Modifier.weight(0.3f), horizontalArrangement = Arrangement.End) {
                         val forms = predictions.teams?.home?.league?.form?.toCharArray()
                         forms?.take(5)?.forEach {
                             Last5MatchItem(it)
@@ -500,7 +444,7 @@ fun Last5Matches(
                         modifier = Modifier.weight(0.6f)
 
                     )
-                    Row(modifier = Modifier.weight(0.3f),horizontalArrangement = Arrangement.End ) {
+                    Row(modifier = Modifier.weight(0.3f), horizontalArrangement = Arrangement.End) {
                         val forms = predictions.teams?.away?.league?.form?.toCharArray()
                         forms?.take(5)?.forEach {
                             Last5MatchItem(it)
@@ -514,40 +458,28 @@ fun Last5Matches(
 
 @Composable
 private fun RowScope.Last5MatchItem(ch: Char) {
-    Card(
-        Modifier
+    Form(
+        modifier = Modifier
             .size(20.dp)
-            .align(Alignment.CenterVertically),
-        shape = CircleShape,
-        colors = CardDefaults.cardColors(containerColor = ch.standingFormColor())
-    ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-            Text(
-                text = ch.toString(),
-                modifier = Modifier.align(Alignment.Center),
-                style = TextStyle(
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            )
-        }
-    }
-    Spacer(modifier = Modifier.size(8.dp))
+            .align(Alignment.CenterVertically)
+            .clip(CircleShape), ch
+    )
 }
 
 @Composable
 fun PredictionLeagueStats(
-    predictions: FixturePredictions.Response, fixtureEventsResult: FixtureDetail.Response?
+    predictions: FixturePredictions.Response
 ) {
-    Card(
+    FzCard(
         Modifier
             .fillMaxWidth()
-            .padding(8.dp),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 8.dp),
     ) {
 
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
         ) {
             Row {
                 SmallFlagIcon(

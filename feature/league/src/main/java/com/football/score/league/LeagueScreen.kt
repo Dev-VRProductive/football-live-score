@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
@@ -60,6 +61,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Size
+import com.football.common.extensions.DrawColor
 import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
@@ -73,6 +75,7 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavButton
 import com.football.ui.UnFavButton
+import designsystem.FzCard
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import kotlinx.coroutines.flow.collectLatest
@@ -165,8 +168,7 @@ fun FollowingLeaguesHeader(
     scrollbarState: ScrollState
 ) {
     if (leagues.isNotEmpty()) {
-
-        Card(modifier = Modifier.padding(10.dp)) {
+        FzCard(modifier = Modifier.padding(10.dp)) {
             Column(Modifier.padding(5.dp)) {
                 Text(
                     stringResource(com.football.common.R.string.following),
@@ -200,13 +202,10 @@ fun CountryLeagues(
     var canShowFixtures by remember {
         mutableStateOf(false)
     }
-    Card(
+    FzCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(10.dp)
-
-        , elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
+            .padding(10.dp)) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -256,8 +255,7 @@ fun CountryLeagues(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
                                 .defaultMinSize(20.dp) // Set the size of the circle
-                                .clip(CircleShape) // Clip the box into a circular shape
-                                .background(MaterialTheme.colorScheme.onPrimary)
+                                .border(1.dp, shape = CircleShape, color = DrawColor)
                                 .align(Alignment.CenterVertically)// Set the background color
                         ) {
                             Text(

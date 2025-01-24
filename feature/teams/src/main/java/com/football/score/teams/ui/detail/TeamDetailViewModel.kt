@@ -24,8 +24,10 @@ import com.football.domain.domain.TeamUseCase
 import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.model.Player
+import com.football.model.PlayerSquad
 import com.football.model.Team
 import com.football.model.Teams
+import com.football.model.Transfers
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -54,6 +56,12 @@ class TeamDetailViewModel @Inject constructor(
     var playersIdsConcat = ""
     private var _teamInfo: MutableStateFlow<Teams.Response?> = MutableStateFlow(null)
     val teamInfo: Flow<Teams.Response?> get() = _teamInfo
+
+    private var _teamTransfers: MutableStateFlow<Result<Transfers>?> = MutableStateFlow(null)
+    val teamTransfers: Flow<Result<Transfers>?> get() = _teamTransfers
+
+    private var _teamPlayers: MutableStateFlow<Result<PlayerSquad>?> = MutableStateFlow(null)
+    val teamPlayers: Flow<Result<PlayerSquad>?> get() = _teamPlayers
 
     private var _tabColor: MutableStateFlow<Color> = MutableStateFlow(Color(0xFF4CAF50))
     val tabColor: Flow<Color> get() = _tabColor
@@ -90,9 +98,9 @@ class TeamDetailViewModel @Inject constructor(
         )
     )
 
-    fun updateTabColor(color: Color){
+    fun updateTabColor(color: Color) {
         viewModelScope.launch {
-            Log.e( "getDominantColor: ", color.value.toStringOrEmpty())
+            Log.e("getDominantColor: ", color.value.toStringOrEmpty())
             _tabColor.emit(color)
         }
     }
@@ -145,10 +153,29 @@ class TeamDetailViewModel @Inject constructor(
         )
     )
 
-    fun getTeamTransfers(teamId: String) =
-        teamUseCase.getTeamTransfers(hashMapOf(Param.TEAM to teamId))
 
-    fun getTeamSquads(teamId: String) = teamUseCase.getTeamSquads(hashMapOf(Param.TEAM to teamId))
+    fun getTeamTransfers(teamId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            teamUseCase.getTeamTransfers(hashMapOf(Param.TEAM to teamId)).collectLatest {
+                when(it){
+                    is Result.Error -> {
+                        _teamTransfers.emit(Result.Error(it.exception))
+                        _teamPlayers.emit(Result.Error(it.exception))
+                    }
+                    is Result.Loading -> {
+                        _teamTransfers.emit(Result.Loading())
+                        _teamPlayers.emit(Result.Loading())
+
+                    }
+                    is Result.Success->{
+                        _teamTransfers.emit(Result.Success(it.data.first))
+                        _teamPlayers.emit(Result.Success(it.data.second))
+                    }
+                }
+            }
+        }
+    }
+
 
     fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
         favoriteUseCase.isTeamFollowing(teamId).collectLatest {

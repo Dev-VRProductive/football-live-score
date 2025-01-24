@@ -131,6 +131,7 @@ enum class ErrorType(val icon: ImageVector, val message: Int) {
     H2H(Icons.Default.SportsFootball, R.string.no_h2h_found),
     INJURY(Icons.Default.PersonalInjury, R.string.no_injury_found),
     MATCHES(Icons.Default.SportsFootball, R.string.no_matches_found),
+    LIVE_MATCHES(Icons.Default.SportsFootball, R.string.no_live_matches_found),
     COMMON(Icons.Default.SportsBaseball, R.string.something_went_wrong),
     PLAYER(Icons.Default.SportsFootball, R.string.no_players_found),
     SQUADS(Icons.Default.People, R.string.no_squad_found),

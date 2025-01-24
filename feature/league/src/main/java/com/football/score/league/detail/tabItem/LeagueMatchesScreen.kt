@@ -1,5 +1,7 @@
 package com.football.score.league.detail.tabItem
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,6 +13,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.FixtureType
@@ -21,6 +25,7 @@ import com.football.model.Fixtures
 import com.football.model.ListItem
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.score.matches.ui.list.FixtureItems
+import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay
@@ -80,7 +85,11 @@ fun LeagueMatchesScreen(
             }
 
             is Result.Loading -> {
-                CircularProgressIndicator()
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp) // Adjust size as needed
+                )
             }
         }
     }

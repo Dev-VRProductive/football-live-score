@@ -282,7 +282,8 @@ private fun FixtureHeader(
         Column(
             Modifier
                 .weight(0.5f)
-                .padding(start = 10.dp, end = 10.dp)
+                .align(Alignment.Top)
+                .padding(start = 5.dp)
         ) {
             AsyncImage(
                 model = matchDetailViewModel.matchDetail.team1Logo.toStringOrEmpty(),
@@ -301,7 +302,7 @@ private fun FixtureHeader(
                 fontSize = 14.sp,
                 style = TextStyle(
                     color = Color.White, fontWeight = FontWeight.Bold
-                )
+                ), maxLines = 2
             )
         }
 
@@ -399,7 +400,7 @@ private fun FixtureHeader(
         MinSpace()
         Column(
             modifier = (Modifier
-                .weight(0.5f)
+                .weight(0.5f).align(Alignment.Top)
                 .padding(end = 5.dp))
         ) {
             AsyncImage(
@@ -420,7 +421,7 @@ private fun FixtureHeader(
                     color = Color.White, fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                 )
-
+                , maxLines = 2
             )
         }
 

@@ -58,7 +58,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
-import com.football.common.extensions.standingFormColor
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toTableStatus
@@ -67,6 +66,7 @@ import com.football.model.FixtureDetail
 import com.football.model.Standings
 import com.football.model.Team
 import com.football.score.matches.ui.detail.MatchDetailViewModel
+import com.football.ui.Form
 import com.football.ui.HeaderItem
 import com.football.ui.ItemError
 import com.football.ui.SegmentedControl
@@ -435,21 +435,10 @@ private fun TeamInfo(
             "Form" -> {
                 val forms = item.form?.toCharArray()
                 forms?.forEach {
-                    Box(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .align(Alignment.CenterVertically)
-                            .clip(CircleShape)
-                            .background(it.standingFormColor())
-                    ) {
-                        Text(
-                            text = it.toString(),
-                            modifier = Modifier.align(Alignment.Center),
-                            textAlign = TextAlign.Center,
-                            style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
-                        )
-                    }
-                    Spacer(modifier = Modifier.size(8.dp))
+                    Form(modifier = Modifier
+                        .size(20.dp)
+                        .align(Alignment.CenterVertically)
+                        .clip(CircleShape),it)
                 }
             }
         }

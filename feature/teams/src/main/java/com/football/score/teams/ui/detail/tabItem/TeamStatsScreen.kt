@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -16,19 +15,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlightTakeoff
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +43,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent
@@ -56,15 +54,16 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Leagues
 import com.football.model.TeamStats
-import com.football.score.matches.ui.detail.tabItem.TableLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import com.football.ui.StatHeaderItem
 import com.football.ui.StatTableItem
+import designsystem.FzCard
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
+import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -114,7 +113,7 @@ fun TeamStatList(
             Modifier
                 .fillMaxWidth()
         ) {
-            Card(onClick = {
+            FzCard(modifier = Modifier.fillMaxWidth(), onClick = {
                 leagueExpand = !leagueExpand
             }) {
                 SelectLeagueItem(selectedLeagueSeason)
@@ -189,7 +188,7 @@ fun TeamStatList(
 @Composable
 private fun TeamsStatsError() {
     ItemError(
-        type =stringResource(R.string.team),
+        type = stringResource(R.string.team),
         item = stringResource(R.string.stats)
     )
 }
@@ -202,94 +201,352 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
 
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(5.dp), elevation =
-                    CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-            ) {
-                Column(Modifier.padding(10.dp)) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = stringResource(id = R.string.points),
-                            modifier = Modifier.align(Alignment.CenterStart)
-                        )
-                        Text(
-                            text = points.toString(),
-                            modifier = Modifier.align(Alignment.CenterEnd)
-                        )
-                    }
-                    HorizontalDivider()
-                    SmallSpace()
-                    Row(Modifier.align(Alignment.End)) {
-                        StatHeaderItem(title = "Pl")
-                        StatHeaderItem(title = "W")
-                        StatHeaderItem(title = "D")
-                        StatHeaderItem(title = "L")
-                        StatHeaderItem(title = "+/-")
-                        StatHeaderItem(title = "Gd")
-                        StatHeaderItem(title = "Pts")
-                    }
-                    SmallSpace()
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.align(Alignment.CenterStart)) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_venue_icon),
-                                contentDescription = "Home"
-                            )
-                            SmallSpace()
-                            Text(
-                                text = stringResource(id = R.string.home),
-                                modifier = Modifier.padding(start = 5.dp)
-                            )
-                        }
-                        Row(Modifier.align(Alignment.CenterEnd)) {
-                            FullForm(item = response.fixtures, response.goals, true)
-                        }
-                    }
-                    SmallSpace()
+            MatchStats(points, response)
+        }
+        item {
 
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.align(Alignment.CenterStart)) {
-                            Icon(
-                                imageVector = Icons.Filled.FlightTakeoff,
-                                contentDescription = "Away"
-                            )
-                            SmallSpace()
-                            Text(
-                                text = stringResource(id = R.string.away),
-                                modifier = Modifier.padding(start = 5.dp)
-                            )
+            Goals(points, response)
+        }
 
-                        }
-                        Row(Modifier.align(Alignment.CenterEnd)) {
-                            FullForm(item = response.fixtures, response.goals, false)
-                        }
-                    }
+        item {
+            Lineup(response)
+        }
+        item {
+          //  MatchCard(response)
+        }
 
+        item {
+            CleanSheet(response)
+        }
+    }
+}
+
+@Composable
+fun MatchCard(response: TeamStats.Response) {
+    if (response.cards==null) return
+    FzCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(5.dp)
+    ) {
+        Column(Modifier.padding(10.dp)) {
+            Row(modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                SmallTeamIcon(
+                    url = response.team?.logo.toStringOrEmpty(),
+                    modifier = Modifier.size(25.dp)
+                )
+                MinSpace()
+                Text(
+                    text = stringResource(id = R.string.cards),
+                )
+            }
+            MinSpace()
+            HorizontalDivider()
+            SmallSpace()
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.baseline_red_card),
+                        contentDescription = "Red Card"
+                    )
+                    MinSpace()
+                    Text(
+                        text = stringResource(id = R.string.red_cards),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    Text(
+                        text = response.cards?.red.toStringOrEmpty(),
+                        modifier = Modifier.padding(start = 5.dp), fontSize = 12.sp
+                    )
+                }
+            }
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.baseline_yellow_card),
+                        contentDescription = "Yellow card"
+                    )
+                    MinSpace()
+                    Text(
+                        text = stringResource(id = R.string.yellow_cards),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    Text(
+                        text = response.cards?.yellow.toStringOrEmpty(),
+                        modifier = Modifier.padding(start = 5.dp), fontSize = 12.sp
+                    )
                 }
             }
         }
-        item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(5.dp), elevation =
-                    CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-            ) {
-                Column(Modifier.padding(10.dp)) {
-                    Box(modifier = Modifier.fillMaxWidth()) {
+    }
+}
+
+@Composable
+private fun CleanSheet(response: TeamStats.Response) {
+    if (response.cleanSheet == null) return
+    FzCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(5.dp)
+    ) {
+        Column(Modifier.padding(10.dp)) {
+            Row(modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                SmallTeamIcon(
+                    url = response.team?.logo.toStringOrEmpty(),
+                    modifier = Modifier.size(25.dp)
+                )
+                MinSpace()
+                Text(
+                    text = stringResource(id = R.string.cleansheet),
+                )
+            }
+            MinSpace()
+            HorizontalDivider()
+            SmallSpace()
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_venue_icon),
+                        contentDescription = "Home"
+                    )
+                    MinSpace()
+                    Text(
+                        text = stringResource(id = R.string.home),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    Text(
+                        text = response.cleanSheet?.home.toStringOrEmpty(),
+                        modifier = Modifier.padding(start = 5.dp), fontSize = 12.sp
+                    )
+                }
+            }
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Icon(
+                        imageVector = Icons.Filled.FlightTakeoff,
+                        contentDescription = "Away"
+                    )
+                    MinSpace()
+                    Text(
+                        text = stringResource(id = R.string.away),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    Text(
+                        text = response.cleanSheet?.away.toStringOrEmpty(),
+                        modifier = Modifier.padding(start = 5.dp), fontSize = 12.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Lineup(response: TeamStats.Response) {
+    if (response.lineups.isNullOrEmpty()) return
+    FzCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(5.dp)
+    ) {
+        Column(Modifier.padding(10.dp)) {
+            Row(modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                SmallTeamIcon(
+                    url = response.team?.logo.toStringOrEmpty(),
+                    modifier = Modifier.size(25.dp)
+                )
+                MinSpace()
+                Text(
+                    text = stringResource(id = R.string.top_lineups),
+                )
+            }
+            MinSpace()
+            HorizontalDivider()
+            SmallSpace()
+            Box(Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.formation),
+                    modifier = Modifier.align(Alignment.CenterStart),
+                    fontSize = 14.sp
+                )
+
+                Text(
+                    text = stringResource(R.string.games_played),
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                    fontSize = 14.sp
+                )
+
+            }
+
+            response.lineups?.forEach { lineup ->
+                Box(Modifier.fillMaxWidth()) {
+                    Row(Modifier.align(Alignment.CenterStart)) {
                         Text(
-                            text = stringResource(id = R.string.goals),
-                            modifier = Modifier.align(Alignment.CenterStart)
+                            text = lineup?.formation.toStringOrEmpty(),
+                            modifier = Modifier.padding(start = 5.dp),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
+                    }
+                    Row(Modifier.align(Alignment.CenterEnd)) {
                         Text(
-                            text = points.toString(),
-                            modifier = Modifier.align(Alignment.CenterEnd)
+                            text = lineup?.played.toStringOrEmpty(),
+                            modifier = Modifier.padding(start = 5.dp),
+                            fontSize = 12.sp
                         )
                     }
                 }
+
             }
+        }
+    }
+}
+
+@Composable
+private fun Goals(points: Int, response: TeamStats.Response) {
+    FzCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(5.dp)
+    ) {
+        Column(Modifier.padding(10.dp)) {
+            Row(modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                SmallTeamIcon(
+                    url = response.team?.logo.toStringOrEmpty(),
+                    modifier = Modifier.size(25.dp)
+                )
+                MinSpace()
+                Text(
+                    text = stringResource(id = R.string.goals),
+                )
+            }
+            MinSpace()
+            HorizontalDivider()
+            SmallSpace()
+            Row(Modifier.align(Alignment.End)) {
+                Text(text = stringResource(R.string.home), fontSize = 12.sp)
+                MinSpace()
+                Text(text = stringResource(R.string.away), fontSize = 12.sp)
+            }
+
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Text(
+                        text = stringResource(id = R.string.goals_for),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    GoalForm(item = response.fixtures, response.goals, true)
+                }
+            }
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Text(
+                        text = stringResource(id = R.string.goals_against),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    GoalForm(item = response.fixtures, response.goals, true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchStats(points: Int, response: TeamStats.Response) {
+    FzCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(5.dp)
+    ) {
+        Column(Modifier.padding(10.dp)) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+            ) {
+                SmallTeamIcon(
+                    url = response.team?.logo.toStringOrEmpty(),
+                    modifier = Modifier.size(25.dp)
+                )
+                MinSpace()
+                Text(
+                    text = stringResource(id = R.string.match_stats),
+                )
+            }
+            MinSpace()
+
+            HorizontalDivider()
+            SmallSpace()
+            Row(Modifier.align(Alignment.End)) {
+                StatHeaderItem(title = "Pl")
+                StatHeaderItem(title = "W")
+                StatHeaderItem(title = "D")
+                StatHeaderItem(title = "L")
+                StatHeaderItem(title = "+/-")
+                StatHeaderItem(title = "Gd")
+                StatHeaderItem(title = "Pts")
+            }
+            SmallSpace()
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_venue_icon),
+                        contentDescription = "Home"
+                    )
+                    MinSpace()
+                    Text(
+                        text = stringResource(id = R.string.home),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    FullForm(item = response.fixtures, response.goals, true)
+                }
+            }
+            SmallSpace()
+
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.align(Alignment.CenterStart)) {
+                    Icon(
+                        imageVector = Icons.Filled.FlightTakeoff,
+                        contentDescription = "Away"
+                    )
+                    MinSpace()
+                    Text(
+                        text = stringResource(id = R.string.away),
+                        modifier = Modifier.padding(start = 5.dp),
+                        fontSize = 14.sp
+                    )
+
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    FullForm(item = response.fixtures, response.goals, false)
+                }
+            }
+
         }
     }
 }
@@ -351,6 +608,28 @@ private fun FullForm(
 
 }
 
+@Composable
+private fun GoalForm(
+    item: TeamStats.Response.Fixtures?,
+    goalDiff: TeamStats.Response.Goals?,
+    isHome: Boolean = false
+) {
+
+    StatTableItem(
+        modifier = Modifier
+            .padding(3.dp),
+        if (isHome) item?.played?.home.toIntOrDefault()
+            .toStringOrEmpty() else item?.played?.away.toIntOrDefault().toStringOrEmpty()
+    )
+    StatTableItem(
+        modifier = Modifier
+            .padding(3.dp),
+        if (isHome) item?.wins?.home.toIntOrDefault()
+            .toStringOrEmpty() else item?.wins?.away.toIntOrDefault().toStringOrEmpty()
+    )
+
+}
+
 
 @Composable
 fun SelectLeagueItem(
@@ -359,7 +638,7 @@ fun SelectLeagueItem(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(10.dp)
+            .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
     ) {
         Spacer(modifier = Modifier.size(10.dp))
         SmallFlagIcon(
@@ -383,15 +662,17 @@ fun SelectLeagueItem(
             )
         }
 
-        Image(
+        Icon(
             imageVector = Icons.Outlined.KeyboardArrowDown,
             contentDescription = "League",
             modifier = Modifier
                 .size(15.dp)
-                .align(Alignment.CenterVertically)
+                .align(Alignment.CenterVertically),
+            tint = MaterialTheme.colorScheme.primary
         )
     }
 }
+
 @Composable
 fun StatsLoading(
     modifier: Modifier = Modifier,
@@ -411,17 +692,16 @@ fun StatsLoading(
     )
     LazyColumn {
 
-        items(2) {
+        items(5) {
             Box(
                 modifier = modifier
                     .fillMaxWidth()
-                    .height(800.dp)
                     .background(
                         brush = Brush.horizontalGradient(
                             colors = colors,
                             startX = translateX,
                             endX = translateX + 500f
-                        ),RoundedCornerShape(4.dp)
+                        ), RoundedCornerShape(4.dp)
                     )
             )
             MinSpace()

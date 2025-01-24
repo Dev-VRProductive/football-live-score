@@ -156,4 +156,10 @@
     <string name="dark_theme">Dark Theme</string>
     <string name="light_theme">Light Theme</string>
     <string name="back">Back</string>
+    <string name="no_live_matches_found">No live matches available</string>
+    <string name="top_lineups">Top Lineups</string>
+    <string name="formation">Formation</string>
+    <string name="cleansheet">Clean Sheet</string>
+    <string name="match_stats">Matches Stats</string>
+    <string name="cards">Cards</string>
 </resources>
