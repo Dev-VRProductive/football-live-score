@@ -46,17 +46,16 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             stats.map {
                 it?.statistics?.map { stat ->
                     stat?.type?.let { stateType ->
-                        val type= stateType.replace("_"," ")
                         stat.value?.let { stateValue ->
                             val value = stateValue.replace("%", "").replace(".", "").toInt()
-                            matchStatsSum[type] = Pair(
+                            matchStatsSum[stateType] = Pair(
                                 sumIfExist(
                                     matchStatsSum.map { sum -> sum.key to sum.value.first }.toMap(),
-                                    type,
+                                    stateType,
                                     value
-                                ), matchStatsSum[type]?.second ?: arrayListOf()
+                                ), matchStatsSum[stateType]?.second ?: arrayListOf()
                             )
-                            matchStatsSum[type]?.second?.add(value)
+                            matchStatsSum[stateType]?.second?.add(value)
 
                         }
 
@@ -65,7 +64,20 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
             }
 
         }
-        return matchStatsSum
+        return remapStats(matchStatsSum)
+    }
+
+    private fun remapStats(map:HashMap<String, Pair<Int, ArrayList<Int>>>):HashMap<String, Pair<Int, ArrayList<Int>>>{
+
+        val temp: java.util.LinkedHashMap<String, Pair<Int, ArrayList<Int>>> = linkedMapOf()
+        MatchStats.entries.forEach { matchStats->
+            if (map.contains(matchStats.key)){
+                Log.e( "remapStats: ",matchStats.displayString )
+                temp.put(matchStats.displayString,Pair(map[matchStats.key]?.first?:0,map[matchStats.key]?.second?:arrayListOf()))
+            }
+
+        }
+        return temp
     }
 
     fun get20Dates() = Utils.generateDateSequenceAsLong()

@@ -17,7 +17,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
     }.stateIn(
         scope = viewModelScope,
         initialValue = MainActivityUiState.Loading,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.WhileSubscribed(2_000),
     )
     sealed interface MainActivityUiState {
 

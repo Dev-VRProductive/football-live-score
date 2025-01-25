@@ -1,16 +1,18 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import android.util.Log
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +23,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -37,10 +38,15 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
+import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.CustomLinearProgressBar
+import designsystem.component.MinSpace
+import designsystem.component.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 
 @Composable
@@ -51,7 +57,11 @@ fun StatsScreen(
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    var fixtureStatsResult by remember { mutableStateOf<Result<List<FixtureDetail.Response.Statistic?>?>>(Result.Loading()) }
+    var fixtureStatsResult by remember {
+        mutableStateOf<Result<List<FixtureDetail.Response.Statistic?>?>>(
+            Result.Loading()
+        )
+    }
     matchDetailViewModel.logEvent(AnalyticsEvent.TabName.STATS)
 
     val onRefresh: () -> Unit = {
@@ -64,10 +74,10 @@ fun StatsScreen(
     }
     LaunchedEffect(Unit) {
         matchDetailViewModel.matchDetails.collectLatest {
-            if (it is Result.Success){
+            if (it is Result.Success) {
                 fixtureStatsResult = Result.Success(it.data.statistics)
-            }else if (it is Result.Loading){
-                fixtureStatsResult= Result.Loading()
+            } else if (it is Result.Loading) {
+                fixtureStatsResult = Result.Loading()
             }
         }
     }
@@ -102,13 +112,15 @@ fun StatsScreen(
     }
 
 }
+
 @Composable
 private fun StatsError() {
     ItemError(
-        type =stringResource(R.string.match),
-        item = stringResource(R.string.stats)
+        type = stringResource(R.string.match), item = stringResource(R.string.stats)
     )
 }
+
+val statColor = Color(android.graphics.Color.parseColor("#D82617"))
 
 @Composable
 fun StatsListScreen(
@@ -117,83 +129,180 @@ fun StatsListScreen(
     matchDetailViewModel: MatchDetailViewModel
 ) {
     val statSumkey = matchDetailViewModel.getMatchStatSum(stats)
-    Column(
+    Log.e("StatsListScreen: ", statSumkey.toStringOrEmpty())
+
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding( top = 10.dp)
-            .verticalScroll(rememberScrollState())
+            .padding(10.dp)
     ) {
-        statSumkey.map {
-            Text(
-                text = it.key.uppercase(),
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                style = TextStyle(fontWeight = FontWeight.Bold)
-            )
-            Row(modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp)) {
-
-                stats?.forEachIndexed { index, response ->
-                    Column(Modifier.weight(0.5f)) {
-
-                        val progressValue =
-                            if (it.key.contains("%")) "${it.value.second[index].toStringOrEmpty()}%" else it.value.second[index].toStringOrEmpty()
-                        Row {
-                            if (matchDetailViewModel.getTeam1() == response?.team?.id) {
+        item {
+            FzCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(4.dp)
+            ) {
+                Column(Modifier.fillMaxWidth()) {
+                    Space()
+                    Text(
+                        stringResource(R.string.top_stats),
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    )
+                    Space()
+                    statSumkey.map {
+                        if (it.key.equals(MatchStats.BALL_POSSESSION.displayString, true) ||it.key.equals(MatchStats.PASSES_PERCENTAGE.displayString, true)) {
+                            Column {
                                 Text(
-                                    text = progressValue,
-                                    modifier = Modifier
-                                        .weight(0.1f)
-                                        .align(Alignment.CenterVertically),
-                                    fontSize = 14.sp, textAlign = TextAlign.Center
-                                )
-                                LinearProgressIndicator(
-                                    color = Color.Red,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(0.4f)
-                                        .rotate(180f)
-                                        .align(Alignment.CenterVertically),
-                                    progress = {
-                                        if (index > it.value.second.size) 0F else it.value.second.get(
-                                            index
-                                        ).toFloat() / it.value.first.toFloat()
-                                    },
-                                )
-                            } else {
-                                LinearProgressIndicator(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(0.4f)
-                                        .align(Alignment.CenterVertically),
-                                    progress = {
-                                        if (index > it.value.second.size) 0F else it.value.second.get(
-                                            index
-                                        ).toFloat() / it.value.first.toFloat()
-                                    },
-                                )
-
-                                Text(
-                                    text = progressValue,
-                                    modifier = Modifier
-                                        .weight(0.1f)
-                                        .align(Alignment.CenterVertically),
+                                    text = it.key,
+                                    modifier = Modifier.fillMaxWidth(),
                                     textAlign = TextAlign.Center,
-                                    fontSize = 14.sp
+                                    fontSize = 14.sp,
+                                    style = TextStyle(fontWeight = FontWeight.ExtraLight)
                                 )
+                                MinSpace()
+                                Box(Modifier.fillMaxWidth()) {
 
+                                    stats?.forEachIndexed { index, response ->
+                                        val progressValue =
+                                            if (it.key.contains("%")) it.value.second[index].toStringOrEmpty()
+                                                .replace(
+                                                    "%",
+                                                    ""
+                                                ) else it.value.second[index].toStringOrEmpty()
+                                        var percentage =
+                                            if (it.value.first > 0) (progressValue.toFloat() / it.value.first) else 0f
+
+                                        val progressValueWith ="${(percentage*100).roundToInt()}%"
+
+                                        if (matchDetailViewModel.getTeam1() == response?.team?.id) {
+                                            CustomLinearProgressBar(
+                                                progressColor = statColor,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(25.dp)
+                                                    .padding(start = 10.dp, end = 10.dp)
+                                                    .align(Alignment.Center),
+                                                progress = percentage,
+                                            )
+                                            Row(
+                                                modifier = Modifier.align(Alignment.CenterStart),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Space()
+                                                Text(
+                                                    text = progressValueWith,
+                                                    style = TextStyle(
+                                                        fontSize = 18.sp,
+                                                        fontWeight = FontWeight.Light,
+                                                        color = Color.White
+                                                    )
+                                                )
+                                            }
+                                        } else {
+                                            Row(
+                                                modifier = Modifier.align(Alignment.CenterEnd),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(
+                                                    text = progressValueWith,
+                                                    style = TextStyle(
+                                                        fontSize = 18.sp,
+                                                        fontWeight = FontWeight.Light,
+                                                        color = Color.White
+
+                                                    )
+                                                )
+                                                Space()
+                                            }
+
+                                        }
+                                    }
+                                }
+                                Space()
                             }
 
+                        } else {
+
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = it.key,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.Center,
+                                    fontSize = 14.sp,
+                                    style = TextStyle(fontWeight = FontWeight.ExtraLight)
+                                )
+
+                                stats?.forEachIndexed { index, response ->
+                                    val progressValue =
+                                        if (it.key.contains("%")) "${it.value.second[index].toStringOrEmpty()}%" else it.value.second[index].toStringOrEmpty()
+                                    val isMaxItem = it.value.second.max()
+                                    var modifier: Modifier = Modifier
+                                        .background(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = if (isMaxItem == it.value.second[index]) statColor else Color.Transparent
+                                        )
+                                        .padding(
+                                            start = 8.dp,
+                                            end = 8.dp,
+                                            top = 2.dp,
+                                            bottom = 2.dp
+                                        )
+                                    if (matchDetailViewModel.getTeam1() == response?.team?.id) {
+                                        Column(modifier = Modifier.align(Alignment.CenterStart)) {
+
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Space()
+                                                Text(
+                                                    modifier = modifier,
+                                                    text = progressValue,
+                                                    style = TextStyle(
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight.Light,
+                                                        color = if (isMaxItem == it.value.second[index]) Color.White else MaterialTheme.colorScheme.primary
+                                                    )
+                                                )
+                                            }
+                                            Space()
+                                        }
+                                    } else {
+
+                                        Column(modifier = Modifier.align(Alignment.CenterEnd)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    modifier = modifier,
+                                                    text = progressValue,
+                                                    style = TextStyle(
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight.Light,
+                                                        color = if (isMaxItem == it.value.second[index]) Color.White else MaterialTheme.colorScheme.primary
+
+                                                    )
+                                                )
+                                                Space()
+                                            }
+                                            Space()
+
+                                        }
+
+                                    }
+
+
+                                }
+                            }
+
+
                         }
-                        Spacer(modifier = Modifier.size(10.dp))
-
                     }
-
-
                 }
+
+
             }
+
 
         }
     }
-
-
 }
+
+

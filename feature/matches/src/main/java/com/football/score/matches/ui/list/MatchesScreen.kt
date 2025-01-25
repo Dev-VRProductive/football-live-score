@@ -770,7 +770,7 @@ fun MatchItem(
                             modifier = Modifier
                                 .background(color, RoundedCornerShape(10.dp))
                                 .padding(
-                                    start = 6.dp, end = 6.dp, top = 3.dp, bottom = 3.dp
+                                    start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp
                                 )
                                 .align(Alignment.CenterVertically)
                         ) {

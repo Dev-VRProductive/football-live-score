@@ -98,10 +98,10 @@ class TeamDetailViewModel @Inject constructor(
         )
     )
 
-    fun updateTabColor(color: Color) {
+    fun updateTabColor(color: Int) {
         viewModelScope.launch {
-            Log.e("getDominantColor: ", color.value.toStringOrEmpty())
-            _tabColor.emit(color)
+            Log.e("getDominantColor: ", color.toStringOrEmpty())
+            _tabColor.emit(Color(color))
         }
     }
 

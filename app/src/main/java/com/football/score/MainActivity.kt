@@ -29,21 +29,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.metrics.performance.JankStats
 import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.navigators.HOME
-import com.football.common.result.Result
-import com.football.data.di.MyEntryPoint
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.score.home.navigation.MainNiaNavHost
@@ -57,16 +53,13 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.EntryPointAccessors
 import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -86,6 +79,8 @@ class MainActivity : ComponentActivity() {
 
     lateinit var manager: ReviewManager
     private var inAppReview: ReviewInfo? = null
+    @Inject
+    lateinit var lazyStats: dagger.Lazy<JankStats>
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.setLocale(newBase, FootKickApp.myLang))
@@ -158,7 +153,7 @@ class MainActivity : ComponentActivity() {
                     }
             }
         }
-        splashScreen.setKeepOnScreenCondition { mainViewModel.userConfig.value== Result.Loading }
+        splashScreen.setKeepOnScreenCondition { mainViewModel.userConfig.value.shouldKeepSplashScreen() }
 
         setContent {
             val navController = rememberNavController()
@@ -203,7 +198,15 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+    override fun onResume() {
+        super.onResume()
+        lazyStats.get().isTrackingEnabled = true
+    }
 
+    override fun onPause() {
+        super.onPause()
+        lazyStats.get().isTrackingEnabled = false
+    }
     private fun appReview() {
         try {
             manager = ReviewManagerFactory.create(this)

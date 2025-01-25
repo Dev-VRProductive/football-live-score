@@ -49,7 +49,7 @@ fun Error(
             modifier = Modifier
                 .size(100.dp)
                 .align(Alignment.CenterHorizontally),
-            colorFilter = ColorFilter.tint(Color.Gray)
+            colorFilter = ColorFilter.tint(Color(0xFFBBC2B7))
 
         )
         val annotatedString = buildAnnotatedString {
@@ -61,7 +61,7 @@ fun Error(
                 text = annotatedString,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
-                color = Color.Gray,
+                color =Color(0xFFBBC2B7),
                 style = TextStyle(fontWeight = FontWeight.Light)
 
             )
@@ -70,8 +70,8 @@ fun Error(
                 text = stringResource(id = errorType.message),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 textAlign = TextAlign.Center,
-                color = Color.Gray,
-                style = TextStyle(fontWeight = FontWeight.Light)
+                color = Color(0xFFBBC2B7),
+                style = TextStyle(fontWeight = FontWeight.ExtraLight)
 
 
             )

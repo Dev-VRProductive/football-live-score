@@ -28,9 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -205,7 +202,7 @@ fun CountryLeagues(
     FzCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(10.dp)) {
+            .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)) {
         Column(
             Modifier
                 .fillMaxWidth()

@@ -1,0 +1,20 @@
+enum class MatchStats(val key: String, val displayString: String) {
+    BALL_POSSESSION("Ball Possession", "Ball possession"),
+    EXPECTED_GOALS("expected_goals", "Expected goals(xG)"),
+    SHOTS_ON_GOAL("Shots on Goal", "Shots on Goal"),
+    SHOTS_OFF_GOAL("Shots off Goal", "Shots off Goal"),
+    TOTAL_SHOTS("Total Shots", "Total Shots"),
+    BLOCKED_SHOTS("Blocked Shots", "Blocked Shots"),
+    SHOTS_INSIDEBOX("Shots insidebox", "Shots inside"),
+    SHOTS_OUTSIDEBOX("Shots outsidebox", "Shots outside"),
+    FOULS("Fouls", "Fouls"),
+    CORNER_KICKS("Corner Kicks", "Corner Kicks"),
+    OFFSIDES("Offsides", "Offsides"),
+    RED_CARDS("Red Cards", "Red Cards"),
+    YELLOW_CARDS("Yellow Cards", "Yellow Cards"),
+    GOALKEEPER_SAVES("Goalkeeper Saves", "Goalkeeper Saves"),
+    TOTAL_PASSES("Total passes", "Total passes"),
+    PASSES_ACCURATE("Passes accurate", "Passes accurate"),
+    PASSES_PERCENTAGE("Passes %", "Passes %"),
+    GOALS_PREVENTED("goals_prevented", "Goal Prevented")
+}

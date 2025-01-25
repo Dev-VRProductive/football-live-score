@@ -184,13 +184,14 @@ fun TransparentTabRow(
 fun NiaScrollableTabRow(
     selectedTabIndex: Int,
     modifier: Modifier = Modifier,
+    containerColor: Color =MaterialTheme.colorScheme.primaryContainer,
     tabs: @Composable () -> Unit,
 ) {
 
     ScrollableTabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier.height(38.dp),
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        containerColor = containerColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
         edgePadding = 0.dp,
         indicator = { tabPositions ->

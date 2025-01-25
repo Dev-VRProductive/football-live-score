@@ -104,7 +104,7 @@ private fun FollowingLeagueItem(
                     url = logo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier
-                        .size(60.dp)
+                        .size(50.dp)
                         .clip(CircleShape)
                         .align(Alignment.CenterVertically)
                 )

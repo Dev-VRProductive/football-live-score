@@ -1,6 +1,7 @@
 package com.football.score.teams.ui.detail
 
 import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,21 +17,16 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -42,12 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.football.common.R
-import com.football.common.extensions.GreenColor
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.League
@@ -171,24 +165,27 @@ fun TeamHeader(
             val painter = rememberAsyncImagePainter(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data( viewModel.teamDetailInfo.logo)
-                    .allowHardware(true)
+                    .allowHardware(false)
                     .size(coil.size.Size.ORIGINAL) // Set the target size to load the image at.
                     .build())
             var bitmap: Bitmap? = null
 
             when (val state = painter.state) {
                 is AsyncImagePainter.State.Success -> {
-                    bitmap = (state.result.drawable as android.graphics.drawable.BitmapDrawable).bitmap
-                    getDominantColor(bitmap) {
-                        viewModel.updateTabColor(it)
+                    Log.e("TeamHeader: ",state.result.drawable.intrinsicHeight.toStringOrEmpty() )
+                    if (state.result.drawable is BitmapDrawable){
+                        bitmap = (state.result.drawable as BitmapDrawable).bitmap
+                        getDominantColor(bitmap) {
+                            viewModel.updateTabColor(it)
+                        }
+                        Image(
+                            bitmap = bitmap.asImageBitmap(),
+                            contentDescription = "Away",
+                            modifier = Modifier
+                                .size(60.dp)
+                                .align(Alignment.CenterVertically)
+                        )
                     }
-                    Image(
-                        bitmap = bitmap.asImageBitmap(),
-                        contentDescription = "Away",
-                        modifier = Modifier
-                            .size(60.dp)
-                            .align(Alignment.CenterVertically)
-                    )
                 }
                 is AsyncImagePainter.State.Error->{
                     Log.e("TeamHeader: ", state.result.throwable.localizedMessage)
@@ -242,7 +239,7 @@ fun TeamHeader(
             tabIndex = pagerState.currentPage
         }
         Column(modifier = Modifier.fillMaxWidth()) {
-            NiaScrollableTabRow(selectedTabIndex = tabIndex) {
+            NiaScrollableTabRow(containerColor = dominantColor,selectedTabIndex = tabIndex) {
                 tabs.forEachIndexed { index, title ->
                     NiaTab(
                         selected = tabIndex == index, onClick = { tabIndex = index }, text = title

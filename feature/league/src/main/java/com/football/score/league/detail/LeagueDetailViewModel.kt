@@ -1,5 +1,6 @@
 package com.football.score.league.detail
 
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -40,6 +41,8 @@ class LeagueDetailViewModel @Inject constructor(
     private val followingUseCase: FavoriteUseCase,
     private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
+    private var _tabColor: MutableStateFlow<Color> = MutableStateFlow(Color(0xFF4CAF50))
+    val tabColor: Flow<Color> get() = _tabColor
 
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
     var selectedYear: MutableStateFlow<Int?> = _selectedYear
@@ -168,6 +171,11 @@ class LeagueDetailViewModel @Inject constructor(
         )
     }
 
+    fun updateTabColor(color: Int) {
+        viewModelScope.launch {
+            _tabColor.emit(Color(color))
+        }
+    }
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.addLeagueToFavorite(team)
         _isFollowing.emit(true)

@@ -97,7 +97,6 @@ dependencies {
     implementation(project(":core:ads"))
     implementation(project(":core:ui"))
     implementation(project(":core:datastore"))
-    implementation(libs.androidx.metrics.performance)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.test.espresso.core)
     kapt(libs.androidx.hilt.compiler)
