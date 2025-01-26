@@ -1,5 +1,6 @@
 package com.football.domain.domain
 
+import MatchStats
 import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -212,6 +213,17 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                 lineup?.substitutes = mapSubsPlayers(lineup?.substitutes, player?.players, player?.team)
 
             }
+
+            this.events?.forEach { event ->
+                val player = players?.firstOrNull { player ->
+                    player?.team?.id == event?.team?.id
+                }
+                event?.player = event.player.apply {
+                    this?.photo =
+                        player?.players?.firstOrNull { it?.player?.id == this.id }?.player?.photo
+                }
+
+            }
             this.totalGroundRow= totalRows
             emit(Result.Success(this))
         }
@@ -238,6 +250,20 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                 lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players,player?.team)
                 lineup?.substitutes = mapSubsPlayers(lineup?.substitutes, player?.players, player?.team)
             }
+
+            this.events?.forEach { event ->
+                val player = players?.firstOrNull { player ->
+                    player?.team?.id == event?.team?.id
+                }
+                val photo = player?.players?.map { it?.player?.photo }
+
+                Log.e("Photo: ", photo.toStringOrEmpty())
+                event?.player = event.player.apply {
+                    this?.photo =
+                        player?.players?.firstOrNull { it?.player?.id == this.id }?.player?.photo
+                }
+
+            }
             this.totalGroundRow= totalRows
         }
 
@@ -246,6 +272,43 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     }
 
     private fun mapLineupPlayers(
+        startXI: List<StartXI?>?,
+        players: List<FixtureDetail.Response.MatchPlayer.PlayerItem?>?,
+        team: FixtureDetail.Response.MatchPlayer.Team?
+    ): List<StartXI?>? {
+        if (startXI == null || players == null) {
+            Log.e("mapFixtureDetail", "Missing data: startXI or players is null")
+            return startXI
+        }
+        return startXI.map { lineupPlayer ->
+            lineupPlayer?.let { lineup ->
+                // Find matching player by ID
+                val matchingPlayer = players.firstOrNull { player ->
+                    player?.player?.id == lineup.player?.id
+                }
+
+                // Map player details
+                val rating = matchingPlayer?.statistics?.firstOrNull()?.games?.rating
+                val goals = matchingPlayer?.statistics?.firstOrNull()?.goals?.total
+                val dribbles = matchingPlayer?.statistics?.firstOrNull()?.dribbles?.success
+                val age = matchingPlayer?.player?.age
+                val captain = matchingPlayer?.statistics?.firstOrNull()?.games?.captain
+                lineup.player = lineup.player?.copy(
+                    photo = matchingPlayer?.player?.photo,
+                    rating = rating ?: "N/A",
+                    name = matchingPlayer?.player?.name.toStringOrEmpty(),
+                    goals = goals,
+                    age = age.toIntOrZero(),
+                    defended = dribbles,
+                    country = team?.logo,
+                    isCaptain = captain == true
+                )
+            }
+            lineupPlayer
+        }
+    }
+
+    private fun mapEventPlayers(
         startXI: List<StartXI?>?,
         players: List<FixtureDetail.Response.MatchPlayer.PlayerItem?>?,
         team: FixtureDetail.Response.MatchPlayer.Team?

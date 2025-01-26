@@ -1,9 +1,9 @@
 package com.football.score.matches.ui.detail.tabItem
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -22,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -34,8 +34,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -44,14 +44,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.drawable.EventType
-import com.football.data.drawable.handleEvent
 import com.football.data.drawable.handleTitle
 import com.football.model.FixtureDetail
+import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
@@ -65,6 +66,7 @@ import kotlinx.coroutines.launch
 fun EventScreen(
     modifier: Modifier = Modifier,
     fixtureId: String,
+    onPlayerClick: (PlayerNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -109,7 +111,8 @@ fun EventScreen(
                     EventError()
                 } else {
                     FixtureEventList(
-                        lineUps = schedule
+                        lineUps = schedule,
+                        onPlayerClick = onPlayerClick
                     )
                 }
             }
@@ -125,15 +128,18 @@ fun EventScreen(
 @Composable
 private fun EventError() {
     ItemError(
-        type =stringResource(R.string.match),
+        type = stringResource(R.string.match),
         item = stringResource(R.string.events)
     )
 }
 
 @Composable
 fun FixtureEventList(
-    modifier: Modifier = Modifier, lineUps: List<FixtureDetail.Response.Event?>?
-) {
+    modifier: Modifier = Modifier, lineUps: List<FixtureDetail.Response.Event?>?,
+    onPlayerClick: (PlayerNav) -> Unit,
+
+    ) {
+
     lineUps?.let {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             item {
@@ -144,12 +150,14 @@ fun FixtureEventList(
 
                 if (event != null) {
                     FixtureEventItem(
-                        fixtureEvent = event, isLastItem = index.plus(1) == lineUps.size
+                        fixtureEvent = event, isLastItem = index.plus(1) == lineUps.size,
+                        onPlayerClick = onPlayerClick
                     )
                 }
             }
         }
     }
+
 
 }
 
@@ -159,6 +167,7 @@ fun FixtureEventItem(
     modifier: Modifier = Modifier,
     fixtureEvent: FixtureDetail.Response.Event,
     isLastItem: Boolean = false,
+    onPlayerClick: (PlayerNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     Box(
@@ -168,7 +177,9 @@ fun FixtureEventItem(
     ) {
         if (!isLastItem) {
             VerticalDivider(
+/*
                 color = if (isSystemInDarkTheme()) Color.White else greyColor,
+*/
                 thickness = 1.dp,
                 modifier = Modifier
                     .fillMaxHeight()
@@ -181,17 +192,19 @@ fun FixtureEventItem(
             if (fixtureEvent.team?.id == matchDetailViewModel.getTeam1()) {
 
                 EventItem(
-                    fixtureEvent, Modifier
+                    fixtureEvent, onPlayerClick,
+                    Modifier
                         .fillMaxWidth()
-                        .weight(0.5f)
-                )
+                        .weight(0.5f),
+
+                    )
                 Spacer(modifier = Modifier.weight(0.5f))
 
             } else {
 
                 Spacer(modifier = Modifier.weight(0.5f))
                 EventItem(
-                    fixtureEvent, Modifier
+                    fixtureEvent, onPlayerClick, Modifier
                         .fillMaxWidth()
                         .weight(0.5f)
                         .padding(start = 20.dp)
@@ -238,18 +251,44 @@ val greyColor = Color(android.graphics.Color.parseColor("#4FC2B754"))
 val headerColor = Color(android.graphics.Color.parseColor("#4F00004F"))
 
 @Composable
-private fun EventItem(fixtureEvent: FixtureDetail.Response.Event, modifier: Modifier = Modifier) {
+private fun EventItem(
+    fixtureEvent: FixtureDetail.Response.Event, onPlayerClick: (PlayerNav) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier = modifier
     ) {
-        Image(
+        AsyncImage(
+            model = fixtureEvent.player?.photo.toStringOrEmpty(), contentDescription = "",
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .align(Alignment.CenterHorizontally)
+                .clickable {
+                    fixtureEvent.player?.apply {
+                        onPlayerClick.invoke(
+                            PlayerNav(
+                                id.toStringOrEmpty(),
+                                teamId = "",
+                                teamName = "",
+                                name = name.toStringOrEmpty(),
+                                logo = photo.toStringOrEmpty()
+                            )
+                        )
+                    }
+                }, placeholder = painterResource(R.drawable.ic_default_user),
+            error = painterResource(R.drawable.ic_default_user)
+
+        )
+        MinSpace()
+        /*Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
             contentDescription = "",
             colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
                 color = MaterialTheme.colorScheme.primary
             ) else null,
             modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        )*/
         if (fixtureEvent.type == EventType.RED_CARD.eventType || fixtureEvent.type == EventType.YELLOW_CARD.eventType) {
             MinSpace()
         }

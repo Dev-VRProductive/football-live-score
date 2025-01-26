@@ -206,7 +206,7 @@ fun NiaNavigationSuiteScaffold(
             ).run(navigationSuiteItems)
         },
         layoutType = layoutType,
-        containerColor = Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.onPrimary,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
             navigationBarContentColor = NiaNavigationDefaults.navigationContentColor(),
             navigationRailContainerColor = Color.Transparent,

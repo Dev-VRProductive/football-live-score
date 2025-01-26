@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -152,7 +151,7 @@ fun TableScreen(
                     TableListing(
                         standing = schedule.response,
                         onTeamClick = onTeamClick,
-                        fixtureDetail = fixture
+                        fixtureDetail = fixture,
                     )
                 }
             }
@@ -174,6 +173,7 @@ private fun TableError() {
         item = stringResource(R.string.table)
     )
 }
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TableListing(
@@ -181,7 +181,7 @@ fun TableListing(
     standing: List<Standings.Response?>? = listOf(),
     onTeamClick: (Team) -> Unit,
     fixtureDetail: FixtureDetail.Response? = null,
-    teamId:String?=null
+    teamId: String? = null
 ) {
     var selectedOption by remember { mutableStateOf("Short") }
     var standingTypeSelected by remember { mutableIntStateOf(StandingType.OVERALL.string) }
@@ -193,7 +193,7 @@ fun TableListing(
         stringResource(id = R.string.form)
     )
     LazyColumn(
-        Modifier.fillMaxSize()
+        Modifier.fillMaxSize(),
     ) {
         item {
             Box(
@@ -260,7 +260,7 @@ fun TableListing(
 
 
                     ) {
-                        Column (Modifier.background(MaterialTheme.colorScheme.onPrimary)){
+                        Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
                             LeagueHeader(standingResponse?.league)
                             TopHeader(selectedOption, standingTypeSelected)
                             standingResponse?.league?.standings?.forEach { standingItem ->
@@ -325,7 +325,7 @@ private fun TeamInfo(
     selectedOption: String,
     standingTypeSelected: Int,
     onTeamClick: (Team) -> Unit,
-    teamId: String?=null
+    teamId: String? = null
 ) {
 
     Log.e(
@@ -340,7 +340,7 @@ private fun TeamInfo(
             }
             .height(IntrinsicSize.Min)
             .background(
-                if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id || teamId== item.team?.id.toStringOrEmpty()) Color(
+                if (fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id || teamId == item.team?.id.toStringOrEmpty()) Color(
                     0x33A17C7C
                 ) else Color.Transparent
             )) {
@@ -435,10 +435,12 @@ private fun TeamInfo(
             "Form" -> {
                 val forms = item.form?.toCharArray()
                 forms?.forEach {
-                    Form(modifier = Modifier
-                        .size(20.dp)
-                        .align(Alignment.CenterVertically)
-                        .clip(CircleShape),it)
+                    Form(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .align(Alignment.CenterVertically)
+                            .clip(CircleShape), it
+                    )
                 }
             }
         }
@@ -688,36 +690,40 @@ fun TableLoading(
         )
     )
     LazyColumn {
-        item{
-           Column {
-               MinSpace()
+        item {
+            Column {
+                MinSpace()
 
-               Box (Modifier.fillMaxWidth()) {
-                   Box(
-                       modifier = modifier
-                           .width(100.dp).height(30.dp).align(Alignment.TopStart)
-                           .background(
-                               brush = Brush.horizontalGradient(
-                                   colors = colors,
-                                   startX = translateX,
-                                   endX = translateX + 500f
-                               ),RoundedCornerShape(4.dp)
-                           )
-                   )
-                   Box(
-                       modifier = modifier
-                           .width(70.dp).height(30.dp).align(Alignment.TopEnd)
-                           .background(
-                               brush = Brush.horizontalGradient(
-                                   colors = colors,
-                                   startX = translateX,
-                                   endX = translateX + 500f
-                               ),RoundedCornerShape(4.dp)
-                           )
-                   )
-               }
-               SmallSpace()
-           }
+                Box(Modifier.fillMaxWidth()) {
+                    Box(
+                        modifier = modifier
+                            .width(100.dp)
+                            .height(30.dp)
+                            .align(Alignment.TopStart)
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    colors = colors,
+                                    startX = translateX,
+                                    endX = translateX + 500f
+                                ), RoundedCornerShape(4.dp)
+                            )
+                    )
+                    Box(
+                        modifier = modifier
+                            .width(70.dp)
+                            .height(30.dp)
+                            .align(Alignment.TopEnd)
+                            .background(
+                                brush = Brush.horizontalGradient(
+                                    colors = colors,
+                                    startX = translateX,
+                                    endX = translateX + 500f
+                                ), RoundedCornerShape(4.dp)
+                            )
+                    )
+                }
+                SmallSpace()
+            }
         }
         items(1) {
             Box(
@@ -729,13 +735,14 @@ fun TableLoading(
                             colors = colors,
                             startX = translateX,
                             endX = translateX + 500f
-                        ),RoundedCornerShape(4.dp)
+                        ), RoundedCornerShape(4.dp)
                     )
             )
             MinSpace()
         }
     }
 }
+
 @Preview
 @Composable
 fun SegmentedControlPreview() {

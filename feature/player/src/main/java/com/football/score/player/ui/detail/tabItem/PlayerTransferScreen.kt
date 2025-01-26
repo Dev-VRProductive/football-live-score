@@ -161,14 +161,14 @@ fun TeamPlayerTransferItem(
                     if (isIN) {
                         transfer.player?.apply {
 
-                            onPlayerClick.invoke(
-                                PlayerNav(
-                                    id = id.toStringOrEmpty(),
-                                    teamName = transfer.transfers?.first()?.teams?.inX?.name.toStringOrEmpty(),
-                                    name = name.toStringOrEmpty(),
-                                    logo = photo.toStringOrEmpty()
-                                )
-                            )
+                            /* onPlayerClick.invoke(
+                                 PlayerNav(
+                                     id = id.toStringOrEmpty(),
+                                     teamName = transfer.transfers?.first()?.teams?.inX?.name.toStringOrEmpty(),
+                                     name = name.toStringOrEmpty(),
+                                     logo = photo.toStringOrEmpty()
+                                 )
+                             )*/
                         }
 
 

@@ -55,12 +55,8 @@ import com.football.ui.FillSegmentedControl
 import com.football.ui.ItemError
 import designsystem.FzCard
 import designsystem.component.BaseLayout
-import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 @Composable
 fun TeamTransferScreen(
@@ -174,8 +170,10 @@ fun TeamPlayerTransferItem(
     transfer: Transfers.Response,
     isIN: Boolean,
     onPlayerClick: (PlayerNav) -> Unit,
-
+    viewModel: TeamDetailViewModel = hiltViewModel()
     ) {
+    var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
+
     transfer.transfers?.forEach { transferItem ->
 
         FzCard(
@@ -191,7 +189,8 @@ fun TeamPlayerTransferItem(
                                     id = id.toStringOrEmpty(),
                                     teamName = transfer.transfers?.first()?.teams?.inX?.name.toStringOrEmpty(),
                                     name = name.toStringOrEmpty(),
-                                    logo = photo.toStringOrEmpty()
+                                    logo = photo.toStringOrEmpty(),
+                                    colorCode = teamColor.value
                                 )
                             )
                         }
@@ -257,7 +256,9 @@ fun TeamPlayerTransferItem(
                 }
 
                 Column(
-                    modifier = Modifier.weight(0.4f).align(Alignment.CenterVertically),
+                    modifier = Modifier
+                        .weight(0.4f)
+                        .align(Alignment.CenterVertically),
                     verticalArrangement = Arrangement.SpaceAround,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {

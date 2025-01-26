@@ -1,5 +1,6 @@
 package designsystem.theme
 import android.os.Build
+import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -14,7 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.football.common.LocaleHelper
+import com.football.common.extensions.toStringOrEmpty
 
 @VisibleForTesting
 val LightDefaultColorScheme = lightColorScheme(
@@ -22,10 +23,10 @@ val LightDefaultColorScheme = lightColorScheme(
     onPrimary = Color.White,
     primaryContainer = DarkPurpleGray10,
     onPrimaryContainer = DarkPurpleGray10,
-    secondary = Purple80,
+    secondary = DarkPurpleGray10,
     onSecondary = Color.White,
-    secondaryContainer = Purple80,
-    onSecondaryContainer = Orange10,
+    secondaryContainer = DarkPurpleGray10,
+    onSecondaryContainer = DarkPurpleGray10,
     tertiary = Blue40,
     onTertiary = Color.White,
     tertiaryContainer = Blue90,
@@ -34,15 +35,15 @@ val LightDefaultColorScheme = lightColorScheme(
     onError = Color.White,
     errorContainer = Red90,
     onErrorContainer = Red10,
-    background = DarkPurpleGray99,
+    background = Color.White,
     onBackground = Color.Black,
     surface = Color.White,
     onSurface = Color.Black,
-    surfaceVariant = PurpleGray90,
-    onSurfaceVariant = PurpleGray30,
+    surfaceVariant = Color.White,
+    onSurfaceVariant = Color.White,
     inverseSurface = DarkPurpleGray20,
     inverseOnSurface = DarkPurpleGray95,
-    outline = Purple80,
+    outline = DarkPurpleGray10,
 )
 
 /**
@@ -52,13 +53,13 @@ val LightDefaultColorScheme = lightColorScheme(
 @VisibleForTesting
 val DarkDefaultColorScheme = darkColorScheme(
     primary = Color.White,
-    onPrimary = Color.Black,
+    onPrimary = DarkGreenGray99,
     primaryContainer = DarkPurpleGray10,
-    onPrimaryContainer = Purple90,
-    secondary =  Purple80,
+    onPrimaryContainer = DarkPurpleGray10,
+    secondary = DarkPurpleGray10,
     onSecondary = Orange20,
-    secondaryContainer = Purple80,
-    onSecondaryContainer = Orange90,
+    secondaryContainer = DarkPurpleGray10,
+    onSecondaryContainer = DarkPurpleGray10,
     tertiary = Blue80,
     onTertiary = Blue20,
     tertiaryContainer = Blue30,
@@ -67,15 +68,15 @@ val DarkDefaultColorScheme = darkColorScheme(
     onError = Red20,
     errorContainer = Red30,
     onErrorContainer = Red90,
-    background = DarkPurpleGray99,
+    background = Color.White,
     onBackground = DarkPurpleGray90,
     surface = DarkGreenGray10,
     onSurface = Color.White,
     surfaceVariant = DarkGreen10,
-    onSurfaceVariant = PurpleGray80,
+    onSurfaceVariant = Color.White,
     inverseSurface = DarkPurpleGray20,
     inverseOnSurface = DarkPurpleGray20,
-    outline = PurpleGray60,
+    outline = Color.White,
 )
 
 /**
@@ -83,14 +84,14 @@ val DarkDefaultColorScheme = darkColorScheme(
  */
 @VisibleForTesting
 val LightAndroidColorScheme = lightColorScheme(
-    primary = Green40,
+    primary = Color.Black,
     onPrimary = Color.White,
-    primaryContainer = Green90,
-    onPrimaryContainer = Color.White,
+    primaryContainer = DarkPurpleGray10,
+    onPrimaryContainer = DarkPurpleGray10,
     secondary = DarkGreen40,
     onSecondary = Color.White,
-    secondaryContainer = DarkGreen90,
-    onSecondaryContainer = DarkGreen10,
+    secondaryContainer = DarkPurpleGray10,
+    onSecondaryContainer = DarkPurpleGray10,
     tertiary = Teal40,
     onTertiary = Color.White,
     tertiaryContainer = Teal90,
@@ -99,14 +100,14 @@ val LightAndroidColorScheme = lightColorScheme(
     onError = Color.White,
     errorContainer = Red90,
     onErrorContainer = Red10,
-    background = DarkGreenGray99,
+    background = Color.White,
     onBackground = DarkGreenGray10,
-    surface = DarkGreenGray99,
+    surface = Color.White,
     onSurface = DarkGreenGray10,
     surfaceVariant = GreenGray90,
     onSurfaceVariant = GreenGray30,
     inverseSurface = DarkGreenGray20,
-    inverseOnSurface = DarkGreenGray95,
+    inverseOnSurface = Color.White,
     outline = GreenGray50,
 )
 
@@ -115,14 +116,14 @@ val LightAndroidColorScheme = lightColorScheme(
  */
 @VisibleForTesting
 val DarkAndroidColorScheme = darkColorScheme(
-    primary = Green30,
-    onPrimary = Color.Black,
-    primaryContainer = Green30,
-    onPrimaryContainer = DarkGreenGray10,
+    primary = Color.White,
+    onPrimary = DarkGreenGray99,
+    primaryContainer = DarkPurpleGray10,
+    onPrimaryContainer = DarkPurpleGray10,
     secondary = DarkGreen80,
     onSecondary = DarkGreen20,
-    secondaryContainer = DarkGreen30,
-    onSecondaryContainer = DarkGreen90,
+    secondaryContainer = DarkPurpleGray10,
+    onSecondaryContainer = DarkPurpleGray10,
     tertiary = Teal80,
     onTertiary = Teal20,
     tertiaryContainer = Teal30,
@@ -132,7 +133,7 @@ val DarkAndroidColorScheme = darkColorScheme(
     errorContainer = Red30,
     onErrorContainer = Red90,
     background = DarkGreenGray10,
-    onBackground = DarkGreenGray90,
+    onBackground = Color.White,
     surface = Color.White,
     onSurface = DarkGreenGray90,
     surfaceVariant = GreenGray30,
@@ -145,7 +146,7 @@ val DarkAndroidColorScheme = darkColorScheme(
 /**
  * Light Android gradient colors
  */
-val LightAndroidGradientColors = GradientColors(container = DarkGreenGray95)
+val LightAndroidGradientColors = GradientColors(container = Color.White)
 
 /**
  * Dark Android gradient colors
@@ -155,7 +156,7 @@ val DarkAndroidGradientColors = GradientColors(container = Color.Black)
 /**
  * Light Android background theme
  */
-val LightAndroidBackgroundTheme = BackgroundTheme(color = DarkGreenGray95)
+val LightAndroidBackgroundTheme = BackgroundTheme(color = Color.White)
 
 /**
  * Dark Android background theme
@@ -171,14 +172,18 @@ val DarkAndroidBackgroundTheme = BackgroundTheme(color = Color.Black)
  * @param disableDynamicTheming If `true`, disables the use of dynamic theming, even when it is
  *        supported. This parameter has no effect if [androidTheme] is `true`.
  */
+
+
 @Composable
 fun FootballTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     androidTheme: Boolean = false,
     disableDynamicTheming: Boolean = true,
-    language: String="en",
+    language: String="pt-rBR",
     content: @Composable () -> Unit,
+
 ) {
+    Log.e("FootballTheme: ", darkTheme.toStringOrEmpty())
     // Color scheme
     val colorScheme = when {
         androidTheme -> if (darkTheme) DarkAndroidColorScheme else LightAndroidColorScheme
@@ -189,7 +194,6 @@ fun FootballTheme(
 
         else -> if (darkTheme) DarkDefaultColorScheme else LightDefaultColorScheme
     }
-    LocaleHelper.setLocale(context = LocalContext.current,language)
 
     // Gradient colors
     val emptyGradientColors = GradientColors(container = colorScheme.surfaceColorAtElevation(2.dp))

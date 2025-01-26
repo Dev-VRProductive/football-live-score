@@ -82,7 +82,7 @@ fun TeamDetailScreen(
         viewModel.loadTeamLeagues(viewModel.teamDetailInfo.teamId)
         viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "33" else viewModel.teamDetailInfo.teamId)
     }
-    var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(Color(0xFF4CAF50))
+    var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
     val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
 
     val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
@@ -96,7 +96,7 @@ fun TeamDetailScreen(
                     BackItem(onBack)
                 }
             },
-            color = teamColor.value,
+            color = Color(teamColor.value),
             actions = {
                 Row {
                     Icon(
@@ -148,7 +148,7 @@ fun TeamHeader(
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamClick: (Team) -> Unit,
     onLeagueClick: (League) -> Unit,
-    dominantColor:Color,
+    dominantColor: Long,
     viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     val teamInfo = viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = null)
@@ -158,7 +158,7 @@ fun TeamHeader(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(dominantColor)
+                .background(Color(dominantColor))
                 .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
@@ -239,7 +239,10 @@ fun TeamHeader(
             tabIndex = pagerState.currentPage
         }
         Column(modifier = Modifier.fillMaxWidth()) {
-            NiaScrollableTabRow(containerColor = dominantColor,selectedTabIndex = tabIndex) {
+            NiaScrollableTabRow(
+                containerColor = Color(dominantColor),
+                selectedTabIndex = tabIndex
+            ) {
                 tabs.forEachIndexed { index, title ->
                     NiaTab(
                         selected = tabIndex == index, onClick = { tabIndex = index }, text = title

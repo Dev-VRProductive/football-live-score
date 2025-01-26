@@ -14,6 +14,10 @@ class SettingViewModel @Inject constructor(private val dataStoreRepository: Data
     fun saveLanguage(en: String) = viewModelScope.launch {
         dataStoreRepository.saveLanguage(en)
     }
+    fun saveTheme(theme: String) = viewModelScope.launch {
+        dataStoreRepository.saveTheme(theme)
+
+    }
 
     suspend fun getAppConfiguration() = dataStoreRepository.getAppConfiguration()
 }

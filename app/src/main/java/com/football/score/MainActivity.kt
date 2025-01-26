@@ -1,7 +1,6 @@
 package com.football.score
 
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -20,8 +19,6 @@ import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +35,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.metrics.performance.JankStats
 import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
+import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.navigators.HOME
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
@@ -57,7 +56,6 @@ import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -79,6 +77,7 @@ class MainActivity : ComponentActivity() {
 
     lateinit var manager: ReviewManager
     private var inAppReview: ReviewInfo? = null
+
     @Inject
     lateinit var lazyStats: dagger.Lazy<JankStats>
 
@@ -112,7 +111,7 @@ class MainActivity : ComponentActivity() {
         var themeSettings by mutableStateOf(
             AppSetting(
                 isDarkTheme = resources.configuration.isSystemInDarkTheme,
-                language ="",
+                language = "",
             ),
         )
         lifecycleScope.launch {
@@ -121,36 +120,38 @@ class MainActivity : ComponentActivity() {
                     isSystemInDarkTheme(),
                     mainViewModel.userConfig,
                 ) { systemDark, uiState ->
+                    Log.e("MainActivity: ", uiState.appTheme)
+
                     AppSetting(
-                        isDarkTheme = systemDark,
-                        language = uiState.appLanguage
+                        isDarkTheme = mainViewModel.isDarkMode(
+                            systemDark,
+                            uiState.appTheme(uiState.appTheme)
+                        ), language = uiState.appLanguage
                     )
+                }.onEach {
+                    themeSettings = it.also {
+                        Log.e("MainActivity: ", it.isDarkTheme.toStringOrEmpty())
+                    }
+                }.distinctUntilChanged().collect { darkTheme ->
+                    trace("niaEdgeToEdge") {
+                        enableEdgeToEdge(
+                            statusBarStyle = SystemBarStyle.auto(
+                                android.graphics.Color.TRANSPARENT,
+                                android.graphics.Color.TRANSPARENT,
+                            ) { darkTheme.isDarkTheme },
+                            navigationBarStyle = SystemBarStyle.auto(
+                                lightScrim,
+                                darkScrim,
+                            ) { darkTheme.isDarkTheme },
+                        )
+                        // Turn off the decor fitting system windows, which allows us to handle insets,
+                        // including IME animations, and go edge-to-edge.
+                        // This is the same parameters as the default enableEdgeToEdge call, but we manually
+                        // resolve whether or not to show dark theme using uiState, since it can be different
+                        // than the configuration's dark theme value based on the user preference.
+
+                    }
                 }
-                    .onEach { themeSettings = it }
-                    .map { it
-
-                    }
-                    .distinctUntilChanged()
-                    .collect { darkTheme ->
-                        trace("niaEdgeToEdge") {
-                            enableEdgeToEdge(
-                                statusBarStyle = SystemBarStyle.auto(
-                                    android.graphics.Color.TRANSPARENT,
-                                    android.graphics.Color.TRANSPARENT,
-                                ) { darkTheme.isDarkTheme },
-                                navigationBarStyle = SystemBarStyle.auto(
-                                    lightScrim,
-                                    darkScrim,
-                                ) { darkTheme.isDarkTheme },
-                            )
-                            // Turn off the decor fitting system windows, which allows us to handle insets,
-                            // including IME animations, and go edge-to-edge.
-                            // This is the same parameters as the default enableEdgeToEdge call, but we manually
-                            // resolve whether or not to show dark theme using uiState, since it can be different
-                            // than the configuration's dark theme value based on the user preference.
-
-                        }
-                    }
             }
         }
         splashScreen.setKeepOnScreenCondition { mainViewModel.userConfig.value.shouldKeepSplashScreen() }
@@ -161,13 +162,20 @@ class MainActivity : ComponentActivity() {
             val appState: NiaAppState = rememberNiaAppState(
                 networkMonitor = networkMonitor,
                 windowSizeClass = calculateWindowSizeClass(this@MainActivity),
-                mainNavController = navController
+                mainNavController = navController,
+                isDarkTheme = themeSettings.isDarkTheme
             )
             val snackbarHostState = remember { SnackbarHostState() }
 
-            CompositionLocalProvider() {
+            CompositionLocalProvider(
+                LocalAnalyticsHelper provides analyticsHelper,
+            ) {
 
-                FootballTheme(darkTheme = themeSettings.isDarkTheme, androidTheme = true, language = themeSettings.language) {
+                FootballTheme(
+                    darkTheme = themeSettings.isDarkTheme,
+                    androidTheme = true,
+                    language = themeSettings.language
+                ) {
                     NiaBackground(Modifier.fillMaxSize()) {
                         Scaffold(
                             modifier = Modifier.semantics {
@@ -180,6 +188,7 @@ class MainActivity : ComponentActivity() {
                         ) { padding0 ->
 
                             MainNiaNavHost(
+                                isDarkMode = themeSettings.isDarkTheme,
                                 appState = appState, mainController = navController,
                                 onShowSnackbar = { message, action ->
                                     snackbarHostState.showSnackbar(
@@ -198,6 +207,7 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
     override fun onResume() {
         super.onResume()
         lazyStats.get().isTrackingEnabled = true
@@ -207,6 +217,7 @@ class MainActivity : ComponentActivity() {
         super.onPause()
         lazyStats.get().isTrackingEnabled = false
     }
+
     private fun appReview() {
         try {
             manager = ReviewManagerFactory.create(this)
@@ -218,7 +229,7 @@ class MainActivity : ComponentActivity() {
                     showInAppReview()
                 } else {
                     // There was some problem, log or handle the error code.
-                    if (task.exception is ReviewException){
+                    if (task.exception is ReviewException) {
                         (task.exception as ReviewException).errorCode
                     }
                 }

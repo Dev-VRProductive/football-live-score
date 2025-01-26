@@ -20,5 +20,6 @@ data class PlayerNav(
     val teamName: String = "",
     val name: String,
     val logo: String,
-    val teamId:String=""
+    val teamId: String = "",
+    val colorCode: Long? = null
 )

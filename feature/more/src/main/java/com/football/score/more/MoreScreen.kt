@@ -16,10 +16,8 @@ import androidx.compose.material.icons.filled.DatasetLinked
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,10 +39,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
+import designsystem.FzCard
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
-import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -90,54 +88,52 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
     if (canShowLanguageDialog.value) {
         LanguageSelectionDialog(
             onConfirmation = {
-            Log.e("MoreScreen: ", it)
-            canShowLanguageDialog.value = false
-            LocaleHelper.setLocale(context, it)
-            settingViewModel.saveLanguage(it)
-            (context as Activity).recreate()
-        }, dismissDialog = {
-            canShowLanguageDialog.value = false
-        }, selectedOption = currentLanguage
+                Log.e("MoreScreen: ", it)
+                canShowLanguageDialog.value = false
+                LocaleHelper.setLocale(context, it)
+                settingViewModel.saveLanguage(it)
+                (context as Activity).recreate()
+            }, dismissDialog = {
+                canShowLanguageDialog.value = false
+            }, selectedOption = currentLanguage
         )
     }
     if (canShowAppThemeDialog.value) {
         AppThemeSelectionDialog(
             onConfirmation = {
-            Log.e("MoreScreen: ", it)
-            canShowAppThemeDialog.value = false/* canShowLanguageDialog.value = false
+                Log.e("MoreScreen: ", it)
+                settingViewModel.saveTheme(it)
+
+                canShowAppThemeDialog.value = false/* canShowLanguageDialog.value = false
              LocaleHelper.setLocale(context, it)
              settingViewModel.saveLanguage(it)
              (context as Activity).recreate()*/
-        }, dismissDialog = {
-            canShowAppThemeDialog.value = false
-        }, selectedOption = currentAppTheme
+            }, dismissDialog = {
+                canShowAppThemeDialog.value = false
+            }, selectedOption = currentAppTheme
         )
     }
-    FootballTheme {
-        Surface {
-            Column(
-                modifier = Modifier
-                    .padding(10.dp)
-                    .fillMaxSize()
-            ) {
+    Column(
+        modifier = Modifier
+            .padding(10.dp)
+            .fillMaxSize()
+    ) {
 
-                SmallSpace()
-                Card(Modifier.fillMaxWidth()) {
-                    Column {
-                        AppThemeItem(canShowAppThemeDialog, currentAppTheme)
-                        SpacerItem()
-                        LanguageItem(canShowLanguageDialog, currentLanguage)
-                        SpacerItem()
-                        PrivacyItem()
-                        SpacerItem()
-                        TermsOfUseItem()
-                        MinSpace()
-                    }
-                }
+        SmallSpace()
+        FzCard(Modifier.fillMaxWidth()) {
+            Column {
+                AppThemeItem(canShowAppThemeDialog, currentAppTheme)
+                SpacerItem()
+                LanguageItem(canShowLanguageDialog, currentLanguage)
+                SpacerItem()
+                PrivacyItem()
+                SpacerItem()
+                TermsOfUseItem()
+                MinSpace()
             }
-
-
         }
+
+
     }
 }
 
@@ -154,15 +150,15 @@ fun LanguageSelectionDialog(
 
     AlertDialog(
         onDismissRequest = dismissDialog, onConfirmation = {
-        onConfirmation.invoke(selectedOption)
-    }, dialogTitle = stringResource(R.string.language), text = {
-        Column {
-            LangChipGroup(
-                options = languages,
-                selectedOption = selectedOption,
-                onOptionSelected = { selectedOption = it })
-        }
-    }, icon = Icons.Default.Language
+            onConfirmation.invoke(selectedOption)
+        }, dialogTitle = stringResource(R.string.language), text = {
+            Column {
+                LangChipGroup(
+                    options = languages,
+                    selectedOption = selectedOption,
+                    onOptionSelected = { selectedOption = it })
+            }
+        }, icon = Icons.Default.Language
     )
 }
 
@@ -171,25 +167,19 @@ fun AppThemeSelectionDialog(
     dismissDialog: () -> Unit, onConfirmation: (String) -> Unit, selectedOption: String
 ) {
     var selectedOption by remember { mutableStateOf(selectedOption) }
-    val appThemes = listOf(
-        stringResource(R.string.system_default),
-        stringResource(R.string.light_theme),
-        stringResource(
-            R.string.dark_theme
-        )
-    )
+    val appThemes = AppTheme.entries.toList()
 
     AlertDialog(
         onDismissRequest = dismissDialog, onConfirmation = {
-        onConfirmation.invoke(selectedOption)
-    }, dialogTitle = stringResource(R.string.theme), text = {
-        Column {
-            ChipGroup(
-                options = appThemes,
-                selectedOption = selectedOption,
-                onOptionSelected = { selectedOption = it })
-        }
-    }, icon = Icons.Default.WbSunny
+            onConfirmation.invoke(selectedOption)
+        }, dialogTitle = stringResource(R.string.theme), text = {
+            Column {
+                AppChipGroup(
+                    options = appThemes,
+                    selectedOption = selectedOption,
+                    onOptionSelected = { selectedOption = it })
+            }
+        }, icon = Icons.Default.WbSunny
     )
 }
 
@@ -276,6 +266,32 @@ fun ChipGroup(
     }
 }
 
+@Composable
+fun AppChipGroup(
+    options: List<AppTheme>,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentHeight(align = Alignment.CenterVertically)
+    ) {
+        options.forEachIndexed { index, option ->
+            NiaChip(
+                selected = selectedOption == option.name,
+                onSelectedChange = { onOptionSelected(option.name) },
+            ) {
+                Text(text = stringResource(option.stringInt))
+            }
+            if (index < options.size - 1) { // Add spacer only before all but the last chip
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+        }
+    }
+}
+
 
 @Composable
 private fun SpacerItem() {
@@ -286,12 +302,13 @@ private fun SpacerItem() {
 
 @Composable
 private fun TermsOfUseItem() {
-    Row(Modifier
-        .fillMaxWidth()
-        .clickable {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable {
 
-        }
-        .padding(4.dp)) {
+            }
+            .padding(4.dp)) {
         SmallSpace()
         Icon(
             imageVector = Icons.Default.DatasetLinked, contentDescription = ""
@@ -305,12 +322,13 @@ private fun TermsOfUseItem() {
 
 @Composable
 private fun PrivacyItem() {
-    Row(Modifier
-        .fillMaxWidth()
-        .clickable {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable {
 
-        }
-        .padding(4.dp)) {
+            }
+            .padding(4.dp)) {
         SmallSpace()
         Icon(
             imageVector = Icons.Default.DatasetLinked, contentDescription = ""
@@ -323,7 +341,7 @@ private fun PrivacyItem() {
 }
 
 @Composable
-private fun AppThemeItem( showAppThemeSelect: MutableState<Boolean>,theme: String,) {
+private fun AppThemeItem(showAppThemeSelect: MutableState<Boolean>, theme: String) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -333,7 +351,9 @@ private fun AppThemeItem( showAppThemeSelect: MutableState<Boolean>,theme: Strin
             }) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Default.WbSunny, contentDescription = ""
+            imageVector = Icons.Default.WbSunny, contentDescription = "", modifier = Modifier.align(
+                Alignment.CenterVertically
+            )
         )
         SmallSpace()
         Column {
@@ -349,16 +369,19 @@ private fun AppThemeItem( showAppThemeSelect: MutableState<Boolean>,theme: Strin
 private fun LanguageItem(
     canShowLanguageDialog: MutableState<Boolean>, currentLanguage: String
 ) {
-    Row(Modifier
-        .fillMaxWidth()
-        .clickable {
-            canShowLanguageDialog.value = true
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable {
+                canShowLanguageDialog.value = true
 
-        }
-        .padding(4.dp)) {
+            }
+            .padding(4.dp)) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Default.Language, contentDescription = ""
+            imageVector = Icons.Default.Language, contentDescription = "", modifier = Modifier.align(
+                Alignment.CenterVertically
+            )
         )
         SmallSpace()
         Column {

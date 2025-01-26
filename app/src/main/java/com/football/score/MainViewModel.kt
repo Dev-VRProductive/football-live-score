@@ -11,43 +11,50 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 @HiltViewModel
-class MainViewModel @Inject constructor(private val dataStoreRepository: DataStoreRepository) : ViewModel(){
+class MainViewModel @Inject constructor(private val dataStoreRepository: DataStoreRepository) :
+    ViewModel() {
+    fun isDarkMode(bool: Boolean, string: String): Boolean {
+        return when (string) {
+            AppTheme.DARK.name -> true
+            AppTheme.LIGHT.name -> false
+            else -> bool
+        }
+    }
+
     val userConfig = dataStoreRepository.getAppConfiguration().map {
-        MainActivityUiState.Success(it.language,it.appTheme)
+        MainActivityUiState.Success(it.language, it.appTheme)
     }.stateIn(
         scope = viewModelScope,
         initialValue = MainActivityUiState.Loading,
         started = SharingStarted.WhileSubscribed(2_000),
     )
+
     sealed interface MainActivityUiState {
 
         data object Loading : MainActivityUiState
 
-        data class Success(val language: String,val theme: String) :
-           MainActivityUiState {
+        data class Success(val language: String, val theme: String) :
+            MainActivityUiState {
             override val shouldDisableDynamicTheming = true
 
             override val shouldUseAndroidTheme: Boolean = true
 
             override val appLanguage: String
-                get() =language
+                get() = language
+
+            override val appTheme: String
+                get() = theme
 
             override fun appTheme(appTheme: String): String {
-               return when(appTheme){
-                    AppTheme.DARK.name->{
-                        AppTheme.DARK.name
-                    }
-                   AppTheme.LIGHT.name->{
-                        AppTheme.DARK.name
-                    }
-
-                   else -> {
-                       AppTheme.APP_THEME.name
-                   }
-               }
+                return when (appTheme) {
+                    AppTheme.DARK.name -> AppTheme.DARK.name
+                    AppTheme.LIGHT.name -> AppTheme.LIGHT.name
+                    else -> AppTheme.APP_THEME.name
+                }
             }
 
         }
+
         /**
          * Returns `true` if the state wasn't loaded yet and it should keep showing the splash screen.
          */
@@ -64,6 +71,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
         val shouldUseAndroidTheme: Boolean get() = false
 
         val appLanguage: String get() = ""
+        val appTheme: String get() = ""
 
 
         /**

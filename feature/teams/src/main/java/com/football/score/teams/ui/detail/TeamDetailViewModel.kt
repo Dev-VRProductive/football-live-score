@@ -1,7 +1,6 @@
 package com.football.score.teams.ui.detail
 
 import android.util.Log
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -63,8 +62,9 @@ class TeamDetailViewModel @Inject constructor(
     private var _teamPlayers: MutableStateFlow<Result<PlayerSquad>?> = MutableStateFlow(null)
     val teamPlayers: Flow<Result<PlayerSquad>?> get() = _teamPlayers
 
-    private var _tabColor: MutableStateFlow<Color> = MutableStateFlow(Color(0xFF4CAF50))
-    val tabColor: Flow<Color> get() = _tabColor
+
+    private var _tabColor: MutableStateFlow<Long> = MutableStateFlow(0xFF4CAF50)
+    val tabColor: Flow<Long> get() = _tabColor
     val teamDetailInfo = savedStateHandle.toRoute<TeamDetailRoute>()
     private fun loadTeamInfo(teamId: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -98,10 +98,10 @@ class TeamDetailViewModel @Inject constructor(
         )
     )
 
-    fun updateTabColor(color: Int) {
+    fun updateTabColor(color: Long) {
         viewModelScope.launch {
             Log.e("getDominantColor: ", color.toStringOrEmpty())
-            _tabColor.emit(Color(color))
+            _tabColor.emit(color)
         }
     }
 

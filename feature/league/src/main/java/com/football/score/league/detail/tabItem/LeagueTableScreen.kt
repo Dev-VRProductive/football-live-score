@@ -22,8 +22,6 @@ import com.football.model.Team
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.matches.ui.detail.tabItem.TableLoading
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import kotlinx.coroutines.delay

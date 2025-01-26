@@ -3,6 +3,7 @@ package com.football.data.repository.datastore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.football.common.AppTheme
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.AppConfiguration
 import com.football.datastore.keys.PreferencesKeys
@@ -44,10 +45,21 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
             it[PreferencesKeys.LANGUAGE] = ln
         }
     }
+    override suspend fun saveTheme(ln: String) {
+        context.edit {
+            it[PreferencesKeys.APP_THEME] = ln
+        }
+    }
 
     override fun getAppLanguage(): Flow<String> {
         return context.data.map {
             it[PreferencesKeys.LANGUAGE]?:"en"
+        }
+    }
+
+    override fun getTheme(): Flow<String> {
+        return context.data.map {
+            it[PreferencesKeys.APP_THEME] ?: AppTheme.APP_THEME.name
         }
     }
 

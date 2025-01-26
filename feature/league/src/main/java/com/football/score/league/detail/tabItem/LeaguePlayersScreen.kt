@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil.compose.AsyncImage
@@ -36,8 +36,6 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import com.football.ui.ItemError
 import designsystem.FzCard
 import designsystem.component.BaseLayout
@@ -146,8 +144,10 @@ private fun NoPlayersFound(modifier: Modifier = Modifier) {
 fun LeaguePlayerItem(
     modifier: Modifier = Modifier,
     players: PlayerStatistics.Response?,
-    onPlayerClick: ((PlayerNav) -> Unit)? = null
+    onPlayerClick: ((PlayerNav) -> Unit)? = null,
+    viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
+    var tabColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
 
     FzCard(Modifier.padding(8.dp)) {
         Column(Modifier.padding(5.dp)) {
@@ -161,7 +161,8 @@ fun LeaguePlayerItem(
                                     id = id.toStringOrEmpty(),
                                     teamName = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
                                     logo = photo.toStringOrEmpty(),
-                                    name = name.toStringOrEmpty()
+                                    name = name.toStringOrEmpty(),
+                                    colorCode = tabColor.value
                                 )
                             )
                         }

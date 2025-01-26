@@ -21,9 +21,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +75,8 @@ fun PlayerDetailScreen(
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
 
-    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
+    val profileState =
+        viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     val selectedSeason = viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
     viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else viewModel.playerId)
     val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
@@ -86,15 +85,17 @@ fun PlayerDetailScreen(
     var leagueExpand by remember { mutableStateOf(false) }
     var profileInfo by remember { mutableStateOf<PlayerStatistics.Response?>(null) }
 
-    when(profileState.value){
+    when (profileState.value) {
         is Result.Error -> {
 
         }
-        is Result.Loading-> {
+
+        is Result.Loading -> {
 
         }
+
         is Result.Success -> {
-            profileInfo=(profileState.value as Result.Success<PlayerStatistics.Response?>).data
+            profileInfo = (profileState.value as Result.Success<PlayerStatistics.Response?>).data
         }
     }
     LaunchedEffect(viewModel.playerId) {
@@ -102,20 +103,29 @@ fun PlayerDetailScreen(
     }
     LaunchedEffect(selectedSeason.value) {
         if (selectedSeason.value != null) {
-            viewModel.loadProfileStats(viewModel.playerId.toInt(), selectedSeason.value.toIntOrDefault())
+            viewModel.loadProfileStats(
+                viewModel.playerId.toInt(),
+                selectedSeason.value.toIntOrDefault()
+            )
         }
     }
 
 
     Column {
         FootballTopAppBar(
+            color = Color(viewModel.colorCode ?: 0xFF4CAF50),
             title = {
                 if (selectedYear.value != null) {
                     Box(Modifier.padding(start = 8.dp)) {
                         Row(modifier = Modifier.clickable {
                             leagueExpand = !leagueExpand
                         }) {
-                            Text(selectedYear.value.toStringOrEmpty(), color = Color.White, fontSize = 16.sp, modifier = Modifier.align(Alignment.CenterVertically))
+                            Text(
+                                selectedYear.value.toStringOrEmpty(),
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                modifier = Modifier.align(Alignment.CenterVertically)
+                            )
                             Spacer(modifier = Modifier.size(4.dp))
                             Image(
                                 imageVector = Icons.Outlined.KeyboardArrowDown,
@@ -175,8 +185,8 @@ fun PlayerDetailScreen(
 
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             PlayerHeader(
-              onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick,
-               profile =  profileInfo
+                onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick,
+                profile = profileInfo
             )
         }
     }
@@ -187,17 +197,18 @@ fun PlayerHeader(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
-    profile:PlayerStatistics.Response?,
+    profile: PlayerStatistics.Response?,
     viewModel: PlayerDetailViewModel = hiltViewModel()
 ) {
-
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .background(
+                    color = Color(viewModel.colorCode ?: 0xFF4CAF50),
+                )
                 .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
@@ -209,7 +220,9 @@ fun PlayerHeader(
                 modifier = Modifier
                     .size(60.dp)
                     .clip(CircleShape)
-                    .align(Alignment.CenterVertically)
+                    .align(Alignment.CenterVertically),
+                placeholder = painterResource(R.drawable.ic_default_user),
+                error = painterResource(R.drawable.ic_default_user)
             )
             Spacer(modifier = Modifier.size(15.dp))
             Column(modifier = (Modifier.weight(0.5f))) {
@@ -222,7 +235,7 @@ fun PlayerHeader(
                 )
                 Spacer(modifier = Modifier.size(5.dp))
                 val playerHeader = viewModel.teamName.ifEmpty {
-                   profile?.statistics?.firstOrNull()?.team?.name
+                    profile?.statistics?.firstOrNull()?.team?.name
                 }
                 Row(
                     modifier = Modifier
@@ -235,8 +248,14 @@ fun PlayerHeader(
                     Text(
                         text = playerHeader.toStringOrEmpty(),
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.align(Alignment.CenterVertically).padding(start = 5.dp),
-                        style = TextStyle(fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.Light)
+                        modifier = Modifier
+                            .align(Alignment.CenterVertically)
+                            .padding(start = 5.dp),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            color = Color.White,
+                            fontWeight = FontWeight.Light
+                        )
                     )
                 }
 
@@ -260,7 +279,10 @@ fun PlayerHeader(
             tabIndex = pagerState.currentPage
         }
         Column(modifier = Modifier.fillMaxWidth()) {
-            NiaScrollableTabRow(selectedTabIndex = tabIndex) {
+            NiaScrollableTabRow(
+                containerColor = Color(viewModel.colorCode ?: 0xFF4CAF50),
+                selectedTabIndex = tabIndex
+            ) {
                 tabs.forEachIndexed { index, title ->
                     NiaTab(
                         selected = tabIndex == index, onClick = { tabIndex = index }, text = title
@@ -274,7 +296,7 @@ fun PlayerHeader(
                     .weight(1f)
             ) { index ->
 
-                if (pagerState.currentPage==index){
+                if (pagerState.currentPage == index) {
                     when (index) {
                         0 -> PlayerProfileScreen()
                         1 -> PlayerStatsScreen()

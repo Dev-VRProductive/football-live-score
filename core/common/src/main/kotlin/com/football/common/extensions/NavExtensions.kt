@@ -16,7 +16,8 @@ data class PlayerDetailRoute(
     val playerId: String,
     val teamName: String,
     val playerName: String,
-    val playerImage: String
+    val playerImage: String,
+    val colorCode: Long? = null
 )
 @Serializable
 data class SearchRoute(val type: String)
@@ -39,7 +40,8 @@ fun NavController.navigateToPlayerDetail(player: PlayerNav) {
             playerId = player?.id.toStringOrEmpty(),
             teamName = player.teamName.toStringOrEmpty(),
             playerImage = player?.logo.toStringOrEmpty(),
-            playerName = player.name.toStringOrEmpty()
+            playerName = player.name.toStringOrEmpty(),
+            colorCode = player.colorCode
         )
     )
 }

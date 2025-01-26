@@ -10,5 +10,7 @@ interface DataStoreRepository {
     fun isBoardingCompleted(): Flow<Boolean>
     suspend fun saveLanguage(ln: String)
     fun getAppLanguage(): Flow<String>
+    fun getTheme(): Flow<String>
     fun getAppConfiguration(): Flow<AppConfiguration>
+    suspend fun saveTheme(ln: String)
 }

@@ -1,5 +1,6 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import MatchStats
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -100,7 +101,7 @@ fun StatsScreen(
                 } else {
                     StatsListScreen(
                         stats = (fixtureStatsResult as Result.Success).data,
-                        matchDetailViewModel = matchDetailViewModel
+                        matchDetailViewModel = matchDetailViewModel,
                     )
                 }
             }
@@ -135,7 +136,7 @@ fun StatsListScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(10.dp)
+            .padding(10.dp),
     ) {
         item {
             FzCard(

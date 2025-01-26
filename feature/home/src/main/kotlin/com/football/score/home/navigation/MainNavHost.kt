@@ -13,6 +13,7 @@ import com.football.score.home.ui.NiaAppState
 
 @Composable
 fun MainNiaNavHost(
+    isDarkMode: Boolean,
     appState: NiaAppState,
     onShowSnackbar: suspend (String, String?) -> Boolean,
     modifier: Modifier = Modifier,
@@ -27,7 +28,7 @@ fun MainNiaNavHost(
         ) {
 
             composable(HOME) {
-                NiaApp(appState = appState)
+                NiaApp(appState = appState, isDarkMode = isDarkMode)
             }
             teamOnboarding(navController)
             leagueOnboarding(navController)

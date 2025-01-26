@@ -41,7 +41,7 @@ data class FixtureDetail(
             @SerializedName("detail")
             val detail: String? = "",
             @SerializedName("player")
-            val player: Player? = Player(),
+            var player: Player? = Player(),
             @SerializedName("team")
             val team: Team? = Team(),
             @SerializedName("time")
@@ -61,7 +61,8 @@ data class FixtureDetail(
                 @SerializedName("id")
                 val id: Int? = 0,
                 @SerializedName("name")
-                val name: String? = ""
+                val name: String? = "",
+                var photo: String? = null
             )
             @Serializable
             data class Team(

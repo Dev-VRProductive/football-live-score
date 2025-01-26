@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -45,7 +44,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -77,7 +75,9 @@ import coil.request.ImageRequest
 import coil.size.Size
 import com.football.common.FixtureType
 import com.football.common.R
-import com.football.common.extensions.*
+import com.football.common.extensions.DrawColor
+import com.football.common.extensions.GreenColor
+import com.football.common.extensions.RedColor
 import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
@@ -722,7 +722,7 @@ fun MatchItem(
                         Text(
                             text = teams?.home?.name.toStringOrEmpty(),
                             modifier = Modifier.weight(0.5f),
-                            fontSize = 16.sp,
+                            fontSize = 14.sp,
                             textAlign = TextAlign.End,
                             style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
                                 fontWeight = FontWeight.Medium

@@ -58,7 +58,6 @@ import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
-import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun TeamSquadScreen(
@@ -68,7 +67,6 @@ fun TeamSquadScreen(
 ) {
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.SQUAD)
     val playerSquadResult by teamDetailViewModel.teamPlayers.collectAsStateWithLifecycle(Result.Loading())
-
     BaseLayout {
         when (playerSquadResult) {
             is Result.Error -> {
@@ -213,8 +211,11 @@ private fun PlayerItem(
     modifier: Modifier,
     playerItem: Player?,
     onPlayerClick: (PlayerNav) -> Unit,
-    teamName: String
+    teamName: String,
+    viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
+    var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
+
     playerItem?.apply {
         Row(
             modifier
@@ -225,7 +226,8 @@ private fun PlayerItem(
                             id = id.toStringOrEmpty(),
                             teamName = teamName.toStringOrEmpty(),
                             name = name.toStringOrEmpty(),
-                            logo = photo.toStringOrEmpty()
+                            logo = photo.toStringOrEmpty(),
+                            colorCode = teamColor.value
                         )
                     )
                 }

@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,7 +42,6 @@ import com.football.score.database.model.Player
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.MinSpace
-import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -61,24 +59,20 @@ fun FollowingPlayer(
         }
     }
 
-    FootballTheme {
-        Surface {
-            Box(modifier = Modifier.fillMaxSize()) {
-                if (response.isEmpty()) {
-                    Error(
-                        modifier = Modifier.align(Alignment.Center),
-                        errorType = ErrorType.FOLLOWING
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = modifier.fillMaxSize()
-                    ) {
-                        items(response) {
-                            FollowingPlayerItem(player = it, onPlayerClick = onPlayerClick)
-                        }
-
-                    }
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (response.isEmpty()) {
+            Error(
+                modifier = Modifier.align(Alignment.Center),
+                errorType = ErrorType.FOLLOWING
+            )
+        } else {
+            LazyColumn(
+                modifier = modifier.fillMaxSize()
+            ) {
+                items(response) {
+                    FollowingPlayerItem(player = it, onPlayerClick = onPlayerClick)
                 }
+
             }
         }
     }
@@ -121,7 +115,10 @@ private fun FollowingPlayerItem(
                             text = number.toStringOrEmpty(),
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .background(color = MaterialTheme.colorScheme.onPrimary, CircleShape)
+                                .background(
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    CircleShape
+                                )
                                 .border(
                                     border = BorderStroke(1.dp, Color.LightGray),
                                     CircleShape

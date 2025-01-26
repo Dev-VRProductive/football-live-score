@@ -72,7 +72,6 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
-import designsystem.icon.NiaIcons
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,7 +85,7 @@ fun LeagueDetailScreen(
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     var leagueExpand by remember { mutableStateOf(false) }
-    var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(Color(0xFF4CAF50))
+    var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
 
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val seasons = viewModel.seasons.collectAsStateWithLifecycle(null)
@@ -102,7 +101,7 @@ fun LeagueDetailScreen(
 
     Column {
         FootballTopAppBar(
-            color = teamColor.value,
+            color = Color(teamColor.value),
             title = {
                 if (selectedYear.value != null) {
                     Box(Modifier.padding(start = 8.dp)) {
@@ -185,7 +184,7 @@ fun LeagueHeader(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamClick: (Team) -> Unit,
-    dominantColor: Color,
+    dominantColor: Long,
     leagueDetailViewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     var tabs by remember {
@@ -205,7 +204,7 @@ fun LeagueHeader(
             modifier = Modifier
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(dominantColor)
+                .background(Color(dominantColor))
                 .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
@@ -289,7 +288,7 @@ fun LeagueHeader(
 
                 Column(modifier = Modifier.fillMaxWidth()) {
                     NiaScrollableTabRow(
-                        containerColor = dominantColor,
+                        containerColor = Color(dominantColor),
                         selectedTabIndex = tabIndex
                     ) {
                         tabs.forEachIndexed { index, title ->

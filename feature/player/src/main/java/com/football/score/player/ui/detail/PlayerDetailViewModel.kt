@@ -19,7 +19,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -47,6 +46,7 @@ class PlayerDetailViewModel @Inject constructor(
     val name = savedStateHandle.toRoute<PlayerDetailRoute>().playerName
     val logo = savedStateHandle.toRoute<PlayerDetailRoute>().playerImage
     val teamName = savedStateHandle.toRoute<PlayerDetailRoute>().teamName
+    val colorCode = savedStateHandle.toRoute<PlayerDetailRoute>().colorCode
     fun loadPlayerSeasons(playerId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             playerUseCase.getPlayerSeason(playerId).collectLatest {

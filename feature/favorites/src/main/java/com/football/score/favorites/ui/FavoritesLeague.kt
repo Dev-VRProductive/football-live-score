@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +34,6 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
-import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -52,25 +50,21 @@ fun FavoritesLeague(
             response = it
         }
     }
-    FootballTheme {
-        Surface {
-            Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
 
-                if (response.isEmpty()) {
-                    Error(
-                        modifier = Modifier.align(Alignment.Center),
-                        errorType = ErrorType.FOLLOWING
-                    )
-                } else {
-                    LazyColumn(
-                        modifier = modifier.fillMaxSize()
-                    ) {
-                        items(response) {
-                            FollowingLeagueItem(league = it, onLeagueClick = onLeagueClick)
-                        }
-
-                    }
+        if (response.isEmpty()) {
+            Error(
+                modifier = Modifier.align(Alignment.Center),
+                errorType = ErrorType.FOLLOWING
+            )
+        } else {
+            LazyColumn(
+                modifier = modifier.fillMaxSize()
+            ) {
+                items(response) {
+                    FollowingLeagueItem(league = it, onLeagueClick = onLeagueClick)
                 }
+
             }
         }
     }

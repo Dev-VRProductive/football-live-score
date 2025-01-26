@@ -34,7 +34,8 @@ fun rememberNiaAppState(
     networkMonitor: NetworkMonitor,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
     navController: NavHostController = rememberNavController(),
-    mainNavController: NavController
+    mainNavController: NavController,
+    isDarkTheme: Boolean
 ): NiaAppState {
     NavigationTrackingSideEffect(navController)
     return remember(
@@ -48,7 +49,8 @@ fun rememberNiaAppState(
             coroutineScope,
             windowSizeClass,
             networkMonitor,
-            mainNavController
+            mainNavController,
+            isDarkTheme = isDarkTheme
         )
     }
 }
@@ -60,6 +62,7 @@ class NiaAppState(
     val windowSizeClass: WindowSizeClass,
     val networkMonitor: NetworkMonitor,
     val mainNavController: NavController,
+    val isDarkTheme: Boolean
 ) {
     private val previousDestination = mutableStateOf<NavDestination?>(null)
 
