@@ -389,7 +389,7 @@ fun SignInItem(modifier: Modifier = Modifier) {
             }
         }
     }
-    Card(
+    FzCard(
         Modifier
             .fillMaxWidth()
             .padding(8.dp)
@@ -426,7 +426,7 @@ fun FilterItem(modifier: Modifier = Modifier) {
     val filters = listOf("ALL", "NS", "LIVE", "FT")
     var selectedChip by remember { mutableStateOf("ALL") }
 
-    Card(
+    FzCard(
         Modifier
             .fillMaxWidth()
             .padding(8.dp)

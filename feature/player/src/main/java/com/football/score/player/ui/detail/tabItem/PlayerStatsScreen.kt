@@ -21,6 +21,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.ItemError
+import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -115,11 +117,10 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
     LazyColumn(Modifier.fillMaxSize()) {
         stickyHeader {
             MinSpace()
-            Card(
+            FzCard(
                 Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
+                    .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
             ) {
                 PlayerLeagueOption(playerStatByLeague, isDropMenuItem = false ){
                     playerStatsExpand = !playerStatsExpand
@@ -133,8 +134,8 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                         DropdownMenuItem(onClick = {
                             playerStatsExpand = false
                         }, modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 10.dp, end = 10.dp), text = {
+                            .fillMaxWidth().background(MaterialTheme.colorScheme.onPrimary)
+                            , text = {
 
                             PlayerLeagueOption(item){
                                 playerStatsExpand = !playerStatsExpand
@@ -148,10 +149,8 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
             }
         }
         item {
-            Card(
-                Modifier.padding(10.dp),
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp)
-            ) {
+            FzCard(
+                Modifier.padding(10.dp)) {
 
                 Column {
                     Row(Modifier.padding(top = 10.dp, bottom = 10.dp)) {

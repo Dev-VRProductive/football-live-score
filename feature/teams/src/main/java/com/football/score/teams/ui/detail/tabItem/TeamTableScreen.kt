@@ -1,5 +1,6 @@
 package com.football.score.teams.ui.detail.tabItem
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuItemColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +34,7 @@ import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.matches.ui.detail.tabItem.TableLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
+import designsystem.FzCard
 import designsystem.component.BaseLayout
 import kotlinx.coroutines.flow.collectLatest
 
@@ -90,7 +94,7 @@ fun TeamTableListing(
             Box(
                 Modifier.fillMaxWidth()
             ) {
-                Card(onClick = {
+                FzCard(onClick = {
                     leagueExpand = !leagueExpand
                 }) {
                     selectedLeagueSeason?.let { it1 -> SelectLeagueItem(it1) }
@@ -103,14 +107,18 @@ fun TeamTableListing(
                 ) {
                     teamLeagues.value?.response?.forEach { item ->
                         item?.seasons?.forEach {
-                            DropdownMenuItem(onClick = {
-                                leagueExpand = false
-                            }, text = {
-                                SelectLeagueItem(Pair(item, it)) {
-                                    selectedLeagueSeason = it
+                            DropdownMenuItem(
+                                onClick = {
                                     leagueExpand = false
-                                }
-                            })
+
+                                },
+                                modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary),
+                                text = {
+                                    SelectLeagueItem(Pair(item, it)) {
+                                        selectedLeagueSeason = it
+                                        leagueExpand = false
+                                    }
+                                })
                         }
                     }
                 }
@@ -132,7 +140,11 @@ fun TeamTableListing(
                     is Result.Success -> {
                         val data = (teamStatsResult as Result.Success).data?.response
                         if (!data.isNullOrEmpty()) {
-                            TableListing(standing = data, onTeamClick = onTeamClick, teamId = teamDetailViewModel.teamDetailInfo.teamId)
+                            TableListing(
+                                standing = data,
+                                onTeamClick = onTeamClick,
+                                teamId = teamDetailViewModel.teamDetailInfo.teamId
+                            )
                         } else {
                             SquadError()
                         }
@@ -146,7 +158,7 @@ fun TeamTableListing(
 @Composable
 private fun SquadError() {
     ItemError(
-        type =stringResource(R.string.team),
+        type = stringResource(R.string.team),
         item = stringResource(R.string.table)
     )
 }

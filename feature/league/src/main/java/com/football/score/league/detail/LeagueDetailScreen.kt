@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -117,7 +118,7 @@ fun LeagueDetailScreen(
                             Image(
                                 imageVector = Icons.Outlined.KeyboardArrowDown,
                                 colorFilter = ColorFilter.tint(Color.White),
-                                contentDescription = "League",
+                                contentDescription = "KeyboardArrowDown",
                                 modifier = Modifier
                                     .size(10.dp)
                                     .align(Alignment.CenterVertically)
@@ -135,7 +136,9 @@ fun LeagueDetailScreen(
                                     viewModel.updateSelectedYear(item)
                                 }, text = {
                                     Text(text = item.toStringOrEmpty())
-                                })
+                                },
+                                    modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary),
+                                )
                             }
                         }
                     }

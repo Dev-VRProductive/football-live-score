@@ -41,11 +41,8 @@ class MatchViewModel @Inject constructor(
 
     fun toggleLive() {
         viewModelScope.launch(Dispatchers.IO) {
-            if (_isLive.value == null) {
-                _isLive.emit(true)
-            } else {
-                _isLive.emit(!_isLive.value!!)
-            }
+            _isLive.emit(!_isLive.value)
+
         }
     }
 

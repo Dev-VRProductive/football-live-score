@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -109,16 +111,14 @@ fun TeamStatList(
             .fillMaxSize()
             .padding(top = 10.dp, start = 5.dp, end = 5.dp)
     ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
+        Column(
+            modifier = Modifier.fillMaxWidth()
         ) {
             FzCard(modifier = Modifier.fillMaxWidth(), onClick = {
                 leagueExpand = !leagueExpand
             }) {
                 SelectLeagueItem(selectedLeagueSeason)
             }
-
             DropdownMenu(
                 expanded = leagueExpand,
                 onDismissRequest = { leagueExpand = false },
@@ -126,14 +126,18 @@ fun TeamStatList(
             ) {
                 teamLeagues.response?.forEach { item ->
                     item?.seasons?.forEach {
-                        DropdownMenuItem(onClick = {
-                            leagueExpand = false
-                        }, text = {
-                            SelectLeagueItem(Pair(item, it)) {
-                                selectedLeagueSeason = it
+                        DropdownMenuItem(
+                            onClick = {
                                 leagueExpand = false
-                            }
-                        })
+                            },
+                            text = {
+                                SelectLeagueItem(Pair(item, it)) {
+                                    selectedLeagueSeason = it
+                                    leagueExpand = false
+                                }
+                            },
+                            modifier = Modifier.wrapContentHeight().background(MaterialTheme.colorScheme.onPrimary),
+                        )
                     }
                 }
             }
@@ -212,7 +216,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
             Lineup(response)
         }
         item {
-          //  MatchCard(response)
+            //  MatchCard(response)
         }
 
         item {
@@ -223,7 +227,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
 
 @Composable
 fun MatchCard(response: TeamStats.Response) {
-    if (response.cards==null) return
+    if (response.cards == null) return
     FzCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -638,7 +642,8 @@ fun SelectLeagueItem(
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
+            .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Spacer(modifier = Modifier.size(10.dp))
         SmallFlagIcon(
@@ -658,7 +663,8 @@ fun SelectLeagueItem(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = selectedLeagueSeason.second?.year?.minus(1)
-                    .toStringOrEmpty() + "-" + selectedLeagueSeason.second?.year.toStringOrEmpty()
+                    .toStringOrEmpty() + "-" + selectedLeagueSeason.second?.year.toStringOrEmpty(),
+                fontSize = 12.sp
             )
         }
 
@@ -666,7 +672,7 @@ fun SelectLeagueItem(
             imageVector = Icons.Outlined.KeyboardArrowDown,
             contentDescription = "League",
             modifier = Modifier
-                .size(15.dp)
+                .size(20.dp)
                 .align(Alignment.CenterVertically),
             tint = MaterialTheme.colorScheme.primary
         )
@@ -714,34 +720,41 @@ fun SelectLeagueItem(
     selectedLeagueSeason: Pair<Leagues.Response?, Leagues.Response.Season?>,
     onClick: (Pair<Leagues.Response?, Leagues.Response.Season?>) -> Unit
 ) {
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
-            .padding(5.dp)
             .clickable {
                 onClick.invoke(selectedLeagueSeason)
-            }) {
-        Spacer(modifier = Modifier.size(10.dp))
-        SmallFlagIcon(
-            url = selectedLeagueSeason.first?.country?.flag.toStringOrEmpty(),
-            contentDescription = "Away",
-            modifier = Modifier
-                .size(25.dp)
-                .align(Alignment.CenterVertically),
-        )
-        Spacer(modifier = Modifier.size(10.dp))
+            }
+            .padding(5.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Spacer(modifier = Modifier.size(10.dp))
+            SmallFlagIcon(
+                url = selectedLeagueSeason.first?.country?.flag.toStringOrEmpty(),
+                contentDescription = "Away",
+                modifier = Modifier
+                    .size(25.dp)
+                    .align(Alignment.CenterVertically),
+            )
+            Spacer(modifier = Modifier.size(10.dp))
 
-        Column(modifier = Modifier.weight(0.7f)) {
-            Text(
-                text = selectedLeagueSeason.first?.league?.name.toStringOrEmpty(),
-                style = TextStyle(fontWeight = FontWeight.Bold)
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = selectedLeagueSeason.second?.year?.minus(1)
-                    .toStringOrEmpty() + "-" + selectedLeagueSeason.second?.year.toStringOrEmpty()
-            )
+            Column(modifier = Modifier.weight(0.7f)) {
+                Text(
+                    text = selectedLeagueSeason.first?.league?.name.toStringOrEmpty(),
+                    style = TextStyle(fontWeight = FontWeight.Bold)
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = selectedLeagueSeason.second?.year?.minus(1)
+                        .toStringOrEmpty() + "-" + selectedLeagueSeason.second?.year.toStringOrEmpty(),
+                    fontSize = 12.sp
+                )
+            }
+
         }
-
+        HorizontalDivider()
     }
 }

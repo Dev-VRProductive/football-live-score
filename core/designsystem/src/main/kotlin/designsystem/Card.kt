@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -17,6 +18,19 @@ fun FzCard(
     Card(
         modifier = modifier,
 
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary),
+        content = content,
+        border = BorderStroke(1.dp, Color(0x1AFFFFFF)),
+    )
+}
+@Composable
+fun FzCard(
+    modifier: Modifier,shape:Shape, content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier,
+        shape = shape,
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary),
         content = content,
@@ -33,6 +47,7 @@ fun FzCard(
         modifier = modifier,
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp),
         content = content,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(1.dp, Color(0x1AFFFFFF)),
         onClick = onClick
     )

@@ -1,6 +1,7 @@
 package com.football.score.matches.ui.detail.tabItem
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -36,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -50,11 +53,13 @@ import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.drawable.EventType
+import com.football.data.drawable.handleEvent
 import com.football.data.drawable.handleTitle
 import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
+import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.Space
@@ -177,9 +182,9 @@ fun FixtureEventItem(
     ) {
         if (!isLastItem) {
             VerticalDivider(
-/*
-                color = if (isSystemInDarkTheme()) Color.White else greyColor,
-*/
+                /*
+                                color = if (isSystemInDarkTheme()) Color.White else greyColor,
+                */
                 thickness = 1.dp,
                 modifier = Modifier
                     .fillMaxHeight()
@@ -258,28 +263,113 @@ private fun EventItem(
     Column(
         modifier = modifier
     ) {
-        AsyncImage(
-            model = fixtureEvent.player?.photo.toStringOrEmpty(), contentDescription = "",
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .align(Alignment.CenterHorizontally)
-                .clickable {
-                    fixtureEvent.player?.apply {
-                        onPlayerClick.invoke(
-                            PlayerNav(
-                                id.toStringOrEmpty(),
-                                teamId = "",
-                                teamName = "",
-                                name = name.toStringOrEmpty(),
-                                logo = photo.toStringOrEmpty()
-                            )
+        if (fixtureEvent.type == EventType.SUBSTITUTION.eventType) {
+            Row(
+                modifier = Modifier
+                    .padding(2.dp)
+                    .align(Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AsyncImage(
+                    model = fixtureEvent.player?.photo.toStringOrEmpty(), contentDescription = "",
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .clickable {
+                            fixtureEvent.player?.apply {
+                                onPlayerClick.invoke(
+                                    PlayerNav(
+                                        id.toStringOrEmpty(),
+                                        teamId = "",
+                                        teamName = "",
+                                        name = name.toStringOrEmpty(),
+                                        logo = photo.toStringOrEmpty()
+                                    )
+                                )
+                            }
+                        }, placeholder = painterResource(R.drawable.ic_default_user),
+                    error = painterResource(R.drawable.ic_default_user)
+
+                )
+                MinSpace()
+                Image(
+                    painter = painterResource(id = fixtureEvent.type.handleEvent()),
+                    contentDescription = "",
+                    colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
+                        color = MaterialTheme.colorScheme.primary
+                    ) else null,
+                    modifier = Modifier
+                        .size(15.dp)
+                )
+                MinSpace()
+                AsyncImage(
+                    model = fixtureEvent.assist?.photo.toStringOrEmpty(), contentDescription = "",
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .clickable {
+                            fixtureEvent.assist?.apply {
+                                onPlayerClick.invoke(
+                                    PlayerNav(
+                                        id.toStringOrEmpty(),
+                                        teamId = "",
+                                        teamName = "",
+                                        name = name.toStringOrEmpty(),
+                                        logo = photo.toStringOrEmpty()
+                                    )
+                                )
+                            }
+                        }, placeholder = painterResource(R.drawable.ic_default_user),
+                    error = painterResource(R.drawable.ic_default_user)
+
+                )
+            }
+        } else {
+            Box(modifier = Modifier
+                .size(35.dp)
+                .align(Alignment.CenterHorizontally)) {
+
+                AsyncImage(
+                    model = fixtureEvent.player?.photo.toStringOrEmpty(), contentDescription = "",
+                    modifier = Modifier
+                        .size(35.dp)
+                        .clip(CircleShape)
+                        .align(Alignment.TopCenter)
+                        .clickable {
+                            fixtureEvent.player?.apply {
+                                onPlayerClick.invoke(
+                                    PlayerNav(
+                                        id.toStringOrEmpty(),
+                                        teamId = "",
+                                        teamName = "",
+                                        name = name.toStringOrEmpty(),
+                                        logo = photo.toStringOrEmpty()
+                                    )
+                                )
+                            }
+                        }, placeholder = painterResource(R.drawable.ic_default_user),
+                    error = painterResource(R.drawable.ic_default_user)
+
+                )
+                FzCard(Modifier
+                    .size(18.dp)
+                    .align(Alignment.BottomEnd), shape = CircleShape) {
+
+                    Box {
+                        Image(
+                            painter = painterResource(id = fixtureEvent.type.handleEvent()),
+                            contentDescription = "",
+                            colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
+                                color = MaterialTheme.colorScheme.primary
+                            ) else null,
+                            modifier = Modifier
+                                .size(15.dp).align(Alignment.Center)
                         )
                     }
-                }, placeholder = painterResource(R.drawable.ic_default_user),
-            error = painterResource(R.drawable.ic_default_user)
+                }
+            }
+        }
 
-        )
         MinSpace()
         /*Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
@@ -302,7 +392,7 @@ private fun EventItem(
                 Text(
                     text = fixtureEvent.player?.name.toStringOrEmpty(),
                     modifier = Modifier.weight(1f),
-                    fontSize = 14.sp,
+                    fontSize = 12.sp,
                     textAlign = TextAlign.End,
                     style = TextStyle(fontWeight = FontWeight.Light),
                     color = redColor
@@ -311,7 +401,7 @@ private fun EventItem(
                 Text(
                     text = fixtureEvent.assist?.name.toStringOrEmpty(),
                     modifier = Modifier.weight(1f),
-                    fontSize = 14.sp,
+                    fontSize = 12.sp,
                     textAlign = TextAlign.Start,
                     color = greenColor
                 )

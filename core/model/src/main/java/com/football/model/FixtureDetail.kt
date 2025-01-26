@@ -54,7 +54,8 @@ data class FixtureDetail(
                 @SerializedName("id")
                 val id: Int? = 0,
                 @SerializedName("name")
-                val name: String? = ""
+                val name: String? = "",
+                val photo: String?=null
             )
             @Serializable
             data class Player(

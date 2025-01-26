@@ -70,6 +70,7 @@ import com.football.ui.HeaderItem
 import com.football.ui.ItemError
 import com.football.ui.SegmentedControl
 import com.football.ui.TableItem
+import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -220,12 +221,10 @@ fun TableListing(
                 if (standingResponse?.league?.standings?.size.toIntOrDefault() > 1) {
                     standingResponse?.league?.standings?.forEach { standingList ->
                         Column {
-                            Card(
+                            FzCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(start = 10.dp, end = 10.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                             ) {
                                 Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
                                     RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
@@ -251,13 +250,11 @@ fun TableListing(
                     }
                 } else {
 
-                    Card(
+                    FzCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(start = 10.dp, end = 10.dp),
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-
 
                     ) {
                         Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
@@ -657,7 +654,7 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
                     standingTypeExpanded = false
                     standingTypeSelected = item.string
                     onOptionSelected.invoke(item.string)
-                }, modifier = Modifier.wrapContentWidth(), text = {
+                }, modifier = Modifier.wrapContentWidth().background(MaterialTheme.colorScheme.onPrimary), text = {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = stringResource(id = item.string),

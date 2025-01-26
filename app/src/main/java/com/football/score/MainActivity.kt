@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
         var themeSettings by mutableStateOf(
             AppSetting(
                 isDarkTheme = resources.configuration.isSystemInDarkTheme,
-                language = "",
+                language = "en",
             ),
         )
         lifecycleScope.launch {

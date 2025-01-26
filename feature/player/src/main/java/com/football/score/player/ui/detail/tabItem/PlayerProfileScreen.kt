@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +39,7 @@ import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.ItemError
+import designsystem.FzCard
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -92,7 +92,7 @@ private fun PlayerProfileError() {
 fun PlayerPosition(data: PlayerStatistics.Response) {
     data.apply {
 
-        Card(
+        FzCard(
             Modifier
                 .fillMaxWidth()
                 .padding(10.dp)
@@ -212,7 +212,7 @@ private fun Position(s: String) {
 private fun PlayerBioData(data: PlayerStatistics.Response) {
     data.apply {
 
-        Card(Modifier.padding(10.dp)) {
+        FzCard(Modifier.padding(10.dp)) {
             Column {
                 Row(Modifier.padding(top = 5.dp, bottom = 5.dp)) {
                     Column(
