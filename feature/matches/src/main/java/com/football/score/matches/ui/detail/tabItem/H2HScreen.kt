@@ -206,11 +206,11 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(10.dp)
-                .border(
-                    border = BorderStroke(2.dp, color = MaterialTheme.colorScheme.primary),
+                .clip(
                     shape = RoundedCornerShape(25.dp)
                 )
-        ) {
+            ,
+            borderStroke = BorderStroke(2.dp, color = MaterialTheme.colorScheme.primary)) {
             Column(
                 Modifier
                     .fillMaxWidth()

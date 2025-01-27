@@ -52,6 +52,20 @@ fun FzCard(
         onClick = onClick
     )
 }
+@Composable
+fun FzCard(
+    modifier: Modifier = Modifier,
+    borderStroke: BorderStroke,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = modifier,
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 5.dp),
+        content = content,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary),
+        border = borderStroke,
+    )
+}
 
 internal val CardLightColor = Color(0xFFFFFFFF)
 internal val CardDarkColor = Color(0x5CD9D9D9)

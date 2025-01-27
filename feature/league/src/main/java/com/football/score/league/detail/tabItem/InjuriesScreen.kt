@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +40,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.DevicePreviews
 import com.football.ui.ItemError
+import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallTeamIcon
@@ -141,7 +141,7 @@ fun InjuryItem(
     onPlayerClick: (PlayerNav) -> Unit = {}
 ) {
     injuryItem?.apply {
-        Card(modifier = Modifier
+        FzCard(modifier = Modifier
             .fillMaxWidth()
 
             .padding(5.dp), onClick = {

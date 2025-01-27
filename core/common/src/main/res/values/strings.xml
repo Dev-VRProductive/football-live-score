@@ -5,7 +5,6 @@
     <string name="following">Favorite</string>
     <string name="my_favorite">My Favorites</string>
     <string name="leagues">Leagues</string>
-    <string name="more">Menu</string>
     <string name="lineup">Lineup</string>
     <string name="table">Table</string>
     <string name="stats">Stats</string>
@@ -163,4 +162,6 @@
     <string name="match_stats">Matches Stats</string>
     <string name="cards">Cards</string>
     <string name="top_stats">Top Stats</string>
+    <string name="confirm">Confirm</string>
+    <string name="dismiss">Dismiss</string>
 </resources>

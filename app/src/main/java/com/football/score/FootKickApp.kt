@@ -8,8 +8,13 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.football.common.LocaleHelper
+import com.football.data.repository.datastore.DataStoreRepository
 import com.google.firebase.FirebaseApp
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -20,9 +25,19 @@ class FootKickApp : Application(), Configuration.Provider{
 
     @Inject
     lateinit var workManager: WorkManager
+
+    @Inject
+    lateinit var dataStoreRepository: DataStoreRepository
     override fun onCreate() {
         super.onCreate()
         setStrictModePolicy()
+
+        val scope = CoroutineScope(Dispatchers.IO)
+        scope.launch {
+            dataStoreRepository.getAppLanguage().collectLatest {
+                myLang=it
+            }
+        }
 
         FirebaseApp.initializeApp(this)
     }
@@ -48,6 +63,6 @@ class FootKickApp : Application(), Configuration.Provider{
     }
 
     companion object {
-        var myLang = "pt-rBR"
+        var myLang = "en"
     }
 }

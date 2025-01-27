@@ -7,6 +7,7 @@ import com.football.common.extensions.toTeams
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
 import com.football.data.firestore.FireStoreFields
+import com.football.data.messaging.FootballTopic
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.firestore.FireStoreRepository
 import com.football.data.repository.following.FavoriteRepository
@@ -15,7 +16,6 @@ import com.football.model.Player
 import com.football.model.Team
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.invoke
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -46,20 +46,22 @@ class FavoriteUseCase @Inject constructor(
 
     suspend fun isLeagueFavorite(teamId: String) = favoriteRepository.isLeagueFavorite(teamId)
 
-    suspend fun addPlayerToFavorite(team: Player) {
-        fireStoreRepository.addFavorite(team.id.toStringOrEmpty(), FireStoreFields.PLAYERS){
+    suspend fun addPlayerToFavorite(player: Player) {
+        fireStoreRepository.addFavorite(player.id.toStringOrEmpty(), FireStoreFields.PLAYERS){
             CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.addPlayerToFavorite(team.toPlayer(it))
+                favoriteRepository.addPlayerToFavorite(player.toPlayer(it))
             }
         }
+        FootballTopic.subscribePlayer(player.id.toStringOrEmpty())
     }
 
-    suspend fun removePlayerToFavorite(team: Player) {
-        fireStoreRepository.removeFavorite(team.id.toStringOrEmpty(), FireStoreFields.PLAYERS){
+    suspend fun removePlayerToFavorite(player: Player) {
+        fireStoreRepository.removeFavorite(player.id.toStringOrEmpty(), FireStoreFields.PLAYERS){
             CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.removePlayerToFavorite(team.toPlayer(it))
+                favoriteRepository.removePlayerToFavorite(player.toPlayer(it))
             }
         }
+        FootballTopic.unSubscribePlayer(player.id.toStringOrEmpty())
 
     }
 
@@ -71,6 +73,7 @@ class FavoriteUseCase @Inject constructor(
                 favoriteRepository.addTeamToFavorite(team.toTeams(it))
             }
         }
+        FootballTopic.subscribeTeam(team.id.toStringOrEmpty())
 
     }
 
@@ -80,6 +83,8 @@ class FavoriteUseCase @Inject constructor(
                 favoriteRepository.removeTeamToFavorite(team.toTeams(it))
             }
         }
+        FootballTopic.unSubscribeTeam(team.id.toStringOrEmpty())
+
     }
 
     suspend fun isTeamFollowing(teamId: String) = favoriteRepository.isTeamFavorite(teamId)

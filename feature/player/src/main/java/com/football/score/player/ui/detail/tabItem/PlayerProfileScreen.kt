@@ -56,7 +56,7 @@ fun PlayerProfileScreen(
     BaseLayout {
         when (info) {
             is Result.Error -> {
-                Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     PlayerProfileError()
                 }
             }

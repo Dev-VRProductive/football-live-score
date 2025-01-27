@@ -157,35 +157,7 @@ fun TeamPlayerTransferItem(
         FzCard (
             Modifier
                 .fillMaxWidth()
-                .padding(5.dp)
-                .clickable {
-                    if (isIN) {
-                        transfer.player?.apply {
-
-                            /* onPlayerClick.invoke(
-                                 PlayerNav(
-                                     id = id.toStringOrEmpty(),
-                                     teamName = transfer.transfers?.first()?.teams?.inX?.name.toStringOrEmpty(),
-                                     name = name.toStringOrEmpty(),
-                                     logo = photo.toStringOrEmpty()
-                                 )
-                             )*/
-                        }
-
-
-                    } else {
-                        transfer.player?.apply {
-                            onPlayerClick.invoke(
-                                PlayerNav(
-                                    id = id.toStringOrEmpty(),
-                                    teamName = transfer.transfers?.first()?.teams?.out?.name.toStringOrEmpty(),
-                                    name = name.toStringOrEmpty(),
-                                    logo = photo.toStringOrEmpty()
-                                )
-                            )
-                        }
-                    }
-                }) {
+                .padding(5.dp)) {
             Column(
                 Modifier
                     .fillMaxWidth()

@@ -41,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -129,7 +130,7 @@ fun NiaApp(
                     label = {
                         val iconColor =
                             if (isDarkMode) Color.White else Color(0xFF1A1C1A)
-                        Text(stringResource(destination.iconTextId), color = iconColor)
+                        Text(stringResource(destination.iconTextId), color = iconColor, textAlign = TextAlign.Center, maxLines = 1)
                     },
                     modifier =
                         Modifier

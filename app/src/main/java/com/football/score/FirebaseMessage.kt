@@ -1,12 +1,17 @@
 package com.football.score
 
+import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
 class FirebaseMessage: FirebaseMessagingService() {
 
+    private val TAG = "FootballMessage"
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
+        val title = message.data["title"]
+        val description = message.data["description"]
+        Log.e(TAG, "onMessageReceived: Title: $title, Description: $description")
 
     }
 

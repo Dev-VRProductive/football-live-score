@@ -43,7 +43,11 @@ import designsystem.FzCard
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
@@ -62,6 +66,7 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
         "pl" to stringResource(id = R.string.polish),
         "pt-rBR" to stringResource(id = R.string.portuguese)
     )
+
 
     var currentAppTheme by remember { mutableStateOf(appThemes[0]) }
     val context = LocalContext.current
@@ -88,11 +93,13 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
     if (canShowLanguageDialog.value) {
         LanguageSelectionDialog(
             onConfirmation = {
-                Log.e("MoreScreen: ", it)
                 canShowLanguageDialog.value = false
                 LocaleHelper.setLocale(context, it)
                 settingViewModel.saveLanguage(it)
-                (context as Activity).recreate()
+                CoroutineScope(Dispatchers.Main).launch {
+                    delay(500)
+                    (context as Activity).recreate()
+                }
             }, dismissDialog = {
                 canShowLanguageDialog.value = false
             }, selectedOption = currentLanguage
@@ -101,13 +108,8 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
     if (canShowAppThemeDialog.value) {
         AppThemeSelectionDialog(
             onConfirmation = {
-                Log.e("MoreScreen: ", it)
                 settingViewModel.saveTheme(it)
-
-                canShowAppThemeDialog.value = false/* canShowLanguageDialog.value = false
-             LocaleHelper.setLocale(context, it)
-             settingViewModel.saveLanguage(it)
-             (context as Activity).recreate()*/
+                canShowAppThemeDialog.value = false
             }, dismissDialog = {
                 canShowAppThemeDialog.value = false
             }, selectedOption = currentAppTheme
@@ -139,7 +141,8 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
 
 @Composable
 fun LanguageSelectionDialog(
-    dismissDialog: () -> Unit, onConfirmation: (String) -> Unit, selectedOption: String
+    dismissDialog: () -> Unit, onConfirmation: (String) -> Unit, selectedOption: String,
+
 ) {
     var selectedOption by remember { mutableStateOf(selectedOption) }
     val languages = listOf(
@@ -202,14 +205,14 @@ fun AlertDialog(
             onClick = {
                 onConfirmation()
             }) {
-            Text("Confirm")
+            Text(stringResource(R.string.confirm))
         }
     }, dismissButton = {
         TextButton(
             onClick = {
                 onDismissRequest()
             }) {
-            Text("Dismiss")
+            Text(stringResource(R.string.dismiss))
         }
     })
 }
@@ -273,6 +276,7 @@ fun AppChipGroup(
     onOptionSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    Log.e("AppChipGroup: ", selectedOption)
     Row(
         modifier = modifier
             .fillMaxWidth()

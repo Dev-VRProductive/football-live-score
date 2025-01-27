@@ -60,10 +60,8 @@ class PlayerDetailViewModel @Inject constructor(
                     }
 
                     is Result.Success -> {
-                        if (it.data.response?.isNotEmpty() == true) {
-                            _seasons.emit(it.data.response?.reversed())
-                            _selectedYear.emit(it.data.response?.last())
-                        }
+                        _seasons.emit(it.data.response?.reversed())
+                        _selectedYear.emit(it.data.response?.last())
                     }
                 }
             }
@@ -83,7 +81,11 @@ class PlayerDetailViewModel @Inject constructor(
                         }
 
                         is Result.Success -> {
-                            it.data.response?.firstOrNull()?.let { it1 -> _profileState.emit(Result.Success(it1)) }
+                            if (it.data.response?.isNotEmpty() == true){
+                                it.data.response?.firstOrNull().let { it1 -> _profileState.emit(Result.Success(it1)) }
+                            }else{
+                                _profileState.emit(Result.Error(Exception()))
+                            }
                         }
                     }
                 }
@@ -108,6 +110,7 @@ class PlayerDetailViewModel @Inject constructor(
 
     fun addPlayerToFollowing(player: Player) = viewModelScope.launch {
         favoriteUseCase.addPlayerToFavorite(player)
+
         _isFollowing.emit(true)
     }
 
