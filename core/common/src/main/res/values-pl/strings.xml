@@ -164,4 +164,8 @@
     <string name="top_stats">Najlepsze statystyki</string>
     <string name="confirm">Potwierdź</string>
     <string name="dismiss">Odrzuć</string>
+    <string name="share">Udostępnij</string>
+    <string name="share_description">Rozpowszechnij wieść - udostępnij tę aplikację, aby otrzymywać wyniki sportowe na żywo!</string>
+    <string name="send_us_feedback">Wyślij nam opinię</string>
+    <string name="send_us_feedback_desc">Masz sugestie lub problem? Chętnie Cię wysłuchamy!</string>
 </resources>

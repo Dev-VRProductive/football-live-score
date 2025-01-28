@@ -122,7 +122,6 @@ fun MatchesScreen(
     val pagerState = rememberPagerState {
         tabs.size
     }
-    var isLiveSelected by remember { mutableStateOf(false) }
     LaunchedEffect(tabIndex) {
         pagerState.animateScrollToPage(tabIndex)
     }
@@ -137,61 +136,33 @@ fun MatchesScreen(
             matchViewModel.logScreenEvent(tabs[page].second)
         }
     }
-    Box(Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-
-            NiaScrollableTabRow(selectedTabIndex = tabIndex) {
-                tabs.forEachIndexed { index, title ->
-                    NiaTab(
-                        selected = tabIndex == index,
-                        onClick = { tabIndex = index },
-                        text = title.first
-                    )
-                }
-            }
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) { index ->
-                if (pagerState.currentPage == index) {
-                    MatchListing(
-                        tabs[tabIndex].second,
-                        onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick,
-                        matchViewModel = matchViewModel
-                    )
-                }
-            }
-
-        }
-        FloatingActionButton(
-            onClick = {
-                matchViewModel.toggleLive()
-                isLiveSelected = !isLiveSelected
-            },
-            containerColor = if (isLiveSelected) Color(0xFFB5DC88) else MaterialTheme.colorScheme.surface,
-            shape = CircleShape,
-            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 20.dp, bottom = 40.dp)
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_live_ball),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
+        NiaScrollableTabRow(selectedTabIndex = tabIndex) {
+            tabs.forEachIndexed { index, title ->
+                NiaTab(
+                    selected = tabIndex == index,
+                    onClick = { tabIndex = index },
+                    text = title.first
                 )
-                Text(stringResource(R.string.live))
             }
-
         }
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) { index ->
+            if (pagerState.currentPage == index) {
+                MatchListing(
+                    tabs[tabIndex].second,
+                    onFixtureClick = onFixtureClick,
+                    onLeagueClick = onLeagueClick,
+                    matchViewModel = matchViewModel
+                )
+            }
+        }
+
     }
 }
 
@@ -208,6 +179,7 @@ fun MatchListing(
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
+
     LaunchedEffect(liveMatch) {
 
         matchViewModel.getMatches(date, liveMatch).collectLatest { result ->
@@ -242,8 +214,10 @@ fun MatchListing(
                         fixtures = schedule,
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
-                        fixtureType = FixtureType.LISTING
+                        fixtureType = FixtureType.LISTING,
+                        date = date
                     )
+
                 } else {
                     Error(liveMatch)
                 }
@@ -279,66 +253,97 @@ fun FixtureItems(
     onFixtureClick: (Fixtures.Response) -> Unit,
     teamId: String? = null,
     onLeagueClick: (League) -> Unit,
-    fixtureType: FixtureType
+    fixtureType: FixtureType,
+    date: String = "", matchViewModel: MatchViewModel = hiltViewModel()
 
 ) {
+    var isLiveSelected by remember { mutableStateOf(false) }
+
+
     var hideAll by remember {
         mutableStateOf(false)
     }
+    Box(modifier = Modifier.fillMaxSize()) {
 
-    LazyColumn(
-        horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()
-    ) {
-        items(fixtures) { fixture ->
-            when (fixture) {
-                is AdItem -> {
-                    AdmobAdaptiveInline()
-                }
+        LazyColumn(
+            horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()
+        ) {
+            items(fixtures) { fixture ->
+                when (fixture) {
+                    is AdItem -> {
+                        AdmobAdaptiveInline()
+                    }
 
-                is HideAll -> {
-                    HideAll(
-                        modifier = Modifier,
-                        onTap = { hideAll = !hideAll },
-                        isHidden = hideAll
-                    )
-                }
+                    is HideAll -> {
+                        HideAll(
+                            modifier = Modifier,
+                            onTap = { hideAll = !hideAll },
+                            isHidden = hideAll
+                        )
+                    }
 
-                is Filter -> {
-                    FilterItem()
-                }
+                    is Filter -> {
+                        FilterItem()
+                    }
 
-                is SignIn -> {
-                    SignInItem()
-                }
+                    is SignIn -> {
+                        SignInItem()
+                    }
 
-                is Fixtures.Response -> {
-                    FzCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp),
-                    ) {
-                        MatchItem(
-                            fixtureItem = fixture,
+                    is Fixtures.Response -> {
+                        FzCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp),
+                        ) {
+                            MatchItem(
+                                fixtureItem = fixture,
+                                onFixtureClick = onFixtureClick,
+                                teamId = teamId,
+                                fixtureType
+                            )
+                        }
+                    }
+
+                    is LeagueResponse -> {
+                        FixtureItemByLeagues(
+                            leagueItem = fixture,
                             onFixtureClick = onFixtureClick,
                             teamId = teamId,
-                            fixtureType
+                            onLeagueClick = onLeagueClick,
+                            hideAll = hideAll,
                         )
                     }
                 }
-
-                is LeagueResponse -> {
-                    FixtureItemByLeagues(
-                        leagueItem = fixture,
-                        onFixtureClick = onFixtureClick,
-                        teamId = teamId,
-                        onLeagueClick = onLeagueClick,
-                        hideAll = hideAll,
-                    )
-                }
             }
+
+
         }
+        FloatingActionButton(
+            onClick = {
+                matchViewModel.toggleLive()
+                isLiveSelected = !isLiveSelected
+            },
+            containerColor = if (isLiveSelected) Color(0xFFB5DC88) else MaterialTheme.colorScheme.surface,
+            shape = CircleShape,
+            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 20.dp, bottom = 40.dp)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_live_ball),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(stringResource(R.string.live))
+            }
 
-
+        }
     }
 
 
@@ -493,7 +498,7 @@ fun FixtureItemByLeagues(
     FzCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
     ) {
         Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
             Row {

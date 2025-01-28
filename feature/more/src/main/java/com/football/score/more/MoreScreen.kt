@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DatasetLinked
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,9 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,16 +121,20 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
     }
     Column(
         modifier = Modifier
-            .padding(10.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
             .fillMaxSize()
     ) {
 
         SmallSpace()
         FzCard(Modifier.fillMaxWidth()) {
-            Column {
+            Column (modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)){
                 AppThemeItem(canShowAppThemeDialog, currentAppTheme)
                 SpacerItem()
                 LanguageItem(canShowLanguageDialog, currentLanguage)
+                SpacerItem()
+                ShareItem()
+                SpacerItem()
+                ShareFeedback()
                 SpacerItem()
                 PrivacyItem()
                 SpacerItem()
@@ -136,6 +144,46 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
         }
 
 
+    }
+}
+
+@Composable
+fun ShareFeedback() {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(4.dp)) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Outlined.Feedback, contentDescription = "", modifier = Modifier.align(
+                Alignment.CenterVertically
+            )
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.send_us_feedback))
+            Text(text = stringResource(R.string.send_us_feedback_desc),  style = moreDescStyle())
+        }
+    }
+}
+
+@Composable
+private fun ShareItem() {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(4.dp)) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Default.Share, contentDescription = "", modifier = Modifier.align(
+                Alignment.CenterVertically
+            )
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.share))
+            Text(text = stringResource(R.string.share_description), style = moreDescStyle())
+        }
     }
 }
 
@@ -363,11 +411,18 @@ private fun AppThemeItem(showAppThemeSelect: MutableState<Boolean>, theme: Strin
         Column {
             Text(text = stringResource(id = R.string.theme))
             Text(
-                text = theme, fontSize = 13.sp, fontWeight = FontWeight.Light
+                text = theme, style = moreDescStyle()
             )
         }
     }
 }
+
+@Composable
+private fun moreDescStyle(): TextStyle = TextStyle(
+    fontWeight = FontWeight.Light, color = Color(
+        0xFF757575
+    )
+)
 
 @Composable
 private fun LanguageItem(
@@ -390,7 +445,7 @@ private fun LanguageItem(
         SmallSpace()
         Column {
             Text(text = stringResource(id = R.string.language))
-            Text(text = currentLanguage, fontSize = 13.sp, fontWeight = FontWeight.Light)
+            Text(text = currentLanguage, style = moreDescStyle())
         }
     }
 }

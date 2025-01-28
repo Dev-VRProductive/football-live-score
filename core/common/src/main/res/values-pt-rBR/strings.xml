@@ -164,4 +164,9 @@
     <string name="top_stats">Melhores Estatísticas</string>
     <string name="confirm">Confirmar</string>
     <string name="dismiss">Dispensar</string>
+    <string name="share">Compartilhar</string>
+    <string name="share_description">Divulgue! Compartilhe este aplicativo para receber resultados esportivos em tempo real!</string>
+    <string name="send_us_feedback">Enviar feedback</string>
+    <string name="send_us_feedback_desc">Tem sugestões ou encontrou algum problema? Adoraríamos ouvir de você!</string>
+
 </resources>

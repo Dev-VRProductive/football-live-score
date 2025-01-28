@@ -17,6 +17,7 @@ import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.data.Param
 import com.football.data.repository.match.MatchRepository
 import com.football.data.util.MatchItem
 import com.football.data.util.sumIfExist
@@ -125,10 +126,10 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                 listItems.add(SignIn())
                 // listItems.add(Filter())
             }*/
-            if (hashMap.contains("id") || hashMap.contains("team") || hashMap.contains("season")) {
+            if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
                 team1Id = this[0].teams?.home?.id ?: 0
                 listItems.addAll(this)
-            } else if (hashMap.contains("league")) {
+            } else if (hashMap.contains(Param.LEAGUE)) {
                 groupBy {
                     it.fixture?.date?.toDateFormat()
                 }.map { (date, fixtures) ->
@@ -156,7 +157,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
     private fun isSingleMatch(
         hashMap: HashMap<String, Any>
-    ) = hashMap.contains("id") || hashMap.contains("teams") || hashMap.contains("season")
+    ) = hashMap.contains(Param.ID) || hashMap.contains(Param.TEAMS) || hashMap.contains(Param.SEASON)
 
     fun getFixtureDetailOnce(hashMap: HashMap<String, Any>) = flow {
         mapFixtureDetailOnce(hashMap)
@@ -172,7 +173,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ListItem> {
             return try {
                 val page = params.key ?: 2024
-                hashMap["season"] = page
+                hashMap[Param.SEASON] = page
 
                 val response = playerRepository.getFixtures(hashMap)
 

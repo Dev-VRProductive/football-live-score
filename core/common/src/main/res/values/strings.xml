@@ -164,4 +164,8 @@
     <string name="top_stats">Top Stats</string>
     <string name="confirm">Confirm</string>
     <string name="dismiss">Dismiss</string>
+    <string name="share">Share</string>
+    <string name="share_description">Spread the word—share this app for real-time sports scores!</string>
+    <string name="send_us_feedback">Send us feedback</string>
+    <string name="send_us_feedback_desc">Have suggestions or an issue? We will love to hear from you!</string>
 </resources>

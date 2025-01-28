@@ -83,8 +83,18 @@ internal fun LeagueScreen(
     onLeagueClick: (League) -> Unit,
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
+    var followingLeagues by remember {
+        mutableStateOf<List<com.football.score.database.model.League>>(
+            arrayListOf()
+        )
+    }
     val leaguesResult =
         leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
+    LaunchedEffect(Unit) {
+        leagueViewModel.followingLeagues().collectLatest {
+            followingLeagues = it
+        }
+    }
     BaseLayout {
         when (leaguesResult.value) {
             is Result.Error -> {
@@ -104,7 +114,7 @@ internal fun LeagueScreen(
                 if (items.isEmpty()) {
                     Error(errorType = ErrorType.COMMON)
                 } else {
-                    LeaguesItems(leagues = items, onLeagueClick = onLeagueClick)
+                    LeaguesItems(leagues = items, onLeagueClick = onLeagueClick, followingLeagues = followingLeagues)
                 }
             }
         }
@@ -120,41 +130,38 @@ fun LeaguesItems(
     modifier: Modifier = Modifier,
     leagues: List<ListItem>,
     onLeagueClick: (League) -> Unit,
+    followingLeagues: List<com.football.score.database.model.League>?,
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
-    var followingLeagues by remember {
-        mutableStateOf<List<com.football.score.database.model.League>>(
-            emptyList()
-        )
-    }
-    val scrollbarState = rememberScrollState()
-    LaunchedEffect(Unit) {
-        leagueViewModel.followingLeagues().collectLatest {
-            followingLeagues = it
-        }
-    }
-    LazyColumn(Modifier.fillMaxSize().scrollable(scrollbarState, Orientation.Vertical)) {
-        item {
-            FollowingLeaguesHeader(followingLeagues, onLeagueClick,scrollbarState)
-        }
-
-        items(leagues) { fixture ->
-            when (fixture) {
-                is CountryLeagues -> {
-                    CountryLeagues(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(10.dp), countryLeagues = fixture, onLeagueClick = onLeagueClick
-                    )
-                }
-
-
-                is AdItem -> {
-                    AdmobAdaptiveInline()
+        LazyColumn(Modifier
+            .fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+        ) {
+            item {
+                if (followingLeagues != null) {
+                    FollowingLeaguesHeader(followingLeagues, onLeagueClick)
                 }
             }
+            items(leagues){leagues->
+                when (leagues) {
+                    is CountryLeagues -> {
+                        CountryLeagues(
+                            modifier = Modifier
+                                .fillMaxWidth().padding(top = 8.dp, bottom = 8.dp)
+                            ,
+                            countryLeagues = leagues,
+                            onLeagueClick = onLeagueClick
+                        )
+                    }
+
+
+                    is AdItem -> {
+                        AdmobAdaptiveInline()
+                    }
+                }
+            }
+
         }
-    }
+
 }
 
 
@@ -162,10 +169,9 @@ fun LeaguesItems(
 fun FollowingLeaguesHeader(
     leagues: List<com.football.score.database.model.League> = arrayListOf(),
     onLeagueClick: (League) -> Unit,
-    scrollbarState: ScrollState
 ) {
     if (leagues.isNotEmpty()) {
-        FzCard(modifier = Modifier.padding(10.dp)) {
+        FzCard(modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)) {
             Column(Modifier.padding(5.dp)) {
                 Text(
                     stringResource(com.football.common.R.string.following),
@@ -175,14 +181,11 @@ fun FollowingLeaguesHeader(
                 leagues.forEach {
                     LeagueItem(
                         modifier = Modifier
-                            .padding(5.dp),
+                            .padding(top = 5.dp, bottom = 5.dp),
                         leagueItem = it.toLeague(),
                         onLeagueClick = onLeagueClick,
                         isCountryWise = true
                     )
-                }
-                LaunchedEffect(Unit) {
-                    scrollbarState.animateScrollTo(0)
                 }
 
             }
@@ -202,7 +205,8 @@ fun CountryLeagues(
     FzCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)) {
+            .padding(top = 5.dp, bottom = 5.dp)
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -253,6 +257,8 @@ fun CountryLeagues(
                             modifier = Modifier
                                 .defaultMinSize(20.dp) // Set the size of the circle
                                 .border(1.dp, shape = CircleShape, color = DrawColor)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
                                 .align(Alignment.CenterVertically)// Set the background color
                         ) {
                             Text(
@@ -261,6 +267,7 @@ fun CountryLeagues(
                                 style = MaterialTheme.typography.titleSmall // Text style
                                 ,
                                 modifier = Modifier.padding(start = 5.dp, end = 5.dp)
+
                             )
                         }
                     }
@@ -382,7 +389,7 @@ fun ShimmerLoading(
                             colors = colors,
                             startX = translateX,
                             endX = translateX + 500f
-                        ),RoundedCornerShape(4.dp)
+                        ), RoundedCornerShape(4.dp)
                     )
             )
             MinSpace()

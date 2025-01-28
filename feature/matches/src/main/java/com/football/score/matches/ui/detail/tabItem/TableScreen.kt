@@ -184,9 +184,11 @@ fun TableListing(
     fixtureDetail: FixtureDetail.Response? = null,
     teamId: String? = null
 ) {
-    var selectedOption by remember { mutableStateOf("Short") }
+    var selectedOption by remember { mutableStateOf("") }
     var standingTypeSelected by remember { mutableIntStateOf(StandingType.OVERALL.string) }
-
+    if (selectedOption.isEmpty()) {
+        selectedOption = stringResource(R.string.short_form)
+    }
 
     val options = listOf(
         stringResource(id = R.string.short_form),
@@ -194,13 +196,15 @@ fun TableListing(
         stringResource(id = R.string.form)
     )
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier
+            .fillMaxSize()
+            .padding(top = 8.dp, bottom = 8.dp, start = 8.dp, end = 8.dp),
     ) {
         item {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .padding(8.dp)
+                    .padding(top = 8.dp, bottom = 8.dp)
             ) {
                 SegmentedControl(
                     Modifier
@@ -223,9 +227,10 @@ fun TableListing(
                         Column {
                             FzCard(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 10.dp, end = 10.dp),
-                            ) {
+                                    .fillMaxWidth(),
+                                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+
+                                ) {
                                 Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
                                     RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
                                     TopHeader(selectedOption, standingTypeSelected)
@@ -252,11 +257,10 @@ fun TableListing(
 
                     FzCard(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 10.dp, end = 10.dp),
+                            .fillMaxWidth(),
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
 
-                    ) {
+                        ) {
                         Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
                             LeagueHeader(standingResponse?.league)
                             TopHeader(selectedOption, standingTypeSelected)
@@ -385,7 +389,7 @@ private fun TeamInfo(
             style = TextStyle(fontWeight = FontWeight.Light, fontSize = 16.sp),
         )
         when (selectedOption) {
-            "Short" -> {
+            stringResource(R.string.short_form) -> {
                 when (standingTypeSelected) {
                     StandingType.OVERALL.string -> {
                         Row(Modifier.align(Alignment.CenterVertically)) {
@@ -407,7 +411,7 @@ private fun TeamInfo(
                 }
             }
 
-            "Full" -> {
+            stringResource(R.string.full_form) -> {
                 when (standingTypeSelected) {
                     StandingType.OVERALL.string -> {
                         Row(Modifier.align(Alignment.CenterVertically)) {
@@ -429,7 +433,7 @@ private fun TeamInfo(
                 }
             }
 
-            "Form" -> {
+            stringResource(R.string.form) -> {
                 val forms = item.form?.toCharArray()
                 forms?.forEach {
                     Form(
@@ -491,7 +495,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
         )
 
         when (selectedOption) {
-            "Short" -> {
+            stringResource(R.string.short_form) -> {
                 Row(Modifier.align(Alignment.CenterEnd)) {
                     HeaderItem(title = "PL", modifier = Modifier.defaultMinSize(minWidth = 35.dp))
                     HeaderItem(title = "GD", modifier = Modifier.defaultMinSize(minWidth = 35.dp))
@@ -504,7 +508,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                 }
             }
 
-            "Full" -> {
+            stringResource(R.string.full_form) -> {
                 Row(Modifier.align(Alignment.CenterEnd)) {
                     HeaderItem(title = "PL", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
                     HeaderItem(title = "W", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
@@ -521,7 +525,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                 }
             }
 
-            "Form" -> {
+            stringResource(R.string.form) -> {
                 when (standingTypeSelected) {
                     StandingType.OVERALL.string -> {
                         HeaderItem(
@@ -650,19 +654,24 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
             modifier = modifier.wrapContentWidth()
         ) {
             standingType.forEach { item ->
-                DropdownMenuItem(onClick = {
-                    standingTypeExpanded = false
-                    standingTypeSelected = item.string
-                    onOptionSelected.invoke(item.string)
-                }, modifier = Modifier.wrapContentWidth().background(MaterialTheme.colorScheme.onPrimary), text = {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(id = item.string),
-                            fontSize = 11.sp,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                })
+                DropdownMenuItem(
+                    onClick = {
+                        standingTypeExpanded = false
+                        standingTypeSelected = item.string
+                        onOptionSelected.invoke(item.string)
+                    },
+                    modifier = Modifier
+                        .wrapContentWidth()
+                        .background(MaterialTheme.colorScheme.onPrimary),
+                    text = {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = stringResource(id = item.string),
+                                fontSize = 11.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    })
             }
         }
     }
@@ -743,13 +752,15 @@ fun TableLoading(
 @Preview
 @Composable
 fun SegmentedControlPreview() {
-    var selectedOption by remember { mutableStateOf("Short") }
+    var selectedOption by remember { mutableStateOf("") }
     val options = listOf(
         stringResource(id = R.string.short_form),
         stringResource(id = R.string.full_form),
         stringResource(id = R.string.form)
     )
-
+    if (selectedOption.isEmpty()) {
+        selectedOption = stringResource(R.string.short_form)
+    }
     SegmentedControl(
         modifier = Modifier,
         options = options,

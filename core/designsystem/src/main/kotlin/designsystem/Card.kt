@@ -56,6 +56,7 @@ fun FzCard(
 fun FzCard(
     modifier: Modifier = Modifier,
     borderStroke: BorderStroke,
+    shape: Shape,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
@@ -64,6 +65,7 @@ fun FzCard(
         content = content,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onPrimary),
         border = borderStroke,
+        shape = shape
     )
 }
 

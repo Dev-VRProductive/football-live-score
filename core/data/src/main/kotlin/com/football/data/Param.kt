@@ -4,6 +4,7 @@ object Param {
     const val LEAGUE = "league"
     const val SEASON = "season"
     const val TEAM = "team"
+    const val TEAMS = "teams"
     const val PAGE = "page"
     const val ID = "id"
     const val COUNTRY = "country"

@@ -160,7 +160,7 @@ fun H2HListScreen(
     header: FixtureH2H.TopHeader,
     onFixtureClick: (Fixtures.Response) -> Unit
 ) {
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
 
         item {
             header.header?.let { TopH2HHeaderItem(it) }
@@ -193,9 +193,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
         stringResource(id = R.string.away),
     )
     Column {
-        SmallSpace()
         Row(horizontalArrangement = Arrangement.Center) {
-            SmallSpace()
             SegmentedControl(
                 Modifier.wrapContentWidth(),
                 options = options,
@@ -205,12 +203,9 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
         FzCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp)
-                .clip(
-                    shape = RoundedCornerShape(25.dp)
-                )
-            ,
-            borderStroke = BorderStroke(2.dp, color = MaterialTheme.colorScheme.primary)) {
+                .padding(10.dp), shape = RoundedCornerShape(25.dp),
+            borderStroke = BorderStroke(2.dp, color = MaterialTheme.colorScheme.primary)
+        ) {
             Column(
                 Modifier
                     .fillMaxWidth()
