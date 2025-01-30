@@ -172,7 +172,7 @@ class RetrofitNiaNetwork @Inject constructor(
 
     private val networkApi = trace("RetrofitNiaNetwork") {
         Retrofit.Builder()
-            .baseUrl(BuildConfig.PHYSICAL_BACKEND_URL)
+            .baseUrl(BuildConfig.NIA_BASE_URL)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .client(
                 OkHttpClient().newBuilder().addInterceptor(
