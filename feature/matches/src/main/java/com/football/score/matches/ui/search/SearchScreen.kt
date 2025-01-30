@@ -39,7 +39,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.League
@@ -50,6 +49,7 @@ import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import designsystem.component.FootImage
 import designsystem.component.NiaFilterChip
 
 
@@ -199,8 +199,8 @@ fun LeagueItem(
                     .padding(10.dp)
             ) {
                 Spacer(modifier = Modifier.size(20.dp))
-                AsyncImage(
-                    model = fixture.league?.logo.toStringOrEmpty(),
+                FootImage(
+                    url = fixture.league?.logo.toStringOrEmpty(),
                     modifier = Modifier.size(30.dp),
                     contentDescription = "League"
                 )
@@ -231,8 +231,8 @@ fun PlayerItem(
                     .padding(10.dp)
             ) {
                 Spacer(modifier = Modifier.size(20.dp))
-                AsyncImage(
-                    model = player?.photo.toStringOrEmpty(),
+                FootImage(
+                    url = player?.photo.toStringOrEmpty(),
                     modifier = Modifier.size(30.dp),
                     contentDescription = "League"
                 )
@@ -261,8 +261,8 @@ fun TeamItem(
                     .padding(10.dp)
             ) {
                 Spacer(modifier = Modifier.size(20.dp))
-                AsyncImage(
-                    model = team?.logo.toStringOrEmpty(),
+                FootImage(
+                    url = team?.logo.toStringOrEmpty(),
                     modifier = Modifier.size(30.dp),
                     contentDescription = "League"
                 )

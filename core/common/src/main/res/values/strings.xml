@@ -168,4 +168,14 @@
     <string name="share_description">Spread the word—share this app for real-time sports scores!</string>
     <string name="send_us_feedback">Send us feedback</string>
     <string name="send_us_feedback_desc">Have suggestions or an issue? We will love to hear from you!</string>
+    <string name="top_scorer">Top scorer</string>
+    <string name="goal_assists">Goals + Assists</string>
+    <string name="top_saves">Top saves</string>
+    <string name="top_passes">Top passes</string>
+    <string name="accurate_passes">Accurate passes</string>
+    <string name="foul_committed">Fouls committed</string>
+    <string name="top_tackles">Top tackles</string>
+    <string name="top_dribbles_success">Top dribbles success</string>
+    <string name="top_duels_won">Top duels won</string>
+    <string name="more">more</string>
 </resources>

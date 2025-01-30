@@ -15,8 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -40,7 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toIntOrZero
@@ -52,6 +49,7 @@ import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.ItemError
 import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.launch
@@ -730,8 +728,8 @@ private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Sta
                 onClick.invoke()
             }) {
         SmallSpace()
-        AsyncImage(
-            model = playerStatByLeague?.league?.logo.toStringOrEmpty(),
+        FootImage(
+            url = playerStatByLeague?.league?.logo.toStringOrEmpty(),
             contentDescription = "Photo",
             modifier = Modifier
                 .size(30.dp)

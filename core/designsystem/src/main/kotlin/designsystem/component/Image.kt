@@ -25,7 +25,7 @@ import com.football.common.R
 @Composable
 fun RoundedIcon(
     imageVector: ImageVector,
-    contentDescription: String?=null,
+    contentDescription: String? = null,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     size: Int = 100 // Size in dp
@@ -39,22 +39,29 @@ fun RoundedIcon(
         tint = MaterialTheme.colorScheme.onSurface
     )
 }
+
 @Composable
-fun NiaImage(imageVector: ImageVector,
-             contentDescription: String?,
-             modifier: Modifier=Modifier){
-    Image(
-        imageVector = imageVector,
+fun FootImage(
+    modifier: Modifier = Modifier,
+    url: String?,
+    contentDescription: String? = "TeamIcon",
+    contentScale: ContentScale = ContentScale.None
+) {
+    AsyncImage(
+        model = url,
         contentDescription = contentDescription,
-        modifier,
-        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+        modifier = modifier, contentScale = contentScale
+
     )
 }
 
+
 @Composable
-fun NiaImage(@DrawableRes drawableRes: Int,
-             contentDescription: String?,
-             modifier: Modifier=Modifier){
+fun NiaImage(
+    @DrawableRes drawableRes: Int,
+    contentDescription: String?,
+    modifier: Modifier = Modifier
+) {
     Image(
         painter = painterResource(id = drawableRes),
         contentDescription = contentDescription,
@@ -64,7 +71,11 @@ fun NiaImage(@DrawableRes drawableRes: Int,
 }
 
 @Composable
-fun SmallTeamIcon(modifier: Modifier=Modifier,url:String,contentDescription: String?="TeamIcon",){
+fun SmallTeamIcon(
+    modifier: Modifier = Modifier,
+    url: String,
+    contentDescription: String? = "TeamIcon",
+) {
     AsyncImage(
         model = url,
         contentDescription = contentDescription,
@@ -74,7 +85,22 @@ fun SmallTeamIcon(modifier: Modifier=Modifier,url:String,contentDescription: Str
 }
 
 @Composable
-fun SmallFlagIcon(modifier: Modifier=Modifier,url:String,contentDescription: String?,){
+fun SmallRoundIcon(
+    modifier: Modifier = Modifier,
+    url: String,
+    contentDescription: String? = "TeamIcon",
+    contentScale: ContentScale = ContentScale.Inside
+) {
+    AsyncImage(
+        model = url,
+        contentDescription = contentDescription,
+        modifier = modifier.clip(CircleShape), contentScale = contentScale
+
+    )
+}
+
+@Composable
+fun SmallFlagIcon(modifier: Modifier = Modifier, url: String, contentDescription: String?) {
     val painter = rememberAsyncImagePainter(
         model = ImageRequest.Builder(LocalContext.current)
             .decoderFactory(SvgDecoder.Factory())

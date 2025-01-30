@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
@@ -35,6 +34,7 @@ import com.football.model.PlayerSquad
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.FootImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -140,8 +140,8 @@ private fun PlayerList(coaches: List<Player?>?, headerName: String) {
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 5.dp)) {
-                        AsyncImage(
-                            model = photo.toStringOrEmpty(),
+                        FootImage(
+                            url = photo.toStringOrEmpty(),
                             contentDescription = "Photo",
                             modifier = Modifier
                                 .size(50.dp)

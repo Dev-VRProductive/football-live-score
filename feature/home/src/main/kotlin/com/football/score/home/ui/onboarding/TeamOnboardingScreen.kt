@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
-import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.Utils
 import com.football.common.extensions.toStringOrEmpty
@@ -55,6 +54,7 @@ import com.football.ui.ErrorType
 import com.football.ui.FavButton
 import com.football.ui.NextGreenButton
 import com.football.ui.UnFavButton
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.NiaBackground
 import designsystem.component.SmallSpace
@@ -294,8 +294,8 @@ fun FollowTeamItem(
                 .fillMaxWidth()
         ) {
             MinSpace()
-            AsyncImage(
-                model = teamItem?.logo.toStringOrEmpty(),
+            FootImage(
+                url = teamItem?.logo.toStringOrEmpty(),
                 modifier = Modifier.size(30.dp),
                 contentDescription = "League"
             )

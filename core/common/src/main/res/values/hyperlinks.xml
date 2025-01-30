@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="terms_link" >www.google.com</string>
-    <string name="privacy_policy_link" >www.google.com</string>
-    <string name="contact_us_link" >www.google.com</string>
+    <string name="terms_link" translatable="false" >https://www.google.com</string>
+    <string name="privacy_policy_link" translatable="false" >https://www.google.com</string>
+    <string name="contact_us_link" translatable="false">https://www.google.com</string>
 </resources>

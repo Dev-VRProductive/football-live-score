@@ -5,12 +5,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
@@ -74,6 +69,7 @@ import com.football.ui.FavButton
 import com.football.ui.UnFavButton
 import designsystem.FzCard
 import designsystem.component.BaseLayout
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import kotlinx.coroutines.flow.collectLatest
 
@@ -330,8 +326,8 @@ fun LeagueItem(
                 .fillMaxWidth()
         ) {
             MinSpace()
-            AsyncImage(
-                model = leagueItem?.logo.toStringOrEmpty(),
+            FootImage(
+                url = leagueItem?.logo.toStringOrEmpty(),
                 modifier = Modifier.size(30.dp),
                 contentDescription = "League"
             )

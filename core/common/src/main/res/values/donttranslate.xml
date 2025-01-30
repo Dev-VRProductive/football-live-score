@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="price">0.00</string>
-    <string name="price_with_currency">%s</string>
-    <string name="amount_per_person">$ %s/person</string>
-    <string name="number_people">(%s people)</string>
-    <string name="percent_of_full"> %s of %s</string>
-
-</resources>

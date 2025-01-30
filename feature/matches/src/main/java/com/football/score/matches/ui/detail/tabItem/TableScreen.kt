@@ -54,7 +54,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
@@ -72,6 +71,7 @@ import com.football.ui.SegmentedControl
 import com.football.ui.TableItem
 import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -372,8 +372,8 @@ private fun TeamInfo(
             textAlign = TextAlign.End,
             style = TextStyle(fontWeight = FontWeight.Light, fontSize = 16.sp),
         )
-        AsyncImage(
-            model = item.team?.logo.toStringOrEmpty(),
+        FootImage(
+            url = item.team?.logo.toStringOrEmpty(),
             modifier = Modifier
                 .size(25.dp)
                 .align(Alignment.CenterVertically),

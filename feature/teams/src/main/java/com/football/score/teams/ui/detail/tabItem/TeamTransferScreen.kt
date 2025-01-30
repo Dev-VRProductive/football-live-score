@@ -55,6 +55,7 @@ import com.football.ui.FillSegmentedControl
 import com.football.ui.ItemError
 import designsystem.FzCard
 import designsystem.component.BaseLayout
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 
@@ -278,8 +279,8 @@ fun TeamPlayerTransferItem(
                     }
                     Row {
                         if (isIN) {
-                            AsyncImage(
-                                model = transferItem?.teams?.inX?.logo,
+                            FootImage(
+                                url = transferItem?.teams?.inX?.logo.toStringOrEmpty(),
                                 contentDescription = null,
                                 modifier = Modifier.size(25.dp)
                             )
@@ -291,8 +292,8 @@ fun TeamPlayerTransferItem(
                                 maxLines = 1
                             )
                         } else {
-                            AsyncImage(
-                                model = transferItem?.teams?.out?.logo,
+                            FootImage(
+                                url = transferItem?.teams?.out?.logo.toStringOrEmpty(),
                                 contentDescription = null,
                                 modifier = Modifier.size(25.dp)
                             )

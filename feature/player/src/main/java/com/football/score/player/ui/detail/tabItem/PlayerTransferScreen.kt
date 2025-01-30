@@ -1,6 +1,5 @@
 package com.football.score.player.ui.detail.tabItem
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +28,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toCustomDateFormat
@@ -43,6 +40,7 @@ import com.football.ui.FillSegmentedControl
 import com.football.ui.ItemError
 import designsystem.FzCard
 import designsystem.component.BaseLayout
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.flow.collectLatest
@@ -202,8 +200,8 @@ fun TeamPlayerTransferItem(
                     }
                     Spacer(modifier = Modifier.size(10.dp))
                     if (isIN) {
-                        AsyncImage(
-                            model = transferItem?.teams?.inX?.logo,
+                        FootImage(
+                            url = transferItem?.teams?.inX?.logo.toStringOrEmpty(),
                             contentDescription = null,
                             modifier = Modifier.size(25.dp)
                         )
@@ -214,8 +212,8 @@ fun TeamPlayerTransferItem(
                             fontSize = 14.sp
                         )
                     } else {
-                        AsyncImage(
-                            model = transferItem?.teams?.out?.logo,
+                        FootImage(
+                            url = transferItem?.teams?.out?.logo,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )

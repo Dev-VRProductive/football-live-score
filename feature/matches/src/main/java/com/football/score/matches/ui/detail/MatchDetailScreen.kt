@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.football.common.R
 import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.isTimestampToday
@@ -64,6 +63,7 @@ import com.football.ui.DevicePreviews
 import com.football.ui.LiveStatus
 import com.football.ui.TimerWithFutureTimestamp
 import designsystem.component.BackItem
+import designsystem.component.FootImage
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
 import designsystem.component.NiaBackground
@@ -295,8 +295,8 @@ private fun FixtureHeader(
                     .align(Alignment.Top)
                     .padding(start = 5.dp)
             ) {
-                AsyncImage(
-                    model = matchDetailViewModel.matchDetail.team1Logo.toStringOrEmpty(),
+                FootImage(
+                    url = matchDetailViewModel.matchDetail.team1Logo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier
                         .size(60.dp)
@@ -414,8 +414,8 @@ private fun FixtureHeader(
                     .align(Alignment.Top)
                     .padding(end = 5.dp))
             ) {
-                AsyncImage(
-                    model = matchDetailViewModel.matchDetail.team2Logo.toStringOrEmpty(),
+                FootImage(
+                    url = matchDetailViewModel.matchDetail.team2Logo.toStringOrEmpty(),
                     contentDescription = "Away",
                     modifier = Modifier
                         .size(60.dp)

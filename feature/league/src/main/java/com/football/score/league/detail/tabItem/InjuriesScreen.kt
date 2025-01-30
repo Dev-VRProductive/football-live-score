@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toDateFormat
@@ -42,6 +41,7 @@ import com.football.ui.DevicePreviews
 import com.football.ui.ItemError
 import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
@@ -63,9 +63,10 @@ fun InjuriesScreen(
 
     LaunchedEffect(Unit) {
         // Initial fetch
-        viewModel.getInjuries(leagueId = viewModel.leagueId.toInt(), season = season.toInt()).collectLatest {
-            injuries = it
-        }
+        viewModel.getInjuries(leagueId = viewModel.leagueId.toInt(), season = season.toInt())
+            .collectLatest {
+                injuries = it
+            }
     }
     val onRefresh: () -> Unit = {
         isRefreshing = true
@@ -111,7 +112,7 @@ fun InjuriesScreen(
 @Composable
 private fun InjuriesError() {
     ItemError(
-        type =stringResource(R.string.league),
+        type = stringResource(R.string.league),
         item = stringResource(R.string.injuries)
     )
 }
@@ -141,20 +142,21 @@ fun InjuryItem(
     onPlayerClick: (PlayerNav) -> Unit = {}
 ) {
     injuryItem?.apply {
-        FzCard(modifier = Modifier
-            .fillMaxWidth()
+        FzCard(
+            modifier = Modifier
+                .fillMaxWidth()
 
-            .padding(5.dp), onClick = {
-            onPlayerClick.invoke(
-                PlayerNav(
-                    id = player?.id.toStringOrEmpty(),
-                    name = player?.name.toStringOrEmpty(),
-                    logo = player?.photo.toStringOrEmpty(),
-                    teamId = team?.id.toStringOrEmpty(),
-                    teamName = team?.name.toStringOrEmpty()
+                .padding(5.dp), onClick = {
+                onPlayerClick.invoke(
+                    PlayerNav(
+                        id = player?.id.toStringOrEmpty(),
+                        name = player?.name.toStringOrEmpty(),
+                        logo = player?.photo.toStringOrEmpty(),
+                        teamId = team?.id.toStringOrEmpty(),
+                        teamName = team?.name.toStringOrEmpty()
+                    )
                 )
-            )
-        }) {
+            }) {
             Column(Modifier.padding(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
 
@@ -180,12 +182,12 @@ fun InjuryItem(
 
                 Row {
 
-                    AsyncImage(
-                        model = player?.photo.toStringOrEmpty(),
-                        "Injured Player photo",
+                    FootImage(
+                        url = player?.photo.toStringOrEmpty(),
+                        contentDescription = "Injured Player photo",
                         modifier = Modifier
                             .size(55.dp)
-                            .clip(CircleShape)
+                            .clip(CircleShape),
                     )
 
                     Space()

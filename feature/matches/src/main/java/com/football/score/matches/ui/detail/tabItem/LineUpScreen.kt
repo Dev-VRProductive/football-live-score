@@ -64,6 +64,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
@@ -140,13 +141,15 @@ fun LineUpScreen(
 
 
 }
+
 @Composable
 private fun LineupError() {
     ItemError(
-        type =stringResource(R.string.match),
+        type = stringResource(R.string.match),
         item = stringResource(R.string.lineup)
     )
 }
+
 @Composable
 fun LineUpListScreen(
     modifier: Modifier = Modifier,
@@ -165,10 +168,11 @@ fun LineUpListScreen(
         item {
             Row {
                 showType.forEach { item ->
-                    NiaChip(modifier = Modifier
-                        .wrapContentWidth()
-                        .wrapContentHeight()
-                        .padding(5.dp),
+                    NiaChip(
+                        modifier = Modifier
+                            .wrapContentWidth()
+                            .wrapContentHeight()
+                            .padding(5.dp),
                         selected = selected == item,
                         onSelectedChange = {
                             selected = if (it) {
@@ -243,8 +247,8 @@ fun LineUpListScreen(
                                 .padding(5.dp)
                         ) {
 
-                            AsyncImage(
-                                model = response?.coach?.photo.toStringOrEmpty(),
+                            FootImage(
+                                url = response?.coach?.photo.toStringOrEmpty(),
                                 contentDescription = "Away",
                                 modifier = Modifier
                                     .size(45.dp)
@@ -558,8 +562,8 @@ private fun TeamLineupHeader(lineup: FixtureDetail.Response.Lineup) {
             .padding(top = 5.dp)
     ) {
         SmallSpace()
-        AsyncImage(
-            model = lineup.team?.logo.toStringOrEmpty(),
+        FootImage(
+            url = lineup.team?.logo.toStringOrEmpty(),
             contentDescription = "",
             modifier = Modifier
                 .size(25.dp)
@@ -606,8 +610,8 @@ fun PlayerLayout(
 
                 if (!photo.isNullOrBlank()) {
 
-                    AsyncImage(
-                        model = photo.toStringOrEmpty(), contentDescription = "",
+                    FootImage(
+                        url = photo.toStringOrEmpty(), contentDescription = "",
                         // ,
                         modifier = Modifier
                             .size(40.dp)
@@ -747,15 +751,14 @@ fun PlayerLayout(
 
 
                     stringResource(R.string.team) -> {
-                        AsyncImage(
+                        FootImage(
                             modifier = Modifier
                                 .size(15.dp)
                                 .align(Alignment.BottomEnd)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.onBackground),
-                            model = country.toStringOrEmpty(), contentDescription = "",
-
-                            )
+                            url = country.toStringOrEmpty(), contentDescription = "",
+                        )
                     }
 
 
@@ -839,7 +842,7 @@ fun PlayerItem(
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
             Box {
                 AsyncImage(
-                    model  = player.player?.photo.toStringOrEmpty(),
+                    model = player.player?.photo.toStringOrEmpty(),
                     placeholder = painterResource(R.drawable.ic_default_user),
                     error = painterResource(R.drawable.ic_default_user),
                     contentDescription = "",

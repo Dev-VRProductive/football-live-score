@@ -1,6 +1,7 @@
 package com.football.score.more
 
 import android.app.Activity
+import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -38,11 +39,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
+import com.football.common.extensions.opeWebPage
 import designsystem.FzCard
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
@@ -354,11 +355,13 @@ private fun SpacerItem() {
 
 @Composable
 private fun TermsOfUseItem() {
+    val webUrl= stringResource(R.string.terms_link)
+    val context: Context= LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
             .clickable {
-
+                context.opeWebPage(webUrl)
             }
             .padding(4.dp)) {
         SmallSpace()
@@ -374,11 +377,13 @@ private fun TermsOfUseItem() {
 
 @Composable
 private fun PrivacyItem() {
+    val webUrl= stringResource(R.string.privacy_policy_link)
+    val context: Context= LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
             .clickable {
-
+                context.opeWebPage(webUrl)
             }
             .padding(4.dp)) {
         SmallSpace()

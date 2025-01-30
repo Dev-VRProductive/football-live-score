@@ -2,6 +2,8 @@ package com.football.common.extensions
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.ui.graphics.Color
@@ -76,4 +78,9 @@ fun String?.stringToLongSafely(): Long {
 fun String?.extractLastName(): String {
     val nameParts = this?.trim()?.split("\\s+".toRegex())
     return if (nameParts?.isNotEmpty() == true) nameParts.last() else ""
+}
+
+fun Context.opeWebPage(url: String){
+    val  browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+    startActivity(browserIntent)
 }

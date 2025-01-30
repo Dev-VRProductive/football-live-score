@@ -21,6 +21,7 @@ import com.football.domain.domain.StandingUseCase
 import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.PlayerStatistics
+import com.football.model.TopPlayerStats
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -45,8 +46,8 @@ class LeagueDetailViewModel @Inject constructor(
 
     private var _selectedYear: MutableStateFlow<Int?> = MutableStateFlow(null)
     var selectedYear: MutableStateFlow<Int?> = _selectedYear
-    private val _profileState = MutableStateFlow<List<PlayerStatistics.Response?>?>(null)
-    val profileState: StateFlow<List<PlayerStatistics.Response?>?> get() = _profileState
+    private val _profileState = MutableStateFlow<HashMap<Int, List<TopPlayerStats>?>?>(null)
+    val profileState: StateFlow<HashMap<Int, List<TopPlayerStats>?>?> get() = _profileState
     private var _seasons: MutableStateFlow<List<Int>?> = MutableStateFlow(null)
     val seasons: MutableStateFlow<List<Int>?> = _seasons
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -96,14 +97,6 @@ class LeagueDetailViewModel @Inject constructor(
     fun getMatches(leagueId: Int, season: Int) =
         matchesUseCase.getFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
-    fun getPlayers(leagueId: Int, season: Int) =
-        playerUseCase.getPlayerStatistics(
-            hashMapOf(
-                Param.LEAGUE to leagueId,
-                Param.SEASON to season
-            )
-        )
-
     fun getLeaguePlayers(leagueId: Int, season: Int): Flow<PagingData<PlayerStatistics.Response>> =
         playerUseCase.loadPlayerStats(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
             .cachedIn(viewModelScope)
@@ -127,7 +120,7 @@ class LeagueDetailViewModel @Inject constructor(
 
     fun getPlayerStats(leagueId: String, season: Int) {
         viewModelScope.launch(Dispatchers.IO) {
-            playerUseCase.getPlayerStatistics(
+            playerUseCase.getLeaguePlayerStatistics(
                 hashMapOf(
                     Param.LEAGUE to leagueId,
                     Param.SEASON to season
@@ -142,7 +135,7 @@ class LeagueDetailViewModel @Inject constructor(
                     }
 
                     is Result.Success -> {
-                        _profileState.emit(it.data.response)
+                        _profileState.emit(it.data)
                     }
                 }
             }

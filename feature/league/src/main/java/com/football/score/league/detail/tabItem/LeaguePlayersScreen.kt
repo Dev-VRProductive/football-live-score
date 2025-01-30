@@ -29,7 +29,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
-import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
@@ -39,6 +38,7 @@ import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.ItemError
 import designsystem.FzCard
 import designsystem.component.BaseLayout
+import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -168,8 +168,8 @@ fun LeaguePlayerItem(
                         }
                         .padding(top = 5.dp)) {
                     Box(modifier = Modifier.size(55.dp)) {
-                        AsyncImage(
-                            model = photo.toStringOrEmpty(),
+                        FootImage(
+                            url = photo.toStringOrEmpty(),
                             contentDescription = "Photo",
                             modifier = Modifier
                                 .size(50.dp)
