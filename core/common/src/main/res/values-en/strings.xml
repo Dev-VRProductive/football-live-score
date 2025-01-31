@@ -177,4 +177,24 @@
     <string name="top_dribbles_success">Top dribbles success</string>
     <string name="top_duels_won">Top duels won</string>
     <string name="more">more</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="ongoing">Ongoing</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="ball_possession">Ball possession</string>
+    <string name="expected_goals_xg">Expected goals(xG)</string>
+    <string name="shots_on_goal">Shots on Goal</string>
+    <string name="shots_off_goal">Shots off Goal</string>
+    <string name="total_shots">Total Shots</string>
+    <string name="blocked_shots">Blocked Shots</string>
+    <string name="shots_inside">Shots inside</string>
+    <string name="shots_outside">Shots outside</string>
+    <string name="fouls">Fouls</string>
+    <string name="corner_kicks">Corner Kicks</string>
+    <string name="offsides">Offsides</string>
+    <string name="goalkeeper_saves">Goalkeeper Saves</string>
+    <string name="passes_accurate">Passes accurate</string>
+    <string name="passes">Passes %</string>
+    <string name="goal_prevented">Goal Prevented</string>
+
 </resources>

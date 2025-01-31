@@ -1,5 +1,6 @@
 package com.football.common
 
+import android.content.Context
 import android.util.Log
 import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -9,7 +10,7 @@ import java.util.Locale
 
 
 object Utils {
-    fun generateDateSequenceAsLong(): List<Pair<String, String>> {
+    fun generateDateSequenceAsLong(context: Context): List<Pair<String, String>> {
         val today = LocalDate.now(ZoneId.systemDefault())
         val tenDaysBefore = today.minusDays(5)
         val tenDaysAfter = today.plusDays(5)
@@ -19,11 +20,11 @@ object Utils {
             .map {
                 Pair(
                     when (it) {
-                        LocalDate.now(ZoneId.systemDefault()) -> "Today"
+                        LocalDate.now(ZoneId.systemDefault()) -> context.getString(R.string.today)
                         LocalDate.now(ZoneId.systemDefault())
-                            .minusDays(1) -> "Yesterday"
+                            .minusDays(1) -> context.getString(R.string.yesterday)
                         LocalDate.now(ZoneId.systemDefault())
-                            .plusDays(1) -> "Tomorrow"
+                            .plusDays(1) -> context.getString(R.string.tomorrow)
                         else -> it.formatDate(
                             "EEE dd MMM"
                         )

@@ -168,15 +168,34 @@
     <string name="share_description">Rozpowszechnij wieść - udostępnij tę aplikację, aby otrzymywać wyniki sportowe na żywo!</string>
     <string name="send_us_feedback">Wyślij nam opinię</string>
     <string name="send_us_feedback_desc">Masz sugestie lub problem? Chętnie Cię wysłuchamy!</string>
-    <string name="top_scorer">Top scorer</string>
-    <string name="goal_assists">Goals + Assists</string>
-    <string name="top_saves">Top saves</string>
-    <string name="top_passes">Top passes</string>
-    <string name="accurate_passes">Accurate passes</string>
-    <string name="foul_committed">Fouls committed</string>
-    <string name="top_tackles">Top tackles</string>
-    <string name="top_dribbles_success">Top dribbles success</string>
-    <string name="top_duels_won">Top duels won</string>
-    <string name="more">more</string>
+    <string name="top_scorer">Najlepszy strzelec</string>
+    <string name="goal_assists">Gole + Asysty</string>
+    <string name="top_saves">Najlepsze interwencje</string>
+    <string name="top_passes">Najwięcej podań</string>
+    <string name="accurate_passes">Celne podania</string>
+    <string name="foul_committed">Popełnione faule</string>
+    <string name="top_tackles">Najlepsze odbiory</string>
+    <string name="top_dribbles_success">Najlepsze dryblingi</string>
+    <string name="top_duels_won">Najwięcej wygranych pojedynków</string>
+    <string name="today">Dzisiaj</string>
+    <string name="yesterday">Wczoraj</string>
+    <string name="ongoing">W toku</string>
+    <string name="tomorrow">Jutro</string>
+    <string name="ball_possession">Posiadanie piłki</string>
+    <string name="expected_goals_xg">Oczekiwane gole (xG)</string>
+    <string name="shots_on_goal">Strzały na bramkę</string>
+    <string name="shots_off_goal">Strzały niecelne</string>
+    <string name="total_shots">Łączna liczba strzałów</string>
+    <string name="blocked_shots">Zablokowane strzały</string>
+    <string name="shots_inside">Strzały z pola karnego</string>
+    <string name="shots_outside">Strzały spoza pola karnego</string>
+    <string name="fouls">Faule</string>
+    <string name="corner_kicks">Rzuty rożne</string>
+    <string name="offsides">Spalone</string>
+    <string name="goalkeeper_saves">Obrony bramkarza</string>
+    <string name="passes_accurate">Celne podania</string>
+    <string name="passes">Podania %</string>
+    <string name="goal_prevented">Zapobiegnięte gole</string>
+
 
 </resources>

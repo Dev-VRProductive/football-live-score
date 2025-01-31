@@ -75,6 +75,7 @@ import coil.request.ImageRequest
 import coil.size.Size
 import com.football.common.FixtureType
 import com.football.common.R
+import com.football.common.Utils
 import com.football.common.extensions.DrawColor
 import com.football.common.extensions.GreenColor
 import com.football.common.extensions.RedColor
@@ -117,7 +118,7 @@ fun MatchesScreen(
     onLeagueClick: (League) -> Unit,
     matchViewModel: MatchViewModel = hiltViewModel()
 ) {
-    val tabs = matchViewModel.dates
+    val tabs = Utils.generateDateSequenceAsLong(LocalContext.current)
     var tabIndex by remember { mutableIntStateOf(tabs.size.div(2).plus(1)) }
     val pagerState = rememberPagerState {
         tabs.size

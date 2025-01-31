@@ -1,6 +1,7 @@
 package com.football.domain.domain
 
 import MatchStats
+import android.content.Context
 import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -35,7 +36,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
-class MatchUseCase @Inject constructor(private val matchRepository: MatchRepository) {
+class MatchUseCase @Inject constructor(private val matchRepository: MatchRepository,private val context: Context) {
 
 
     private var team1Id:Int=0
@@ -43,7 +44,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     private val matchStatsSum = hashMapOf<String, Pair<Int, ArrayList<Int>>>()
 
     fun getTeam1Id() = team1Id
-    fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): HashMap<String, Pair<Int, ArrayList<Int>>> {
+    fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): HashMap<Int, Pair<Int, ArrayList<Int>>> {
         if (stats?.isNotEmpty() == true) {
             stats.map {
                 it?.statistics?.map { stat ->
@@ -69,20 +70,19 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         return remapStats(matchStatsSum)
     }
 
-    private fun remapStats(map:HashMap<String, Pair<Int, ArrayList<Int>>>):HashMap<String, Pair<Int, ArrayList<Int>>>{
+    private fun remapStats(map:HashMap<String, Pair<Int, ArrayList<Int>>>):HashMap<Int, Pair<Int, ArrayList<Int>>>{
 
-        val temp: java.util.LinkedHashMap<String, Pair<Int, ArrayList<Int>>> = linkedMapOf()
+        val temp: java.util.LinkedHashMap<Int, Pair<Int, ArrayList<Int>>> = linkedMapOf()
         MatchStats.entries.forEach { matchStats->
             if (map.contains(matchStats.key)){
-                Log.e( "remapStats: ",matchStats.displayString )
-                temp.put(matchStats.displayString,Pair(map[matchStats.key]?.first?:0,map[matchStats.key]?.second?:arrayListOf()))
+                temp.put(matchStats.displayResource,Pair(map[matchStats.key]?.first?:0,map[matchStats.key]?.second?:arrayListOf()))
             }
 
         }
         return temp
     }
 
-    fun get20Dates() = Utils.generateDateSequenceAsLong()
+    fun get20Dates() = Utils.generateDateSequenceAsLong(context)
 
     fun getFixtures(hashMap: HashMap<String, Any>) = flow {
         mapResponse(hashMap)

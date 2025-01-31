@@ -153,10 +153,10 @@ fun StatsListScreen(
                     )
                     Space()
                     statSumkey.map {
-                        if (it.key.equals(MatchStats.BALL_POSSESSION.displayString, true) ||it.key.equals(MatchStats.PASSES_PERCENTAGE.displayString, true)) {
+                        if (it.key.equals(MatchStats.BALL_POSSESSION.displayResource) ||it.key.equals(MatchStats.PASSES_PERCENTAGE.displayResource)) {
                             Column {
                                 Text(
-                                    text = it.key,
+                                    text = stringResource(it.key),
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = TextAlign.Center,
                                     fontSize = 14.sp,
@@ -167,7 +167,7 @@ fun StatsListScreen(
 
                                     stats?.forEachIndexed { index, response ->
                                         val progressValue =
-                                            if (it.key.contains("%")) it.value.second[index].toStringOrEmpty()
+                                            if (stringResource(it.key).contains("%")) it.value.second[index].toStringOrEmpty()
                                                 .replace(
                                                     "%",
                                                     ""
@@ -228,7 +228,7 @@ fun StatsListScreen(
 
                             Box(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = it.key,
+                                    text = stringResource(it.key),
                                     modifier = Modifier.fillMaxWidth(),
                                     textAlign = TextAlign.Center,
                                     fontSize = 14.sp,
@@ -237,7 +237,7 @@ fun StatsListScreen(
 
                                 stats?.forEachIndexed { index, response ->
                                     val progressValue =
-                                        if (it.key.contains("%")) "${it.value.second[index].toStringOrEmpty()}%" else it.value.second[index].toStringOrEmpty()
+                                        if (stringResource(it.key).contains("%")) "${it.value.second[index].toStringOrEmpty()}%" else it.value.second[index].toStringOrEmpty()
                                     val isMaxItem = it.value.second.max()
                                     var modifier: Modifier = Modifier
                                         .background(
