@@ -1,4 +1,4 @@
-package com.football.score.di
+package com.football.score.app.di
 
 import android.content.Context
 import androidx.work.WorkManager

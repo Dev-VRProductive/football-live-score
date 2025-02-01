@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.football.score.di
+package com.football.score.app.di
 
 import android.app.Activity
 import android.util.Log

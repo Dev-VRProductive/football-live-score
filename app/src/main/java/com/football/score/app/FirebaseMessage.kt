@@ -1,4 +1,4 @@
-package com.football.score
+package com.football.score.app
 
 import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService

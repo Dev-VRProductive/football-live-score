@@ -1,4 +1,4 @@
-package com.football.score
+package com.football.score.app
 
 import android.content.Context
 import android.os.Bundle
@@ -41,10 +41,10 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.navigators.HOME
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
+import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.home.navigation.MainNiaNavHost
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
-import com.football.score.ui.isSystemInDarkTheme
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.ReviewManager
@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
     lateinit var lazyStats: dagger.Lazy<JankStats>
 
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(LocaleHelper.setLocale(newBase, FootKickApp.myLang))
+        super.attachBaseContext(LocaleHelper.setLocale(newBase, Format11App.myLang))
     }
 
     fun showInAppReview() {

@@ -1,4 +1,4 @@
-package com.football.score.ads.util
+package com.football.score.app.ads.util
 
 import android.content.Context
 import android.util.Log

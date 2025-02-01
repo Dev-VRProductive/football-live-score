@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.football.analytics"
+    namespace = "com.football.score.app.analytics"
 }
 
 dependencies {

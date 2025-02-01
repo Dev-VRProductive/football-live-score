@@ -1,4 +1,4 @@
-package com.football.score
+package com.football.score.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

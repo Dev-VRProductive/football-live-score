@@ -1,4 +1,4 @@
-package com.football.score.appStartup
+package com.football.score.app.appStartup
 
 import android.content.Context
 import androidx.startup.Initializer

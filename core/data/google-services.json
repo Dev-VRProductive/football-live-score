@@ -2,17 +2,30 @@
   "project_info": {
     "project_number": "734356692831",
     "project_id": "footkick-football-live-score",
-    "storage_bucket": "footkick-football-live-score.appspot.com"
+    "storage_bucket": "footkick-football-live-score.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:734356692831:android:42923b488580453760e0ea",
+        "mobilesdk_app_id": "1:734356692831:android:9f53b8719a64641a60e0ea",
         "android_client_info": {
-          "package_name": "com.football.score"
+          "package_name": "com.football.score.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "734356692831-ec2j274gni22lrkd4e1pg2f0p383nn2n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.football.score.app",
+            "certificate_hash": "e7a57293ef595443155b09bd5042a547d82e0d26"
+          }
+        },
+        {
+          "client_id": "734356692831-i4enalg6sqarpjshl27or4qaaq4i2ohv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAHmAC1LjDXX2mITv3lotRWG2ggJMHrn3U"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "734356692831-i4enalg6sqarpjshl27or4qaaq4i2ohv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

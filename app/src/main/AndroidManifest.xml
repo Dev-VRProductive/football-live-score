@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="true"
-        android:name=".FootKickApp"
+        android:name=".Format11App"
         android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -53,13 +53,13 @@
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
             android:exported="false">
-            <meta-data  android:name="com.football.score.ads.appStartup.MobileAdInitializer"
+            <meta-data  android:name="com.football.score.app.ads.appStartup.MobileAdInitializer"
                 android:value="androidx.startup" />
 
-            <meta-data  android:name="com.football.score.appStartup.RemoteConfigInitializer"
+            <meta-data  android:name="com.football.score.app.appStartup.RemoteConfigInitializer"
                 android:value="androidx.startup" />
 
-            <meta-data  android:name="com.football.score.appStartup.FirebaseMessagingInitializer"
+            <meta-data  android:name="com.football.score.app.appStartup.FirebaseMessagingInitializer"
                 android:value="androidx.startup" />
             <meta-data
                 android:name="androidx.work.WorkManagerInitializer"

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,7 +51,7 @@ import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
 import com.football.network.BuildConfig
-import com.football.score.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.ItemError

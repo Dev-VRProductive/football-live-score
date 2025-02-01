@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.PersonAddAlt1
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -93,7 +92,7 @@ import com.football.model.LeagueResponse
 import com.football.model.ListItem
 import com.football.model.SignIn
 import com.football.network.BuildConfig
-import com.football.score.ads.ui.AdmobAdaptiveInline
+import com.football.score.app.ads.ui.AdmobAdaptiveInline
 import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType

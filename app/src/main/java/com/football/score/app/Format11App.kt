@@ -1,4 +1,4 @@
-package com.football.score
+package com.football.score.app
 
 import android.app.Application
 import android.content.Context
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
-class FootKickApp : Application(), Configuration.Provider{
+class Format11App : Application(), Configuration.Provider{
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory

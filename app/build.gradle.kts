@@ -16,9 +16,9 @@ plugins {
 
 
 android {
-    namespace = "com.football.score"
+    namespace = "com.football.score.app"
     defaultConfig {
-        applicationId = "com.football.score"
+        applicationId = "com.football.score.app"
         versionCode = 1
         versionName = "1.0"
 

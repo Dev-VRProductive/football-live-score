@@ -1,4 +1,4 @@
-package com.football.score.ui
+package com.football.score.app.ui
 
 import android.content.res.Configuration
 import androidx.activity.ComponentActivity

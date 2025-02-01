@@ -1,6 +1,6 @@
 package com.football.score.matches.ui.detail.tabItem
 
-import MatchStats
+import com.football.common.MatchStats
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

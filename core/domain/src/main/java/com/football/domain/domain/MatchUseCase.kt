@@ -1,6 +1,6 @@
 package com.football.domain.domain
 
-import MatchStats
+import com.football.common.MatchStats
 import android.content.Context
 import android.util.Log
 import androidx.paging.Pager

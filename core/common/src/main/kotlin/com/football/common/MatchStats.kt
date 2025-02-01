@@ -1,5 +1,6 @@
+package com.football.common
+
 import androidx.annotation.StringRes
-import com.football.common.R
 
 enum class MatchStats(val key: String, @StringRes val displayResource: Int) {
     BALL_POSSESSION("Ball Possession", R.string.ball_possession),

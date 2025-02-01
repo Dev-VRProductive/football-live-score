@@ -62,7 +62,7 @@ import com.football.model.CountryLeagues
 import com.football.model.League
 import com.football.model.ListItem
 import com.football.network.BuildConfig
-import com.football.score.ads.ui.AdmobAdaptiveInline
+import com.football.score.app.ads.ui.AdmobAdaptiveInline
 import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.Error
 import com.football.ui.ErrorType

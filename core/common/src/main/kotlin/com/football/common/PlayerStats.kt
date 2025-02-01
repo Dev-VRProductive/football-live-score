@@ -1,5 +1,6 @@
+package com.football.common
+
 import androidx.annotation.StringRes
-import com.football.common.R
 
 enum class PlayerStats(private val key: String, @StringRes val displayItem: Int) {
     TOP_SCORES("",R.string.top_scores),

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.football.score.ads"
+    namespace = "com.football.score.app.ads"
 }
 
 dependencies {
