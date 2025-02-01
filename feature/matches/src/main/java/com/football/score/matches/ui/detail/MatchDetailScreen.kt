@@ -236,7 +236,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
             }
         },
         actions = {
-            Row {
+          /*  Row {
                 Icon(
                     imageVector = Icons.Outlined.Star, modifier = Modifier
                         .padding(
@@ -247,7 +247,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
                         }, contentDescription = "", tint = Color.White
 
                 )
-            }
+            }*/
 
         },
         modifier = modifier.testTag("niaTopAppBar"),
