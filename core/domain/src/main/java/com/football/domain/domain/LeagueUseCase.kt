@@ -2,6 +2,8 @@ package com.football.domain.domain
 
 import android.util.Log
 import com.football.common.extensions.execute
+import com.football.common.extensions.stringToIntArraySafe
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.league.LeagueRepository
@@ -17,8 +19,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class LeagueUseCase @Inject constructor(
@@ -44,6 +49,7 @@ class LeagueUseCase @Inject constructor(
 
     suspend fun getSuggestedCountries()= dataStoreRepository.getString(PreferencesKeys.SUGGESTED_COUNTRY)
 
+    suspend fun getLeaguesAdUnit() = leagueRepository.getListingUnit()
 
     fun getLeaguesByCountry(): Flow<Result<List<ListItem>>> = channelFlow {
         try {
@@ -55,13 +61,23 @@ class LeagueUseCase @Inject constructor(
             }?.map {
                 listItems.add(CountryLeagues(country = it.key, response = it.value))
             }
-
-            if (listItems.size>5){
-                listItems.add(5,AdItem())
+            leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
+                Log.e( "Leagues: ",adUnit.toStringOrEmpty() )
+                if (adUnit != null) {
+                    val items = adUnit.secondaryValue
+                    if (items?.isNotEmpty() == true) {
+                        val positions = items.stringToIntArraySafe()
+                        positions.forEach { position ->
+                            if (listItems.size > position) {
+                                listItems.add(position, AdItem(-1))
+                            }
+                        }
+                    }
+                }
+                flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
+            }.collect { // Collect the flow from flatMapConcat
+                send(it)
             }
-
-            send(Result.Success(listItems))
-
 
         } catch (e: Exception) {
             Log.e( "getHomeLeagues: ", e.localizedMessage)
@@ -83,12 +99,23 @@ class LeagueUseCase @Inject constructor(
                 }
             }
 
-            if (listItems.size>5){
-                listItems.add(5,AdItem())
+            leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
+                Log.e( "getHomeMatches: ",adUnit.toStringOrEmpty() )
+                if (adUnit != null) {
+                    val items = adUnit.secondaryValue
+                    if (items?.isNotEmpty() == true) {
+                        val positions = items.stringToIntArraySafe()
+                        positions.forEach { position ->
+                            if (listItems.size > position) {
+                                listItems.add(position, AdItem(-1))
+                            }
+                        }
+                    }
+                }
+                flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
+            }.collect { // Collect the flow from flatMapConcat
+                send(it)
             }
-
-            send(Result.Success(listItems))
-
         } catch (e: Exception) {
             Log.e( "getHomeLeagues: ", e.localizedMessage)
             send(Result.Error(e))

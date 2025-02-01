@@ -92,6 +92,7 @@ import com.football.model.League
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
 import com.football.model.SignIn
+import com.football.network.BuildConfig
 import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.ui.DevicePreviews
 import com.football.ui.Error
@@ -260,7 +261,15 @@ fun FixtureItems(
 ) {
     var isLiveSelected by remember { mutableStateOf(false) }
 
+    var adUnit by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
 
+        matchViewModel.getAdListing().collectLatest {
+            if (it!=null){
+                adUnit= it.adUnit.toStringOrEmpty()
+            }
+        }
+    }
     var hideAll by remember {
         mutableStateOf(false)
     }
@@ -272,7 +281,7 @@ fun FixtureItems(
             items(fixtures) { fixture ->
                 when (fixture) {
                     is AdItem -> {
-                        AdmobAdaptiveInline()
+                        AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
                     }
 
                     is HideAll -> {

@@ -87,6 +87,8 @@ class MatchDetailViewModel @Inject constructor(
         pollingJob = null
     }
 
+    suspend fun getH2HAdUnit() = matchUseCase.getH2hUnit()
+
     fun loadMatchDetailsOnce(fixtureId: String) {
         viewModelScope.launch {
             matchUseCase.getFixtureDetailOnce(

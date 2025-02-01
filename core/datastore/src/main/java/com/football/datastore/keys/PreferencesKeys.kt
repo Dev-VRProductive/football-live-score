@@ -5,11 +5,22 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 
 object PreferencesKeys {
 
-    val isOnboardingDone= booleanPreferencesKey("onboarding_completed")
+    val isOnboardingDone = booleanPreferencesKey("onboarding_completed")
     const val MINIMUM_LEAGUE_SELECTION = "minimum_league_selection"
     const val MINIMUM_TEAM_SELECTION = "minimum_team_selection"
     const val MINIMUM_PLAYER_SELECTION = "minimum_player_selection"
-    const val SUGGESTED_COUNTRY="suggested_country"
+    const val API_FOOTBALL_API_KEY = "API_FOOTBALL_API_KEY"
+    val leagueAdUnit = stringPreferencesKey(LEAGUES_LISTING_AD_UNIT)
+    val h2hAdUnit = stringPreferencesKey(H2H_LISTING_AD_UNIT)
+    val matchListingAdUnit = stringPreferencesKey(MATCH_LISTING_AD_UNIT)
+    const val H2H_LISTING_AD_UNIT = "H2H_LISTING_AD_UNIT"
+    const val LEAGUES_LISTING_AD_UNIT = "LEAGUES_LISTING_AD_UNIT"
+    const val MATCH_LISTING_AD_UNIT = "MATCH_LISTING_AD_UNIT"
+    const val BASE_URL = "BASE_URL"
+    const val SUGGESTED_COUNTRY = "suggested_country"
+    const val PRIVACY_POLICY_URL = "PRIVACY_POLICY_URL"
+    const val TERMS_USE_URL = "TERMS_USE_URL"
     val LANGUAGE = stringPreferencesKey("language")
     val APP_THEME = stringPreferencesKey("app_theme")
+
 }

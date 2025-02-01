@@ -13,4 +13,7 @@ interface DataStoreRepository {
     fun getTheme(): Flow<String>
     fun getAppConfiguration(): Flow<AppConfiguration>
     suspend fun saveTheme(ln: String)
+    suspend fun getH2HAdUnit(): Flow<String>
+    suspend fun getLeaguesListingAdUnit(): Flow<String>
+    suspend fun getMatchesListingAdUnit(): Flow<String>
 }

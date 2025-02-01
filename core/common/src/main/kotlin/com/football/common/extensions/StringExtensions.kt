@@ -84,3 +84,7 @@ fun Context.opeWebPage(url: String){
     val  browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     startActivity(browserIntent)
 }
+
+fun String.stringToIntArraySafe(): IntArray {
+    return split(",").mapNotNull { it.toIntOrNull() }.toIntArray()
+}

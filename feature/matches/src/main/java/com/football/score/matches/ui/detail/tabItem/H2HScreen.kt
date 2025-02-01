@@ -51,6 +51,7 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
+import com.football.network.BuildConfig
 import com.football.score.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
@@ -174,7 +175,7 @@ fun H2HListScreen(
 }
 
 @Composable
-fun TopH2HHeaderItem(header: FixtureH2H.Header) {
+fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetailViewModel= hiltViewModel()) {
     val homeString = stringResource(R.string.home)
     var selectedOption by remember { mutableStateOf(homeString) }
 
@@ -192,6 +193,15 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
         stringResource(id = R.string.home),
         stringResource(id = R.string.away),
     )
+    var adUnit by remember {mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        matchDetailViewModel.getH2HAdUnit().collectLatest {
+           if (it!=null){
+               adUnit= it.adUnit.toStringOrEmpty()
+           }
+        }
+    }
     Column {
         Row(horizontalArrangement = Arrangement.Center) {
             SegmentedControl(
@@ -325,7 +335,8 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header) {
 
             }
         }
-        AdmobBanner()
+        AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+
 
     }
 }

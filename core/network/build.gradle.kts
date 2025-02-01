@@ -49,6 +49,8 @@ dependencies {
     implementation(project(":core:common"))
     implementation (libs.converter.gson)
     implementation(libs.kotlinx.serialization.json)
+    api(libs.androidx.dataStore.core)
+    implementation(libs.androidx.datastore.preferences)
 
 
 }

@@ -354,8 +354,13 @@ private fun SpacerItem() {
 }
 
 @Composable
-private fun TermsOfUseItem() {
-    val webUrl= stringResource(R.string.terms_link)
+private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel()) {
+    var webUrl by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        settingViewModel.getTermsOfUse().collectLatest {
+            webUrl= it
+        }
+    }
     val context: Context= LocalContext.current
     Row(
         Modifier
@@ -376,8 +381,13 @@ private fun TermsOfUseItem() {
 }
 
 @Composable
-private fun PrivacyItem() {
-    val webUrl= stringResource(R.string.privacy_policy_link)
+private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
+    var webUrl by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        settingViewModel.getPrivacyPolicyUrl().collectLatest {
+            webUrl= it
+        }
+    }
     val context: Context= LocalContext.current
     Row(
         Modifier

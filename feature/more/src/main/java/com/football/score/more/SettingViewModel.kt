@@ -3,6 +3,7 @@ package com.football.score.more
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.football.data.repository.datastore.DataStoreRepository
+import com.football.datastore.keys.PreferencesKeys
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,4 +21,7 @@ class SettingViewModel @Inject constructor(private val dataStoreRepository: Data
     }
 
     suspend fun getAppConfiguration() = dataStoreRepository.getAppConfiguration()
+
+    suspend fun getPrivacyPolicyUrl()= dataStoreRepository.getString(PreferencesKeys.PRIVACY_POLICY_URL)
+    suspend fun getTermsOfUse()= dataStoreRepository.getString(PreferencesKeys.TERMS_USE_URL)
 }

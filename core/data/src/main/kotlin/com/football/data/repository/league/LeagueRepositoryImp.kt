@@ -1,9 +1,12 @@
 package com.football.data.repository.league
+import com.football.datastore.keys.PreferencesKeys
 import com.football.model.Injuries
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
+import com.football.score.database.model.AdUnit
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class LeagueRepositoryImp @Inject constructor(
@@ -33,6 +36,9 @@ class LeagueRepositoryImp @Inject constructor(
             hashMap
         )
 
+    override suspend fun getListingUnit(): Flow<AdUnit?> {
+        return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.LEAGUES_LISTING_AD_UNIT)
+    }
 
 
 }

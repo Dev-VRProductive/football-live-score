@@ -46,8 +46,9 @@ class MatchViewModel @Inject constructor(
         }
     }
 
-    fun getMatches(date: String) = matchUseCase.getFixtures(
+    suspend fun getAdListing() = matchUseCase.getListingAdUnit()
 
+    fun getMatches(date: String) = matchUseCase.getFixtures(
         hashMapOf(
             "date" to date, "timezone" to ZoneId.systemDefault()
         )

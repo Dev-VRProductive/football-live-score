@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LeagueViewModel @Inject constructor(
-    leagueUseCase: LeagueUseCase,
+    private val leagueUseCase: LeagueUseCase,
     private val followingUseCase: FavoriteUseCase,
     private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
@@ -33,6 +33,9 @@ class LeagueViewModel @Inject constructor(
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.addLeagueToFavorite(team)
     }
+
+    suspend fun getLeaguesAdUnit() = leagueUseCase.getLeaguesAdUnit()
+
 
     fun removeLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.removeLeagueToFavorite(team)

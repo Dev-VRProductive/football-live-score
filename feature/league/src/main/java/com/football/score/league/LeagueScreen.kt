@@ -61,6 +61,7 @@ import com.football.model.AdItem
 import com.football.model.CountryLeagues
 import com.football.model.League
 import com.football.model.ListItem
+import com.football.network.BuildConfig
 import com.football.score.ads.ui.AdmobAdaptiveInline
 import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.Error
@@ -129,6 +130,15 @@ fun LeaguesItems(
     followingLeagues: List<com.football.score.database.model.League>?,
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
+    var adUnit by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        leagueViewModel.getLeaguesAdUnit().collectLatest {
+            if (it!=null){
+                adUnit=it.adUnit.toStringOrEmpty()
+            }
+        }
+    }
         LazyColumn(Modifier
             .fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
         ) {
@@ -151,7 +161,8 @@ fun LeaguesItems(
 
 
                     is AdItem -> {
-                        AdmobAdaptiveInline()
+                        AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+
                     }
                 }
             }

@@ -2,6 +2,7 @@ package com.football.data.di
 
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.firestore.FireStoreRepository
+import com.football.score.database.FootKickDatabase
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -11,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 interface MyEntryPoint {
     fun provideDataStore(): DataStoreRepository
     fun provideFireStore(): FireStoreRepository
-
+    fun provideDataBase():FootKickDatabase
 }

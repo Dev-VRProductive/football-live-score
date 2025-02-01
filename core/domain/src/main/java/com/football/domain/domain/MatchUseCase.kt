@@ -14,6 +14,7 @@ import com.football.common.extensions.execute
 import com.football.common.extensions.shouldShowEventsTab
 import com.football.common.extensions.shouldShowLineupTab
 import com.football.common.extensions.shouldShowPredictionsTab
+import com.football.common.extensions.stringToIntArraySafe
 import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
@@ -31,10 +32,19 @@ import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
+import com.football.score.database.model.AdUnit
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
+import kotlin.collections.contains
+import kotlin.collections.map
 
 class MatchUseCase @Inject constructor(private val matchRepository: MatchRepository,private val context: Context) {
 
@@ -84,9 +94,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
     fun get20Dates() = Utils.generateDateSequenceAsLong(context)
 
-    fun getFixtures(hashMap: HashMap<String, Any>) = flow {
-        mapResponse(hashMap)
-    }.execute()
+    fun getFixtures(hashMap: HashMap<String, Any>) = getHomeMatches(hashMap)
 
 
     fun getMatches(hashMap: HashMap<String, Any>) : Flow<PagingData<ListItem>> {
@@ -118,42 +126,69 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
         return tabs
     }
-
-    private suspend fun FlowCollector<Result.Success<List<ListItem>>>.mapResponse(hashMap: HashMap<String, Any>) {
-        val listItems = arrayListOf<ListItem>()
-        matchRepository.getFixtures(hashMap).response.apply {
-            /*if (!isSingleMatch(hashMap)) {
-                listItems.add(SignIn())
-                // listItems.add(Filter())
-            }*/
-            if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
-                team1Id = this[0].teams?.home?.id ?: 0
-                listItems.addAll(this)
-            } else if (hashMap.contains(Param.LEAGUE)) {
-                groupBy {
-                    it.fixture?.date?.toDateFormat()
-                }.map { (date, fixtures) ->
-                    listItems.add(LeagueDateResponse(date = date, leagueFixtures = fixtures))
-                }
-                listItems.addAll(this)
-            } else {
-                groupBy {
-                    it.league
-                }.map { (leagues, fixtures) ->
-                    listItems.add(LeagueResponse(league = leagues, leagueFixtures = fixtures))
+    fun getHomeMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> = channelFlow {
+        try {
+            val listItems = arrayListOf<ListItem>()
+            matchRepository.getFixtures(hashMap).response.apply {
+                /*if (!isSingleMatch(hashMap)) {
+                    listItems.add(SignIn())
+                    // listItems.add(Filter())
+                }*/
+                if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
+                    team1Id = this[0].teams?.home?.id ?: 0
+                    listItems.addAll(this)
+                } else if (hashMap.contains(Param.LEAGUE)) {
+                    groupBy {
+                        it.fixture?.date?.toDateFormat()
+                    }.map { (date, fixtures) ->
+                        listItems.add(LeagueDateResponse(date = date, leagueFixtures = fixtures))
+                    }
+                    listItems.addAll(this)
+                } else {
+                    groupBy {
+                        it.league
+                    }.map { (leagues, fixtures) ->
+                        listItems.add(LeagueResponse(league = leagues, leagueFixtures = fixtures))
+                    }
                 }
             }
-        }
 
-        if (listItems.size>6){
-            if (!isSingleMatch(hashMap)) {
-                listItems.add(4, HideAll(-1))
+            if (listItems.size>6){
+                if (!isSingleMatch(hashMap)) {
+                    listItems.add(4, HideAll(-1))
+                }
+
             }
-            listItems.add(5, AdItem(-1))
-        }
+            matchRepository.getListingAdUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
+                Log.e( "getHomeMatches: ",adUnit.toStringOrEmpty() )
 
-        emit(Result.Success(listItems))
+                if (adUnit != null) {
+                    val items = adUnit.secondaryValue
+                    if (items?.isNotEmpty() == true) {
+                        val positions = items.stringToIntArraySafe()
+                        positions.forEach { position ->
+                            if (listItems.size > position) {
+                                listItems.add(position, AdItem(-1))
+                            }
+                        }
+                    }
+                }
+                flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
+            }.collect { // Collect the flow from flatMapConcat
+                send(it)
+            }
+
+
+        } catch (e: Exception) {
+            Log.e( "getHomeLeagues: ", e.localizedMessage)
+            send(Result.Error(e))
+        }
+    }.flowOn(Dispatchers.IO).catch {
+        Log.e("FlowError: ", it.localizedMessage)
+        emit(Result.Error(it))
+
     }
+
 
     private fun isSingleMatch(
         hashMap: HashMap<String, Any>
@@ -309,42 +344,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         }
     }
 
-    private fun mapEventPlayers(
-        startXI: List<StartXI?>?,
-        players: List<FixtureDetail.Response.MatchPlayer.PlayerItem?>?,
-        team: FixtureDetail.Response.MatchPlayer.Team?
-    ): List<StartXI?>? {
-        if (startXI == null || players == null) {
-            Log.e("mapFixtureDetail", "Missing data: startXI or players is null")
-            return startXI
-        }
-        return startXI.map { lineupPlayer ->
-            lineupPlayer?.let { lineup ->
-                // Find matching player by ID
-                val matchingPlayer = players.firstOrNull { player ->
-                    player?.player?.id == lineup.player?.id
-                }
 
-                // Map player details
-                val rating = matchingPlayer?.statistics?.firstOrNull()?.games?.rating
-                val goals = matchingPlayer?.statistics?.firstOrNull()?.goals?.total
-                val dribbles = matchingPlayer?.statistics?.firstOrNull()?.dribbles?.success
-                val age = matchingPlayer?.player?.age
-                val captain=  matchingPlayer?.statistics?.firstOrNull()?.games?.captain
-                lineup.player = lineup.player?.copy(
-                    photo = matchingPlayer?.player?.photo,
-                    rating = rating ?: "N/A",
-                    name = matchingPlayer?.player?.name.toStringOrEmpty(),
-                    goals = goals,
-                    age = age.toIntOrZero(),
-                    defended = dribbles,
-                    country = team?.logo,
-                    isCaptain = captain == true
-                )
-            }
-            lineupPlayer
-        }
-    }
 
     private fun mapSubsPlayers(
         startXI: List<FixtureDetail.Response.Lineup.Substitute?>?,
@@ -396,6 +396,12 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         emit(Result.Success(response))
     }
 
+    suspend fun getH2hUnit(): Flow<AdUnit?>{
+     return matchRepository.getH2hUnit()
+    }
+    suspend fun getListingAdUnit(): Flow<AdUnit?>{
+        return matchRepository.getListingAdUnit()
+    }
 
     fun getPredictions(fixtureId: String) = flow {
         mapFixturePredictions(fixtureId)
