@@ -180,11 +180,17 @@ fun MatchListing(
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
-
+    val today= stringResource(R.string.today)
     LaunchedEffect(liveMatch) {
 
-        matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
-            fixtures = result
+        if (date.first!=today){
+            matchViewModel.getMatches(date.second, false).collectLatest { result ->
+                fixtures = result
+            }
+        }else{
+            matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
+                fixtures = result
+            }
         }
     }
 
