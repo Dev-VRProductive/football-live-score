@@ -61,6 +61,8 @@
 
             <meta-data  android:name="com.football.score.app.appStartup.FirebaseMessagingInitializer"
                 android:value="androidx.startup" />
+            <meta-data  android:name="com.football.score.app.appStartup.SyncInitializer"
+                android:value="androidx.startup" />
             <meta-data
                 android:name="androidx.work.WorkManagerInitializer"
                 android:value="androidx.startup"

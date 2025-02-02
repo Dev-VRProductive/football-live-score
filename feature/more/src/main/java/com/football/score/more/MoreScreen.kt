@@ -44,6 +44,8 @@ import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
 import com.football.common.extensions.opeWebPage
+import com.football.common.extensions.openGmailWithEmail
+import com.football.common.extensions.shareApp
 import designsystem.FzCard
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
@@ -150,10 +152,13 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
 
 @Composable
 fun ShareFeedback() {
+    val context= LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(4.dp)) {
+            .padding(4.dp).clickable{
+                context.openGmailWithEmail()
+            }) {
         SmallSpace()
         Icon(
             imageVector = Icons.Outlined.Feedback, contentDescription = "", modifier = Modifier.align(
@@ -170,10 +175,13 @@ fun ShareFeedback() {
 
 @Composable
 private fun ShareItem() {
+    val context= LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(4.dp)) {
+            .padding(4.dp).clickable{
+                context.shareApp()
+            }) {
         SmallSpace()
         Icon(
             imageVector = Icons.Default.Share, contentDescription = "", modifier = Modifier.align(

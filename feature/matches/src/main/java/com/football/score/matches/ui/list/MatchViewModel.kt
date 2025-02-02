@@ -27,23 +27,12 @@ class MatchViewModel @Inject constructor(
 ) : ViewModel() {
 
     private var _isLive: MutableStateFlow<Boolean> = MutableStateFlow(false)
-    val live: StateFlow<Boolean> get() = _isLive
+    val live: Flow<Boolean> get() = _isLive
 
-    init {
-        initLive()
-
-    }
-
-    private fun initLive() {
-        viewModelScope.launch {
-            _isLive.emit(false)
-        }
-    }
 
     fun toggleLive() {
         viewModelScope.launch(Dispatchers.IO) {
             _isLive.emit(!_isLive.value)
-
         }
     }
 

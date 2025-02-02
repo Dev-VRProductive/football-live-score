@@ -93,7 +93,6 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         return temp
     }
 
-    fun get20Dates() = Utils.generateDateSequenceAsLong(context)
 
     fun getFixtures(hashMap: HashMap<String, Any>) = getHomeMatches(hashMap)
 
@@ -131,10 +130,10 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         try {
             val listItems = arrayListOf<ListItem>()
             matchRepository.getFixtures(hashMap).response.apply {
-                if (!isSingleMatch(hashMap)) {
-                    listItems.add(SignIn())
-                    // listItems.add(Filter())
-                }
+//                if (!isSingleMatch(hashMap)) {
+//                    listItems.add(SignIn())
+//                    // listItems.add(Filter())
+//                }
                 if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
                     team1Id = this[0].teams?.home?.id ?: 0
                     listItems.addAll(this)

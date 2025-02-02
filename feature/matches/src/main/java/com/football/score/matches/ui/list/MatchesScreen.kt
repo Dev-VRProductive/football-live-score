@@ -66,8 +66,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.credentials.GetCredentialRequest
-import androidx.credentials.exceptions.GetCredentialException
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.rememberAsyncImagePainter
@@ -99,7 +97,6 @@ import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.ShortStatus
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -109,9 +106,6 @@ import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -162,7 +156,7 @@ fun MatchesScreen(
         ) { index ->
             if (pagerState.currentPage == index) {
                 MatchListing(
-                    tabs[tabIndex].second,
+                    tabs[tabIndex],
                     onFixtureClick = onFixtureClick,
                     onLeagueClick = onLeagueClick,
                     matchViewModel = matchViewModel
@@ -177,7 +171,7 @@ fun MatchesScreen(
 @SuppressLint("MutableCollectionMutableState")
 @Composable
 fun MatchListing(
-    date: String,
+    date: Pair<String, String>,
     matchViewModel: MatchViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit
@@ -189,7 +183,7 @@ fun MatchListing(
 
     LaunchedEffect(liveMatch) {
 
-        matchViewModel.getMatches(date, liveMatch).collectLatest { result ->
+        matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
             fixtures = result
         }
     }
@@ -197,7 +191,7 @@ fun MatchListing(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchViewModel.getMatches(date).collectLatest {
+            matchViewModel.getMatches(date.second).collectLatest {
                 fixtures = it
                 delay(1000)
                 isRefreshing = false
@@ -222,7 +216,6 @@ fun MatchListing(
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         fixtureType = FixtureType.LISTING,
-                        date = date
                     )
 
                 } else {
@@ -236,6 +229,35 @@ fun MatchListing(
                         .size(Dp.Infinity, 100.dp)
                         .padding(5.dp) // Adjust size as needed
                 )
+            }
+        }
+        Box(modifier = Modifier.fillMaxSize()){
+            if (date.first==stringResource(R.string.today)||date.first==stringResource(R.string.ongoing)){
+                FloatingActionButton(
+                    onClick = {
+                        matchViewModel.toggleLive()
+
+                    },
+                    containerColor = if (liveMatch) Color(0xFFB5DC88) else MaterialTheme.colorScheme.surface,
+                    shape = CircleShape,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 20.dp, bottom = 40.dp)
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_live_ball),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(stringResource(R.string.live))
+                    }
+
+                }
             }
         }
     }
@@ -261,10 +283,9 @@ fun FixtureItems(
     teamId: String? = null,
     onLeagueClick: (League) -> Unit,
     fixtureType: FixtureType,
-    date: String = "", matchViewModel: MatchViewModel = hiltViewModel()
+    matchViewModel: MatchViewModel = hiltViewModel()
 
 ) {
-    var isLiveSelected by remember { mutableStateOf(false) }
 
     var adUnit by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
@@ -334,31 +355,7 @@ fun FixtureItems(
 
 
         }
-        FloatingActionButton(
-            onClick = {
-                matchViewModel.toggleLive()
-                isLiveSelected = !isLiveSelected
-            },
-            containerColor = if (isLiveSelected) Color(0xFFB5DC88) else MaterialTheme.colorScheme.surface,
-            shape = CircleShape,
-            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 20.dp, bottom = 40.dp)
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_live_ball),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Text(stringResource(R.string.live))
-            }
 
-        }
     }
 
 
