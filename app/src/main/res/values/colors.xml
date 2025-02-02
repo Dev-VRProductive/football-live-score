@@ -9,5 +9,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="ic_launcher_background_tint">#FCFCFC</color>
     <color name="ic_launcher_foreground_tint">#000000</color>
-
+    <color name="splash_color">#1DB954</color>
 </resources>

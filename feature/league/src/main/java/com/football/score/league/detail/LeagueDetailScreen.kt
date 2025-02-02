@@ -54,6 +54,7 @@ import com.football.data.util.LeagueSeasonItem
 import com.football.model.Fixtures
 import com.football.model.Team
 import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
@@ -82,7 +83,7 @@ fun LeagueDetailScreen(
     onBack: (() -> Unit)? = null,
     onPlayerClick: (PlayerNav) -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     val teamColor by viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
@@ -204,7 +205,7 @@ fun LeagueHeader(
     modifier: Modifier = Modifier,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     dominantColor: Long,
     leagueDetailViewModel: LeagueDetailViewModel = hiltViewModel()
 ) {

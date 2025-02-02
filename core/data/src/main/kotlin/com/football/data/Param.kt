@@ -9,4 +9,7 @@ object Param {
     const val ID = "id"
     const val COUNTRY = "country"
     const val PLAYER = "player"
+    const val DATE = "date"
+    const val TIMEZONE = "timezone"
+    const val STATUS = "status"
 }

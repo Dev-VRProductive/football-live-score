@@ -15,6 +15,12 @@ data class LeagueNav(
 
 )
 
+data class TeamNav(
+    val id:String?,
+    val name:String?,
+    val logo:String?
+)
+
 data class PlayerNav(
     val id: String,
     val teamName: String = "",

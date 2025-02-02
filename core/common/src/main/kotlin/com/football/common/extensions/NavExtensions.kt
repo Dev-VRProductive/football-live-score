@@ -6,6 +6,7 @@ import com.football.model.Fixtures
 import com.football.model.League
 import com.football.model.Team
 import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -25,6 +26,8 @@ data class SearchRoute(val type: String)
 @Serializable
 data class MatchDetailRoute(
     val matchId: String,
+    val teamId1: String,
+    val teamId2: String,
     val team1Name: String,
     val team2Name: String,
     val team2Logo: String,
@@ -56,22 +59,14 @@ fun NavController.navigateToMatchDetail(
             team2Name = match.teams?.away?.name.toStringOrEmpty(),
             team1Logo = match.teams?.home?.logo.toStringOrEmpty(),
             team2Logo = match.teams?.away?.logo.toStringOrEmpty(),
+            teamId1 = match.teams?.home?.id.toStringOrEmpty(),
+            teamId2 = match.teams?.away?.id.toStringOrEmpty()
         )
     )
 
 }
 
-fun NavController.navigateToTeamDetail(team: Team?) {
-    navigate(
-        route = TeamDetailRoute(
-            teamId = team?.id.toStringOrEmpty(),
-            teamName = team?.name.toStringOrEmpty(),
-            logo = team?.logo.toStringOrEmpty()
-        )
-    )
-}
-
-fun NavController.navigateToTeamDetail(team: FixtureDetail.Response.Teams.Away?) {
+fun NavController.navigateToTeamDetail(team: TeamNav?) {
     navigate(
         route = TeamDetailRoute(
             teamId = team?.id.toStringOrEmpty(),

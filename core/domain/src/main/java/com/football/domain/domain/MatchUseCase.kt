@@ -32,6 +32,7 @@ import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
+import com.football.model.SignIn
 import com.football.score.database.model.AdUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -130,10 +131,10 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         try {
             val listItems = arrayListOf<ListItem>()
             matchRepository.getFixtures(hashMap).response.apply {
-                /*if (!isSingleMatch(hashMap)) {
+                if (!isSingleMatch(hashMap)) {
                     listItems.add(SignIn())
                     // listItems.add(Filter())
-                }*/
+                }
                 if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
                     team1Id = this[0].teams?.home?.id ?: 0
                     listItems.addAll(this)

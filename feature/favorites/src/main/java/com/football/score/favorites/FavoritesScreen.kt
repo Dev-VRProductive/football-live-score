@@ -15,8 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.football.common.R
 import com.football.model.League
-import com.football.model.Team
 import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.score.favorites.ui.FavoritesLeague
 import com.football.score.favorites.ui.FavoritesTeam
 import com.football.score.favorites.ui.FollowingPlayer
@@ -28,7 +28,7 @@ fun FavoritesScreen(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
-    onTeamClick: (Team) -> Unit
+    onTeamClick: (TeamNav) -> Unit
 ) {
     var tabIndex by remember { mutableIntStateOf(0) }
     val tabs = listOf(

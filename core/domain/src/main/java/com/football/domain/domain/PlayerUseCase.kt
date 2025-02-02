@@ -9,6 +9,7 @@ import androidx.paging.PagingState
 import com.football.common.extensions.execute
 import com.football.common.result.Result
 import com.football.data.Param
+import com.football.data.Param.PAGE
 import com.football.data.repository.player.PlayerRepository
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
@@ -225,7 +226,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PlayerStatistics.Response> {
             return try {
                 val page = params.key ?: 1
-                hashMap["page"] = page
+                hashMap[PAGE] = page
 
                 val response = playerRepository.getPlayerStatistics(hashMap)
                 LoadResult.Page(

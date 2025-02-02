@@ -28,6 +28,7 @@ import com.football.common.result.Result
 import com.football.model.Leagues
 import com.football.model.Standings
 import com.football.model.Team
+import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.matches.ui.detail.tabItem.TableLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
@@ -39,7 +40,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun TeamTableScreen(
     modifier: Modifier = Modifier,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.TABLE)
@@ -53,7 +54,7 @@ fun TeamTableScreen(
 @Composable
 fun TeamTableListing(
     modifier: Modifier = Modifier,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     val teamLeagues = teamDetailViewModel.teamLeagueSeasons.collectAsStateWithLifecycle(null)

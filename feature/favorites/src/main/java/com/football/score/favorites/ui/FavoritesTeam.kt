@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
+import com.football.model.navigation.TeamNav
 import com.football.score.database.model.Team
 import com.football.ui.Error
 import com.football.ui.ErrorType
@@ -40,7 +41,7 @@ import kotlinx.coroutines.flow.collectLatest
 @Composable
 fun FavoritesTeam(
     modifier: Modifier = Modifier,
-    onTeamClick: (com.football.model.Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     followingViewModel: FavoritesViewModel = hiltViewModel()
 ) {
     var response by remember {
@@ -72,7 +73,7 @@ fun FavoritesTeam(
 
 @Composable
 private fun FavoriteTeamItem(
-    modifier: Modifier = Modifier, team: Team, onTeamClick: (com.football.model.Team) -> Unit
+    modifier: Modifier = Modifier, team: Team, onTeamClick: (TeamNav) -> Unit
 ) {
     team.apply {
         Column(
@@ -81,8 +82,8 @@ private fun FavoriteTeamItem(
                 .padding(10.dp)
                 .clickable {
                     onTeamClick.invoke(
-                        com.football.model.Team(
-                            id = teamId, name = name, logo = logo
+                        TeamNav(
+                            id = teamId.toStringOrEmpty(), name = name, logo = logo
                         )
                     )
 

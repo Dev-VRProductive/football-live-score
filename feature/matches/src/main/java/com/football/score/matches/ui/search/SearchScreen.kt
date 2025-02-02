@@ -47,10 +47,12 @@ import com.football.model.PlayerProfile
 import com.football.model.Team
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.component.FootImage
 import designsystem.component.NiaFilterChip
+import kotlin.math.log
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -58,7 +60,7 @@ import designsystem.component.NiaFilterChip
 fun SearchScreen(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
-    onTeamClick: (Team?) -> Unit,
+    onTeamClick: (TeamNav?) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onBack: () -> Unit, viewModel: SearchViewModel = hiltViewModel()
 ) {
@@ -247,10 +249,10 @@ fun PlayerItem(
 
 @Composable
 fun TeamItem(
-    modifier: Modifier = Modifier, team: Team?, onTeamClick: (Team?) -> Unit
+    modifier: Modifier = Modifier, team: Team?, onTeamClick: (TeamNav?) -> Unit
 ) {
     Card(
-        onClick = { onTeamClick.invoke(team) },
+        onClick = { onTeamClick.invoke(TeamNav(id = team?.id.toStringOrEmpty(), name = team?.name, logo = team?.logo)) },
         modifier = Modifier.padding(10.dp)
     ) {
         Column {

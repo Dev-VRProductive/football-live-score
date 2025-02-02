@@ -53,6 +53,7 @@ import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.Team
 import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen
 import com.football.score.matches.ui.detail.tabItem.LineUpScreen
@@ -71,6 +72,7 @@ import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.math.log
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,8 +81,8 @@ import kotlinx.coroutines.flow.collectLatest
 fun MatchDetailScreen(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    onTeam: (Team) -> Unit,
-    onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
+    onTeam: (TeamNav) -> Unit,
+    onFlagClick: ((TeamNav) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     viewModel: MatchDetailViewModel = hiltViewModel()
@@ -115,11 +117,11 @@ fun MatchDetailScreen(
 @Composable
 fun FixtureDetailScreen(
     modifier: Modifier = Modifier,
-    onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)? = null,
+    onFlagClick: ((TeamNav) -> Unit)? = null,
     onBack: (() -> Unit)?,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
-    onTeam: (Team) -> Unit,
+    onTeam: (TeamNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 
 ) {
@@ -146,7 +148,7 @@ fun FixtureDetailScreen(
 private fun FixturePage(
     onPlayerClick: (PlayerNav) -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onTeam: (Team) -> Unit,
+    onTeam: (TeamNav) -> Unit,
     tabs: List<MatchItem>,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
@@ -256,7 +258,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
 
 @Composable
 private fun FixtureHeader(
-    onFlagClick: ((FixtureDetail.Response.Teams.Away?) -> Unit)?,
+    onFlagClick: ((TeamNav) -> Unit)?,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var fixture by remember {
@@ -302,7 +304,9 @@ private fun FixtureHeader(
                         .size(60.dp)
                         .align(Alignment.CenterHorizontally)
                         .clickable {
-                            onFlagClick?.invoke(fixture?.teams?.home)
+                            matchDetailViewModel.matchDetail.apply {
+                                onFlagClick?.invoke(TeamNav(logo = team1Logo,name = team1Name, id =teamId1))
+                            }
                         })
                 Spacer(modifier = Modifier.size(10.dp))
                 Text(
@@ -421,7 +425,9 @@ private fun FixtureHeader(
                         .size(60.dp)
                         .align(Alignment.CenterHorizontally)
                         .clickable {
-                            onFlagClick?.invoke(fixture?.teams?.away)
+                            matchDetailViewModel.matchDetail.apply {
+                                onFlagClick?.invoke(TeamNav(logo = team2Logo,name = team2Name, id =teamId2))
+                            }
                         })
                 Spacer(modifier = Modifier.size(10.dp))
                 Text(

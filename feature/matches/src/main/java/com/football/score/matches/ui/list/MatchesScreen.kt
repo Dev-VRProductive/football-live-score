@@ -66,6 +66,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.rememberAsyncImagePainter
@@ -97,6 +99,7 @@ import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.ShortStatus
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import designsystem.FzCard
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
@@ -106,6 +109,9 @@ import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -361,9 +367,9 @@ fun FixtureItems(
 @OptIn(ExperimentalMaterial3Api::class)
 @DevicePreviews
 @Composable
-fun SignInItem(modifier: Modifier = Modifier) {
+fun SignInItem(modifier: Modifier = Modifier,googleSignInViewModel: GoogleSignInViewModel= hiltViewModel()) {
     var isBottomSheetVisible by remember { mutableStateOf(false) }
-
+    val uiContext=  LocalContext.current
     if (isBottomSheetVisible) {
         ModalBottomSheet(
             onDismissRequest = { isBottomSheetVisible = false },
@@ -395,7 +401,11 @@ fun SignInItem(modifier: Modifier = Modifier) {
                     painter = painterResource(id = R.drawable.android_neutral_sq_si),
                     contentDescription = "Google signin",
                     modifier = Modifier.clickable {
+                        googleSignInViewModel.signInWithGoogle (context =uiContext,onSuccess = {t,yp->
 
+                        }, onError = {
+
+                        })
                     })
 
                 Spacer(modifier = Modifier.height(15.dp))
@@ -413,7 +423,10 @@ fun SignInItem(modifier: Modifier = Modifier) {
             SmallSpace()
             Text(
                 text = stringResource(id = R.string.signin),
-                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp),
+                modifier= Modifier.clickable{
+
+                }
             )
             SmallSpace()
             Text(

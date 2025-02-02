@@ -7,6 +7,8 @@ import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.liveMatches
 import com.football.common.result.Result
+import com.football.data.Param
+import com.football.data.Param.STATUS
 import com.football.domain.domain.MatchUseCase
 import com.football.model.ListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,7 +25,6 @@ class MatchViewModel @Inject constructor(
     private val matchUseCase: MatchUseCase,
     private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
-    val dates = matchUseCase.get20Dates()
 
     private var _isLive: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val live: StateFlow<Boolean> get() = _isLive
@@ -50,7 +51,7 @@ class MatchViewModel @Inject constructor(
 
     fun getMatches(date: String) = matchUseCase.getFixtures(
         hashMapOf(
-            "date" to date, "timezone" to ZoneId.systemDefault()
+            Param.DATE to date, Param.TIMEZONE to ZoneId.systemDefault()
         )
     )
 
@@ -73,10 +74,10 @@ class MatchViewModel @Inject constructor(
     }
     fun getMatches(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> {
         val hashMap: HashMap<String, Any> = hashMapOf(
-            "date" to date, "timezone" to ZoneId.systemDefault()
+            Param.DATE to date, Param.TIMEZONE to ZoneId.systemDefault()
         )
         if (isLive) {
-            hashMap["status"] = liveMatches()
+            hashMap[STATUS] = liveMatches()
         }
         return matchUseCase.getFixtures(
             hashMap

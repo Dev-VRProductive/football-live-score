@@ -19,6 +19,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Standings
 import com.football.model.Team
+import com.football.model.navigation.TeamNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.matches.ui.detail.tabItem.TableLoading
@@ -31,7 +32,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun LeagueTableScreen(
     modifier: Modifier = Modifier,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
 

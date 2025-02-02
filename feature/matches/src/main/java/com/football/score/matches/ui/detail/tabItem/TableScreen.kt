@@ -63,6 +63,7 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.Standings
 import com.football.model.Team
+import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Form
 import com.football.ui.HeaderItem
@@ -82,7 +83,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun TableScreen(
     modifier: Modifier = Modifier,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
 
@@ -180,7 +181,7 @@ private fun TableError() {
 fun TableListing(
     modifier: Modifier = Modifier,
     standing: List<Standings.Response?>? = listOf(),
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     fixtureDetail: FixtureDetail.Response? = null,
     teamId: String? = null
 ) {
@@ -325,7 +326,7 @@ private fun TeamInfo(
     item: Standings.Response.League.Standing,
     selectedOption: String,
     standingTypeSelected: Int,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     teamId: String? = null
 ) {
 
@@ -337,7 +338,7 @@ private fun TeamInfo(
         Modifier
             .fillMaxWidth()
             .clickable {
-                item.team?.let { onTeamClick.invoke(it) }
+                item.team?.apply { onTeamClick.invoke(TeamNav(id = id.toStringOrEmpty(), logo = logo, name = name)) }
             }
             .height(IntrinsicSize.Min)
             .background(

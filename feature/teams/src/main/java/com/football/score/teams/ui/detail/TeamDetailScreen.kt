@@ -48,6 +48,7 @@ import com.football.model.League
 import com.football.model.Team
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
 import com.football.score.teams.ui.detail.tabItem.TeamMatchesScreen
 import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
@@ -75,7 +76,7 @@ fun TeamDetailScreen(
     onLeagueClick: (League) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamSearch: (String) -> Unit,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     LaunchedEffect(viewModel.teamDetailInfo.teamId) {
@@ -146,7 +147,7 @@ fun TeamHeader(
     modifier: Modifier = Modifier,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
-    onTeamClick: (Team) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
     onLeagueClick: (League) -> Unit,
     dominantColor: Long,
     viewModel: TeamDetailViewModel = hiltViewModel()

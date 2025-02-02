@@ -25,7 +25,8 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)
     implementation(libs.coil.kt.svg)
-
-
+    implementation(libs.google.credentials)
+    implementation(libs.google.credentials.auth)
+    implementation(libs.identity.googleid)
 
 }
