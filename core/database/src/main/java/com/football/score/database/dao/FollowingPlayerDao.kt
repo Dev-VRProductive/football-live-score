@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FollowingPlayerDao {
-    @Query("SELECT * FROM following_players WHERE playerId = :id")
+    @Query("SELECT * FROM following_players WHERE id = :id")
     fun getPlayerById(id: String): Flow<Player>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

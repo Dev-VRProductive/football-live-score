@@ -90,7 +90,7 @@ private fun FollowingPlayerItem(
             .clickable {
                 onPlayerClick.invoke(
                     PlayerNav(
-                        playerId.toStringOrEmpty(),
+                        id.toStringOrEmpty(),
                         teamId = "",
                         teamName = "",
                         name = name.toStringOrEmpty(),

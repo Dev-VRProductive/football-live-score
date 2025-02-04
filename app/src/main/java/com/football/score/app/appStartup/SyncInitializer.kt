@@ -1,14 +1,24 @@
 package com.football.score.app.appStartup
 
 import android.content.Context
+import android.util.Log
 import androidx.startup.Initializer
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.football.data.worker.SyncDataWorker
 
-class SyncInitializer: Initializer<Unit> {
+class SyncInitializer : Initializer<Unit> {
     override fun create(context: Context) {
-
+        Log.d("AppStartup:", " SyncInitializer Initialized")
+        val workRequest = OneTimeWorkRequestBuilder<SyncDataWorker>().addTag("SyncDataWorker").build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "SyncDataWorker", ExistingWorkPolicy.REPLACE, workRequest
+        )
     }
 
+
     override fun dependencies(): List<Class<out Initializer<*>?>?> {
-        return emptyList()
+        return listOf(WorkManagerInitializer::class.java)
     }
 }

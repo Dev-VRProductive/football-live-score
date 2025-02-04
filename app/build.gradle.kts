@@ -19,14 +19,14 @@ android {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
-        resourceConfigurations += listOf("en", "pl","pt-rBR")
+        androidResources.localeFilters += listOf("en", "pl","pt-rBR")
 
     }
     lint {
@@ -40,10 +40,10 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile =file("keystore/Untitled")
-            storePassword = "L6I>Unyyu-4\\A6C"
-            keyAlias = "footballscoreAlias"
-            keyPassword = "]~k6A9ok_XhSY9>9R!o9(ZV:p]"
+            storeFile =file("keystore/format11.jks")
+            storePassword = "maRANCoNEtherAterSkAB"
+            keyAlias = "format11alias"
+            keyPassword = "#3.ce+L0!LPj<~i<P:U3b"
         }
     }
     buildTypes {

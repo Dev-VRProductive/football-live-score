@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FollowingTeamDao {
-    @Query("SELECT * FROM following_teams WHERE teamId = :id")
+    @Query("SELECT * FROM following_teams WHERE id = :id")
     fun getTeamById(id: String): Flow<Team?>
 
 

@@ -7,8 +7,8 @@ import com.google.gson.annotations.SerializedName
 @Entity(tableName = "following_leagues")
 data class League(
     @PrimaryKey
-    @SerializedName("leagueId")
-    val leagueId: Int? = 0,
+    @SerializedName("id")
+    val id: Int? = 0,
     @SerializedName("logo")
     val logo: String? = "",
     @SerializedName("name")
@@ -16,6 +16,9 @@ data class League(
     @SerializedName("type")
     val type: String? = "",
     @SerializedName("synced")
-    val synced: Boolean=false
+    var synced: Boolean=false
 
-)
+){
+    // No-argument constructor for Firestore deserialization
+    constructor() : this(0, "", "","", false)
+}

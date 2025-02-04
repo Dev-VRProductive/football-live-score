@@ -363,7 +363,7 @@ private fun SpacerItem() {
 
 @Composable
 private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel()) {
-    var webUrl by remember { mutableStateOf("") }
+    var webUrl: String? by remember { mutableStateOf(null) }
     LaunchedEffect(Unit) {
         settingViewModel.getTermsOfUse().collectLatest {
             webUrl= it
@@ -374,7 +374,9 @@ private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel())
         Modifier
             .fillMaxWidth()
             .clickable {
-                context.opeWebPage(webUrl)
+                webUrl?.apply {
+                    context.opeWebPage(this)
+                }
             }
             .padding(4.dp)) {
         SmallSpace()
@@ -390,7 +392,7 @@ private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel())
 
 @Composable
 private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
-    var webUrl by remember { mutableStateOf("") }
+    var webUrl: String? by remember { mutableStateOf(null) }
     LaunchedEffect(Unit) {
         settingViewModel.getPrivacyPolicyUrl().collectLatest {
             webUrl= it
@@ -401,7 +403,9 @@ private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
         Modifier
             .fillMaxWidth()
             .clickable {
-                context.opeWebPage(webUrl)
+                webUrl?.apply {
+                    context.opeWebPage(this)
+                }
             }
             .padding(4.dp)) {
         SmallSpace()

@@ -13,7 +13,7 @@ fun getDominantColor(
 ) {
     val safeBitmap = getSafeBitmap(bitmap) // Ensure the bitmap is mutable
     val palette = Palette.from(safeBitmap).generate()
-    color.invoke(palette.getDominantColor(defaultColor).toLong())
+    color.invoke(palette.getMutedColor(defaultColor).toLong())
 }
 fun getSafeBitmap(bitmap: Bitmap): Bitmap {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && bitmap.config == Bitmap.Config.HARDWARE) {

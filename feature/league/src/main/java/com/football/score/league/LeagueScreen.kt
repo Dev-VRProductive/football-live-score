@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,18 +81,9 @@ internal fun LeagueScreen(
     onLeagueClick: (League) -> Unit,
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
-    var followingLeagues by remember {
-        mutableStateOf<List<com.football.score.database.model.League>>(
-            arrayListOf()
-        )
-    }
-    val leaguesResult =
-        leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
-    LaunchedEffect(Unit) {
-        leagueViewModel.followingLeagues().collectLatest {
-            followingLeagues = it
-        }
-    }
+    val followingLeagues by leagueViewModel.followingLeagues.collectAsStateWithLifecycle()
+    val leaguesResult = leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
+
     BaseLayout {
         when (leaguesResult.value) {
             is Result.Error -> {
@@ -102,7 +94,7 @@ internal fun LeagueScreen(
                 ShimmerLoading(
                     modifier = Modifier
                         .size(Dp.Infinity, 50.dp)
-                        .padding(5.dp) // Adjust size as needed
+                        .padding(5.dp)
                 )
             }
 
@@ -111,15 +103,17 @@ internal fun LeagueScreen(
                 if (items.isEmpty()) {
                     Error(errorType = ErrorType.COMMON)
                 } else {
-                    LeaguesItems(leagues = items, onLeagueClick = onLeagueClick, followingLeagues = followingLeagues)
+                    LeaguesItems(
+                        leagues = items,
+                        onLeagueClick = onLeagueClick,
+                        followingLeagues = followingLeagues
+                    )
                 }
             }
         }
-
     }
-
-
 }
+
 
 
 @Composable
@@ -127,7 +121,7 @@ fun LeaguesItems(
     modifier: Modifier = Modifier,
     leagues: List<ListItem>,
     onLeagueClick: (League) -> Unit,
-    followingLeagues: List<com.football.score.database.model.League>?,
+    followingLeagues: List<com.football.score.database.model.League>,
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
     var adUnit by remember { mutableStateOf("") }
@@ -143,7 +137,7 @@ fun LeaguesItems(
             .fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
         ) {
             item {
-                if (followingLeagues != null) {
+                if (followingLeagues.isNotEmpty()) {
                     FollowingLeaguesHeader(followingLeagues, onLeagueClick)
                 }
             }
@@ -313,16 +307,12 @@ fun LeagueItem(
     isCountryWise: Boolean,
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
+    val favoriteLeagues by leagueViewModel.favoriteLeagues.collectAsState()
+    val isFollowing = leagueItem?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
 
-    var isFollowing by remember { mutableStateOf(false) }
     LaunchedEffect(leagueItem?.id) {
-        leagueViewModel.checkLeagueFavorite(leagueItem?.id.toStringOrEmpty()).collectLatest {
-            isFollowing = it != null && it.leagueId != null
-        }
-
+        leagueItem?.id?.let { leagueViewModel.checkLeagueFavorite(it.toStringOrEmpty()) }
     }
-
-
 
     Column(
         modifier = modifier
@@ -331,7 +321,6 @@ fun LeagueItem(
             }) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-
             modifier = Modifier
                 .padding(5.dp)
                 .fillMaxWidth()
@@ -348,58 +337,26 @@ fun LeagueItem(
                 text = if (isCountryWise) leagueItem?.name.toStringOrEmpty() else "${leagueItem?.country.toStringOrEmpty()} - ${leagueItem?.name.toStringOrEmpty()}"
             )
 
-            leagueItem?.apply {
+            leagueItem?.let { league ->
                 if (!isFollowing) {
-                    UnFavButton(onFollowClick = {
-                        leagueViewModel.addLeagueToFollowing(this)
-                        isFollowing = true
-                    }, modifier = Modifier.align(Alignment.CenterVertically))
+                    UnFavButton(
+                        onFollowClick = {
+                            leagueViewModel.addLeagueToFollowing(league)
+                        },
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
                 } else {
-                    FavButton(onFollowClick = {
-                        leagueViewModel.removeLeagueToFollowing(this)
-                        isFollowing = false
-                    }, modifier = Modifier.align(Alignment.CenterVertically))
+                    FavButton(
+                        onFollowClick = {
+                            leagueViewModel.removeLeagueFromFollowing(league)
+                        },
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
                 }
             }
-
-        }
-
-    }
-
-
-}
-
-@Composable
-fun ShimmerLoading(
-    modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(
-        Color.LightGray.copy(alpha = 0.4f),
-        Color.LightGray.copy(alpha = 0.1f),
-        Color.LightGray.copy(alpha = 0.4f)
-    )
-) {
-    val transition = rememberInfiniteTransition()
-    val translateX by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500)
-        )
-    )
-    LazyColumn {
-        items(20) {
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = colors,
-                            startX = translateX,
-                            endX = translateX + 500f
-                        ), RoundedCornerShape(4.dp)
-                    )
-            )
-            MinSpace()
         }
     }
 }
+
+
+

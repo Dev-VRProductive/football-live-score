@@ -2,6 +2,7 @@ package com.football.score.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.football.score.database.model.Player
 import com.google.gson.annotations.SerializedName
 
 @Entity("following_teams")
@@ -13,8 +14,8 @@ data class Team(
     @SerializedName("founded")
     val founded: Int,
     @PrimaryKey
-    @SerializedName("teamId")
-    val teamId: Int,
+    @SerializedName("id")
+    val id: Int,
     @SerializedName("logo")
     val logo: String,
     @SerializedName("name")
@@ -24,4 +25,6 @@ data class Team(
     @SerializedName("synced")
     val synced: Boolean = false
 
-)
+){
+    constructor() : this("","", 0,0,"","",false, false)
+}

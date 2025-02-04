@@ -4,13 +4,9 @@ import android.content.Context
 import android.util.Log
 import androidx.startup.Initializer
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
-import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.football.data.worker.FirebaseMessagingWorker
-import com.football.data.worker.RemoteConfigWorker
 import java.util.concurrent.TimeUnit
 
 class FirebaseMessagingInitializer: Initializer<Unit> {
@@ -19,7 +15,7 @@ class FirebaseMessagingInitializer: Initializer<Unit> {
         val workRequest = PeriodicWorkRequestBuilder<FirebaseMessagingWorker>(
             repeatInterval = 24,
             TimeUnit.HOURS
-        ).build()
+        ).addTag("FirebaseMessagingWorker").build()
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             "FirebaseMessagingWorker",

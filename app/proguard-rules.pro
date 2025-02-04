@@ -26,9 +26,13 @@
 -keepattributes Signature
 -keepattributes *Annotation*
 -keep class com.football.model.** { *; }
+-keep class com.football.score.database.model.** { *; }
 -keep class androidx.room.** { *; }
 -keep class androidx.sqlite.** { *; }
 -keep class * implements androidx.room.RoomDatabase
 -keep interface * extends androidx.room.Dao
 -keep class * implements androidx.room.TypeConverter
 -keep public class * extends androidx.room.Entity
+-keepclassmembers class * {
+    @com.google.firebase.firestore.PropertyName <methods>;
+}

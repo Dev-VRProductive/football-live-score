@@ -70,7 +70,7 @@ class PlayerDetailViewModel @Inject constructor(
 
     fun loadProfileStats(playerId: Int, season: Int) {
         viewModelScope.launch(Dispatchers.IO) {
-            playerUseCase.getPlayerStatistics(hashMapOf("id" to playerId, "season" to season))
+            playerUseCase.getPlayerStatistics(hashMapOf(Param.ID to playerId, Param.SEASON to season))
                 .collectLatest {
                     when (it) {
                         is Result.Error -> {
@@ -99,7 +99,7 @@ class PlayerDetailViewModel @Inject constructor(
     fun getTeamSquads(teamId: Int) = playerUseCase.getPlayerSquad(hashMapOf(Param.PLAYER to teamId))
     fun checkPlayerFollowing(teamId: String) = viewModelScope.launch {
         favoriteUseCase.isPlayerFavorite(teamId).collectLatest {
-            if (it != null && it.playerId != null) {
+            if (it != null && it.id != null) {
                 _isFollowing.emit(true)
             } else {
                 _isFollowing.emit(false)

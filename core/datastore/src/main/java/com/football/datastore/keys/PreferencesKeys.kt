@@ -6,11 +6,14 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 object PreferencesKeys {
 
     val isOnboardingDone = booleanPreferencesKey("onboarding_completed")
+    val isSyncDone = booleanPreferencesKey("sync_user_data")
     const val MINIMUM_LEAGUE_SELECTION = "minimum_league_selection"
     const val MINIMUM_TEAM_SELECTION = "minimum_team_selection"
     const val MINIMUM_PLAYER_SELECTION = "minimum_player_selection"
     const val API_FOOTBALL_API_KEY = "API_FOOTBALL_API_KEY"
+    const val SYNC_WITH_FIRESTORE = "SYNC_WITH_FIRESTORE"
     val leagueAdUnit = stringPreferencesKey(LEAGUES_LISTING_AD_UNIT)
+    val syncWithFirestore = booleanPreferencesKey(SYNC_WITH_FIRESTORE)
     val h2hAdUnit = stringPreferencesKey(H2H_LISTING_AD_UNIT)
     val matchListingAdUnit = stringPreferencesKey(MATCH_LISTING_AD_UNIT)
     const val H2H_LISTING_AD_UNIT = "H2H_LISTING_AD_UNIT"

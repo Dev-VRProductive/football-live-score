@@ -86,7 +86,7 @@ private fun FollowingLeagueItem(
                     onLeagueClick.invoke(
                         com.football.model.League(
                             name = name,
-                            id = leagueId,
+                            id = id,
                             logo = logo
                         )
                     )

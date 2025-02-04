@@ -8,6 +8,8 @@ interface DataStoreRepository {
     suspend fun setValue(key:String, value:Any)
     suspend fun onBoardingCompleted()
     fun isBoardingCompleted(): Flow<Boolean>
+    fun isDataSync(): Flow<Boolean>
+    suspend fun onSyncCompleted()
     suspend fun saveLanguage(ln: String)
     fun getAppLanguage(): Flow<String>
     fun getTheme(): Flow<String>
@@ -16,4 +18,5 @@ interface DataStoreRepository {
     suspend fun getH2HAdUnit(): Flow<String>
     suspend fun getLeaguesListingAdUnit(): Flow<String>
     suspend fun getMatchesListingAdUnit(): Flow<String>
+    suspend fun isDataSyncWithFireStore(): Flow<Boolean>
 }

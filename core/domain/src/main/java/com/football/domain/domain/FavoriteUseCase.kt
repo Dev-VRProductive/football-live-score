@@ -27,7 +27,7 @@ class FavoriteUseCase @Inject constructor(
 
     ) {
     suspend fun addLeagueToFavorite(team: League) {
-        fireStoreRepository.addFavorite(team.id.toStringOrEmpty(), FireStoreFields.LEAGUES){
+        fireStoreRepository.addFavLeague(team){
             CoroutineScope(ioDispatcher).launch {
                 favoriteRepository.addLeagueToFavorite(team.toLeague(it))
             }
@@ -35,19 +35,21 @@ class FavoriteUseCase @Inject constructor(
         }
     }
 
-    suspend fun removeLeagueToFavorite(team: League) {
-        fireStoreRepository.removeFavorite(team.id.toStringOrEmpty(), FireStoreFields.LEAGUES){
-            CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.addLeagueToFavorite(team.toLeague(it))
+   suspend fun removeLeagueToFavorite(league: League) {
+        fireStoreRepository.removeFavorite(league.id.toStringOrEmpty(), FireStoreFields.LEAGUES) { success ->
+            if (success) {
+                CoroutineScope(ioDispatcher).launch {
+                    // 🔥 Instead of adding, actually REMOVE it from local database
+                    favoriteRepository.removeLeagueToFavorite(league.toLeague(true))
+                }
             }
         }
-
     }
 
     suspend fun isLeagueFavorite(teamId: String) = favoriteRepository.isLeagueFavorite(teamId)
 
     suspend fun addPlayerToFavorite(player: Player) {
-        fireStoreRepository.addFavorite(player.id.toStringOrEmpty(), FireStoreFields.PLAYERS){
+        fireStoreRepository.addFavPlayer(player){
             CoroutineScope(ioDispatcher).launch {
                 favoriteRepository.addPlayerToFavorite(player.toPlayer(it))
             }
@@ -68,7 +70,7 @@ class FavoriteUseCase @Inject constructor(
     suspend fun isPlayerFavorite(teamId: String) = favoriteRepository.isPlayerFavorite(teamId)
 
     suspend fun addTeamToFavorite(team: Team) {
-        fireStoreRepository.addFavorite(team.id.toStringOrEmpty(), FireStoreFields.TEAMS){
+        fireStoreRepository.addFavTeam(team){
             CoroutineScope(ioDispatcher).launch {
                 favoriteRepository.addTeamToFavorite(team.toTeams(it))
             }

@@ -120,7 +120,6 @@ class MainActivity : ComponentActivity() {
                     isSystemInDarkTheme(),
                     mainViewModel.userConfig,
                 ) { systemDark, uiState ->
-                    Log.e("MainActivity: ", uiState.appTheme)
 
                     AppSetting(
                         isDarkTheme = mainViewModel.isDarkMode(
@@ -129,9 +128,7 @@ class MainActivity : ComponentActivity() {
                         ), language = uiState.appLanguage
                     )
                 }.onEach {
-                    themeSettings = it.also {
-                        Log.e("MainActivity: ", it.isDarkTheme.toStringOrEmpty())
-                    }
+                    themeSettings = it
                 }.distinctUntilChanged().collect { darkTheme ->
                     trace("niaEdgeToEdge") {
                         enableEdgeToEdge(

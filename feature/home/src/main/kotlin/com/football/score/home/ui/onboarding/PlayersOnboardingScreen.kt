@@ -67,7 +67,7 @@ fun OnboardingPlayerScreen(
     LaunchedEffect(Unit) {
         viewModel.followingTeams().collectLatest {
             followingLeague = it.map { league ->
-                league.teamId.toIntOrDefault()
+                league.id.toIntOrDefault()
             }
 
         }

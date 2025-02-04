@@ -1,7 +1,9 @@
 package com.football.data.repository.datastore
 
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.football.common.AppTheme
 import com.football.common.extensions.toStringOrEmpty
@@ -10,6 +12,7 @@ import com.football.datastore.keys.PreferencesKeys
 import com.football.datastore.keys.PreferencesKeys.h2hAdUnit
 import com.football.datastore.keys.PreferencesKeys.leagueAdUnit
 import com.football.datastore.keys.PreferencesKeys.matchListingAdUnit
+import com.football.datastore.keys.PreferencesKeys.syncWithFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -25,8 +28,16 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     }
 
     override suspend fun setValue(key: String, value: Any) {
+
         context.edit {
-            it[stringPreferencesKey(key)] = value.toString()
+            if (value is Boolean){
+                it[booleanPreferencesKey(key)] = value
+            }else if (value is Long){
+                it[longPreferencesKey(key)] = value
+            }
+            else{
+                it[stringPreferencesKey(key)] = value.toStringOrEmpty()
+            }
         }
 
     }
@@ -40,6 +51,18 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override fun isBoardingCompleted(): Flow<Boolean> {
         return context.data.map {
             it[PreferencesKeys.isOnboardingDone] == true
+        }
+    }
+
+    override fun isDataSync(): Flow<Boolean> {
+        return context.data.map {
+            it[PreferencesKeys.isSyncDone] == true
+        }
+    }
+
+    override suspend fun onSyncCompleted() {
+        context.edit {
+            it[PreferencesKeys.isSyncDone] = true
         }
     }
 
@@ -70,6 +93,12 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override suspend fun getMatchesListingAdUnit(): Flow<String> {
         return context.data.map {
             it[matchListingAdUnit].toStringOrEmpty()
+        }
+    }
+
+    override suspend fun isDataSyncWithFireStore(): Flow<Boolean> {
+        return context.data.map {
+            it[syncWithFirestore] == true
         }
     }
 

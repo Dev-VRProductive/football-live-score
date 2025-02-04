@@ -15,7 +15,7 @@ class RemoteConfigInitializer: Initializer<Unit> {
         val workRequest = PeriodicWorkRequestBuilder<RemoteConfigWorker>(
             repeatInterval = 24,
             TimeUnit.HOURS
-        ).build()
+        ).addTag("RemoteConfigWorker").build()
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             "RemoteConfigWorker",

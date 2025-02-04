@@ -15,6 +15,5 @@ interface MyEntryPoint {
     fun provideDataStore(): DataStoreRepository
     fun provideFireStore(): FireStoreRepository
     fun provideDataBase():FootKickDatabase
-    fun provideLeagueRepository(): LeagueRepository
     fun favoriteRepository(): FavoriteRepository
 }

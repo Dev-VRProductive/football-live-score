@@ -166,7 +166,7 @@ fun LeagueYearDropdown(
                     it.toString(),
                     modifier = Modifier.align(Alignment.CenterVertically),
                     color = Color.White,
-                    fontSize = 14.sp
+                    fontSize = 16.sp
                 )
                 Spacer(modifier = Modifier.size(4.dp))
                 Image(
@@ -174,7 +174,6 @@ fun LeagueYearDropdown(
                     colorFilter = ColorFilter.tint(Color.White),
                     contentDescription = "Dropdown Icon",
                     modifier = Modifier
-                        .size(10.dp)
                         .align(Alignment.CenterVertically)
                 )
             }

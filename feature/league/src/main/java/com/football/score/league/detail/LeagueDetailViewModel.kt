@@ -109,7 +109,7 @@ class LeagueDetailViewModel @Inject constructor(
     fun getLeagueTabs() = leagueUseCase.getLeagueTabs()
     fun checkTeamFollowing(leagueId: String) = viewModelScope.launch {
         followingUseCase.isLeagueFavorite(leagueId).collectLatest {
-            if (it != null && it.leagueId != null) {
+            if (it != null && it.id != null) {
                 _isFollowing.emit(true)
             } else {
                 _isFollowing.emit(false)

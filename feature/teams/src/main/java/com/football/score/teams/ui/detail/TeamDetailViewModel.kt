@@ -179,7 +179,7 @@ class TeamDetailViewModel @Inject constructor(
 
     fun checkTeamFollowing(teamId: String) = viewModelScope.launch {
         favoriteUseCase.isTeamFollowing(teamId).collectLatest {
-            if (it?.teamId != null) {
+            if (it?.id != null) {
                 _isFollowing.emit(true)
             } else {
                 _isFollowing.emit(false)

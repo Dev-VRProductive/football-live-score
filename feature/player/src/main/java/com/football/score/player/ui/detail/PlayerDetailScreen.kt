@@ -47,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.football.common.R
+import com.football.common.extensions.defaultColor
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
@@ -114,7 +115,7 @@ fun PlayerDetailScreen(
 
     Column {
         FootballTopAppBar(
-            color = Color(viewModel.colorCode ?: 0xFF4CAF50),
+            color = Color(viewModel.colorCode.defaultColor()),
             title = {
                 if (selectedYear.value != null) {
                     Box(Modifier.padding(start = 8.dp)) {
@@ -211,7 +212,7 @@ fun PlayerHeader(
                 .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
                 .background(
-                    color = Color(viewModel.colorCode ?: 0xFF4CAF50),
+                    color = Color(viewModel.colorCode.defaultColor()),
                 )
                 .padding(start = 20.dp)
                 .wrapContentHeight()
@@ -284,7 +285,7 @@ fun PlayerHeader(
         }
         Column(modifier = Modifier.fillMaxWidth()) {
             NiaScrollableTabRow(
-                containerColor = Color(viewModel.colorCode ?: 0xFF4CAF50),
+                containerColor = Color(viewModel.colorCode.defaultColor()),
                 selectedTabIndex = tabIndex
             ) {
                 tabs.forEachIndexed { index, title ->

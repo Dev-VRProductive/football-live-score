@@ -8,17 +8,18 @@ import androidx.work.WorkerParameters
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.remoteconfig.RemoteConfigKeys.AD_UNITS
 import com.football.common.remoteconfig.RemoteConfigKeys.FOLLOWING_ONBOARDING
+import com.football.common.remoteconfig.RemoteConfigKeys.SECONDARY_APP_URLS
 import com.football.data.di.MyEntryPoint
 import com.football.datastore.keys.PreferencesKeys.API_FOOTBALL_API_KEY
 import com.football.datastore.keys.PreferencesKeys.BASE_URL
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_LEAGUE_SELECTION
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_PLAYER_SELECTION
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_TEAM_SELECTION
-import com.football.datastore.keys.PreferencesKeys.PRIVACY_POLICY_URL
 import com.football.datastore.keys.PreferencesKeys.SUGGESTED_COUNTRY
-import com.football.datastore.keys.PreferencesKeys.TERMS_USE_URL
+import com.football.datastore.keys.PreferencesKeys.SYNC_WITH_FIRESTORE
 import com.football.model.remoteConfig.AdUnits
 import com.football.model.remoteConfig.Onboarding
+import com.football.model.remoteConfig.SecondaryUrls
 import com.football.score.database.model.AdUnit
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -59,16 +60,33 @@ class RemoteConfigWorker @AssistedInject constructor(
                 Log.e(TAG, "AdUnits-> ${it.key.toStringOrEmpty()} ", )
                 myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(AdUnit(adUnit = it.adUnit.toStringOrEmpty(), key = it.key.toStringOrEmpty(), secondaryValue = it.secondaryValue))
             }
-            Firebase.remoteConfig.apply {
-                myEntryPoint.provideDataStore().setValue(API_FOOTBALL_API_KEY, getString(API_FOOTBALL_API_KEY))
-                myEntryPoint.provideDataStore().setValue(BASE_URL, getString(BASE_URL))
-                myEntryPoint.provideDataStore().setValue(PRIVACY_POLICY_URL, getString(PRIVACY_POLICY_URL))
-                myEntryPoint.provideDataStore().setValue(TERMS_USE_URL, getString(TERMS_USE_URL))
+            val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
+            Log.e(TAG, "SecondaryUrls -> ${secondaryUrls} ", )
+
+            val secondaryUrlsObj= Gson().fromJson(secondaryUrls, SecondaryUrls::class.java)
+            secondaryUrlsObj.forEach {
+                Log.e(TAG, "SecondaryUrls -> ${it.key.toStringOrEmpty()} ", )
+                myEntryPoint.provideDataStore().setValue(it.key.toStringOrEmpty(), it.url.toStringOrEmpty())
             }
-            myEntryPoint.provideDataStore().setValue(MINIMUM_LEAGUE_SELECTION, onboardingObj.leagueMinimumSelection?.toLong()?:0L)
-            myEntryPoint.provideDataStore().setValue(MINIMUM_TEAM_SELECTION, onboardingObj.teamMinimumSelection?.toLong()?:0L)
-            myEntryPoint.provideDataStore().setValue(MINIMUM_PLAYER_SELECTION, onboardingObj.playerMinimumSelection?.toLong()?:0L)
-            myEntryPoint.provideDataStore().setValue(SUGGESTED_COUNTRY, onboardingObj.suggestedLeagueCountries.toStringOrEmpty())
+            Firebase.remoteConfig.apply {
+                Log.e(TAG, "SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ", )
+                myEntryPoint.provideDataStore().setValue(API_FOOTBALL_API_KEY, getString(API_FOOTBALL_API_KEY))
+                myEntryPoint.provideDataStore().setValue(SYNC_WITH_FIRESTORE, getBoolean(SYNC_WITH_FIRESTORE))
+                myEntryPoint.provideDataStore().setValue(BASE_URL, getString(BASE_URL))
+            }
+            if (onboardingObj.leagueMinimumSelection!=null){
+                myEntryPoint.provideDataStore().setValue(MINIMUM_LEAGUE_SELECTION, onboardingObj.leagueMinimumSelection?.toLong()?:0L)
+            }
+            if (onboardingObj.teamMinimumSelection!=null){
+                myEntryPoint.provideDataStore().setValue(MINIMUM_TEAM_SELECTION, onboardingObj.teamMinimumSelection?.toLong()?:0L)
+
+            }
+            if (onboardingObj.playerMinimumSelection!=null){
+                myEntryPoint.provideDataStore().setValue(MINIMUM_PLAYER_SELECTION, onboardingObj.playerMinimumSelection?.toLong()?:0L)
+            }
+            if (onboardingObj.suggestedLeagueCountries!=null){
+                myEntryPoint.provideDataStore().setValue(SUGGESTED_COUNTRY, onboardingObj.suggestedLeagueCountries.toStringOrEmpty())
+            }
 
             Result.success()
         } catch (e: FirebaseRemoteConfigException) {

@@ -83,7 +83,7 @@ private fun FavoriteTeamItem(
                 .clickable {
                     onTeamClick.invoke(
                         TeamNav(
-                            id = teamId.toStringOrEmpty(), name = name, logo = logo
+                            id = id.toStringOrEmpty(), name = name, logo = logo
                         )
                     )
 
