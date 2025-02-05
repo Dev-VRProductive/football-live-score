@@ -88,16 +88,16 @@ class LeagueDetailViewModel @Inject constructor(
         }
     }
 
-    fun getInjuries(leagueId: Int, season: Int) =
+    fun getInjuries(leagueId: String, season: String) =
         leagueUseCase.getInjuries(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
-    fun getStanding(leagueId: Int, season: Int) =
+    fun getStanding(leagueId: String, season: String) =
         standingUseCase.getStandings(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
-    fun getMatches(leagueId: Int, season: Int) =
+    fun getMatches(leagueId: String, season: String) =
         matchesUseCase.getFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
-    fun getLeaguePlayers(leagueId: Int, season: Int): Flow<PagingData<PlayerStatistics.Response>> =
+    fun getLeaguePlayers(leagueId: String, season: String): Flow<PagingData<PlayerStatistics.Response>> =
         playerUseCase.loadPlayerStats(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
             .cachedIn(viewModelScope)
 

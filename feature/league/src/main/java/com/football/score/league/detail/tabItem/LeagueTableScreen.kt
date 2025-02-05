@@ -45,7 +45,7 @@ fun LeagueTableScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            viewModel.getStanding(leagueId = viewModel.leagueId.toInt(), season = season.toInt()).collectLatest {
+            viewModel.getStanding(leagueId = viewModel.leagueId, season = season).collectLatest {
                 standingsResult = it
                 delay(1000)
                 isRefreshing = false
@@ -54,7 +54,7 @@ fun LeagueTableScreen(
     }
 
     LaunchedEffect(season) {
-        viewModel.getStanding(leagueId = viewModel.leagueId.toInt(), season = season.toInt()).collectLatest {
+        viewModel.getStanding(leagueId = viewModel.leagueId, season = season).collectLatest {
             standingsResult = it
         }
     }

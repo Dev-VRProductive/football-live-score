@@ -68,7 +68,7 @@ class PlayerDetailViewModel @Inject constructor(
         }
     }
 
-    fun loadProfileStats(playerId: Int, season: Int) {
+    fun loadProfileStats(playerId: String, season: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             playerUseCase.getPlayerStatistics(hashMapOf(Param.ID to playerId, Param.SEASON to season))
                 .collectLatest {

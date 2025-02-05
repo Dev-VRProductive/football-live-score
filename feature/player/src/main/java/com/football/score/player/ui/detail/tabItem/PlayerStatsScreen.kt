@@ -69,7 +69,7 @@ fun PlayerStatsScreen(
         isRefreshing = true
         coroutineScope.launch {
             selectedYear.value?.let {
-                viewModel.loadProfileStats(viewModel.playerId.toInt(), it)
+                viewModel.loadProfileStats(viewModel.playerId, it)
                 isRefreshing = false
 
             }

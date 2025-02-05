@@ -106,7 +106,7 @@ fun PlayerDetailScreen(
     LaunchedEffect(selectedSeason.value) {
         if (selectedSeason.value != null) {
             viewModel.loadProfileStats(
-                viewModel.playerId.toInt(),
+                viewModel.playerId,
                 selectedSeason.value.toIntOrDefault()
             )
         }

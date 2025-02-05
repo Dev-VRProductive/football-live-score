@@ -63,7 +63,7 @@ fun InjuriesScreen(
 
     LaunchedEffect(Unit) {
         // Initial fetch
-        viewModel.getInjuries(leagueId = viewModel.leagueId.toInt(), season = season.toInt())
+        viewModel.getInjuries(leagueId = viewModel.leagueId, season = season)
             .collectLatest {
                 injuries = it
             }
@@ -71,7 +71,7 @@ fun InjuriesScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            viewModel.getInjuries(leagueId = viewModel.leagueId.toInt(), season = season.toInt())
+            viewModel.getInjuries(leagueId = viewModel.leagueId, season = season)
                 .collectLatest {
                     injuries = it
                     delay(1000)

@@ -71,7 +71,7 @@ fun LeaguePlayersListing(
     ) {
     val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
     val lazyPagingItems =
-        viewModel.getLeaguePlayers(leagueId = leagueId.toInt(), season = season.toInt())
+        viewModel.getLeaguePlayers(leagueId = leagueId, season = season)
             .collectAsLazyPagingItems()
 
 
