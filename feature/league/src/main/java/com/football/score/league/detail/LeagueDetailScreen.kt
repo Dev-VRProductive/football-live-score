@@ -1,8 +1,6 @@
 package com.football.score.league.detail
 
-import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,6 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -52,7 +51,6 @@ import coil.request.ImageRequest
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.LeagueSeasonItem
 import com.football.model.Fixtures
-import com.football.model.Team
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
@@ -66,6 +64,7 @@ import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
+import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.FavButton
 import com.football.ui.UnFavButton
 import com.football.ui.getDominantColor
@@ -281,56 +280,65 @@ fun LeagueHeader(
             }
         }
 
-        /*** 🔹 Tabs & Content ***/
-        leagueItem?.let {
-            var tabIndex by remember { mutableIntStateOf(0) }
-            val pagerState = rememberPagerState { tabs.size }
+        if (tabs.isNotEmpty() && leagueItem!=null){
+            /*** 🔹 Tabs & Content ***/
 
-            LaunchedEffect(tabIndex) {
-                pagerState.animateScrollToPage(tabIndex)
-            }
-            tabIndex = tabIndex.coerceAtMost(tabs.lastIndex)
-            LaunchedEffect(pagerState.currentPage) {
-                tabIndex = pagerState.currentPage
-            }
+            leagueItem?.let {
+                var tabIndex by remember { mutableIntStateOf(0) }
+                val pagerState = rememberPagerState { tabs.size }
 
-            if (tabs.isNotEmpty()) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    NiaScrollableTabRow(
-                        containerColor = Color(dominantColor),
-                        selectedTabIndex = tabIndex
-                    ) {
-                        tabs.forEachIndexed { index, title ->
-                            NiaTab(
-                                selected = tabIndex == index,
-                                onClick = { tabIndex = index },
-                                text = stringResource(id = title.res)
-                            )
+                LaunchedEffect(tabIndex) {
+                    pagerState.animateScrollToPage(tabIndex)
+                }
+                tabIndex = tabIndex.coerceAtMost(tabs.lastIndex)
+                LaunchedEffect(pagerState.currentPage) {
+                    tabIndex = pagerState.currentPage
+                }
+
+                if (tabs.isNotEmpty()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        NiaScrollableTabRow(
+                            containerColor = Color(dominantColor),
+                            selectedTabIndex = tabIndex
+                        ) {
+                            tabs.forEachIndexed { index, title ->
+                                NiaTab(
+                                    selected = tabIndex == index,
+                                    onClick = { tabIndex = index },
+                                    text = stringResource(id = title.res)
+                                )
+                            }
                         }
-                    }
 
-                    HorizontalPager(
-                        state = pagerState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                    ) { index ->
-                        when (tabs[index]) {
-                            LeagueSeasonItem.FIXTURES -> LeagueMatchesScreen(onFixtureClick = onFixtureClick)
-                            LeagueSeasonItem.TABLE -> LeagueTableScreen(onTeamClick = onTeamClick)
-                            LeagueSeasonItem.PLAYERS -> LeaguePlayersScreen(onPlayerClick = onPlayerClick)
-                            LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen()
-                            LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
-                            LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
-                            LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
-                            LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
-                            LeagueSeasonItem.INJURIES -> InjuriesScreen(onPlayerClick = onPlayerClick)
-                            LeagueSeasonItem.PREDICTIONS -> {}
-                            LeagueSeasonItem.ODDS -> OddsScreen()
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                        ) { index ->
+                            when (tabs[index]) {
+                                LeagueSeasonItem.FIXTURES -> LeagueMatchesScreen(onFixtureClick = onFixtureClick)
+                                LeagueSeasonItem.TABLE -> LeagueTableScreen(onTeamClick = onTeamClick)
+                                LeagueSeasonItem.PLAYERS -> LeaguePlayersScreen(onPlayerClick = onPlayerClick)
+                                LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen()
+                                LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
+                                LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
+                                LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
+                                LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
+                                LeagueSeasonItem.INJURIES -> InjuriesScreen(onPlayerClick = onPlayerClick)
+                                LeagueSeasonItem.PREDICTIONS -> {}
+                                LeagueSeasonItem.ODDS -> OddsScreen()
+                            }
                         }
                     }
                 }
             }
+        }else{
+            ShimmerLoading(
+                modifier = Modifier
+                    .size(Dp.Infinity, 100.dp)
+                    .padding(5.dp) // Adjust size as needed
+            )
         }
     }
 }

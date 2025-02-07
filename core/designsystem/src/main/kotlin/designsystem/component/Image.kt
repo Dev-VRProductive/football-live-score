@@ -45,7 +45,7 @@ fun FootImage(
     modifier: Modifier = Modifier,
     url: String?,
     contentDescription: String? = "TeamIcon",
-    contentScale: ContentScale = ContentScale.None
+    contentScale: ContentScale = ContentScale.Fit
 ) {
     AsyncImage(
         model = url,

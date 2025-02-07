@@ -50,7 +50,11 @@ private const val TOKEN = BuildConfig.API_KEY_1
 
 interface RetrofitNiaNetworkApi {
 
-    @Headers("x-rapidapi-key: $TOKEN", "x-rapidapi-host: v3.football.api-sports.io")
+    @Headers(
+        "x-rapidapi-key: $TOKEN",
+        "x-rapidapi-host: v3.football.api-sports.io",
+        "X-Firebase-AppCheck: $TOKEN"
+    )
     @GET(value = "fixtures")
     suspend fun getFixtures(@QueryMap map: HashMap<String, Any>): Fixtures
 
@@ -169,7 +173,7 @@ class RetrofitNiaNetwork @Inject constructor(
     private val remoteUrlRepository: RemoteUrlRepository,
     gson: Gson
 ) : NiaNetworkDataSource {
-     var networkApi: RetrofitNiaNetworkApi?=null
+    var networkApi: RetrofitNiaNetworkApi? = null
     private var currentBaseUrl: String? = null // Store the current base URL
     private val gsonConverterFactory = GsonConverterFactory.create(gson) // Create this only once
     suspend fun getNetworkApi(): RetrofitNiaNetworkApi {
@@ -194,8 +198,8 @@ class RetrofitNiaNetwork @Inject constructor(
             .build()
 
         networkApi = retrofit.create(RetrofitNiaNetworkApi::class.java)
-       return networkApi!! // Return the newly created instance
-        
+        return networkApi!! // Return the newly created instance
+
     }
 
     private suspend fun getCurrentBaseUrl(): String { // Helper function
@@ -207,67 +211,73 @@ class RetrofitNiaNetwork @Inject constructor(
     }
 
 
-override suspend fun getFixtures(map: HashMap<String, Any>) = getNetworkApi().getFixtures(map)
-override suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail =
-    getNetworkApi().getFixtureDetail(map)
+    override suspend fun getFixtures(map: HashMap<String, Any>) = getNetworkApi().getFixtures(map)
+    override suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail =
+        getNetworkApi().getFixtureDetail(map)
 
-override suspend fun getFixturesLineup(map: HashMap<String, Any>): FixtureLineup =
-    getNetworkApi().getFixturesLineup(map)
+    override suspend fun getFixturesLineup(map: HashMap<String, Any>): FixtureLineup =
+        getNetworkApi().getFixturesLineup(map)
 
-override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =
-    getNetworkApi().getFixturesHeadtoHead(map)
+    override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =
+        getNetworkApi().getFixturesHeadtoHead(map)
 
-override suspend fun getFixturesEvents(map: HashMap<String, Any>): FixtureEvents =
-    getNetworkApi().getFixturesEvents(map)
+    override suspend fun getFixturesEvents(map: HashMap<String, Any>): FixtureEvents =
+        getNetworkApi().getFixturesEvents(map)
 
-override suspend fun getFixtureStats(map: HashMap<String, Any>): FixtureStats =
-    getNetworkApi().getFixtureStats(map)
+    override suspend fun getFixtureStats(map: HashMap<String, Any>): FixtureStats =
+        getNetworkApi().getFixtureStats(map)
 
-override suspend fun getLeagues(map: HashMap<String, Any>): Leagues = getNetworkApi().getLeagues(map)
-override suspend fun getLeagueById(map: HashMap<String, Any>): Leagues = getNetworkApi().getLeagues(map)
+    override suspend fun getLeagues(map: HashMap<String, Any>): Leagues =
+        getNetworkApi().getLeagues(map)
 
-override suspend fun getLeagueSeasons(map: HashMap<String, Any>): Result<List<Int>> =
-    getNetworkApi().getLeagueSeasons(map)
+    override suspend fun getLeagueById(map: HashMap<String, Any>): Leagues =
+        getNetworkApi().getLeagues(map)
 
-override suspend fun getTeams(map: HashMap<String, Any>) = getNetworkApi().getTeams(map)
+    override suspend fun getLeagueSeasons(map: HashMap<String, Any>): Result<List<Int>> =
+        getNetworkApi().getLeagueSeasons(map)
 
-override suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>> = getNetworkApi().getCoachs(teamId)
+    override suspend fun getTeams(map: HashMap<String, Any>) = getNetworkApi().getTeams(map)
 
-override suspend fun getPlayersSeason(teamId: String) = getNetworkApi().getPlayersSeason(teamId)
+    override suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>> =
+        getNetworkApi().getCoachs(teamId)
 
-override suspend fun getPlayersProfile(map: HashMap<String, Any>) =
-    getNetworkApi().getPlayersProfile(map)
+    override suspend fun getPlayersSeason(teamId: String) = getNetworkApi().getPlayersSeason(teamId)
 
-override suspend fun getPlayerStatistics(map: HashMap<String, Any>) =
-    getNetworkApi().getPlayerStatistics(map)
+    override suspend fun getPlayersProfile(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayersProfile(map)
 
-override suspend fun getPlayerSquads(map: HashMap<String, Any>) = getNetworkApi().getPlayerSquads(map)
+    override suspend fun getPlayerStatistics(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayerStatistics(map)
 
-override suspend fun getPlayerTeams(map: HashMap<String, Any>) = getNetworkApi().getPlayerTeams(map)
+    override suspend fun getPlayerSquads(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayerSquads(map)
 
-override suspend fun getPlayerTopScores(map: HashMap<String, Any>) =
-    getNetworkApi().getPlayerTopScores(map)
+    override suspend fun getPlayerTeams(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayerTeams(map)
 
-override suspend fun getPlayerTopAssists(map: HashMap<String, Any>) =
-    getNetworkApi().getPlayerTopAssists(map)
+    override suspend fun getPlayerTopScores(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayerTopScores(map)
 
-override suspend fun getPlayerTopYellowCard(map: HashMap<String, Any>) =
-    getNetworkApi().getPlayerTopYellowCard(map)
+    override suspend fun getPlayerTopAssists(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayerTopAssists(map)
 
-override suspend fun getPlayerTopRedCard(map: HashMap<String, Any>) =
-    getNetworkApi().getPlayerTopRedCard(map)
+    override suspend fun getPlayerTopYellowCard(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayerTopYellowCard(map)
 
-override suspend fun getTeamStatistics(map: HashMap<String, Any>): TeamStats =
-    getNetworkApi().getTeamStatistics(map)
+    override suspend fun getPlayerTopRedCard(map: HashMap<String, Any>) =
+        getNetworkApi().getPlayerTopRedCard(map)
 
-override suspend fun getVenues(map: HashMap<String, Any>): Result<List<Venue>> =
-    getNetworkApi().getVenues(map)
+    override suspend fun getTeamStatistics(map: HashMap<String, Any>): TeamStats =
+        getNetworkApi().getTeamStatistics(map)
 
-override suspend fun getStandings(map: HashMap<String, Any>) = getNetworkApi().getStandings(map)
-override suspend fun getPredictions(fixture: String) = getNetworkApi().getPredictions(fixture)
-override suspend fun getTransfers(map: HashMap<String, Any>): Transfers =
-    getNetworkApi().getTransfers(map)
+    override suspend fun getVenues(map: HashMap<String, Any>): Result<List<Venue>> =
+        getNetworkApi().getVenues(map)
 
-override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =
-    getNetworkApi().getInjuries(hashMap)
+    override suspend fun getStandings(map: HashMap<String, Any>) = getNetworkApi().getStandings(map)
+    override suspend fun getPredictions(fixture: String) = getNetworkApi().getPredictions(fixture)
+    override suspend fun getTransfers(map: HashMap<String, Any>): Transfers =
+        getNetworkApi().getTransfers(map)
+
+    override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =
+        getNetworkApi().getInjuries(hashMap)
 }
