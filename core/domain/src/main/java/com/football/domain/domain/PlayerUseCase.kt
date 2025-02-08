@@ -1,11 +1,11 @@
 package com.football.domain.domain
 
-import com.football.common.PlayerStats
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.football.common.PlayerStats
 import com.football.common.extensions.execute
 import com.football.common.result.Result
 import com.football.data.Param
@@ -15,7 +15,6 @@ import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
-import com.football.model.PlayerTeams
 import com.football.model.TopPlayerStats
 import com.football.model.Transfers
 import kotlinx.coroutines.flow.Flow
@@ -157,14 +156,6 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         emit(Result.Success(response))
     }
 
-    fun getPlayerTeams(hashMap: HashMap<String, Any>) = flow {
-        mapPlayerTeams(hashMap)
-    }.execute()
-
-    private suspend fun FlowCollector<Result.Success<PlayerTeams>>.mapPlayerTeams(hashMap: HashMap<String, Any>) {
-        val response = playerRepository.getPlayerTeam(hashMap)
-        emit(Result.Success(response))
-    }
 
     fun getPlayersForTeams(teamId: List<Int>) : Flow<PagingData<PlayerSquad.Response>> {
         return Pager(
@@ -206,17 +197,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         }
 
     }
-    suspend fun getPlayerTopScores(hashMap: HashMap<String, Any>) =
-        playerRepository.getPlayerTopScores(hashMap)
 
-    suspend fun getPlayerTopAssists(hashMap: HashMap<String, Any>) =
-        playerRepository.getPlayerTopAssists(hashMap)
-
-    suspend fun getPlayerTopYellowCard(hashMap: HashMap<String, Any>) =
-        playerRepository.getPlayerTopYellowCard(hashMap)
-
-    suspend fun getPlayerTopRedCard(hashMap: HashMap<String, Any>) =
-        playerRepository.getPlayerTopRedCard(hashMap)
 
     class PlayerStatisticsPagingSource(
         private val playerRepository: PlayerRepository,

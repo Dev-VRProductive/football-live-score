@@ -25,11 +25,6 @@ class LeagueRepositoryImp @Inject constructor(
         )
 
 
-    override suspend fun getLeagueSeasons(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getLeagueSeasons(hashMap) else api.getLeagueSeasons(
-            hashMap
-        )
-
 
     override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =
         if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getInjuries(hashMap) else api.getInjuries(

@@ -1,12 +1,14 @@
 package com.football.network.di
 
 import android.content.Context
+import android.util.Log
 import androidx.core.os.trace
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.util.DebugLogger
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoAssetManager
+import com.football.network.retrofit.endpoint.TOKEN
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -16,8 +18,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.Call
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
@@ -38,12 +43,42 @@ internal object NetworkModule {
     }
     @Provides
     @Singleton
-    fun provideOkHttpClient(logging: HttpLoggingInterceptor): OkHttpClient{
-        return OkHttpClient.Builder()
-            .addInterceptor(logging)
+    fun provideOkHttpClient(): OkHttpClient {
+
+        return OkHttpClient().newBuilder()
+            .addInterceptor(AppCheckInterceptor()) // Add your custom interceptor
+            .connectTimeout(10000L, TimeUnit.MILLISECONDS)
+            .readTimeout(10000L, TimeUnit.MILLISECONDS)
+            .writeTimeout(10000L, TimeUnit.MILLISECONDS)
             .build()
     }
 
+    class AppCheckInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+
+            /* // Synchronously get App Check Token
+             val task = Firebase.appCheck.getAppCheckToken(false)
+             val token = try {
+                 Tasks.await(task).token
+             } catch (e: Exception) {
+                 Log.e( "FirebaseAppCheck:  ",e.localizedMessage)
+                 "" // Handle error or return empty
+             }*/
+            Log.d("API_Logger", "Request URL: ${request.url}")
+            Log.d("API_Logger", "Request Method: ${request.method}")
+            Log.d("API_Logger", "Request Headers: ${request.headers}")
+            // Add headers to the request
+            val newRequest = request.newBuilder()
+                .addHeader("x-rapidapi-key", TOKEN)
+                .addHeader("x-rapidapi-host", "v3.football.api-sports.io")
+                //.addHeader("X-Firebase-AppCheck", token)
+                .build()
+            Log.d("API_Logger", "Headers: ${newRequest.headers}")
+
+            return chain.proceed(newRequest)
+        }
+    }
 
     @Provides
     @Singleton

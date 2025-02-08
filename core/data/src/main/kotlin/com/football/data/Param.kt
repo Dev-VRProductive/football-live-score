@@ -12,4 +12,5 @@ object Param {
     const val DATE = "date"
     const val TIMEZONE = "timezone"
     const val STATUS = "status"
+    const val H2H = "h2h"
 }

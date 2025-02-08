@@ -1,6 +1,5 @@
 package com.football.domain.domain
 
-import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -118,7 +117,6 @@ class TeamUseCase @Inject constructor(
             }
             transfers
         }
-        Log.e("mapTeamTransferResponse: ","${response.response?.map { it?.player?.photo }}" )
         response.response = response.response?.reversed()
         emit(Result.Success(Pair(response,squad)))
     }

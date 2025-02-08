@@ -4,10 +4,12 @@ import com.football.model.Transfers
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
-import com.football.score.database.FootKickDatabase
 import javax.inject.Inject
 
-class PlayerRepositoryImp @Inject constructor( private val demoApi: NiaNetworkDataSource, private val api: RetrofitNiaNetwork, private val footKickDatabase: FootKickDatabase) :
+class PlayerRepositoryImp @Inject constructor(
+    private val demoApi: NiaNetworkDataSource,
+    private val api: RetrofitNiaNetwork
+) :
     PlayerRepository {
     override suspend fun getPlayerSeason(player: String) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersSeason(player) else api.getPlayersSeason(player)
@@ -21,29 +23,10 @@ class PlayerRepositoryImp @Inject constructor( private val demoApi: NiaNetworkDa
     override suspend fun getPlayerTransfers(hashMap: HashMap<String, Any>): Transfers =
         if (BuildConfig.FLAVOR == "demo") demoApi.getTransfers(hashMap) else api.getTransfers(hashMap)
 
-
+    override suspend fun getFixtures(hashMap: HashMap<String, Any>) =
+        if (BuildConfig.FLAVOR == "demo") demoApi.getFixtures(hashMap) else api.getFixtures(hashMap)
     override suspend fun getPlayerSquad(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerSquads(hashMap) else api.getPlayerSquads(hashMap)
-
-    override suspend fun getPlayerTeam(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerTeams(hashMap) else api.getPlayerTeams(hashMap)
-
-    override suspend fun getPlayerTopScores(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerTopScores(hashMap) else api.getPlayerTopScores(hashMap)
-
-    override suspend fun getPlayerTopAssists(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerTopAssists(hashMap) else api.getPlayerTopAssists(hashMap)
-
-
-    override suspend fun getFixtures(hashMap: HashMap<String, Any>)=
-        if (BuildConfig.FLAVOR == "demo") demoApi.getFixtures(hashMap) else api.getFixtures(hashMap)
-
-    override suspend fun getPlayerTopYellowCard(hashMap: HashMap<String, Any>)=
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerTopYellowCard(hashMap) else api.getPlayerTopYellowCard(hashMap)
-
-
-    override suspend fun getPlayerTopRedCard(hashMap: HashMap<String, Any>)=
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerTopRedCard(hashMap) else api.getPlayerTopRedCard(hashMap)
 
 
 }

@@ -7,10 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,7 +20,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -149,14 +146,12 @@ fun MyTopAppBarWithNavigation(
 ) {
     TopAppBar(
         title = {
-            Text(
-                text = stringResource(id = com.football.common.R.string.app_name),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentWidth(Alignment.Start),
-                fontSize = 22.sp,
-                style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White)
+            NiaImage(
+                drawableRes = com.football.common.R.drawable.ic_app_header,
+                contentDescription = "TopIcon",
+                modifier = Modifier.size(40.dp)
             )
+
         },
         navigationIcon = {
 

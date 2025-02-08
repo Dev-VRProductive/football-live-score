@@ -60,8 +60,10 @@ class PlayerDetailViewModel @Inject constructor(
                     }
 
                     is Result.Success -> {
-                        _seasons.emit(it.data.response?.reversed())
-                        _selectedYear.emit(it.data.response?.last())
+                        if (it.data.response?.isNotEmpty() == true) {
+                            _seasons.emit(it.data.response?.reversed())
+                            _selectedYear.emit(it.data.response?.last())
+                        }
                     }
                 }
             }

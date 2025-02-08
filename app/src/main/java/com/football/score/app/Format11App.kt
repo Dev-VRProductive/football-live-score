@@ -9,7 +9,13 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.football.common.LocaleHelper
 import com.football.data.repository.datastore.DataStoreRepository
+import com.google.firebase.BuildConfig
+import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.appCheck
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,8 +44,18 @@ class Format11App : Application(), Configuration.Provider{
                 myLang=it
             }
         }
-
         FirebaseApp.initializeApp(this)
+        val appCheck = FirebaseAppCheck.getInstance()
+        if (BuildConfig.DEBUG) {
+            Firebase.appCheck.installAppCheckProviderFactory(
+                DebugAppCheckProviderFactory.getInstance(),
+            )
+        } else {
+            appCheck.installAppCheckProviderFactory(
+                PlayIntegrityAppCheckProviderFactory.getInstance()
+            )
+        }
+
     }
 
     override fun getWorkManagerConfiguration() = Configuration.Builder()

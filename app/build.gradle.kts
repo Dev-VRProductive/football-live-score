@@ -1,5 +1,3 @@
-import java.util.Locale
-
 plugins {
     alias(libs.plugins.football.application)
     alias(libs.plugins.football.application.compose)
@@ -106,6 +104,8 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     implementation(libs.app.update.ktx)
     implementation(libs.review.ktx)
+    implementation(libs.firebase.appcheck.playintegrity)
+    implementation(libs.firebase.appcheck.debug)
 
 }
 

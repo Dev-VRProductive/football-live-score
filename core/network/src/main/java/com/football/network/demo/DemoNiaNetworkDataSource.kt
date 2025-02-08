@@ -4,11 +4,8 @@ import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
-import com.football.model.FixtureEvents
 import com.football.model.FixtureH2H
-import com.football.model.FixtureLineup
 import com.football.model.FixturePredictions
-import com.football.model.FixtureStats
 import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
@@ -81,29 +78,10 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getFixturesLineup(map: HashMap<String, Any>): FixtureLineup =
-        withContext(ioDispatcher) {
-            assets.open(LINEUPS).use(networkJson::decodeFromStream)
-        }
-
-    @OptIn(ExperimentalSerializationApi::class)
     override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =
         withContext(ioDispatcher) {
             assets.open(HEAD_TO_HEAD_JSON).use(networkJson::decodeFromStream)
         }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getFixturesEvents(map: HashMap<String, Any>): FixtureEvents =
-        withContext(ioDispatcher) {
-            assets.open(EVENTS_JSON).use(networkJson::decodeFromStream)
-        }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getFixtureStats(map: HashMap<String, Any>): FixtureStats =
-        withContext(ioDispatcher) {
-            assets.open(MATCH_STATS).use(networkJson::decodeFromStream)
-        }
-
 
     @OptIn(ExperimentalSerializationApi::class)
     override suspend fun getLeagues(map: HashMap<String, Any>): Leagues =
@@ -120,10 +98,6 @@ class DemoNiaNetworkDataSource @Inject constructor(
         withContext(ioDispatcher) {
             assets.open(LEAGUE).use(networkJson::decodeFromStream)
         }
-
-    override suspend fun getLeagueSeasons(map: HashMap<String, Any>): Result<List<Int>> =
-        TODO("Not yet implemented")
-
 
     @OptIn(ExperimentalSerializationApi::class)
     override suspend fun getTeams(map: HashMap<String, Any>): Teams = withContext(ioDispatcher) {
@@ -162,26 +136,6 @@ class DemoNiaNetworkDataSource @Inject constructor(
         withContext(ioDispatcher) {
             assets.open(PLAYER_SQUAD).use(networkJson::decodeFromStream)
         }
-
-    override suspend fun getPlayerTeams(map: HashMap<String, Any>) =
-        TODO("Not yet implemented")
-
-
-    override suspend fun getPlayerTopScores(map: HashMap<String, Any>) =
-        TODO("Not yet implemented")
-
-
-    override suspend fun getPlayerTopAssists(map: HashMap<String, Any>) =
-        TODO("Not yet implemented")
-
-
-    override suspend fun getPlayerTopYellowCard(map: HashMap<String, Any>) =
-        TODO("Not yet implemented")
-
-
-    override suspend fun getPlayerTopRedCard(map: HashMap<String, Any>) =
-        TODO("Not yet implemented")
-
 
     @OptIn(ExperimentalSerializationApi::class)
     override suspend fun getTeamStatistics(map: HashMap<String, Any>): TeamStats =

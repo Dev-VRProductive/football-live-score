@@ -107,7 +107,7 @@ class MatchDetailViewModel @Inject constructor(
         matchUseCase.getMatchStatSum(stats)
 
     fun getHead2Head(h2h: String) =
-        matchUseCase.getHead2Head(hashMapOf("h2h" to h2h))
+        matchUseCase.getHead2Head(hashMapOf(Param.H2H to h2h))
 
     fun getPredictions(fixtureId: String) = matchUseCase.getPredictions(fixtureId)
 

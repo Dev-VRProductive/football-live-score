@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)
-
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.appcheck.playintegrity)
 
 }
