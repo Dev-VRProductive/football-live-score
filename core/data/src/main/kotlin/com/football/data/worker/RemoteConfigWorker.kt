@@ -57,8 +57,6 @@ class RemoteConfigWorker @AssistedInject constructor(
         try {
             fetchAndActivateRemoteConfig()
 
-
-
             adUnitSetup()
 
             inAppUpdateSetup()
