@@ -1,5 +1,6 @@
 package com.football.score.league.detail.tabItem
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -47,7 +48,7 @@ fun LeaguePlayerStatsScreen(
     val profileState = leagueDetailViewModel.profileState.collectAsStateWithLifecycle(null)
 
     BaseLayout {
-        if (profileState.value?.isNotEmpty() == false && profileState.value?.entries?.size == 0) {
+        if (leagueDetailViewModel.isProfileStatEmpty()) {
             ItemError(
                 type = stringResource(R.string.league),
                 item = stringResource(R.string.player_stats)
@@ -83,7 +84,9 @@ fun LeaguePlayerStatsScreen(
                                         Row(modifier = Modifier.padding(4.dp)) {
                                             SmallRoundIcon(
                                                 url = leaguePlayerStats.player?.photo.toStringOrEmpty(),
-                                                modifier = Modifier.size(30.dp).align(Alignment.CenterVertically)
+                                                modifier = Modifier
+                                                    .size(30.dp)
+                                                    .align(Alignment.CenterVertically)
                                             )
                                             MinSpace()
                                             Text(
@@ -96,7 +99,9 @@ fun LeaguePlayerStatsScreen(
                                             )
                                             FootImage(
                                                 url = leaguePlayerStats.team?.logo.toStringOrEmpty(),
-                                                modifier = Modifier.size(20.dp).align(Alignment.CenterVertically),
+                                                modifier = Modifier
+                                                    .size(20.dp)
+                                                    .align(Alignment.CenterVertically),
                                                 contentScale = ContentScale.FillBounds
                                             )
                                             MinSpace()

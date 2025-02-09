@@ -1,6 +1,7 @@
 package com.football.data.repository.datastore
 
 import com.football.data.util.AppConfiguration
+import com.football.data.util.InAppUpdateConfig
 import kotlinx.coroutines.flow.Flow
 
 interface DataStoreRepository {
@@ -14,6 +15,7 @@ interface DataStoreRepository {
     fun getAppLanguage(): Flow<String>
     fun getTheme(): Flow<String>
     fun getAppConfiguration(): Flow<AppConfiguration>
+    fun getInAppUpdateConfiguration(): Flow<InAppUpdateConfig>
     suspend fun saveTheme(ln: String)
     suspend fun getH2HAdUnit(): Flow<String>
     suspend fun getLeaguesListingAdUnit(): Flow<String>

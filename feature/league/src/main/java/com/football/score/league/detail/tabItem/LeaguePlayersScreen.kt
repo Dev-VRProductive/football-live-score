@@ -71,7 +71,7 @@ fun LeaguePlayersListing(
     ) {
     val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
     val lazyPagingItems =
-        viewModel.getLeaguePlayers(leagueId = leagueId, season = season)
+        viewModel.getLeaguePlayers(leagueId = leagueId.toIntOrNull(), season = season.toIntOrNull())
             .collectAsLazyPagingItems()
 
 
@@ -131,7 +131,7 @@ fun ShowLoading(modifier: Modifier = Modifier) {
 
 @Composable
 private fun NoPlayersFound(modifier: Modifier = Modifier) {
-    Box(modifier = modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ItemError(
             type =stringResource(R.string.league),
             item = stringResource(R.string.players)

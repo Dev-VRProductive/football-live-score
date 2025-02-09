@@ -12,6 +12,16 @@ object PreferencesKeys {
     const val MINIMUM_PLAYER_SELECTION = "minimum_player_selection"
     const val API_FOOTBALL_API_KEY = "API_FOOTBALL_API_KEY"
     const val SYNC_WITH_FIRESTORE = "SYNC_WITH_FIRESTORE"
+
+    //
+    const val FORCE_VERSION_CODE = "FORCE_VERSION_CODE"
+    const val ENABLE_IN_APP_UPDATE = "ENABLE_IN_APP_UPDATE"
+    const val IN_APP_UPDATE_TYPE = "IN_APP_UPDATE_TYPE"
+    val inAppUpdateType = stringPreferencesKey(IN_APP_UPDATE_TYPE)
+    val enableInAppUpdate= booleanPreferencesKey(ENABLE_IN_APP_UPDATE)
+    val forceAppVersionCode = stringPreferencesKey(FORCE_VERSION_CODE)
+
+    //
     val leagueAdUnit = stringPreferencesKey(LEAGUES_LISTING_AD_UNIT)
     val syncWithFirestore = booleanPreferencesKey(SYNC_WITH_FIRESTORE)
     val h2hAdUnit = stringPreferencesKey(H2H_LISTING_AD_UNIT)

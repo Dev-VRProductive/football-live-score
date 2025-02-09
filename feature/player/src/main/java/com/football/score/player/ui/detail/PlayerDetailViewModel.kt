@@ -71,26 +71,30 @@ class PlayerDetailViewModel @Inject constructor(
     }
 
     fun loadProfileStats(playerId: String, season: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            playerUseCase.getPlayerStatistics(hashMapOf(Param.ID to playerId, Param.SEASON to season))
-                .collectLatest {
-                    when (it) {
-                        is Result.Error -> {
-                        }
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                playerUseCase.getPlayerStatistics(hashMapOf(Param.ID to playerId.toIntOrNull(), Param.SEASON to season))
+                    .collectLatest {
+                        when (it) {
+                            is Result.Error -> {
+                            }
 
-                        is Result.Loading -> {
+                            is Result.Loading -> {
 
-                        }
+                            }
 
-                        is Result.Success -> {
-                            if (it.data.response?.isNotEmpty() == true){
-                                it.data.response?.firstOrNull().let { it1 -> _profileState.emit(Result.Success(it1)) }
-                            }else{
-                                _profileState.emit(Result.Error(Exception()))
+                            is Result.Success -> {
+                                if (it.data.response?.isNotEmpty() == true){
+                                    it.data.response?.firstOrNull().let { it1 -> _profileState.emit(Result.Success(it1)) }
+                                }else{
+                                    _profileState.emit(Result.Error(Exception()))
+                                }
                             }
                         }
                     }
-                }
+            }
+        } catch (e: Exception) {
+
         }
     }
 

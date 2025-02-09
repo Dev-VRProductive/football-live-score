@@ -8,17 +8,15 @@ import com.google.gson.annotations.SerializedName
 data class League(
     @PrimaryKey
     @SerializedName("id")
-    val id: Int? = 0,
+    val id: Int,  // Made non-nullable
     @SerializedName("logo")
-    val logo: String? = "",
+    val logo: String = "",
     @SerializedName("name")
-    val name: String? = "",
+    val name: String = "",
     @SerializedName("type")
-    val type: String? = "",
+    val type: String = "",
     @SerializedName("synced")
-    var synced: Boolean=false
-
-){
-    // No-argument constructor for Firestore deserialization
-    constructor() : this(0, "", "","", false)
+    var synced: Boolean = false
+) {
+    constructor() : this(0, "", "", "", false)
 }

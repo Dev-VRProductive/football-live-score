@@ -71,7 +71,7 @@ interface RetrofitNiaNetworkApi {
 
 
     @GET(value = "players")
-    suspend fun getPlayerStatistics(@QueryMap map: HashMap<String, Any>): PlayerStatistics
+    suspend fun getPlayerStatistics(@QueryMap map: HashMap<String, Any?>): PlayerStatistics
 
 
     @GET(value = "players/squads")
@@ -113,8 +113,6 @@ data class NetworkResponse<T>(
  */
 @Singleton
 class RetrofitNiaNetwork @Inject constructor(
-    networkJson: Json,
-    okhttpCallFactory: dagger.Lazy<Call.Factory>,
     private val client: OkHttpClient,
     private val remoteUrlRepository: RemoteUrlRepository,
     gson: Gson
@@ -180,7 +178,7 @@ class RetrofitNiaNetwork @Inject constructor(
     override suspend fun getPlayersProfile(map: HashMap<String, Any>) =
         getNetworkApi().getPlayersProfile(map)
 
-    override suspend fun getPlayerStatistics(map: HashMap<String, Any>) =
+    override suspend fun getPlayerStatistics(map: HashMap<String, Any?>) =
         getNetworkApi().getPlayerStatistics(map)
 
     override suspend fun getPlayerSquads(map: HashMap<String, Any>) =

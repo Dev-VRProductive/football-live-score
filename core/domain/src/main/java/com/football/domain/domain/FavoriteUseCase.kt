@@ -17,77 +17,92 @@ import com.football.model.Team
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class FavoriteUseCase @Inject constructor(
     private val favoriteRepository: FavoriteRepository,
     private val dataStoreRepository: DataStoreRepository,
     private val fireStoreRepository: FireStoreRepository,
-    @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
+    @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher, ) {
 
-    ) {
-    suspend fun addLeagueToFavorite(team: League) {
-        fireStoreRepository.addFavLeague(team){
-            CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.addLeagueToFavorite(team.toLeague(it))
-            }
 
-        }
-    }
+    suspend fun addLeagueToFavorite(league: League) = withContext(ioDispatcher) {
+        val localLeague = league
+        favoriteRepository.addLeagueToFavorite(localLeague.toLeague(false)) // Add locally with sync false
 
-   suspend fun removeLeagueToFavorite(league: League) {
-        fireStoreRepository.removeFavorite(league.id.toStringOrEmpty(), FireStoreFields.LEAGUES) { success ->
+        fireStoreRepository.addFavLeague(league) { success ->
             if (success) {
                 CoroutineScope(ioDispatcher).launch {
-                    // 🔥 Instead of adding, actually REMOVE it from local database
-                    favoriteRepository.removeLeagueToFavorite(league.toLeague(true))
+                    favoriteRepository.addLeagueToFavorite(league.toLeague(true)) // Update sync status
                 }
             }
         }
     }
 
-    suspend fun isLeagueFavorite(teamId: String) = favoriteRepository.isLeagueFavorite(teamId)
+    suspend fun removeLeagueToFavorite(league: League) = withContext(ioDispatcher) {
+        favoriteRepository.removeLeagueToFavorite(league.toLeague(true)) // Remove from local DB
 
-    suspend fun addPlayerToFavorite(player: Player) {
-        fireStoreRepository.addFavPlayer(player){
-            CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.addPlayerToFavorite(player.toPlayer(it))
+        fireStoreRepository.removeFavorite(league.id.toStringOrEmpty(), FireStoreFields.LEAGUES) { success ->
+            if (success) {
+
+            }
+        }
+    }
+
+    suspend fun isLeagueFavorite(leagueId: String) = favoriteRepository.isLeagueFavorite(leagueId)
+
+    suspend fun addPlayerToFavorite(player: Player) = withContext(ioDispatcher) {
+        val localPlayer = player
+        favoriteRepository.addPlayerToFavorite(localPlayer.toPlayer(false)) // Add locally first
+
+        fireStoreRepository.addFavPlayer(player) { success ->
+            if (success) {
+                CoroutineScope(ioDispatcher).launch {
+                    favoriteRepository.addPlayerToFavorite(player.toPlayer(true)) // Update sync status
+                }
             }
         }
         FootballTopic.subscribePlayer(player.id.toStringOrEmpty())
     }
 
-    suspend fun removePlayerToFavorite(player: Player) {
-        fireStoreRepository.removeFavorite(player.id.toStringOrEmpty(), FireStoreFields.PLAYERS){
-            CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.removePlayerToFavorite(player.toPlayer(it))
+    suspend fun removePlayerToFavorite(player: Player) = withContext(ioDispatcher) {
+        favoriteRepository.removePlayerToFavorite(player.toPlayer(true)) // Remove from local DB
+
+        fireStoreRepository.removeFavorite(player.id.toStringOrEmpty(), FireStoreFields.PLAYERS) { success ->
+            if (success) {
+
             }
         }
         FootballTopic.unSubscribePlayer(player.id.toStringOrEmpty())
-
     }
 
-    suspend fun isPlayerFavorite(teamId: String) = favoriteRepository.isPlayerFavorite(teamId)
+    suspend fun isPlayerFavorite(playerId: String) = favoriteRepository.isPlayerFavorite(playerId)
 
-    suspend fun addTeamToFavorite(team: Team) {
-        fireStoreRepository.addFavTeam(team){
-            CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.addTeamToFavorite(team.toTeams(it))
+    suspend fun addTeamToFavorite(team: Team) = withContext(ioDispatcher) {
+        val localTeam = team
+        favoriteRepository.addTeamToFavorite(localTeam.toTeams(false)) // Add locally first
+
+        fireStoreRepository.addFavTeam(team) { success ->
+            if (success) {
+                CoroutineScope(ioDispatcher).launch {
+                    favoriteRepository.addTeamToFavorite(team.toTeams(true)) // Update sync status
+                }
             }
         }
         FootballTopic.subscribeTeam(team.id.toStringOrEmpty())
-
     }
 
-    suspend fun removeTeamToFollowing(team: Team) {
-        fireStoreRepository.removeFavorite(team.id.toStringOrEmpty(), FireStoreFields.TEAMS){
-            CoroutineScope(ioDispatcher).launch {
-                favoriteRepository.removeTeamToFavorite(team.toTeams(it))
+    suspend fun removeTeamToFollowing(team: Team) = withContext(ioDispatcher) {
+        favoriteRepository.removeTeamToFavorite(team.toTeams(true)) // Remove from local DB
+
+        fireStoreRepository.removeFavorite(team.id.toStringOrEmpty(), FireStoreFields.TEAMS) { success ->
+            if (success) {
             }
         }
         FootballTopic.unSubscribeTeam(team.id.toStringOrEmpty())
-
     }
+
 
     suspend fun isTeamFollowing(teamId: String) = favoriteRepository.isTeamFavorite(teamId)
 

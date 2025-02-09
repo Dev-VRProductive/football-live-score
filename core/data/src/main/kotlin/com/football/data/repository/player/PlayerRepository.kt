@@ -10,7 +10,7 @@ import com.football.model.Transfers
 interface PlayerRepository {
     suspend fun getPlayerSeason(player: String): PlayerSeasons
     suspend fun getPlayersProfile(hashMap: HashMap<String,Any>): PlayerProfile
-    suspend fun getPlayerStatistics(hashMap: HashMap<String,Any>): PlayerStatistics
+    suspend fun getPlayerStatistics(hashMap: HashMap<String,Any?>): PlayerStatistics
     suspend fun getPlayerTransfers(hashMap: HashMap<String,Any>): Transfers
     suspend fun getPlayerSquad(hashMap: HashMap<String,Any>): PlayerSquad
     suspend fun getFixtures(hashMap: HashMap<String, Any>): Fixtures

@@ -5,19 +5,25 @@ import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.remoteconfig.RemoteConfigKeys.AD_UNITS
 import com.football.common.remoteconfig.RemoteConfigKeys.FOLLOWING_ONBOARDING
+import com.football.common.remoteconfig.RemoteConfigKeys.IN_APP_UPDATE_SETUP
 import com.football.common.remoteconfig.RemoteConfigKeys.SECONDARY_APP_URLS
 import com.football.data.di.MyEntryPoint
 import com.football.datastore.keys.PreferencesKeys.API_FOOTBALL_API_KEY
 import com.football.datastore.keys.PreferencesKeys.BASE_URL
+import com.football.datastore.keys.PreferencesKeys.ENABLE_IN_APP_UPDATE
+import com.football.datastore.keys.PreferencesKeys.FORCE_VERSION_CODE
+import com.football.datastore.keys.PreferencesKeys.IN_APP_UPDATE_TYPE
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_LEAGUE_SELECTION
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_PLAYER_SELECTION
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_TEAM_SELECTION
 import com.football.datastore.keys.PreferencesKeys.SUGGESTED_COUNTRY
 import com.football.datastore.keys.PreferencesKeys.SYNC_WITH_FIRESTORE
 import com.football.model.remoteConfig.AdUnits
+import com.football.model.remoteConfig.InAppUpdate
 import com.football.model.remoteConfig.Onboarding
 import com.football.model.remoteConfig.SecondaryUrls
 import com.football.score.database.model.AdUnit
@@ -53,13 +59,11 @@ class RemoteConfigWorker @AssistedInject constructor(
             val onboarding= Firebase.remoteConfig.getString(FOLLOWING_ONBOARDING)
             val onboardingObj= Gson().fromJson(onboarding,Onboarding::class.java)
 
-            val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
-            val adUnitsObj= Gson().fromJson(adUnits, AdUnits::class.java)
+            adUnitSetup()
 
-            adUnitsObj.forEach {
-                Log.e(TAG, "AdUnits-> ${it.key.toStringOrEmpty()} ", )
-                myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(AdUnit(adUnit = it.adUnit.toStringOrEmpty(), key = it.key.toStringOrEmpty(), secondaryValue = it.secondaryValue))
-            }
+            inAppUpdateSetup()
+
+
             val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
             Log.e(TAG, "SecondaryUrls -> ${secondaryUrls} ", )
 
@@ -95,6 +99,44 @@ class RemoteConfigWorker @AssistedInject constructor(
         } catch (e: Exception) {
             Log.e("RemoteConfigWorker", "Unexpected error: ${e.message}")
             Result.failure()
+        }
+    }
+
+    private suspend fun adUnitSetup() {
+        val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
+        val adUnitsObj = Gson().fromJson(adUnits, AdUnits::class.java)
+        adUnitsObj.forEach {
+            Log.e(TAG, "AdUnits-> ${it.key.toStringOrEmpty()} ")
+            myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
+                AdUnit(
+                    adUnit = it.adUnit.toStringOrEmpty(),
+                    key = it.key.toStringOrEmpty(),
+                    secondaryValue = it.secondaryValue
+                )
+            )
+        }
+    }
+
+    private suspend fun inAppUpdateSetup() {
+        val inAppUpdate = Firebase.remoteConfig.getString(IN_APP_UPDATE_SETUP)
+        val inAppUpdateObj = Gson().fromJson(inAppUpdate, InAppUpdate::class.java)
+        Log.e(TAG, "ForceUpdateVersionCode-> ${inAppUpdateObj.forceUpdateVersionCode.toStringOrEmpty()} ")
+        Log.e(TAG, "EnableInAppUpdate-> ${inAppUpdateObj.enableInAppUpdate.toStringOrEmpty()} ")
+        Log.e(TAG, "InAppUpdateType-> ${inAppUpdateObj.updateType.toStringOrEmpty()} ")
+
+        inAppUpdateObj.forceUpdateVersionCode?.let {
+            myEntryPoint.provideDataStore().setValue(
+                FORCE_VERSION_CODE,
+                inAppUpdateObj.forceUpdateVersionCode.toIntOrDefault()
+            )
+        }
+
+        inAppUpdateObj.enableInAppUpdate?.let {
+            myEntryPoint.provideDataStore().setValue(ENABLE_IN_APP_UPDATE, it)
+        }
+
+        inAppUpdateObj.updateType?.let {
+            myEntryPoint.provideDataStore().setValue(IN_APP_UPDATE_TYPE, it)
         }
     }
 

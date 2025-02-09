@@ -97,7 +97,7 @@ class LeagueDetailViewModel @Inject constructor(
     fun getMatches(leagueId: String, season: String) =
         matchesUseCase.getFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
-    fun getLeaguePlayers(leagueId: String, season: String): Flow<PagingData<PlayerStatistics.Response>> =
+    fun getLeaguePlayers(leagueId: Int?, season: Int?): Flow<PagingData<PlayerStatistics.Response>> =
         playerUseCase.loadPlayerStats(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
             .cachedIn(viewModelScope)
 
@@ -117,28 +117,34 @@ class LeagueDetailViewModel @Inject constructor(
             }
         }
     }
-
+    fun isProfileStatEmpty(): Boolean {
+        return profileState.value?.values?.all { it.isNullOrEmpty() } == true
+    }
     fun getPlayerStats(leagueId: String, season: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            playerUseCase.getLeaguePlayerStatistics(
-                hashMapOf(
-                    Param.LEAGUE to leagueId,
-                    Param.SEASON to season
-                )
-            ).collectLatest {
-                when (it) {
-                    is Result.Error -> {
-                    }
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                playerUseCase.getLeaguePlayerStatistics(
+                    hashMapOf(
+                        Param.LEAGUE to leagueId.toIntOrNull(),
+                        Param.SEASON to season
+                    )
+                ).collectLatest {
+                    when (it) {
+                        is Result.Error -> {
+                        }
 
-                    is Result.Loading -> {
+                        is Result.Loading -> {
 
-                    }
+                        }
 
-                    is Result.Success -> {
-                        _profileState.emit(it.data)
+                        is Result.Success -> {
+                            _profileState.emit(it.data)
+                        }
                     }
                 }
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

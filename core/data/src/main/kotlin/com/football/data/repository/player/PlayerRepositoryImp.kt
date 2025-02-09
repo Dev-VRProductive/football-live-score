@@ -17,7 +17,7 @@ class PlayerRepositoryImp @Inject constructor(
     override suspend fun getPlayersProfile(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersProfile(hashMap) else api.getPlayersProfile(hashMap)
 
-    override suspend fun getPlayerStatistics(hashMap: HashMap<String, Any>) =
+    override suspend fun getPlayerStatistics(hashMap: HashMap<String, Any?>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerStatistics(hashMap) else api.getPlayerStatistics(hashMap)
 
     override suspend fun getPlayerTransfers(hashMap: HashMap<String, Any>): Transfers =

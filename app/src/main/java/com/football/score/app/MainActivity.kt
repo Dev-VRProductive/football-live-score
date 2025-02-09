@@ -37,7 +37,6 @@ import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
 import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.navigators.HOME
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
@@ -45,6 +44,9 @@ import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.home.navigation.MainNiaNavHost
 import com.football.score.home.ui.NiaAppState
 import com.football.score.home.ui.rememberNiaAppState
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.ReviewManager
@@ -54,6 +56,7 @@ import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
 import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
@@ -80,6 +83,10 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var lazyStats: dagger.Lazy<JankStats>
+
+    private val appUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
+
+    private val UPDATE_REQUEST_CODE = 12221
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.setLocale(newBase, Format11App.myLang))
@@ -115,6 +122,20 @@ class MainActivity : ComponentActivity() {
             ),
         )
         lifecycleScope.launch {
+
+            lifecycleScope.launch{
+                mainViewModel.inAppUpdateConfig.collectLatest {
+                    it?.let {appUpdateConfig->
+                        appUpdateConfig.apply {
+                            val currentVersion = packageManager.getPackageInfo(packageName, 0).longVersionCode
+                            if (inAppUpdateEnable && currentVersion < targetVersion) {
+                                startUpdateFlow(updateType)
+                            }
+                        }
+                    }
+                }
+
+            }
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
                     isSystemInDarkTheme(),
@@ -235,8 +256,32 @@ class MainActivity : ComponentActivity() {
             FirebaseCrashlytics.getInstance().recordException(e)
         }
     }
+    private fun startUpdateFlow(updateType: String) {
+        val appUpdateInfoTask = appUpdateManager.appUpdateInfo
+
+        try {
+            appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
+                if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                    val installType = when (updateType) {
+                        "IMMEDIATE" -> AppUpdateType.IMMEDIATE
+                        else -> AppUpdateType.FLEXIBLE
+                    }
+
+                    appUpdateManager.startUpdateFlowForResult(
+                        appUpdateInfo,
+                        installType,
+                        this,
+                        UPDATE_REQUEST_CODE
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 
 }
+
 
 private val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
 

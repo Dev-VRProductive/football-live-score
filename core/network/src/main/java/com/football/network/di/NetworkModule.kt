@@ -107,27 +107,6 @@ internal object NetworkModule {
             .build()
     }
 
-   /* @Provides
-    @Singleton
-    fun provideRetrofit(client: OkHttpClient,gson: Gson): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(BuildConfig.BACKEND_URL)
-            .addConverterFactory(GsonConverterFactory.create(gson))
-            .client(OkHttpClient().newBuilder().addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
-                .connectTimeout(10000L, TimeUnit.MILLISECONDS)
-                .readTimeout(10000L, TimeUnit.MILLISECONDS)
-                .writeTimeout(10000L, TimeUnit.MILLISECONDS).build())
-             .addCallAdapterFactory(ResultCallAdapterFactory())
-            .client(client)
-            .build()
-    }
-*//*
-    @Provides
-    @Singleton
-    fun provideNewsApi(retrofit: Retrofit): RetrofitNiaNetworkApi {
-        return retrofit.create(RetrofitNiaNetworkApi::class.java)
-    }*/
-
     /**
      * Since we're displaying SVGs in the app, Coil needs an ImageLoader which supports this
      * format. During Coil's initialization it will call `applicationContext.newImageLoader()` to

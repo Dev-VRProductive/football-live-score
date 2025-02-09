@@ -2,6 +2,7 @@
 
 package designsystem.component
 
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -144,6 +145,7 @@ fun MyTopAppBarWithNavigation(
     live:(()->Unit)? = null,
     isLive:Boolean=false
 ) {
+    Log.e("MyTopAppBarWithNavigation: ", stringResource(titleTextId))
     TopAppBar(
         title = {
             NiaImage(
@@ -158,7 +160,6 @@ fun MyTopAppBarWithNavigation(
         },
         actions = { /*ActionItems() */
             Row {
-
 
                 if (titleTextId == com.football.common.R.string.leagues) {
                     Icon(

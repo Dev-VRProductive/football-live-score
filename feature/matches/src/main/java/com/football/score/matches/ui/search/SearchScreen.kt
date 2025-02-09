@@ -79,7 +79,7 @@ fun SearchScreen(
         stringResource(id = R.string.leagues),
         stringResource(id = R.string.players),
     )
-    val defaultType= viewModel.getType(viewModel.search.type,chipItems)
+    val defaultType = viewModel.getType(viewModel.search.type, chipItems)
     var selectedChip by remember { mutableStateOf(defaultType) }
     val result by viewModel.items.collectAsState(initial = emptyList())
     val error by viewModel.error.collectAsState(initial = false)
@@ -90,96 +90,95 @@ fun SearchScreen(
     } else if (selectedChip == chipItems[2]) {
         viewModel.searchPlayer(query)
     }
-    Scaffold {
-        Column(modifier = Modifier.padding(it)) {
-            SearchBar(
-                inputField = {
-                    SearchBarDefaults.InputField(
-                        query = query,
-                        onQueryChange = { query = it },
-                        onSearch = { /* Perform search */ },
-                        expanded = isActive,
-                        onExpandedChange = { isActive = it },
-                        enabled = true,
-                        placeholder = { Text("Search") },
-                        leadingIcon = {
-                            Icon(Icons.Default.Search, contentDescription = "Search Icon")
-                        },
-                        trailingIcon = {
-                            Text(
-                                text = stringResource(id = R.string.cancel),
-                                modifier = Modifier
-                                    .padding(end = 5.dp)
-                                    .clickable {
-                                        query = ""
-                                        onBack.invoke()
-                                    }
-                            )
-                        },
-                        colors = SearchBarDefaults.colors().inputFieldColors
-                    )
-                },
-                expanded = isActive,
-                onExpandedChange = { isActive = it },
-                modifier = Modifier
-                    .focusRequester(focusRequester)
-                    .focusable(),
-                content = {
-                    LazyColumn {
-                        stickyHeader {
-                            LazyRow(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                items(chipItems) { chip ->
-                                    NiaFilterChip(
-                                        selected = chip == selectedChip,
-                                        onSelectedChange = { selectedChip = chip },
-                                        label = { Text(chip) },
-                                    )
+    Column(modifier = Modifier) {
+        SearchBar(
+            inputField = {
+                SearchBarDefaults.InputField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    onSearch = { /* Perform search */ },
+                    expanded = isActive,
+                    onExpandedChange = { isActive = it },
+                    enabled = true,
+                    placeholder = { Text("Search") },
+                    leadingIcon = {
+                        Icon(Icons.Default.Search, contentDescription = "Search Icon")
+                    },
+                    trailingIcon = {
+                        Text(
+                            text = stringResource(id = R.string.cancel),
+                            modifier = Modifier
+                                .padding(end = 5.dp)
+                                .clickable {
+                                    query = ""
+                                    onBack.invoke()
                                 }
+                        )
+                    },
+                    colors = SearchBarDefaults.colors().inputFieldColors
+                )
+            },
+            expanded = isActive,
+            onExpandedChange = { isActive = it },
+            modifier = Modifier
+                .focusRequester(focusRequester)
+                .focusable(),
+            content = {
+                LazyColumn {
+                    stickyHeader {
+                        LazyRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(chipItems) { chip ->
+                                NiaFilterChip(
+                                    selected = chip == selectedChip,
+                                    onSelectedChange = { selectedChip = chip },
+                                    label = { Text(chip) },
+                                )
                             }
                         }
-                        item {
-                            if (error) {
-                                Box(modifier = Modifier.fillMaxSize()) {
-                                    Error(
-                                        modifier = Modifier.align(Alignment.Center),
-                                        errorType = ErrorType.NoResult,
-                                        message = stringResource(
-                                            id = R.string.no_result_found_for,
-                                            query
-                                        )
+                    }
+                    item {
+                        if (error) {
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                Error(
+                                    modifier = Modifier.align(Alignment.Center),
+                                    errorType = ErrorType.NoResult,
+                                    message = stringResource(
+                                        id = R.string.no_result_found_for,
+                                        query
                                     )
-                                }
+                                )
                             }
-
                         }
 
-                        items(result) {
-                            if (it != null) {
-                                when (it) {
-                                    is Leagues.Response -> {
-                                        LeagueItem(fixture = it, onLeagueClick = onLeagueClick)
-                                    }
+                    }
 
-                                    is Teams.Response -> {
-                                        TeamItem(team = it.team, onTeamClick = onTeamClick)
-                                    }
+                    items(result) {
+                        if (it != null) {
+                            when (it) {
+                                is Leagues.Response -> {
+                                    LeagueItem(fixture = it, onLeagueClick = onLeagueClick)
+                                }
 
-                                    is PlayerProfile.Response -> {
-                                        PlayerItem(player = it.player, onPlayer = onPlayerClick)
-                                    }
+                                is Teams.Response -> {
+                                    TeamItem(team = it.team, onTeamClick = onTeamClick)
+                                }
+
+                                is PlayerProfile.Response -> {
+                                    PlayerItem(player = it.player, onPlayer = onPlayerClick)
                                 }
                             }
                         }
                     }
                 }
-            )
-        }
+            }
+        )
     }
+
 }
 
 @Composable
@@ -222,7 +221,15 @@ fun PlayerItem(
     onPlayer: (PlayerNav) -> Unit
 ) {
     Card(
-        onClick = { onPlayer.invoke(PlayerNav(id = player?.id.toStringOrEmpty(), name = player?.name.toStringOrEmpty(), logo = player?.photo.toStringOrEmpty())) },
+        onClick = {
+            onPlayer.invoke(
+                PlayerNav(
+                    id = player?.id.toStringOrEmpty(),
+                    name = player?.name.toStringOrEmpty(),
+                    logo = player?.photo.toStringOrEmpty()
+                )
+            )
+        },
         modifier = Modifier.padding(10.dp)
     ) {
         Column {
@@ -252,7 +259,15 @@ fun TeamItem(
     modifier: Modifier = Modifier, team: Team?, onTeamClick: (TeamNav?) -> Unit
 ) {
     Card(
-        onClick = { onTeamClick.invoke(TeamNav(id = team?.id.toStringOrEmpty(), name = team?.name, logo = team?.logo)) },
+        onClick = {
+            onTeamClick.invoke(
+                TeamNav(
+                    id = team?.id.toStringOrEmpty(),
+                    name = team?.name,
+                    logo = team?.logo
+                )
+            )
+        },
         modifier = Modifier.padding(10.dp)
     ) {
         Column {

@@ -8,11 +8,13 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.football.common.AppTheme
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.AppConfiguration
+import com.football.data.util.InAppUpdateConfig
 import com.football.datastore.keys.PreferencesKeys
 import com.football.datastore.keys.PreferencesKeys.h2hAdUnit
 import com.football.datastore.keys.PreferencesKeys.leagueAdUnit
 import com.football.datastore.keys.PreferencesKeys.matchListingAdUnit
 import com.football.datastore.keys.PreferencesKeys.syncWithFirestore
+import com.football.network.BuildConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -30,12 +32,11 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override suspend fun setValue(key: String, value: Any) {
 
         context.edit {
-            if (value is Boolean){
+            if (value is Boolean) {
                 it[booleanPreferencesKey(key)] = value
-            }else if (value is Long){
+            } else if (value is Long) {
                 it[longPreferencesKey(key)] = value
-            }
-            else{
+            } else {
                 it[stringPreferencesKey(key)] = value.toStringOrEmpty()
             }
         }
@@ -71,6 +72,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
             it[PreferencesKeys.LANGUAGE] = ln
         }
     }
+
     override suspend fun saveTheme(ln: String) {
         context.edit {
             it[PreferencesKeys.APP_THEME] = ln
@@ -104,7 +106,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
 
     override fun getAppLanguage(): Flow<String> {
         return context.data.map {
-            it[PreferencesKeys.LANGUAGE]?:"en"
+            it[PreferencesKeys.LANGUAGE] ?: "en"
         }
     }
 
@@ -116,7 +118,22 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
 
     override fun getAppConfiguration(): Flow<AppConfiguration> {
         return context.data.map {
-            AppConfiguration(it[PreferencesKeys.LANGUAGE]?:"en",it[PreferencesKeys.APP_THEME]?:"")
+            AppConfiguration(
+                it[PreferencesKeys.LANGUAGE] ?: "en",
+                it[PreferencesKeys.APP_THEME] ?: ""
+            )
+        }
+    }
+
+    override fun getInAppUpdateConfiguration(): Flow<InAppUpdateConfig> {
+        return context.data.map {
+            InAppUpdateConfig(
+                inAppUpdateEnable = it[PreferencesKeys.enableInAppUpdate] == true, // Boolean check
+                updateType = it[PreferencesKeys.inAppUpdateType]
+                    ?: "", // Fallback to empty string if null
+                targetVersion = it[PreferencesKeys.forceAppVersionCode]?.toLongOrNull()
+                    ?: 0L // Fallback to 0L if null
+            )
         }
     }
 

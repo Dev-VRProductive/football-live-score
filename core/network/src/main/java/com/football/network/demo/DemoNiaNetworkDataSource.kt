@@ -120,7 +120,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
 
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getPlayerStatistics(map: HashMap<String, Any>): PlayerStatistics =
+    override suspend fun getPlayerStatistics(map: HashMap<String, Any?>): PlayerStatistics =
         withContext(ioDispatcher) {
 
             if (map.contains("id")) {

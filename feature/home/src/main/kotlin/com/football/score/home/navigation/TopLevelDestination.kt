@@ -30,7 +30,7 @@ enum class TopLevelDestination(
         selectedIcon = R.drawable.ic_league_selected,
         unselectedIcon = R.drawable.ic_league_unselected,
         iconTextId = R.string.leagues,
-        titleTextId = R.string.app_name,
+        titleTextId = R.string.leagues,
         baseRoute = LeagueRoute::class
     ),
     MATCHES(
@@ -58,41 +58,3 @@ enum class TopLevelDestination(
 
     ),
 }
-/*enum class TopLevelDestination(
-    val selectedIcon: Any,
-    val unselectedIcon: Any,
-    val iconTextId: Int,
-    val titleTextId: Int,
-    val actionString: Int
-) {
-
-    LEAGUES(
-        selectedIcon = R.drawable.ic_league_unselected,
-        unselectedIcon = R.drawable.ic_league_unselected,
-        iconTextId = R.string.leagues,
-        titleTextId = R.string.leagues,
-        actionString = R.string.leagues
-    ),
-    MATCHES(
-        selectedIcon = R.drawable.ic_matches_select,
-        unselectedIcon = R.drawable.ic_matches,
-        iconTextId = R.string.matches,
-        titleTextId = R.string.matches,
-        actionString = R.string.matches
-    ),
-    FOLLOWING(
-        selectedIcon = Icons.Default.Star,
-        unselectedIcon = Icons.Outlined.Star,
-        iconTextId = R.string.my_favorite,
-        titleTextId = R.string.my_favorite,
-        actionString = R.string.my_favorite
-    ),
-    SETTINGS(
-        selectedIcon = Icons.Default.Settings,
-        unselectedIcon = Icons.Outlined.Settings,
-        iconTextId = R.string.settings,
-        titleTextId = R.string.settings,
-        actionString = R.string.settings
-    ),
-
-}*/

@@ -80,11 +80,11 @@ class LeagueUseCase @Inject constructor(
             }
 
         } catch (e: Exception) {
-            Log.e( "getHomeLeagues: ", e.localizedMessage)
+            Log.e( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
             send(Result.Error(e))
         }
     }.flowOn(Dispatchers.IO).catch {
-        Log.e("FlowError: ", it.localizedMessage)
+        Log.e("FlowError: ", it.localizedMessage.toStringOrEmpty())
         emit(Result.Error(it))
 
     }
@@ -117,11 +117,11 @@ class LeagueUseCase @Inject constructor(
                 send(it)
             }
         } catch (e: Exception) {
-            Log.e( "getHomeLeagues: ", e.localizedMessage)
+            Log.e( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
             send(Result.Error(e))
         }
     }.flowOn(Dispatchers.IO).catch {
-        Log.e("FlowError: ", it.localizedMessage)
+        Log.e("FlowError: ", it.localizedMessage.toStringOrEmpty())
         emit(Result.Error(it))
 
     }

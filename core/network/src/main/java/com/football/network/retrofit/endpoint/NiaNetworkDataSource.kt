@@ -35,7 +35,7 @@ interface NiaNetworkDataSource {
 
     suspend fun getPlayersProfile(map: HashMap<String, Any>): PlayerProfile
 
-    suspend fun getPlayerStatistics(map: HashMap<String, Any>): PlayerStatistics
+    suspend fun getPlayerStatistics(map: HashMap<String, Any?>): PlayerStatistics
 
     suspend fun getPlayerSquads(map: HashMap<String, Any>): PlayerSquad
 

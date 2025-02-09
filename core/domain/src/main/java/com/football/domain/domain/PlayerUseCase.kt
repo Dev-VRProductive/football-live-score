@@ -44,17 +44,17 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         emit(Result.Success(response))
     }
 
-    fun getPlayerStatistics(hashMap: HashMap<String, Any>) = flow {
+    fun getPlayerStatistics(hashMap: HashMap<String, Any?>) = flow {
         mapPlayerStatistics(hashMap)
     }.execute()
 
 
 
-    fun getLeaguePlayerStatistics(hashMap: HashMap<String, Any>) = flow {
+    fun getLeaguePlayerStatistics(hashMap: HashMap<String, Any?>) = flow {
         mapLeaguePlayerStatistics(hashMap)
     }.execute()
 
-    fun loadPlayerStats(hashMap: HashMap<String, Any>): Flow<PagingData<PlayerStatistics.Response>> {
+    fun loadPlayerStats(hashMap: HashMap<String, Any?>): Flow<PagingData<PlayerStatistics.Response>> {
         return Pager(
             config = PagingConfig(
                 pageSize = 20,
@@ -64,7 +64,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         ).flow
     }
 
-    private suspend fun FlowCollector<Result.Success<HashMap<Int, List<TopPlayerStats>?>>>.mapLeaguePlayerStatistics(hashMap: HashMap<String, Any>) {
+    private suspend fun FlowCollector<Result.Success<HashMap<Int, List<TopPlayerStats>?>>>.mapLeaguePlayerStatistics(hashMap: HashMap<String, Any?>) {
         val response = playerRepository.getPlayerStatistics(hashMap)
         var playerStats = hashMapOf<Int, List<TopPlayerStats>?>()
 
@@ -132,7 +132,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         emit(Result.Success(playerStats))
     }
 
-    private suspend fun FlowCollector<Result.Success<PlayerStatistics>>.mapPlayerStatistics(hashMap: HashMap<String, Any>) {
+    private suspend fun FlowCollector<Result.Success<PlayerStatistics>>.mapPlayerStatistics(hashMap: HashMap<String, Any?>) {
         val response = playerRepository.getPlayerStatistics(hashMap)
 
         emit(Result.Success(response))
@@ -201,7 +201,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
 
     class PlayerStatisticsPagingSource(
         private val playerRepository: PlayerRepository,
-        private val hashMap: HashMap<String, Any>
+        private val hashMap: HashMap<String, Any?>
     ) : PagingSource<Int, PlayerStatistics.Response>() {
 
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PlayerStatistics.Response> {

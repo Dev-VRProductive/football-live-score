@@ -82,19 +82,12 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
         settingViewModel.getAppConfiguration().collectLatest { language ->
             currentLanguage = languages.firstOrNull { it.first == language.language }?.second
                 ?: languages.first().second
-            currentAppTheme = when (language.appTheme) {
-                AppTheme.LIGHT.name -> {
-                    appThemes[1]
-                }
-
-                AppTheme.DARK.name -> {
-                    appThemes[2]
-                }
-
-                else -> {
-                    appThemes[0]
-                }
+            currentAppTheme = language.appTheme
+            if (currentAppTheme.isEmpty()){
+                currentAppTheme= AppTheme.APP_THEME.name
             }
+            Log.e("SettingsScreen: ", currentLanguage)
+            Log.e("SettingsScreen: ", currentAppTheme)
         }
     }
     if (canShowLanguageDialog.value) {
@@ -130,7 +123,7 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
 
         SmallSpace()
         FzCard(Modifier.fillMaxWidth()) {
-            Column (modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)){
+            Column(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
                 AppThemeItem(canShowAppThemeDialog, currentAppTheme)
                 SpacerItem()
                 LanguageItem(canShowLanguageDialog, currentLanguage)
@@ -152,34 +145,38 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
 
 @Composable
 fun ShareFeedback() {
-    val context= LocalContext.current
+    val context = LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(4.dp).clickable{
+            .padding(4.dp)
+            .clickable {
                 context.openGmailWithEmail()
             }) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Outlined.Feedback, contentDescription = "", modifier = Modifier.align(
+            imageVector = Icons.Outlined.Feedback,
+            contentDescription = "",
+            modifier = Modifier.align(
                 Alignment.CenterVertically
             )
         )
         SmallSpace()
         Column {
             Text(text = stringResource(id = R.string.send_us_feedback))
-            Text(text = stringResource(R.string.send_us_feedback_desc),  style = moreDescStyle())
+            Text(text = stringResource(R.string.send_us_feedback_desc), style = moreDescStyle())
         }
     }
 }
 
 @Composable
 private fun ShareItem() {
-    val context= LocalContext.current
+    val context = LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(4.dp).clickable{
+            .padding(4.dp)
+            .clickable {
                 context.shareApp()
             }) {
         SmallSpace()
@@ -200,7 +197,7 @@ private fun ShareItem() {
 fun LanguageSelectionDialog(
     dismissDialog: () -> Unit, onConfirmation: (String) -> Unit, selectedOption: String,
 
-) {
+    ) {
     var selectedOption by remember { mutableStateOf(selectedOption) }
     val languages = listOf(
         "en" to stringResource(id = R.string.english),
@@ -281,6 +278,7 @@ fun LangChipGroup(
     onOptionSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var selectedOptionByUser by remember { mutableStateOf("") }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -288,8 +286,11 @@ fun LangChipGroup(
     ) {
         options.forEachIndexed { index, option ->
             NiaChip(
-                selected = selectedOption == option.first,
-                onSelectedChange = { onOptionSelected(option.first) },
+                selected = selectedOption == option.second || option.second == selectedOptionByUser,
+                onSelectedChange = {
+                    onOptionSelected(option.first)
+                    selectedOptionByUser = option.second
+                },
             ) {
                 Text(text = option.second)
             }
@@ -333,7 +334,8 @@ fun AppChipGroup(
     onOptionSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Log.e("AppChipGroup: ", selectedOption)
+    var selectedOptionByUser by remember { mutableStateOf("") }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -341,8 +343,11 @@ fun AppChipGroup(
     ) {
         options.forEachIndexed { index, option ->
             NiaChip(
-                selected = selectedOption == option.name,
-                onSelectedChange = { onOptionSelected(option.name) },
+                selected = selectedOption == option.name || option.name == selectedOptionByUser,
+                onSelectedChange = {
+                    onOptionSelected(option.name)
+                    selectedOptionByUser = option.name
+                },
             ) {
                 Text(text = stringResource(option.stringInt))
             }
@@ -366,10 +371,10 @@ private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel())
     var webUrl: String? by remember { mutableStateOf(null) }
     LaunchedEffect(Unit) {
         settingViewModel.getTermsOfUse().collectLatest {
-            webUrl= it
+            webUrl = it
         }
     }
-    val context: Context= LocalContext.current
+    val context: Context = LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
@@ -395,10 +400,10 @@ private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
     var webUrl: String? by remember { mutableStateOf(null) }
     LaunchedEffect(Unit) {
         settingViewModel.getPrivacyPolicyUrl().collectLatest {
-            webUrl= it
+            webUrl = it
         }
     }
-    val context: Context= LocalContext.current
+    val context: Context = LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
@@ -434,11 +439,31 @@ private fun AppThemeItem(showAppThemeSelect: MutableState<Boolean>, theme: Strin
                 Alignment.CenterVertically
             )
         )
+        val appThemes = listOf(
+            stringResource(R.string.system_default),
+            stringResource(R.string.light_theme),
+            stringResource(
+                R.string.dark_theme
+            )
+        )
+        val themeItem=when (theme) {
+            AppTheme.LIGHT.name -> {
+                appThemes[1]
+            }
+
+            AppTheme.DARK.name -> {
+                appThemes[2]
+            }
+
+            else -> {
+                appThemes[0]
+            }
+        }
         SmallSpace()
         Column {
             Text(text = stringResource(id = R.string.theme))
             Text(
-                text = theme, style = moreDescStyle()
+                text = themeItem, style = moreDescStyle()
             )
         }
     }
@@ -465,7 +490,9 @@ private fun LanguageItem(
             .padding(4.dp)) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Default.Language, contentDescription = "", modifier = Modifier.align(
+            imageVector = Icons.Default.Language,
+            contentDescription = "",
+            modifier = Modifier.align(
                 Alignment.CenterVertically
             )
         )

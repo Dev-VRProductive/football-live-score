@@ -167,7 +167,7 @@ fun NiaApp(
                 if (destination != null) {
                     shouldShowTopAppBar = true
                     MyTopAppBarWithNavigation(
-                        destination.titleTextId,
+                        titleTextId = destination.titleTextId,
                         isLive = false,
                         onSearch = {
                             appState.navController.navigateToSearch("Leagues")
