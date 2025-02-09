@@ -52,6 +52,7 @@ class RemoteConfigWorker @AssistedInject constructor(
             MyEntryPoint::class.java
         )
     }
+    val cacheExpiration = 24 * 60 * 60L  // 24 hours in seconds
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             fetchAndActivateRemoteConfig()
@@ -143,7 +144,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     private suspend fun fetchAndActivateRemoteConfig() {
         val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
         val configSettings = remoteConfigSettings {
-            minimumFetchIntervalInSeconds = 3600
+            minimumFetchIntervalInSeconds = cacheExpiration
         }
         remoteConfig.setConfigSettingsAsync(configSettings)
         remoteConfig.fetchAndActivate().await()
