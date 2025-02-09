@@ -39,7 +39,7 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.CustomLinearProgressBar
 import designsystem.component.MinSpace
@@ -139,7 +139,7 @@ fun StatsListScreen(
             .padding(10.dp),
     ) {
         item {
-            FzCard(
+            F11Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(4.dp)

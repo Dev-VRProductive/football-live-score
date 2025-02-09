@@ -38,7 +38,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.FillSegmentedControl
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -152,7 +152,7 @@ fun TeamPlayerTransferItem(
     ) {
     transfer.transfers?.forEach { transferItem ->
 
-        FzCard (
+        F11Card (
             Modifier
                 .fillMaxWidth()
                 .padding(5.dp)) {

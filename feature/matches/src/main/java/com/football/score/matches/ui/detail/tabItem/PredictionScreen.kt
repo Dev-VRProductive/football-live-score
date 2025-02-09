@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,8 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
-import com.football.common.extensions.toDayDateTimeFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
@@ -61,7 +57,7 @@ import com.football.ui.Form
 import com.football.ui.HeaderItem
 import com.football.ui.ItemError
 import com.football.ui.TableItem
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallFlagIcon
@@ -231,7 +227,7 @@ private fun WinnerPredictions(
     predictions: FixturePredictions.Response.Predictions,
     fixtureEventsResult: FixtureDetail.Response?
 ) {
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
@@ -392,7 +388,7 @@ fun Last5Matches(
     predictions: FixturePredictions.Response
 ) {
     predictions.teams?.home?.league?.form?.let {
-        FzCard(
+        F11Card(
             Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp,end= 16.dp, top = 8.dp, bottom = 8.dp),
@@ -470,7 +466,7 @@ private fun RowScope.Last5MatchItem(ch: Char) {
 fun PredictionLeagueStats(
     predictions: FixturePredictions.Response
 ) {
-    FzCard(
+    F11Card(
         Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 8.dp),

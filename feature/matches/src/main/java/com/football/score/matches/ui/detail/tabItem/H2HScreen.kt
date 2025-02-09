@@ -56,7 +56,7 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.ItemError
 import com.football.ui.SegmentedControl
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -209,7 +209,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetail
                 selectedOption = selectedOption,
                 onOptionSelected = { selectedOption = it })
         }
-        FzCard(
+        F11Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(10.dp), shape = RoundedCornerShape(25.dp),

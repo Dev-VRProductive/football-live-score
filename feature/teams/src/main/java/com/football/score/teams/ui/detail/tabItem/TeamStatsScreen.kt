@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -22,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FlightTakeoff
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -60,7 +58,7 @@ import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import com.football.ui.StatHeaderItem
 import com.football.ui.StatTableItem
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallFlagIcon
@@ -114,7 +112,7 @@ fun TeamStatList(
         Column(
             modifier = Modifier.fillMaxWidth()
         ) {
-            FzCard(modifier = Modifier.fillMaxWidth(), onClick = {
+            F11Card(modifier = Modifier.fillMaxWidth(), onClick = {
                 leagueExpand = !leagueExpand
             }) {
                 SelectLeagueItem(selectedLeagueSeason)
@@ -228,7 +226,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
 @Composable
 fun MatchCard(response: TeamStats.Response) {
     if (response.cards == null) return
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(5.dp)
@@ -296,7 +294,7 @@ fun MatchCard(response: TeamStats.Response) {
 @Composable
 private fun CleanSheet(response: TeamStats.Response) {
     if (response.cleanSheet == null) return
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(5.dp)
@@ -364,7 +362,7 @@ private fun CleanSheet(response: TeamStats.Response) {
 @Composable
 private fun Lineup(response: TeamStats.Response) {
     if (response.lineups.isNullOrEmpty()) return
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(5.dp)
@@ -424,7 +422,7 @@ private fun Lineup(response: TeamStats.Response) {
 
 @Composable
 private fun Goals(points: Int, response: TeamStats.Response) {
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(5.dp)
@@ -480,7 +478,7 @@ private fun Goals(points: Int, response: TeamStats.Response) {
 
 @Composable
 private fun MatchStats(points: Int, response: TeamStats.Response) {
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(5.dp)

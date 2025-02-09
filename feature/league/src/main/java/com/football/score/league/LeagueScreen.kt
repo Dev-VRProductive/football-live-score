@@ -62,7 +62,7 @@ import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavButton
 import com.football.ui.UnFavButton
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -165,7 +165,7 @@ fun FollowingLeaguesHeader(
     onLeagueClick: (League) -> Unit,
 ) {
     if (leagues.isNotEmpty()) {
-        FzCard(modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)) {
+        F11Card(modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)) {
             Column(Modifier.padding(5.dp)) {
                 Text(
                     stringResource(com.football.common.R.string.following),
@@ -196,7 +196,7 @@ fun CountryLeagues(
     var canShowFixtures by remember {
         mutableStateOf(false)
     }
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 5.dp, bottom = 5.dp)

@@ -59,7 +59,7 @@ import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.Space
@@ -351,7 +351,7 @@ private fun EventItem(
                     error = painterResource(R.drawable.ic_default_user)
 
                 )
-                FzCard(Modifier
+                F11Card(Modifier
                     .size(18.dp)
                     .align(Alignment.BottomEnd), shape = CircleShape) {
 

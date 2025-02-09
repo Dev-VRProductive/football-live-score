@@ -46,7 +46,7 @@ import com.football.common.R
 import com.football.common.extensions.opeWebPage
 import com.football.common.extensions.openGmailWithEmail
 import com.football.common.extensions.shareApp
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
@@ -122,7 +122,7 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
     ) {
 
         SmallSpace()
-        FzCard(Modifier.fillMaxWidth()) {
+        F11Card(Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
                 AppThemeItem(canShowAppThemeDialog, currentAppTheme)
                 SpacerItem()

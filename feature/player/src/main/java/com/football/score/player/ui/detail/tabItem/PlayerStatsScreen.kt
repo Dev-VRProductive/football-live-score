@@ -47,7 +47,7 @@ import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -115,7 +115,7 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
     LazyColumn(Modifier.fillMaxSize()) {
         stickyHeader {
             MinSpace()
-            FzCard(
+            F11Card(
                 Modifier
                     .fillMaxWidth()
                     .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
@@ -147,7 +147,7 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
             }
         }
         item {
-            FzCard(
+            F11Card(
                 Modifier.padding(10.dp)) {
 
                 Column {

@@ -27,13 +27,12 @@ import com.football.common.extensions.toIntOrDefault
 import com.football.common.result.Result
 import com.football.model.Leagues
 import com.football.model.Standings
-import com.football.model.Team
 import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.score.matches.ui.detail.tabItem.TableLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import kotlinx.coroutines.flow.collectLatest
 
@@ -93,7 +92,7 @@ fun TeamTableListing(
             Box(
                 Modifier.fillMaxWidth()
             ) {
-                FzCard(onClick = {
+                F11Card(onClick = {
                     leagueExpand = !leagueExpand
                 }) {
                     selectedLeagueSeason?.let { it1 -> SelectLeagueItem(it1) }

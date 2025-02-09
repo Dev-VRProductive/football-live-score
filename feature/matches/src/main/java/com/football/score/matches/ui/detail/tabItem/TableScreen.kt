@@ -62,7 +62,6 @@ import com.football.common.extensions.toTableStatus
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.Standings
-import com.football.model.Team
 import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Form
@@ -70,7 +69,7 @@ import com.football.ui.HeaderItem
 import com.football.ui.ItemError
 import com.football.ui.SegmentedControl
 import com.football.ui.TableItem
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -226,7 +225,7 @@ fun TableListing(
                 if (standingResponse?.league?.standings?.size.toIntOrDefault() > 1) {
                     standingResponse?.league?.standings?.forEach { standingList ->
                         Column {
-                            FzCard(
+                            F11Card(
                                 modifier = Modifier
                                     .fillMaxWidth(),
                                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
@@ -256,7 +255,7 @@ fun TableListing(
                     }
                 } else {
 
-                    FzCard(
+                    F11Card(
                         modifier = Modifier
                             .fillMaxWidth(),
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),

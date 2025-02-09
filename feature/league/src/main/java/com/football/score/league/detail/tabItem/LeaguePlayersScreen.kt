@@ -36,7 +36,7 @@ import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -149,7 +149,7 @@ fun LeaguePlayerItem(
 ) {
     var tabColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
 
-    FzCard(Modifier.padding(8.dp)) {
+    F11Card(Modifier.padding(8.dp)) {
         Column(Modifier.padding(5.dp)) {
             players?.player?.apply {
                 Row(

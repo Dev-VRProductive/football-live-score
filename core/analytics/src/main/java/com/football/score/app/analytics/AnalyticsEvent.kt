@@ -33,9 +33,9 @@ data class AnalyticsEvent(
     // Standard analytics types.
     class Types {
         companion object {
-            const val SCREEN_VIEW = "fz_screen_view" // (extras: SCREEN_NAME)
-            const val FAV_ACTION="fz_favorite"
-            const val ERROR_REPORT ="fz_error_report"
+            const val SCREEN_VIEW = "f11_screen_view" // (extras: SCREEN_NAME)
+            const val FAV_ACTION="f11_favorite"
+            const val ERROR_REPORT ="f11_error_report"
 
         }
     }
@@ -55,8 +55,8 @@ data class AnalyticsEvent(
     // Standard parameter keys.
     class ParamKeys {
         companion object {
-            const val SCREEN_NAME = "fz_screen_name"
-            const val FAV_TYPE = "fz_favorite"
+            const val SCREEN_NAME = "f11_screen_name"
+            const val FAV_TYPE = "f11_favorite"
         }
     }
 

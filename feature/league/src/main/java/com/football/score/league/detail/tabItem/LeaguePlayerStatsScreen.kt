@@ -1,6 +1,5 @@
 package com.football.score.league.detail.tabItem
 
-import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -24,7 +23,7 @@ import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -65,7 +64,7 @@ fun LeaguePlayerStatsScreen(
                 profileState.value?.apply {
                     items(this.entries.toList()) { item ->
                         if (item.value?.isNotEmpty() == true) {
-                            FzCard(
+                            F11Card(
                                 Modifier.padding(
                                     start = 16.dp,
                                     end = 16.dp,

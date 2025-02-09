@@ -97,7 +97,7 @@ import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.ShortStatus
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
@@ -333,7 +333,7 @@ fun FixtureItems(
                     }
 
                     is Fixtures.Response -> {
-                        FzCard(
+                        F11Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(8.dp),
@@ -416,7 +416,7 @@ fun SignInItem(modifier: Modifier = Modifier,googleSignInViewModel: GoogleSignIn
             }
         }
     }
-    FzCard(
+    F11Card(
         Modifier
             .fillMaxWidth()
             .padding(8.dp)
@@ -456,7 +456,7 @@ fun FilterItem(modifier: Modifier = Modifier) {
     val filters = listOf("ALL", "NS", "LIVE", "FT")
     var selectedChip by remember { mutableStateOf("ALL") }
 
-    FzCard(
+    F11Card(
         Modifier
             .fillMaxWidth()
             .padding(8.dp)
@@ -487,7 +487,7 @@ fun FilterItem(modifier: Modifier = Modifier) {
 
 @Composable
 fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean) {
-    FzCard(
+    F11Card(
         modifier = modifier
             .wrapContentWidth()
 
@@ -520,7 +520,7 @@ fun FixtureItemByLeagues(
         mutableStateOf(true)
     }
     canShowFixtures = !hideAll
-    FzCard(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),

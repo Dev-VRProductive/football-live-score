@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun FzCard(
+fun F11Card(
     modifier: Modifier, content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -25,7 +25,7 @@ fun FzCard(
     )
 }
 @Composable
-fun FzCard(
+fun F11Card(
     modifier: Modifier,shape:Shape, content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -39,7 +39,7 @@ fun FzCard(
 }
 
 @Composable
-fun FzCard(
+fun F11Card(
     modifier: Modifier = Modifier, onClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -53,7 +53,7 @@ fun FzCard(
     )
 }
 @Composable
-fun FzCard(
+fun F11Card(
     modifier: Modifier = Modifier,
     borderStroke: BorderStroke,
     shape: Shape,

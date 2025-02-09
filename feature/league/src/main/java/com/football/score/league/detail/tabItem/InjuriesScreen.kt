@@ -39,7 +39,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.DevicePreviews
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -142,7 +142,7 @@ fun InjuryItem(
     onPlayerClick: (PlayerNav) -> Unit = {}
 ) {
     injuryItem?.apply {
-        FzCard(
+        F11Card(
             modifier = Modifier
                 .fillMaxWidth()
 

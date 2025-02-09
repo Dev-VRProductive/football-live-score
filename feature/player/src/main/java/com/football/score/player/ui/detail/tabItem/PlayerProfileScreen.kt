@@ -39,7 +39,7 @@ import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.ItemError
-import designsystem.FzCard
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
@@ -92,7 +92,7 @@ private fun PlayerProfileError() {
 fun PlayerPosition(data: PlayerStatistics.Response) {
     data.apply {
 
-        FzCard(
+        F11Card(
             Modifier
                 .fillMaxWidth()
                 .padding(10.dp)
@@ -212,7 +212,7 @@ private fun Position(s: String) {
 private fun PlayerBioData(data: PlayerStatistics.Response) {
     data.apply {
 
-        FzCard(Modifier.padding(10.dp)) {
+        F11Card(Modifier.padding(10.dp)) {
             Column {
                 Row(Modifier.padding(top = 5.dp, bottom = 5.dp)) {
                     Column(
