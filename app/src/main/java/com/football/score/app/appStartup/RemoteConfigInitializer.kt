@@ -5,24 +5,47 @@ import android.util.Log
 import androidx.startup.Initializer
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.football.common.extensions.recordException
 import com.football.data.worker.RemoteConfigWorker
 import java.util.concurrent.TimeUnit
 
 class RemoteConfigInitializer: Initializer<Unit> {
     override fun create(context: Context) {
-        Log.d("AppStartup:"," RemoteConfigInitializer Initialized")
-        val workRequest = PeriodicWorkRequestBuilder<RemoteConfigWorker>(
-            repeatInterval = 24,
-            TimeUnit.HOURS
-        ).addTag("PeriodRemoteConfigWorker").build()
+        try {
+            Log.d("AppStartup:"," RemoteConfigInitializer Initialized")
+            val workRequest = PeriodicWorkRequestBuilder<RemoteConfigWorker>(
+                repeatInterval = 24,
+                TimeUnit.HOURS
+            ).addTag("PeriodRemoteConfigWorker").build()
 
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            "PeriodRemoteConfigWorker",
-            ExistingPeriodicWorkPolicy.REPLACE,
-            workRequest
-        )
-        WorkManager.getInstance(context).cancelAllWorkByTag("RemoteConfigWorker")
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                "PeriodRemoteConfigWorker",
+                ExistingPeriodicWorkPolicy.REPLACE,
+                workRequest
+            )
+
+            cancelPeriodicWorkerIfScheduled(context)
+        } catch (e: Exception) {
+            e.recordException()
+        }
+    }
+    fun cancelPeriodicWorkerIfScheduled(context: Context) {
+        val workManager = WorkManager.getInstance(context)
+        val workerTag = "RemoteConfigWorker"
+
+        // Fetch all workers with the given tag
+        workManager.getWorkInfosByTagLiveData(workerTag).observeForever { workInfos ->
+            val isWorkerScheduled = workInfos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING }
+
+            if (isWorkerScheduled) {
+                workManager.cancelAllWorkByTag(workerTag)
+                Log.d("WorkManager", "Periodic worker canceled.")
+            } else {
+                Log.d("WorkManager", "No periodic worker found.")
+            }
+        }
     }
 
     override fun dependencies(): List<Class<out Initializer<*>>> {

@@ -45,7 +45,7 @@ class Format11App : Application(), Configuration.Provider{
             }
         }
         FirebaseApp.initializeApp(this)
-        val appCheck = FirebaseAppCheck.getInstance()
+        /*val appCheck = FirebaseAppCheck.getInstance()
         if (BuildConfig.DEBUG) {
             Firebase.appCheck.installAppCheckProviderFactory(
                 DebugAppCheckProviderFactory.getInstance(),
@@ -54,7 +54,7 @@ class Format11App : Application(), Configuration.Provider{
             appCheck.installAppCheckProviderFactory(
                 PlayIntegrityAppCheckProviderFactory.getInstance()
             )
-        }
+        }*/
 
     }
 

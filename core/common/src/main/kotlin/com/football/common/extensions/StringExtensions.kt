@@ -12,6 +12,7 @@ import com.football.common.R
 import com.football.model.FixtureDetail
 import com.google.gson.Gson
 
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 fun Any?.toStringOrEmpty() = this?.toString() ?: ""
 fun Any?.toStringOrHypen() = this?.toString() ?: " - "
@@ -127,3 +128,8 @@ fun String.stringToIntArraySafe(): IntArray {
     return split(",").mapNotNull { it.toIntOrNull() }.toIntArray()
 }
 
+
+
+fun Throwable.recordException() {
+    FirebaseCrashlytics.getInstance().recordException(this)
+}
