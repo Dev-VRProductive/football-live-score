@@ -15,13 +15,14 @@ class RemoteConfigInitializer: Initializer<Unit> {
         val workRequest = PeriodicWorkRequestBuilder<RemoteConfigWorker>(
             repeatInterval = 24,
             TimeUnit.HOURS
-        ).addTag("RemoteConfigWorker").build()
+        ).addTag("PeriodRemoteConfigWorker").build()
 
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            "RemoteConfigWorker",
-            ExistingPeriodicWorkPolicy.UPDATE,
+            "PeriodRemoteConfigWorker",
+            ExistingPeriodicWorkPolicy.REPLACE,
             workRequest
         )
+        WorkManager.getInstance(context).cancelAllWorkByTag("RemoteConfigWorker")
     }
 
     override fun dependencies(): List<Class<out Initializer<*>>> {
