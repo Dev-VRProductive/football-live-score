@@ -57,41 +57,16 @@ class RemoteConfigWorker @AssistedInject constructor(
         try {
             fetchAndActivateRemoteConfig()
 
-            val onboarding= Firebase.remoteConfig.getString(FOLLOWING_ONBOARDING)
-            val onboardingObj= Gson().fromJson(onboarding,Onboarding::class.java)
+
 
             adUnitSetup()
 
             inAppUpdateSetup()
+            secondUrlSetup()
 
+            coreItemSetup()
 
-            val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
-            Log.e(TAG, "SecondaryUrls -> ${secondaryUrls} ", )
-
-            val secondaryUrlsObj= Gson().fromJson(secondaryUrls, SecondaryUrls::class.java)
-            secondaryUrlsObj.forEach {
-                Log.e(TAG, "SecondaryUrls -> ${it.key.toStringOrEmpty()} ", )
-                myEntryPoint.provideDataStore().setValue(it.key.toStringOrEmpty(), it.url.toStringOrEmpty())
-            }
-            Firebase.remoteConfig.apply {
-                Log.e(TAG, "SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ", )
-                myEntryPoint.provideDataStore().setValue(API_FOOTBALL_API_KEY, getString(API_FOOTBALL_API_KEY))
-                myEntryPoint.provideDataStore().setValue(SYNC_WITH_FIRESTORE, getBoolean(SYNC_WITH_FIRESTORE))
-                myEntryPoint.provideDataStore().setValue(BASE_URL, getString(BASE_URL))
-            }
-            if (onboardingObj.leagueMinimumSelection!=null){
-                myEntryPoint.provideDataStore().setValue(MINIMUM_LEAGUE_SELECTION, onboardingObj.leagueMinimumSelection?.toLong()?:0L)
-            }
-            if (onboardingObj.teamMinimumSelection!=null){
-                myEntryPoint.provideDataStore().setValue(MINIMUM_TEAM_SELECTION, onboardingObj.teamMinimumSelection?.toLong()?:0L)
-
-            }
-            if (onboardingObj.playerMinimumSelection!=null){
-                myEntryPoint.provideDataStore().setValue(MINIMUM_PLAYER_SELECTION, onboardingObj.playerMinimumSelection?.toLong()?:0L)
-            }
-            if (onboardingObj.suggestedLeagueCountries!=null){
-                myEntryPoint.provideDataStore().setValue(SUGGESTED_COUNTRY, onboardingObj.suggestedLeagueCountries.toStringOrEmpty())
-            }
+            onBoardingSetup()
 
             Result.success()
         } catch (e: FirebaseRemoteConfigException) {
@@ -100,6 +75,59 @@ class RemoteConfigWorker @AssistedInject constructor(
         } catch (e: Exception) {
             Log.e("RemoteConfigWorker", "Unexpected error: ${e.message}")
             Result.failure()
+        }
+    }
+
+    private suspend fun onBoardingSetup() {
+        val onboarding = Firebase.remoteConfig.getString(FOLLOWING_ONBOARDING)
+        val onboardingObj = Gson().fromJson(onboarding, Onboarding::class.java)
+        if (onboardingObj.leagueMinimumSelection != null) {
+            myEntryPoint.provideDataStore().setValue(
+                MINIMUM_LEAGUE_SELECTION,
+                onboardingObj.leagueMinimumSelection?.toLong() ?: 0L
+            )
+        }
+        if (onboardingObj.teamMinimumSelection != null) {
+            myEntryPoint.provideDataStore().setValue(
+                MINIMUM_TEAM_SELECTION,
+                onboardingObj.teamMinimumSelection?.toLong() ?: 0L
+            )
+
+        }
+        if (onboardingObj.playerMinimumSelection != null) {
+            myEntryPoint.provideDataStore().setValue(
+                MINIMUM_PLAYER_SELECTION,
+                onboardingObj.playerMinimumSelection?.toLong() ?: 0L
+            )
+        }
+        if (onboardingObj.suggestedLeagueCountries != null) {
+            myEntryPoint.provideDataStore().setValue(
+                SUGGESTED_COUNTRY,
+                onboardingObj.suggestedLeagueCountries.toStringOrEmpty()
+            )
+        }
+    }
+
+    private suspend fun coreItemSetup() {
+        Firebase.remoteConfig.apply {
+            Log.e(TAG, "SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ")
+            myEntryPoint.provideDataStore()
+                .setValue(API_FOOTBALL_API_KEY, getString(API_FOOTBALL_API_KEY))
+            myEntryPoint.provideDataStore()
+                .setValue(SYNC_WITH_FIRESTORE, getBoolean(SYNC_WITH_FIRESTORE))
+            myEntryPoint.provideDataStore().setValue(BASE_URL, getString(BASE_URL))
+        }
+    }
+
+    private suspend fun secondUrlSetup() {
+        val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
+        Log.e(TAG, "SecondaryUrls -> ${secondaryUrls} ")
+
+        val secondaryUrlsObj = Gson().fromJson(secondaryUrls, SecondaryUrls::class.java)
+        secondaryUrlsObj.forEach {
+            Log.e(TAG, "SecondaryUrls -> ${it.key.toStringOrEmpty()} ")
+            myEntryPoint.provideDataStore()
+                .setValue(it.key.toStringOrEmpty(), it.url.toStringOrEmpty())
         }
     }
 
