@@ -168,13 +168,8 @@ fun NiaApp(
                     shouldShowTopAppBar = true
                     MyTopAppBarWithNavigation(
                         titleTextId = destination.titleTextId,
-                        isLive = false,
                         onSearch = {
                             appState.navController.navigateToSearch("Leagues")
-                        },
-                        live = {
-
-                            // matchViewModel.toggleLive()
                         })
                 }
 

@@ -13,7 +13,7 @@ object FootballTopic {
                 if (task.isSuccessful) {
                     Log.d("FootballTopic", "Subscribed from topic player with id ${playerId} successfully")
                 } else {
-                    Log.e("FootballTopic", "Failed to unsubscribe from topic", task.exception)
+                    Log.d("FootballTopic", "Failed to unsubscribe from topic", task.exception)
                 }
             }
     }
@@ -24,7 +24,7 @@ object FootballTopic {
                 if (task.isSuccessful) {
                     Log.d("FootballTopic", "Unsubscribed from topic player with id ${playerId} successfully")
                 } else {
-                    Log.e("FootballTopic", "Failed to unsubscribe from topic", task.exception)
+                    Log.d("FootballTopic", "Failed to unsubscribe from topic", task.exception)
                 }
             }
     }
@@ -34,7 +34,7 @@ object FootballTopic {
                 if (task.isSuccessful) {
                     Log.d("FootballTopic", "Subscribed from topic team with id ${teamId} successfully")
                 } else {
-                    Log.e("FootballTopic", "Failed to unsubscribe from topic", task.exception)
+                    Log.d("FootballTopic", "Failed to unsubscribe from topic", task.exception)
                 }
             }
     }
@@ -45,7 +45,7 @@ object FootballTopic {
                 if (task.isSuccessful) {
                     Log.d("FootballTopic", "Unsubscribed from topic team with id ${teamId} successfully")
                 } else {
-                    Log.e("FootballTopic", "Failed to unsubscribe from topic", task.exception)
+                    Log.d("FootballTopic", "Failed to unsubscribe from topic", task.exception)
                 }
             }
     }

@@ -130,7 +130,6 @@ fun StatsListScreen(
     matchDetailViewModel: MatchDetailViewModel
 ) {
     val statSumkey = matchDetailViewModel.getMatchStatSum(stats)
-    Log.e("StatsListScreen: ", statSumkey.toStringOrEmpty())
 
 
     LazyColumn(

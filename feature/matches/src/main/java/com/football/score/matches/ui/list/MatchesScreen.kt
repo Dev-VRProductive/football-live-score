@@ -776,7 +776,7 @@ fun MatchItem(
                 ) {
 
                     if (goals != null && goals?.home != null && goals?.away != null) {
-                        Log.e(
+                        Log.d(
                             "MatchItem: ",
                             "TeamId $teamId :->Home ${teams?.home?.id} Away ${teams?.away?.id} --> Goals Home ${goals?.home} Away ${goals?.away}"
                         )

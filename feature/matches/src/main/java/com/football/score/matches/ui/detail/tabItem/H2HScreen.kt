@@ -187,7 +187,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetail
     var lossPercentage =
         if (header.totalMatches > 0) (losses.toFloat() / header.totalMatches) else 0f
 
-    Log.e("TopH2HHeaderItem: ", "$winPercentage $drawPercentage $lossPercentage")
+    Log.d("TopH2HHeaderItem: ", "$winPercentage $drawPercentage $lossPercentage")
     val options = listOf(
         stringResource(id = R.string.home),
         stringResource(id = R.string.away),

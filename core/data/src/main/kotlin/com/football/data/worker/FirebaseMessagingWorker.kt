@@ -28,11 +28,11 @@ class FirebaseMessagingWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
           val result=  FirebaseMessaging.getInstance().token.await()
-            Log.e("FCMTOKEN: ",result)
+            Log.d("FCMTOKEN: ",result)
             myEntryPoint.provideFireStore().addFCMToken( fcmToken = result)
             Result.success()
         } catch (e: Exception) {
-            Log.e("RemoteConfigWorker", "Unexpected error: ${e.message}")
+            Log.d("RemoteConfigWorker", "Unexpected error: ${e.message}")
             Result.failure()
         }
     }

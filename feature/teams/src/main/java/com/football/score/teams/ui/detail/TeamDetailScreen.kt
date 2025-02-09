@@ -173,7 +173,6 @@ fun TeamHeader(
 
             when (val state = painter.state) {
                 is AsyncImagePainter.State.Success -> {
-                    Log.e("TeamHeader: ",state.result.drawable.intrinsicHeight.toStringOrEmpty() )
                     if (state.result.drawable is BitmapDrawable){
                         bitmap = (state.result.drawable as BitmapDrawable).bitmap
                         getDominantColor(bitmap) {
@@ -189,11 +188,9 @@ fun TeamHeader(
                     }
                 }
                 is AsyncImagePainter.State.Error->{
-                    Log.e("TeamHeader: ", state.result.throwable.localizedMessage)
                 }
                 else -> {
                     // Handle other states (e.g., loading, error)
-                    Log.e("TeamHeader: ", state.toStringOrEmpty())
 
                 }
             }

@@ -86,8 +86,6 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
             if (currentAppTheme.isEmpty()){
                 currentAppTheme= AppTheme.APP_THEME.name
             }
-            Log.e("SettingsScreen: ", currentLanguage)
-            Log.e("SettingsScreen: ", currentAppTheme)
         }
     }
     if (canShowLanguageDialog.value) {

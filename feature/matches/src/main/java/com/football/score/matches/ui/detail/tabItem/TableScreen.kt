@@ -328,11 +328,6 @@ private fun TeamInfo(
     onTeamClick: (TeamNav) -> Unit,
     teamId: String? = null
 ) {
-
-    Log.e(
-        "TeamInfo: ",
-        "${fixture?.teams?.home?.id == item.team?.id || fixture?.teams?.away?.id == item.team?.id}"
-    )
     Row(
         Modifier
             .fillMaxWidth()

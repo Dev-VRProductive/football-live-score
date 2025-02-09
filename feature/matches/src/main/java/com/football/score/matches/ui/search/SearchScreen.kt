@@ -185,7 +185,6 @@ fun SearchScreen(
 fun LeagueItem(
     modifier: Modifier = Modifier, fixture: Leagues.Response, onLeagueClick: (League) -> Unit
 ) {
-    Log.e("LeagueItem: ", fixture.league.toStringOrEmpty())
     Card(
         onClick = { fixture.league?.let { onLeagueClick.invoke(it) } },
         modifier = Modifier

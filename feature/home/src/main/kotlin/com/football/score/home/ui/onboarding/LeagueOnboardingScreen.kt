@@ -118,7 +118,7 @@ fun OnboardingLeagueScreen(
 
                             is Result.Success<*> -> {
                                 val items = (leagues.value as Result.Success<List<ListItem>>).data
-                                Log.e("LeagueScreen: ", items.size.toString())
+                                Log.d("LeagueScreen: ", items.size.toString())
                                 if (items.isEmpty()) {
                                     Error(errorType = ErrorType.NoResult)
                                 } else {

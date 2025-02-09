@@ -42,13 +42,13 @@ class SyncDataWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            Log.e(TAG, "doWork: ${getAndroidId(appContext).toStringOrEmpty()}")
+            Log.d(TAG, "doWork: ${getAndroidId(appContext).toStringOrEmpty()}")
             myEntryPoint.provideDataStore().isDataSync().collectLatest { isSyncDone ->
                 if (!isSyncDone) {
 
                     val teamJob = async {
                         addingFavoritesTeams { e ->
-                            Log.e(
+                            Log.d(
                                 TAG,
                                 "addingFavoritesTeams: ${e.localizedMessage}"
                             )
@@ -56,7 +56,7 @@ class SyncDataWorker @AssistedInject constructor(
                     }
                     val leagueJob = async {
                         addingFavoritesLeagues { e ->
-                            Log.e(
+                            Log.d(
                                 TAG,
                                 "addingFavoritesLeagues: ${e.localizedMessage}"
                             )
@@ -64,7 +64,7 @@ class SyncDataWorker @AssistedInject constructor(
                     }
                     val playerJob = async {
                         addingFavoritesPlayers { e ->
-                            Log.e(
+                            Log.d(
                                 TAG,
                                 "addingFavoritesPlayers: ${e.localizedMessage}"
                             )
@@ -79,7 +79,7 @@ class SyncDataWorker @AssistedInject constructor(
             }
             Result.success()
         } catch (e: Exception) {
-            Log.e(TAG, "Unexpected error: ${e.message}")
+            Log.d(TAG, "Unexpected error: ${e.message}")
             Result.failure()
         }
     }
@@ -87,12 +87,12 @@ class SyncDataWorker @AssistedInject constructor(
     fun addingFavoritesTeams(
         onFailure: (Exception) -> Unit
     ) {
-        Log.e(TAG, "addingFavoritesTeams: ", )
+        Log.d(TAG, "addingFavoritesTeams: ", )
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.TEAMS)
             .collection(ITEMS) // Get all favorite items inside the type
             .get().addOnSuccessListener { result ->
-                Log.e(TAG, "addingFavoritesTeams: ${result.size()}")
+                Log.d(TAG, "addingFavoritesTeams: ${result.size()}")
                 result.documents.forEach {
                     val team = it.toObject(Team::class.java)
                     if (team != null) {
@@ -107,12 +107,12 @@ class SyncDataWorker @AssistedInject constructor(
     fun addingFavoritesPlayers(
         onFailure: (Exception) -> Unit
     ) {
-        Log.e(TAG, "addingFavoritesPlayers: ", )
+        Log.d(TAG, "addingFavoritesPlayers: ", )
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.PLAYERS)
             .collection(ITEMS) // Get all favorite items inside the type
             .get().addOnSuccessListener { result ->
-                Log.e(TAG, "addingFavoritesPlayers: ${result.size()}")
+                Log.d(TAG, "addingFavoritesPlayers: ${result.size()}")
 
                 result.documents.forEach {
                     val player = it.toObject(Player::class.java)
@@ -128,12 +128,12 @@ class SyncDataWorker @AssistedInject constructor(
     fun addingFavoritesLeagues(
         onFailure: (Exception) -> Unit
     ) {
-        Log.e(TAG, "addingFavoritesLeagues: ", )
+        Log.d(TAG, "addingFavoritesLeagues: ", )
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.LEAGUES)
             .collection(ITEMS) // Get all favorite items inside the type
             .get().addOnSuccessListener { result ->
-                Log.e(TAG, "addingFavoritesLeagues: ${result.size()}")
+                Log.d(TAG, "addingFavoritesLeagues: ${result.size()}")
 
                 result.documents.forEach {
                     val league = it.toObject(League::class.java)

@@ -113,7 +113,6 @@ fun OnboardingPlayerScreen(
                         if(followingLeague.isNotEmpty()){
                             val lazyPagingItems = viewModel.getPlayersForTeams(followingLeague).collectAsLazyPagingItems()
                             LazyColumn(Modifier.fillMaxSize()) {
-                                Log.e("OnboardingTeamScreen: Teams ", lazyPagingItems.itemCount.toStringOrEmpty())
                                 if (lazyPagingItems.itemCount==0 ) {
                                     return@LazyColumn
                                 }

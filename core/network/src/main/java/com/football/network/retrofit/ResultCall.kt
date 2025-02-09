@@ -17,7 +17,7 @@ class ResultCall<T>(val delegate: Call<T>) :
         delegate.enqueue(
             object : Callback<T> {
                 override fun onResponse(call: Call<T>, response: Response<T>) {
-                    Log.e("ResultCall", "onResponse: ", )
+                    Log.d("ResultCall", "onResponse: ", )
                     if (response.isSuccessful) {
                         if (response.body()!=null){
                             callback.onResponse(

@@ -53,7 +53,7 @@ class GoogleSignInViewModel @Inject constructor(@ApplicationContext private val 
                 handleSignIn(result)
 
             } catch (e: Exception) {
-                Log.e("GoogleSignIn", "Error: ${e.message}")
+                Log.d("GoogleSignIn", "Error: ${e.message}")
                 onError(e.message ?: "Google Sign-In failed")
             }
         }
@@ -88,17 +88,17 @@ class GoogleSignInViewModel @Inject constructor(@ApplicationContext private val 
                         val googleIdTokenCredential = GoogleIdTokenCredential
                             .createFrom(credential.data)
                     } catch (e: GoogleIdTokenParsingException) {
-                        Log.e(TAG, "Received an invalid google id token response", e)
+                        Log.d(TAG, "Received an invalid google id token response", e)
                     }
                 } else {
                     // Catch any unrecognized custom credential type here.
-                    Log.e(TAG, "Unexpected type of credential")
+                    Log.d(TAG, "Unexpected type of credential")
                 }
             }
 
             else -> {
                 // Catch any unrecognized credential type here.
-                Log.e(TAG, "Unexpected type of credential")
+                Log.d(TAG, "Unexpected type of credential")
             }
         }
     }

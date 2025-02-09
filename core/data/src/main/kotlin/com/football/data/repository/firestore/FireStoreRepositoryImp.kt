@@ -99,20 +99,20 @@ class FireStoreRepositoryImp @Inject constructor(
             "logo" to league.logo,
             "type" to league.type
         )
-        Log.e(TAG, "addFavLeague:", )
+        Log.d(TAG, "addFavLeague:", )
 
         dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            Log.e(TAG, "addFavLeague: $it", )
+            Log.d(TAG, "addFavLeague: $it", )
             if (it) {
                 db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
                     .collection(FAVORITES).document(FireStoreFields.LEAGUES)
                     .collection(ITEMS).document(league.id.toStringOrEmpty())
                     .set(itemMap)
                     .addOnSuccessListener { onSuccess(true)
-                        Log.e(TAG, "addFavLeague: onSuccess:", )
+                        Log.d(TAG, "addFavLeague: onSuccess:", )
                     }
                     .addOnFailureListener { e -> onSuccess(false)
-                        Log.e(TAG, "addFavLeague: onFailure: ${e.localizedMessage}", )
+                        Log.d(TAG, "addFavLeague: onFailure: ${e.localizedMessage}", )
 
                     }
             }
@@ -138,7 +138,7 @@ class FireStoreRepositoryImp @Inject constructor(
                         onSuccess(true)
                     }
                     .addOnFailureListener { e ->
-                        Log.e("Firestore", "Failed to remove: ${e.message}")
+                        Log.d("Firestore", "Failed to remove: ${e.message}")
 
                         onSuccess(false)
                     }

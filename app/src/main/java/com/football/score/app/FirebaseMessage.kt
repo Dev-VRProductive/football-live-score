@@ -11,7 +11,7 @@ class FirebaseMessage: FirebaseMessagingService() {
         super.onMessageReceived(message)
         val title = message.data["title"]
         val description = message.data["description"]
-        Log.e(TAG, "onMessageReceived: Title: $title, Description: $description")
+        Log.d(TAG, "onMessageReceived: Title: $title, Description: $description")
 
     }
 

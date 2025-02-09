@@ -142,10 +142,7 @@ fun FootballTopAppBar(
 fun MyTopAppBarWithNavigation(
     titleTextId: Int = com.football.common.R.string.app_name,
     onSearch: (() -> Unit)? = null,
-    live:(()->Unit)? = null,
-    isLive:Boolean=false
 ) {
-    Log.e("MyTopAppBarWithNavigation: ", stringResource(titleTextId))
     TopAppBar(
         title = {
             NiaImage(

@@ -160,7 +160,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
             }
             matchRepository.getListingAdUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                Log.e( "getHomeMatches: ",adUnit.toStringOrEmpty() )
+                Log.d( "getHomeMatches: ",adUnit.toStringOrEmpty() )
 
                 if (adUnit != null) {
                     val items = adUnit.secondaryValue
@@ -180,11 +180,11 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
 
         } catch (e: Exception) {
-            Log.e( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
+            Log.d( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
             send(Result.Error(e))
         }
     }.flowOn(Dispatchers.IO).catch {
-        Log.e("FlowError: ", it.localizedMessage.toStringOrEmpty())
+        Log.d("FlowError: ", it.localizedMessage.toStringOrEmpty())
         emit(Result.Error(it))
 
     }
@@ -293,7 +293,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                 }
                 val photo = player?.players?.map { it?.player?.photo }
 
-                Log.e("Photo: ", photo.toStringOrEmpty())
+                Log.d("Photo: ", photo.toStringOrEmpty())
                 event?.player = event.player.apply {
                     this?.photo =
                         player?.players?.firstOrNull { it?.player?.id == this.id }?.player?.photo
@@ -313,7 +313,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         team: FixtureDetail.Response.MatchPlayer.Team?
     ): List<StartXI?>? {
         if (startXI == null || players == null) {
-            Log.e("mapFixtureDetail", "Missing data: startXI or players is null")
+            Log.d("mapFixtureDetail", "Missing data: startXI or players is null")
             return startXI
         }
         return startXI.map { lineupPlayer ->
@@ -352,7 +352,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         team: FixtureDetail.Response.MatchPlayer.Team?
     ): List<FixtureDetail.Response.Lineup.Substitute?>? {
         if (startXI == null || players == null) {
-            Log.e("mapFixtureDetail", "Missing data: startXI or players is null")
+            Log.d("mapFixtureDetail", "Missing data: startXI or players is null")
             return startXI
         }
         return startXI.map { lineupPlayer ->

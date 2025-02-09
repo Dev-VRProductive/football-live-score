@@ -62,7 +62,7 @@ internal object NetworkModule {
              val token = try {
                  Tasks.await(task).token
              } catch (e: Exception) {
-                 Log.e( "FirebaseAppCheck:  ",e.localizedMessage)
+                 Log.d( "FirebaseAppCheck:  ",e.localizedMessage)
                  "" // Handle error or return empty
              }*/
             Log.d("API_Logger", "Request URL: ${request.url}")

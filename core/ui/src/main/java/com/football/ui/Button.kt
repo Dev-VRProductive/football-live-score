@@ -19,7 +19,6 @@ import com.football.common.R
 @DevicePreviews
 @Composable
 fun FavUnFavBtn(modifier: Modifier = Modifier, onFollowClick: (Boolean) -> Unit={}, isFollowing: Boolean=false) {
-    Log.e( "FavUnFavBtn: ", isFollowing.toString())
         if (isFollowing){
             FavButton(modifier,onFollowClick)
         }else{

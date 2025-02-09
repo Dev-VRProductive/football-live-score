@@ -183,7 +183,6 @@ fun FootballTheme(
     content: @Composable () -> Unit,
 
 ) {
-    Log.e("FootballTheme: ", darkTheme.toStringOrEmpty())
     // Color scheme
     val colorScheme = when {
         androidTheme -> if (darkTheme) DarkAndroidColorScheme else LightAndroidColorScheme

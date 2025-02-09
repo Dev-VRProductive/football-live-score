@@ -18,7 +18,7 @@ fun <T : Any> Flow<Result<T>>.execute(
     }
         .flowOn(Dispatchers.IO)
         .catch {
-            Log.e("FlowError: ",it.localizedMessage )
+            Log.d("FlowError: ",it.localizedMessage )
             emit(Result.Error(it))
 
         }
@@ -30,14 +30,14 @@ fun <T : Any> callApiEveryMinute(canCall: Boolean = true,apiCall: suspend () -> 
                 val result = apiCall() // Make the API call
                 emit(result) // Emit the API result
             } catch (e: Exception) {
-                Log.e("ApiCallError", "Error occurred: ${e.localizedMessage}")
+                Log.d("ApiCallError", "Error occurred: ${e.localizedMessage}")
                 emit(Result.Error(e)) // Emit an error result if API fails
             }
             delay(60 * 1000L) // Wait for 1 minute before the next call
         }
     }.flowOn(Dispatchers.IO) // Use IO dispatcher for the API calls
         .catch { exception ->
-            Log.e("FlowError", "Caught an error: ${exception.localizedMessage}")
+            Log.d("FlowError", "Caught an error: ${exception.localizedMessage}")
             emit(Result.Error(exception)) // Emit error in case of failure in flow
         }
 }
@@ -45,6 +45,6 @@ fun <T : Any> callApiEveryMinute(canCall: Boolean = true,apiCall: suspend () -> 
 fun isApiCallNotExpired(timeStamp: Long, time: Long): Boolean {
     val currentTime = System.currentTimeMillis()
     val elapsedTime = currentTime - timeStamp
-    Log.e("isApiCallExpired: ", "$elapsedTime $time")
+    Log.d("isApiCallExpired: ", "$elapsedTime $time")
     return elapsedTime >= time
 }

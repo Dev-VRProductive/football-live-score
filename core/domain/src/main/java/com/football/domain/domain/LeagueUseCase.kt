@@ -62,7 +62,7 @@ class LeagueUseCase @Inject constructor(
                 listItems.add(CountryLeagues(country = it.key, response = it.value))
             }
             leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                Log.e( "Leagues: ",adUnit.toStringOrEmpty() )
+                Log.d( "Leagues: ",adUnit.toStringOrEmpty() )
                 if (adUnit != null) {
                     val items = adUnit.secondaryValue
                     if (items?.isNotEmpty() == true) {
@@ -80,11 +80,11 @@ class LeagueUseCase @Inject constructor(
             }
 
         } catch (e: Exception) {
-            Log.e( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
+            Log.d( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
             send(Result.Error(e))
         }
     }.flowOn(Dispatchers.IO).catch {
-        Log.e("FlowError: ", it.localizedMessage.toStringOrEmpty())
+        Log.d("FlowError: ", it.localizedMessage.toStringOrEmpty())
         emit(Result.Error(it))
 
     }
@@ -100,7 +100,7 @@ class LeagueUseCase @Inject constructor(
             }
 
             leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                Log.e( "getHomeMatches: ",adUnit.toStringOrEmpty() )
+                Log.d( "getHomeMatches: ",adUnit.toStringOrEmpty() )
                 if (adUnit != null) {
                     val items = adUnit.secondaryValue
                     if (items?.isNotEmpty() == true) {
@@ -117,11 +117,11 @@ class LeagueUseCase @Inject constructor(
                 send(it)
             }
         } catch (e: Exception) {
-            Log.e( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
+            Log.d( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
             send(Result.Error(e))
         }
     }.flowOn(Dispatchers.IO).catch {
-        Log.e("FlowError: ", it.localizedMessage.toStringOrEmpty())
+        Log.d("FlowError: ", it.localizedMessage.toStringOrEmpty())
         emit(Result.Error(it))
 
     }
