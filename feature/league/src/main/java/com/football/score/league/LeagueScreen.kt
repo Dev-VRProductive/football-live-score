@@ -1,5 +1,6 @@
 package com.football.score.league
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -277,16 +278,19 @@ fun CountryLeagues(
                 }
             }
             HorizontalDivider(thickness = 1.dp)
-            if (canShowFixtures) {
-                countryLeagues.response?.forEach { fixtureItem ->
-                    LeagueItem(
-                        modifier = Modifier
-                            .padding(top = 5.dp, end = 5.dp, bottom = 5.dp),
-                        leagueItem = fixtureItem?.league,
-                        onLeagueClick = onLeagueClick,
-                        isCountryWise = true
-                    )
+            AnimatedVisibility(canShowFixtures) {
+                Column {
+                    countryLeagues.response?.forEach { fixtureItem ->
+                        LeagueItem(
+                            modifier = Modifier
+                                .padding(top = 5.dp, end = 5.dp, bottom = 5.dp),
+                            leagueItem = fixtureItem?.league,
+                            onLeagueClick = onLeagueClick,
+                            isCountryWise = true
+                        )
+                    }
                 }
+
             }
         }
     }

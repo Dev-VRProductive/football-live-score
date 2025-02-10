@@ -2,6 +2,7 @@ package com.football.score.matches.ui.list
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -600,9 +601,11 @@ fun FixtureItemByLeagues(
                 }
             }
             HorizontalDivider(thickness = 1.dp)
-            if (canShowFixtures) {
-                leagueItem.leagueFixtures?.forEach { fixtureItem ->
-                    MatchItem(fixtureItem, onFixtureClick, teamId)
+            AnimatedVisibility(canShowFixtures) {
+                Column {
+                    leagueItem.leagueFixtures?.forEach { fixtureItem ->
+                        MatchItem(fixtureItem, onFixtureClick, teamId)
+                    }
                 }
             }
         }
