@@ -24,8 +24,8 @@ interface NiaNetworkDataSource {
     suspend fun getFixturesHeadtoHead(map: HashMap<String,Any>): FixtureH2H
 
     
-    suspend fun getLeagues(map: HashMap<String,Any>): Leagues
-    suspend fun getLeagueById(map: HashMap<String,Any>): Leagues
+    suspend fun getLeagues(map: HashMap<String,Any>): Result<Leagues>
+    suspend fun getLeagueById(map: HashMap<String,Any>): Result<Leagues>
 
     suspend fun getTeams(map: HashMap<String,Any>): Teams
 

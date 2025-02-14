@@ -26,20 +26,19 @@ import javax.inject.Inject
 class LeagueViewModel @Inject constructor(
     private val leagueUseCase: LeagueUseCase,
     private val followingUseCase: FavoriteUseCase,
-    private val analyticsHelper: AnalyticsHelper,
+    private val analyticsHelper: AnalyticsHelper
+,
     @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val _favoriteLeagues = MutableStateFlow<Set<String>>(emptySet())
     val favoriteLeagues: StateFlow<Set<String>> = _favoriteLeagues.asStateFlow()
-
     private val _followingLeagues =
         MutableStateFlow<List<com.football.score.database.model.League>>(emptyList())
     val followingLeagues: StateFlow<List<com.football.score.database.model.League>> =
         _followingLeagues.asStateFlow()
 
     val leaguesByCountry = leagueUseCase.getLeaguesByCountry()
-
     init {
         viewModelScope.launch(ioDispatcher) {
             followingUseCase.getAllLeagues().collect { leagues ->

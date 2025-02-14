@@ -70,7 +70,9 @@ fun TeamSquadScreen(
     BaseLayout {
         when (playerSquadResult) {
             is Result.Error -> {
-                SquadError()
+                SquadError(throwable = (playerSquadResult as Result.Error).exception, onRetry = {
+                    teamDetailViewModel.teamPlayers
+                })
             }
 
             is Result.Success -> {
@@ -79,7 +81,10 @@ fun TeamSquadScreen(
                     teamDetailViewModel.appendPlayerIds(squad.firstOrNull()?.players)
                     TeamSquadList(squad = squad.firstOrNull(), onPlayerClick = onPlayerClick)
                 } else {
-                    SquadError()
+                    SquadError(onRetry = {
+                        teamDetailViewModel.teamPlayers
+
+                    })
                 }
             }
 
@@ -103,10 +108,12 @@ fun TeamSquadScreen(
 }
 
 @Composable
-private fun SquadError() {
+private fun SquadError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type = stringResource(R.string.team),
-        item = stringResource(R.string.squad)
+        item = stringResource(R.string.squad),
+        throwable = throwable,
+        onRetry = onRetry
     )
 }
 

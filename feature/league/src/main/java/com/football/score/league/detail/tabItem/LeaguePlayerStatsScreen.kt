@@ -1,5 +1,6 @@
 package com.football.score.league.detail.tabItem
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent.TabName.Companion.PLAYER_STATS
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
+import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.ui.ItemError
 import designsystem.F11Card
@@ -33,6 +35,7 @@ import designsystem.component.SmallSpace
 @Composable
 fun LeaguePlayerStatsScreen(
     modifier: Modifier = Modifier,
+    onPlayerClick: (PlayerNav) -> Unit,
     leagueDetailViewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     leagueDetailViewModel.logEvent(PLAYER_STATS)
@@ -80,7 +83,19 @@ fun LeaguePlayerStatsScreen(
                                     SmallSpace()
                                     item.value?.forEach { leaguePlayerStats ->
 
-                                        Row(modifier = Modifier.padding(4.dp)) {
+                                        Row(modifier = Modifier.padding(4.dp).clickable{
+                                            leaguePlayerStats.player?.apply {
+                                                onPlayerClick.invoke(
+                                                    PlayerNav(
+                                                        id.toStringOrEmpty(),
+                                                        teamId = "",
+                                                        teamName = "",
+                                                        name = name.toStringOrEmpty(),
+                                                        logo = photo.toStringOrEmpty()
+                                                    )
+                                                )
+                                            }
+                                        }) {
                                             SmallRoundIcon(
                                                 url = leaguePlayerStats.player?.photo.toStringOrEmpty(),
                                                 modifier = Modifier

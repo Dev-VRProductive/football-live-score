@@ -84,7 +84,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getLeagues(map: HashMap<String, Any>): Leagues =
+    override suspend fun getLeagues(map: HashMap<String, Any>): Result<Leagues> =
         withContext(ioDispatcher) {
             if (map.contains("team")){
                 assets.open(TEAM_LEAGUES).use(networkJson::decodeFromStream)
@@ -94,7 +94,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getLeagueById(map: HashMap<String, Any>): Leagues =
+    override suspend fun getLeagueById(map: HashMap<String, Any>): Result<Leagues> =
         withContext(ioDispatcher) {
             assets.open(LEAGUE).use(networkJson::decodeFromStream)
         }

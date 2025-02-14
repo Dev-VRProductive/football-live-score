@@ -25,6 +25,7 @@ class ResultCallAdapterFactory : CallAdapter.Factory() {
 
                 override fun adapt(call: Call<Any>): Call<Result<*>> =
                     ResultCall(call) as Call<Result<*>>
+
             }
         } else {
             null

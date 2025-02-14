@@ -84,15 +84,18 @@ fun String?.extractLastName(): String {
 }
 
 fun Context.opeWebPage(url: String){
-    val  browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    startActivity(browserIntent)
+    try {
+        val  browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        startActivity(browserIntent)
+    } catch (e: Exception) {
+        FirebaseCrashlytics.getInstance().recordException(e)
+    }
 }
 fun Context.shareApp() {
     try {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            val appLink = "https://play.google.com/store/apps/details?id=com.football.score.app"
-            putExtra(Intent.EXTRA_TEXT, "Check out this app: $appLink") // Share the app link
+            putExtra(Intent.EXTRA_TEXT, getString(R.string.share_message)) // Share the app link
             //setPackage("com.whatsapp") // Example: Share to WhatsApp. Remove or comment out to show all sharing options
 
         }

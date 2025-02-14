@@ -97,19 +97,15 @@ fun MatchDetailScreen(
             viewModel.stopPolling()
         }
     }
-    NiaBackground {
-
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            FixtureDetailScreen(
-                modifier = Modifier.align(Alignment.TopCenter),
-                onFlagClick = onFlagClick,
-                onBack = onBack,
-                onFixtureClick = onFixtureClick,
-                onPlayerClick = onPlayerClick,
-                onTeam = onTeam
-            )
-        }
-
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        FixtureDetailScreen(
+            modifier = Modifier.align(Alignment.TopCenter),
+            onFlagClick = onFlagClick,
+            onBack = onBack,
+            onFixtureClick = onFixtureClick,
+            onPlayerClick = onPlayerClick,
+            onTeam = onTeam
+        )
     }
 }
 

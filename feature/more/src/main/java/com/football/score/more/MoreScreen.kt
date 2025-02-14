@@ -377,8 +377,10 @@ private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel())
         Modifier
             .fillMaxWidth()
             .clickable {
-                webUrl?.apply {
-                    context.opeWebPage(this)
+                if (!webUrl.isNullOrBlank()){
+                    webUrl?.apply {
+                        context.opeWebPage(this)
+                    }
                 }
             }
             .padding(4.dp)) {
@@ -406,8 +408,10 @@ private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
         Modifier
             .fillMaxWidth()
             .clickable {
-                webUrl?.apply {
-                    context.opeWebPage(this)
+                if (!webUrl.isNullOrBlank()) {
+                    webUrl?.apply {
+                        context.opeWebPage(this)
+                    }
                 }
             }
             .padding(4.dp)) {

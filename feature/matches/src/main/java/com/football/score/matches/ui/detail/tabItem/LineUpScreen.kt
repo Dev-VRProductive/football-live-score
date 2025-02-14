@@ -116,14 +116,14 @@ fun LineUpScreen(
 
         when (fixtureLineupResult) {
             is Result.Error -> {
-                LineupError()
+                LineupError((fixtureLineupResult as Result.Error).exception, onRetry = onRefresh)
 
             }
 
             is Result.Success -> {
                 val schedule = (fixtureLineupResult as Result.Success).data
                 if (schedule?.isEmpty() == true || schedule?.get(0)?.formation.isNullOrBlank()) {
-                    LineupError()
+                    LineupError(onRetry = onRefresh)
                 } else {
                     LineUpListScreen(
                         lineUps = (fixtureLineupResult as Result.Success).data,
@@ -143,10 +143,12 @@ fun LineUpScreen(
 }
 
 @Composable
-private fun LineupError() {
+private fun LineupError(throwable: Throwable?= Exception(), onRetry:()-> Unit) {
     ItemError(
         type = stringResource(R.string.match),
-        item = stringResource(R.string.lineup)
+        item = stringResource(R.string.lineup),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

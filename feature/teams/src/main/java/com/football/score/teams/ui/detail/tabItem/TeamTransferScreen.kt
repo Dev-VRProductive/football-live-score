@@ -73,7 +73,9 @@ fun TeamTransferScreen(
     BaseLayout {
         when (transfersResult) {
             is Result.Error -> {
-                TransfersError()
+                TransfersError(throwable = (transfersResult as Result.Error).exception, onRetry = {
+                    teamDetailViewModel.teamTransfers
+                })
             }
 
             is Result.Success -> {
@@ -81,7 +83,9 @@ fun TeamTransferScreen(
                 if (transfers?.isNotEmpty() == true) {
                     TeamTransferList(transfers = transfers, onPlayerClick = onPlayerClick)
                 } else {
-                    TransfersError()
+                    TransfersError(onRetry = {
+                        teamDetailViewModel.teamTransfers
+                    })
                 }
             }
 
@@ -138,10 +142,12 @@ fun TeamTransferList(
 }
 
 @Composable
-private fun TransfersError() {
+private fun TransfersError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type = stringResource(R.string.team),
-        item = stringResource(R.string.transfers)
+        item = stringResource(R.string.transfers),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

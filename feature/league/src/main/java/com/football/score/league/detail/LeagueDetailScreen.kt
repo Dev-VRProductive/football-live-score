@@ -320,7 +320,7 @@ fun LeagueHeader(
                                 LeagueSeasonItem.FIXTURES -> LeagueMatchesScreen(onFixtureClick = onFixtureClick)
                                 LeagueSeasonItem.TABLE -> LeagueTableScreen(onTeamClick = onTeamClick)
                                 LeagueSeasonItem.PLAYERS -> LeaguePlayersScreen(onPlayerClick = onPlayerClick)
-                                LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen()
+                                LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen(onPlayerClick= onPlayerClick)
                                 LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
                                 LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
                                 LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()

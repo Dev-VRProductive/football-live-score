@@ -19,12 +19,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlin.collections.map
 
 class LeagueUseCase @Inject constructor(
     private val leagueRepository: LeagueRepository,
@@ -41,7 +43,7 @@ class LeagueUseCase @Inject constructor(
     fun getLeagues(hashMap: HashMap<String, Any>): Flow<Result<Leagues>> = flow {
         try {
             val networkLeagues = leagueRepository.getLeagues(hashMap)
-            emit(Result.Success(networkLeagues))
+            emit(networkLeagues)
         } catch (e: Exception) {
             emit(Result.Error(e))
         }
@@ -51,71 +53,92 @@ class LeagueUseCase @Inject constructor(
 
     suspend fun getLeaguesAdUnit() = leagueRepository.getListingUnit()
 
-    fun getLeaguesByCountry(): Flow<Result<List<ListItem>>> = channelFlow {
+    fun getLeaguesByCountry(): Flow<Result<List<ListItem>>> = flow {
         try {
-            val listItems = arrayListOf<ListItem>()
-            val leagues= leagueRepository.getLeagues(hashMapOf())
+            val leaguesFlow = flow {
+                try {
+                    val listItems: MutableList<ListItem> = mutableListOf()
 
-            leagues.response?.groupBy {
-                it?.country
-            }?.map {
-                listItems.add(CountryLeagues(country = it.key, response = it.value))
+                    val leagues = leagueRepository.getLeagues(hashMapOf())
+                    if (leagues is Result.Success) {
+                        leagues.data.response?.groupBy { it?.country }
+                            ?.map { CountryLeagues(country = it.key, response = it.value) }
+                            ?.let { listItems.addAll(it) }
+                    }
+
+                    emit(listItems) // Emit correctly typed list
+                } catch (e: Exception) {
+                    emit(emptyList()) // Emit empty list on error
+                    throw e
+                }
             }
-            leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                Log.d( "Leagues: ",adUnit.toStringOrEmpty() )
-                if (adUnit != null) {
-                    val items = adUnit.secondaryValue
-                    if (items?.isNotEmpty() == true) {
+
+            val adUnitFlow = leagueRepository.getListingUnit()
+                .catch { e ->
+                    emit(null)
+                }
+
+            combine(leaguesFlow, adUnitFlow) { leaguesList, adUnit ->
+                val mutableLeaguesList = leaguesList.toMutableList() // Ensures mutability
+
+                adUnit?.secondaryValue?.let { items ->
+                    if (items.isNotEmpty()) {
                         val positions = items.stringToIntArraySafe()
                         positions.forEach { position ->
-                            if (listItems.size > position) {
-                                listItems.add(position, AdItem(-1))
+                            if (mutableLeaguesList.size > position) {
+                                mutableLeaguesList.add(position, AdItem(-1)) // Insert ad item safely
                             }
                         }
                     }
                 }
-                flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
-            }.collect { // Collect the flow from flatMapConcat
-                send(it)
+
+                Result.Success(mutableLeaguesList as List<ListItem>) // Ensure correct return type
+            }.collect { result ->
+                emit(result)
             }
 
         } catch (e: Exception) {
-            Log.d( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
-            send(Result.Error(e))
+            emit(Result.Error(e))
         }
-    }.flowOn(Dispatchers.IO).catch {
-        Log.d("FlowError: ", it.localizedMessage.toStringOrEmpty())
-        emit(Result.Error(it))
-
+    }.flowOn(Dispatchers.IO).catch { e ->
+        emit(Result.Error(e))
     }
+
+
+
+
 
     fun getHomeLeagues(): Flow<Result<List<ListItem>>> = channelFlow {
         try {
             val listItems = arrayListOf<ListItem>()
             val leagues= leagueRepository.getLeagues(hashMapOf())
-            leagues.response?.map {
-                it.let {
-                    listItems.add(it as ListItem)
-                }
-            }
+            if (leagues is Result.Success){
 
-            leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                Log.d( "getHomeMatches: ",adUnit.toStringOrEmpty() )
-                if (adUnit != null) {
-                    val items = adUnit.secondaryValue
-                    if (items?.isNotEmpty() == true) {
-                        val positions = items.stringToIntArraySafe()
-                        positions.forEach { position ->
-                            if (listItems.size > position) {
-                                listItems.add(position, AdItem(-1))
+                leagues.data.response?.map {
+                    it.let {
+                        listItems.add(it as ListItem)
+                    }
+                }
+                leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
+                    Log.d( "getHomeMatches: ",adUnit.toStringOrEmpty() )
+                    if (adUnit != null) {
+                        val items = adUnit.secondaryValue
+                        if (items?.isNotEmpty() == true) {
+                            val positions = items.stringToIntArraySafe()
+                            positions.forEach { position ->
+                                if (listItems.size > position) {
+                                    listItems.add(position, AdItem(-1))
+                                }
                             }
                         }
                     }
+                    flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
+                }.collect { // Collect the flow from flatMapConcat
+                    send(it)
                 }
-                flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
-            }.collect { // Collect the flow from flatMapConcat
-                send(it)
             }
+
+
         } catch (e: Exception) {
             Log.d( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
             send(Result.Error(e))
@@ -182,13 +205,15 @@ class LeagueUseCase @Inject constructor(
 
     private suspend fun FlowCollector<Result.Success<Leagues>>.mapLeagueData(hashMap: HashMap<String, Any>) {
         val response = leagueRepository.getLeagueById(hashMap)
+        if (response is Result.Success){
 
-        response.response?.firstOrNull()?.apply {
-            seasons?.map {
-                leagueTabs.put(it?.year ?: 0, getTabsToBeActive(coverage = it?.coverage))
+            response.data.response?.firstOrNull()?.apply {
+                seasons?.map {
+                    leagueTabs.put(it?.year ?: 0, getTabsToBeActive(coverage = it?.coverage))
+                }
             }
+            emit(response as Result.Success<Leagues>)
         }
-        emit(Result.Success(response))
     }
 
 }

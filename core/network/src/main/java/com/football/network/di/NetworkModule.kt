@@ -6,6 +6,8 @@ import androidx.core.os.trace
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.util.DebugLogger
+import com.football.common.Utils
+import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoAssetManager
 import com.football.network.retrofit.endpoint.TOKEN
@@ -43,20 +45,22 @@ internal object NetworkModule {
     }
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideOkHttpClient(context: Context): OkHttpClient {
 
         return OkHttpClient().newBuilder()
-            .addInterceptor(AppCheckInterceptor()) // Add your custom interceptor
+            .addInterceptor(AppCheckInterceptor(context)) // Add your custom interceptor
             .connectTimeout(10000L, TimeUnit.MILLISECONDS)
             .readTimeout(10000L, TimeUnit.MILLISECONDS)
             .writeTimeout(10000L, TimeUnit.MILLISECONDS)
             .build()
     }
 
-    class AppCheckInterceptor : Interceptor {
+    class AppCheckInterceptor(private val context: Context) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
-
+            if (!Utils.isConnected(context)) {
+                throw  NoInternetException()
+            }
             /* // Synchronously get App Check Token
              val task = Firebase.appCheck.getAppCheckToken(false)
              val token = try {

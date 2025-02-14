@@ -68,7 +68,7 @@ fun LeagueMatchesScreen(
     ) {
         when (fixtures) {
             is Result.Error -> {
-                MatchError()
+                MatchError(throwable = (fixtures as Result.Error).exception, onRetry = onRefresh)
             }
 
             is Result.Success -> {
@@ -80,7 +80,7 @@ fun LeagueMatchesScreen(
                         }, fixtureType = FixtureType.LEAGUES
                     )
                 } else {
-                    MatchError()
+                    MatchError(onRetry = onRefresh)
                 }
             }
 
@@ -95,10 +95,12 @@ fun LeagueMatchesScreen(
     }
 }
 @Composable
-private fun MatchError() {
+private fun MatchError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type =stringResource(R.string.league),
-        item = stringResource(R.string.match)
+        item = stringResource(R.string.match),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

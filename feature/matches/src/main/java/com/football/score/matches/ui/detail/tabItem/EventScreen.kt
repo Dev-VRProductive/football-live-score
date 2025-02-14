@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
@@ -61,6 +60,7 @@ import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.FootPlayerImage
 import designsystem.component.MinSpace
 import designsystem.component.Space
 import kotlinx.coroutines.delay
@@ -107,17 +107,16 @@ fun EventScreen(
     ) {
         when (fixtureEventsResult) {
             is Result.Error -> {
-                EventError()
+                EventError((fixtureEventsResult as Result.Error).exception, onRefresh)
             }
 
             is Result.Success -> {
                 val schedule = (fixtureEventsResult as Result.Success).data
                 if (schedule?.isEmpty() == true) {
-                    EventError()
+                    EventError(onRetry = onRefresh)
                 } else {
                     FixtureEventList(
-                        lineUps = schedule,
-                        onPlayerClick = onPlayerClick
+                        lineUps = schedule, onPlayerClick = onPlayerClick
                     )
                 }
             }
@@ -131,10 +130,11 @@ fun EventScreen(
 }
 
 @Composable
-private fun EventError() {
+private fun EventError(exception: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
-        type = stringResource(R.string.match),
-        item = stringResource(R.string.events)
+        type = stringResource(R.string.match), item = stringResource(R.string.events),
+        throwable = exception,
+        onRetry = onRetry
     )
 }
 
@@ -155,7 +155,8 @@ fun FixtureEventList(
 
                 if (event != null) {
                     FixtureEventItem(
-                        fixtureEvent = event, isLastItem = index.plus(1) == lineUps.size,
+                        fixtureEvent = event,
+                        isLastItem = index.plus(1) == lineUps.size,
                         onPlayerClick = onPlayerClick
                     )
                 }
@@ -181,8 +182,7 @@ fun FixtureEventItem(
             .height(IntrinsicSize.Min)
     ) {
         if (!isLastItem) {
-            VerticalDivider(
-                /*
+            VerticalDivider(/*
                                 color = if (isSystemInDarkTheme()) Color.White else greyColor,
                 */
                 thickness = 1.dp,
@@ -209,7 +209,9 @@ fun FixtureEventItem(
 
                 Spacer(modifier = Modifier.weight(0.5f))
                 EventItem(
-                    fixtureEvent, onPlayerClick, Modifier
+                    fixtureEvent,
+                    onPlayerClick,
+                    Modifier
                         .fillMaxWidth()
                         .weight(0.5f)
                         .padding(start = 20.dp)
@@ -257,7 +259,8 @@ val headerColor = Color(android.graphics.Color.parseColor("#4F00004F"))
 
 @Composable
 private fun EventItem(
-    fixtureEvent: FixtureDetail.Response.Event, onPlayerClick: (PlayerNav) -> Unit,
+    fixtureEvent: FixtureDetail.Response.Event,
+    onPlayerClick: (PlayerNav) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -270,10 +273,10 @@ private fun EventItem(
                     .align(Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AsyncImage(
-                    model = fixtureEvent.player?.photo.toStringOrEmpty(), contentDescription = "",
+                FootPlayerImage(
+                    url = fixtureEvent.player?.photo.toStringOrEmpty(),
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(50.dp)
                         .clip(CircleShape)
                         .clickable {
                             fixtureEvent.player?.apply {
@@ -287,10 +290,9 @@ private fun EventItem(
                                     )
                                 )
                             }
-                        }, placeholder = painterResource(R.drawable.ic_default_user),
-                    error = painterResource(R.drawable.ic_default_user)
+                        },
 
-                )
+                    )
                 MinSpace()
                 Image(
                     painter = painterResource(id = fixtureEvent.type.handleEvent()),
@@ -298,14 +300,13 @@ private fun EventItem(
                     colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
                         color = MaterialTheme.colorScheme.primary
                     ) else null,
-                    modifier = Modifier
-                        .size(15.dp)
+                    modifier = Modifier.size(15.dp)
                 )
                 MinSpace()
-                AsyncImage(
-                    model = fixtureEvent.assist?.photo.toStringOrEmpty(), contentDescription = "",
+                FootPlayerImage(
+                    url = fixtureEvent.assist?.photo.toStringOrEmpty(),
                     modifier = Modifier
-                        .size(30.dp)
+                        .size(50.dp)
                         .clip(CircleShape)
                         .clickable {
                             fixtureEvent.assist?.apply {
@@ -319,18 +320,19 @@ private fun EventItem(
                                     )
                                 )
                             }
-                        }, placeholder = painterResource(R.drawable.ic_default_user),
-                    error = painterResource(R.drawable.ic_default_user)
+                        }
 
                 )
             }
         } else {
-            Box(modifier = Modifier
-                .size(35.dp)
-                .align(Alignment.CenterHorizontally)) {
+            Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .align(Alignment.CenterHorizontally)
+            ) {
 
-                AsyncImage(
-                    model = fixtureEvent.player?.photo.toStringOrEmpty(), contentDescription = "",
+                FootPlayerImage(
+                    url = fixtureEvent.player?.photo.toStringOrEmpty(),
                     modifier = Modifier
                         .size(35.dp)
                         .clip(CircleShape)
@@ -347,31 +349,30 @@ private fun EventItem(
                                     )
                                 )
                             }
-                        }, placeholder = painterResource(R.drawable.ic_default_user),
-                    error = painterResource(R.drawable.ic_default_user)
-
+                        }
                 )
-                F11Card(Modifier
-                    .size(18.dp)
-                    .align(Alignment.BottomEnd), shape = CircleShape) {
+                Box(
+                    Modifier
+                        .size(15.dp)
+                        .align(Alignment.BottomEnd)
+                ) {
 
-                    Box {
-                        Image(
-                            painter = painterResource(id = fixtureEvent.type.handleEvent()),
-                            contentDescription = "",
-                            colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
-                                color = MaterialTheme.colorScheme.primary
-                            ) else null,
-                            modifier = Modifier
-                                .size(15.dp).align(Alignment.Center)
-                        )
-                    }
+                    Image(
+                        painter = painterResource(id = fixtureEvent.type.handleEvent()),
+                        contentDescription = "",
+                        colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
+                            color = MaterialTheme.colorScheme.primary
+                        ) else null,
+                        modifier = Modifier
+                            .size(15.dp)
+                            .align(Alignment.Center)
+                    )
+
                 }
             }
         }
 
-        MinSpace()
-        /*Image(
+        MinSpace()/*Image(
             painter = painterResource(id = fixtureEvent.type.handleEvent()),
             contentDescription = "",
             colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(

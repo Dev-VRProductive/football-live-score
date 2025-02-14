@@ -195,6 +195,15 @@
     <string name="passes_accurate">Celne podania</string>
     <string name="passes">Podania %</string>
     <string name="goal_prevented">Zapobiegnięte gole</string>
+    <string name="whoops">Ups!!</string>
+    <string name="try_again">Spróbuj ponownie</string>
+    <string name="no_internet_message">Nie znaleziono połączenia z Internetem. Sprawdź \n swoje połączenie lub spróbuj ponownie.</string>
 
+    <string name="share_message">
+        ⚽ Kochasz piłkę nożną? Format11 to obowiązkowa aplikacja! 🔥\m
+        Uzyskaj wyniki na żywo, aktualizacje meczów, statystyki i więcej w jednym miejscu! 📲⚡ \n\n
 
+        Pobierz Format11 teraz i bądź na bieżąco! 🏆⚽👇\n
+        👉 https://play.google.com/store/apps/details?id=com.football.score.app
+    </string>
 </resources>

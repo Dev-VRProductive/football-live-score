@@ -1,5 +1,6 @@
 package com.football.score.league
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -51,7 +52,9 @@ import coil.size.Size
 import com.football.common.extensions.DrawColor
 import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.NoInternetException
 import com.football.common.result.Result
+import com.football.data.util.NetworkMonitor
 import com.football.model.AdItem
 import com.football.model.CountryLeagues
 import com.football.model.League
@@ -73,7 +76,7 @@ import kotlinx.coroutines.flow.collectLatest
 internal fun LeagueScreen(
     modifier: Modifier = Modifier,
     onLeagueClick: (League) -> Unit,
-    leagueViewModel: LeagueViewModel = hiltViewModel()
+    leagueViewModel: LeagueViewModel = hiltViewModel(),
 ) {
     val followingLeagues by leagueViewModel.followingLeagues.collectAsStateWithLifecycle()
     val leaguesResult = leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
@@ -81,7 +84,9 @@ internal fun LeagueScreen(
     BaseLayout {
         when (leaguesResult.value) {
             is Result.Error -> {
-                Error(errorType = ErrorType.COMMON)
+                Error(errorType = ErrorType.COMMON, throwable = (leaguesResult.value as Result.Error).exception, onRetry = {
+                    leagueViewModel.leaguesByCountry
+                })
             }
 
             is Result.Loading -> {
@@ -119,7 +124,7 @@ fun LeaguesItems(
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
     var adUnit by remember { mutableStateOf("") }
-
+    var leagueByCountry by  remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         leagueViewModel.getLeaguesAdUnit().collectLatest {
             if (it!=null){
@@ -128,11 +133,17 @@ fun LeaguesItems(
         }
     }
         LazyColumn(Modifier
-            .fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+            .fillMaxSize()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
         ) {
             item {
                 if (followingLeagues.isNotEmpty()) {
                     FollowingLeaguesHeader(followingLeagues, onLeagueClick)
+                }
+            }
+            item {
+                if (leagueByCountry){
+
                 }
             }
             items(leagues){leagues->
@@ -140,7 +151,8 @@ fun LeaguesItems(
                     is CountryLeagues -> {
                         CountryLeagues(
                             modifier = Modifier
-                                .fillMaxWidth().padding(top = 8.dp, bottom = 8.dp)
+                                .fillMaxWidth()
+                                .padding(top = 8.dp, bottom = 8.dp)
                             ,
                             countryLeagues = leagues,
                             onLeagueClick = onLeagueClick

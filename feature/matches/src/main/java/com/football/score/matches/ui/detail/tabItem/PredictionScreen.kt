@@ -103,13 +103,13 @@ fun PredictionScreen(
 
         when (fixturePredictionsResult) {
             is Result.Error -> {
-                PredictionsError()
+                PredictionsError((fixturePredictionsResult as Result.Error).exception, onRetry = onRefresh)
             }
 
             is Result.Success -> {
                 val schedule = (fixturePredictionsResult as Result.Success).data.response
                 if (schedule?.isEmpty() == true) {
-                    PredictionsError()
+                    PredictionsError(onRetry = onRefresh)
                 } else {
                     PredictionListing(predictions = (fixturePredictionsResult as Result.Success).data.response)
                 }
@@ -163,10 +163,12 @@ fun PredictionLoading(
 }
 
 @Composable
-private fun PredictionsError() {
+private fun PredictionsError(throwable: Throwable?= Exception(), onRetry:()-> Unit) {
     ItemError(
         type = stringResource(R.string.match),
-        item = stringResource(R.string.predictions)
+        item = stringResource(R.string.predictions),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

@@ -141,13 +141,13 @@ fun TableScreen(
 
         when (fixtureTableResult) {
             is Result.Error -> {
-                TableError()
+                TableError(onRetry = onRefresh, throwable = (fixtureTableResult as Result.Error).exception)
             }
 
             is Result.Success -> {
                 val schedule = (fixtureTableResult as Result.Success).data
                 if (schedule.response?.isEmpty() == true) {
-                    TableError()
+                    TableError(onRetry = onRefresh)
                 } else {
                     TableListing(
                         standing = schedule.response,
@@ -168,10 +168,12 @@ fun TableScreen(
 }
 
 @Composable
-private fun TableError() {
+private fun TableError(throwable: Throwable?= Exception(),onRetry:()-> Unit ) {
     ItemError(
         type = stringResource(R.string.match),
-        item = stringResource(R.string.table)
+        item = stringResource(R.string.table),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

@@ -134,7 +134,9 @@ fun TeamStatList(
                                     leagueExpand = false
                                 }
                             },
-                            modifier = Modifier.wrapContentHeight().background(MaterialTheme.colorScheme.onPrimary),
+                            modifier = Modifier
+                                .wrapContentHeight()
+                                .background(MaterialTheme.colorScheme.onPrimary),
                         )
                     }
                 }
@@ -157,7 +159,9 @@ fun TeamStatList(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when (teamStatsResult) {
                 is Result.Error -> {
-                    TeamsStatsError()
+                    TeamsStatsError(throwable = (teamStatsResult as Result.Error).exception, onRetry = {
+
+                    })
                 }
 
                 is Result.Loading -> {
@@ -174,7 +178,9 @@ fun TeamStatList(
                     if (data != null) {
                         TeamStatsList(response = data)
                     } else {
-                        TeamsStatsError()
+                        TeamsStatsError(onRetry = {
+
+                        })
                     }
                 }
             }
@@ -188,10 +194,12 @@ fun TeamStatList(
 }
 
 @Composable
-private fun TeamsStatsError() {
+private fun TeamsStatsError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type = stringResource(R.string.team),
-        item = stringResource(R.string.stats)
+        item = stringResource(R.string.stats),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

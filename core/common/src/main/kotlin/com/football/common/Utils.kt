@@ -1,6 +1,10 @@
 package com.football.common
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.os.Build
 import android.util.Log
 import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
@@ -34,6 +38,17 @@ object Utils {
             .toList()
     }
 
+    fun isConnected(context: Context): Boolean {
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return false
+
+        val currentNetwork: Network? = connectivityManager.activeNetwork
+        val networkCapabilities = currentNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
+
+        Log.d("NetworkCapabilities:" ,"$networkCapabilities")
+
+      return  networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }
     fun getLocalCountry(): String = if (Locale.getDefault().displayCountry.isNotEmpty()) Locale.getDefault().displayCountry else "Brazil"
     fun logNonFatalException(e: Throwable) {
         runCatching {

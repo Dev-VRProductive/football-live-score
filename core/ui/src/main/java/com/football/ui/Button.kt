@@ -31,7 +31,7 @@ fun FavUnFavBtn(modifier: Modifier = Modifier, onFollowClick: (Boolean) -> Unit=
 fun FavButton(modifier: Modifier = Modifier, onFollowClick: (Boolean) -> Unit={}) {
     Icon(modifier=modifier.clickable{
         onFollowClick(false)
-    },imageVector = Icons.Filled.Star, contentDescription = "")
+    },imageVector = Icons.Filled.Star, tint = MaterialTheme.colorScheme.primaryContainer, contentDescription = "Favorite")
 
 }
 @DevicePreviews
@@ -39,7 +39,7 @@ fun FavButton(modifier: Modifier = Modifier, onFollowClick: (Boolean) -> Unit={}
 fun UnFavButton(modifier: Modifier = Modifier, onFollowClick: (Boolean) -> Unit={}) {
     Icon(modifier=modifier.clickable{
         onFollowClick(true)
-    },imageVector = Icons.TwoTone.Star, contentDescription = "")
+    },imageVector = Icons.TwoTone.Star, contentDescription = "UnFavorite")
 
 }
 

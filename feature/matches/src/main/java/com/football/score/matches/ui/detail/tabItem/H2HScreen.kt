@@ -120,13 +120,13 @@ fun H2HScreen(
 
         when (fixtureH2HResult) {
             is Result.Error -> {
-                H2HError()
+                H2HError(throwable = (fixtureH2HResult as Result.Error).exception, onRetry = onRefresh)
             }
 
             is Result.Success -> {
                 val schedule = (fixtureH2HResult as Result.Success).data.response
                 if (schedule.isEmpty()) {
-                    H2HError()
+                    H2HError(onRetry = onRefresh)
                 } else {
                     H2HListScreen(
                         lineUps = schedule,
@@ -147,9 +147,11 @@ fun H2HScreen(
 }
 
 @Composable
-private fun H2HError() {
+private fun H2HError(throwable: Throwable?= Exception(),onRetry:()-> Unit) {
     ItemError(
-        type = stringResource(R.string.match), item = stringResource(R.string.h2h)
+        type = stringResource(R.string.match), item = stringResource(R.string.h2h),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

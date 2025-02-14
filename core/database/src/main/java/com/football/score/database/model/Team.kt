@@ -7,24 +7,24 @@ import com.google.gson.annotations.SerializedName
 
 @Entity("following_teams")
 data class Team(
+    @PrimaryKey
+    @SerializedName("id")
+    val id: Int,
     @SerializedName("code")
     val code: String,
     @SerializedName("country")
     val country: String,
     @SerializedName("founded")
-    val founded: Int,
-    @PrimaryKey
-    @SerializedName("id")
-    val id: Int,
+    val founded: Int?,
     @SerializedName("logo")
-    val logo: String,
+    val logo: String?,
     @SerializedName("name")
     val name: String,
     @SerializedName("national")
-    val national: Boolean,
+    val national: Boolean?,
     @SerializedName("synced")
     val synced: Boolean = false
 
 ){
-    constructor() : this("","", 0,0,"","",false, false)
+    constructor() : this(0,"","", 0,"","",false, false)
 }

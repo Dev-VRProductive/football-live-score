@@ -91,13 +91,13 @@ fun StatsScreen(
 
         when (fixtureStatsResult) {
             is Result.Error -> {
-                StatsError()
+                StatsError(throwable = (fixtureStatsResult as Result.Error).exception, onRefresh = onRefresh)
             }
 
             is Result.Success -> {
                 val schedule = (fixtureStatsResult as Result.Success).data
                 if (schedule?.isEmpty() == true) {
-                    StatsError()
+                    StatsError(onRefresh = onRefresh)
                 } else {
                     StatsListScreen(
                         stats = (fixtureStatsResult as Result.Success).data,
@@ -115,9 +115,11 @@ fun StatsScreen(
 }
 
 @Composable
-private fun StatsError() {
+private fun StatsError(throwable: Throwable?= Exception(),onRefresh:()-> Unit) {
     ItemError(
         type = stringResource(R.string.match), item = stringResource(R.string.stats)
+        , onRetry = onRefresh,
+        throwable = throwable
     )
 }
 

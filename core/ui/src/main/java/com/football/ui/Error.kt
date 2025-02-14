@@ -3,6 +3,7 @@ package com.football.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.ChatBubbleOutline
@@ -30,51 +31,73 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.text.HtmlCompat
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.NoInternetException
+import designsystem.component.MinSpace
+import designsystem.component.Space
+import designsystem.component.SplitHubButton
+import java.io.IOException
 
 @Composable
 @DevicePreviews
 fun Error(
     modifier: Modifier = Modifier,
     errorType: ErrorType = ErrorType.COMMON,
-    message: String? = null
+    message: String? = null,
+    throwable: Throwable? = Exception(),
+    onRetry: () -> Unit={}
 ) {
 
-    Column(modifier) {
-        Image(
-            painterResource(id = R.drawable.ic_venue_icon),
-            contentDescription = "Error",
-            modifier = Modifier
-                .size(100.dp)
-                .align(Alignment.CenterHorizontally),
-            colorFilter = ColorFilter.tint(Color(0xFFBBC2B7))
-
-        )
-        val annotatedString = buildAnnotatedString {
-            append(HtmlCompat.fromHtml(message.toStringOrEmpty(), HtmlCompat.FROM_HTML_MODE_LEGACY))
+    when (throwable) {
+        is NoInternetException -> {
+            NoInternetError(onRetry = onRetry)
         }
 
-        if (message != null) {
-            Text(
-                text = annotatedString,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                textAlign = TextAlign.Center,
-                color =Color(0xFFBBC2B7),
-                style = TextStyle(fontWeight = FontWeight.Light)
+        else -> {
+            Column(modifier) {
+                Image(
+                    painterResource(id = R.drawable.ic_venue_icon),
+                    contentDescription = "Error",
+                    modifier = Modifier
+                        .size(100.dp)
+                        .align(Alignment.CenterHorizontally),
+                    colorFilter = ColorFilter.tint(Color(0xFFBBC2B7))
 
-            )
-        } else {
-            Text(
-                text = stringResource(id = errorType.message),
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                textAlign = TextAlign.Center,
-                color = Color(0xFFBBC2B7),
-                style = TextStyle(fontWeight = FontWeight.ExtraLight)
+                )
+                val annotatedString = buildAnnotatedString {
+                    append(
+                        HtmlCompat.fromHtml(
+                            message.toStringOrEmpty(),
+                            HtmlCompat.FROM_HTML_MODE_LEGACY
+                        )
+                    )
+                }
+
+                if (message != null) {
+                    Text(
+                        text = annotatedString,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        textAlign = TextAlign.Center,
+                        color = Color(0xFFBBC2B7),
+                        style = TextStyle(fontWeight = FontWeight.Light)
+
+                    )
+                } else {
+                    Text(
+                        text = stringResource(id = errorType.message),
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        textAlign = TextAlign.Center,
+                        color = Color(0xFFBBC2B7),
+                        style = TextStyle(fontWeight = FontWeight.ExtraLight)
 
 
-            )
+                    )
+
+                }
+            }
 
         }
     }
@@ -85,12 +108,63 @@ fun Error(
 fun ItemError(
     modifier: Modifier = Modifier,
     type: String? = null,
-    item: String =""
+    item: String = "",
+    throwable: Throwable? = Exception(),
+    onRetry:()-> Unit={}
+
+) {
+    when (throwable) {
+        is NoInternetException -> {
+            NoInternetError(onRetry = onRetry)
+        }
+
+    else->{
+        Column(modifier) {
+            Image(
+                painterResource(id = R.drawable.ic_venue_icon),
+                contentDescription = "Error",
+                modifier = Modifier
+                    .size(100.dp)
+                    .align(Alignment.CenterHorizontally),
+                colorFilter = ColorFilter.tint(Color.Gray)
+
+            )
+            val annotatedString = buildAnnotatedString {
+                append(
+                    HtmlCompat.fromHtml(
+                        stringResource(
+                            R.string.no_item_available_for_this_item,
+                            item.toStringOrEmpty()
+                        ), HtmlCompat.FROM_HTML_MODE_LEGACY
+                    )
+                )
+                    .append("\n ${stringResource(R.string.for_this, type.toStringOrEmpty())}")
+
+            }
+
+            Text(
+                text = annotatedString,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                textAlign = TextAlign.Center,
+                style = TextStyle(fontWeight = FontWeight.Light),
+                color = Color.Gray
+
+            )
+        }
+    }
+    }
+}
+
+@Composable
+@DevicePreviews
+fun NoInternetError(
+    modifier: Modifier = Modifier,
+    onRetry: () -> Unit={}
 ) {
 
     Column(modifier) {
         Image(
-            painterResource(id = R.drawable.ic_venue_icon),
+            painterResource(id = R.drawable.ic_no_internet),
             contentDescription = "Error",
             modifier = Modifier
                 .size(100.dp)
@@ -98,27 +172,29 @@ fun ItemError(
             colorFilter = ColorFilter.tint(Color.Gray)
 
         )
-        val annotatedString = buildAnnotatedString {
-            append(
-                HtmlCompat.fromHtml(
-                    stringResource(
-                        R.string.no_item_available_for_this_item,
-                        item.toStringOrEmpty()
-                    ), HtmlCompat.FROM_HTML_MODE_LEGACY
-                )
-            )
-                .append("\n ${stringResource(R.string.for_this, type.toStringOrEmpty())}")
+        Space()
+        Text(
+            text = stringResource(R.string.whoops),
+            modifier = Modifier.width(250.dp).align(Alignment.CenterHorizontally),
+            textAlign = TextAlign.Center,
+            style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp),
+            color = Color.Gray
 
-        }
+        )
+        MinSpace()
 
         Text(
-            text = annotatedString,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
+            text = stringResource(R.string.no_internet_message),
+            modifier = Modifier.width(250.dp).align(Alignment.CenterHorizontally),
             textAlign = TextAlign.Center,
             style = TextStyle(fontWeight = FontWeight.Light),
             color = Color.Gray
 
         )
+        MinSpace()
+        SplitHubButton(modifier = Modifier.align(Alignment.CenterHorizontally),content = {
+            Text(stringResource(R.string.try_again))
+        }, onClick = onRetry)
     }
 }
 

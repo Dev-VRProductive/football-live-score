@@ -57,7 +57,9 @@ fun PlayerProfileScreen(
         when (info) {
             is Result.Error -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    PlayerProfileError()
+                    PlayerProfileError(throwable = info.exception, onRetry = {
+                        viewModel.profileState
+                    })
                 }
             }
 
@@ -81,10 +83,12 @@ fun PlayerProfileScreen(
 }
 
 @Composable
-private fun PlayerProfileError() {
+private fun PlayerProfileError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type =stringResource(R.string.player),
-        item = stringResource(R.string.profile)
+        item = stringResource(R.string.profile),
+        throwable = throwable,
+        onRetry = onRetry
     )
 }
 

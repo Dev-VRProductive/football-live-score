@@ -125,7 +125,8 @@ fun TeamTableListing(
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 when (teamStatsResult) {
                     is Result.Error -> {
-                        SquadError()
+                        SquadError(onRetry = {
+                        }, throwable = (teamStatsResult as Result.Error).exception)
                     }
 
                     is Result.Loading -> {
@@ -144,7 +145,9 @@ fun TeamTableListing(
                                 teamId = teamDetailViewModel.teamDetailInfo.teamId
                             )
                         } else {
-                            SquadError()
+                            SquadError(onRetry = {
+
+                            })
                         }
                     }
                 }
@@ -154,9 +157,11 @@ fun TeamTableListing(
 }
 
 @Composable
-private fun SquadError() {
+private fun SquadError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type = stringResource(R.string.team),
-        item = stringResource(R.string.table)
+        item = stringResource(R.string.table),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }

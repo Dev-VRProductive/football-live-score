@@ -58,16 +58,23 @@ fun LeagueTableScreen(
             standingsResult = it
         }
     }
+    @Composable
+    fun LeagueTableError(throwable: Throwable?= Exception(),onRetry:()-> Unit) {
+        ItemError(
+            type = stringResource(R.string.league),
+            item = stringResource(R.string.table),
+            onRetry = onRetry,
+            throwable = throwable
+        )
+    }
+
     CommonPullToRefresh(
         isRefreshing,
         onRefresh,
     ) {
         when (standingsResult) {
             is Result.Error -> {
-                ItemError(
-                    type =stringResource(R.string.league),
-                    item = stringResource(R.string.table)
-                )
+                LeagueTableError(throwable = (standingsResult as Result.Error).exception, onRetry = onRefresh)
             }
 
             is Result.Success -> {
@@ -75,10 +82,7 @@ fun LeagueTableScreen(
                 if (standing?.isNotEmpty() == true){
                     TableListing(standing = standing, onTeamClick = onTeamClick)
                 }else{
-                    ItemError(
-                        type =stringResource(R.string.league),
-                        item = stringResource(R.string.table)
-                    )
+                    LeagueTableError( onRetry = onRefresh)
                 }
             }
 

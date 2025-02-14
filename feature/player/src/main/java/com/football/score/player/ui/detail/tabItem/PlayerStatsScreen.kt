@@ -83,7 +83,7 @@ fun PlayerStatsScreen(
         isRefreshing = false
         when(profileState.value){
             is Result.Error ->{
-                PlayerStatsError()
+                PlayerStatsError(onRetry = onRefresh, throwable = (profileState.value as Result.Error).exception)
 
             }
             is Result.Loading -> {
@@ -98,10 +98,12 @@ fun PlayerStatsScreen(
 }
 
 @Composable
-private fun PlayerStatsError() {
+private fun PlayerStatsError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type =stringResource(R.string.player),
-        item = stringResource(R.string.player_stats)
+        item = stringResource(R.string.player_stats),
+        throwable = throwable,
+        onRetry = onRetry
     )
 }
 

@@ -20,6 +20,7 @@ import com.football.model.Transfers
 import com.football.model.Venue
 import com.football.network.BuildConfig
 import com.football.network.datastore.RemoteUrlRepository
+import com.football.network.retrofit.ResultCallAdapterFactory
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
@@ -51,7 +52,7 @@ interface RetrofitNiaNetworkApi {
 
 
     @GET(value = "leagues")
-    suspend fun getLeagues(@QueryMap map: HashMap<String, Any>): Leagues
+    suspend fun getLeagues(@QueryMap map: HashMap<String, Any>): Result<Leagues>
 
 
     @GET(value = "teams")
@@ -133,6 +134,7 @@ class RetrofitNiaNetwork @Inject constructor(
 
         val retrofit = Retrofit.Builder()
             .baseUrl(currentBaseUrl)
+            .addCallAdapterFactory(ResultCallAdapterFactory())
             .addConverterFactory(gsonConverterFactory)
             .client(
                 client
@@ -161,10 +163,10 @@ class RetrofitNiaNetwork @Inject constructor(
     override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =
         getNetworkApi().getFixturesHeadtoHead(map)
 
-    override suspend fun getLeagues(map: HashMap<String, Any>): Leagues =
+    override suspend fun getLeagues(map: HashMap<String, Any>): Result<Leagues> =
         getNetworkApi().getLeagues(map)
 
-    override suspend fun getLeagueById(map: HashMap<String, Any>): Leagues =
+    override suspend fun getLeagueById(map: HashMap<String, Any>): Result<Leagues> =
         getNetworkApi().getLeagues(map)
 
 

@@ -198,10 +198,18 @@ fun MatchListing(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchViewModel.getMatches(date.second).collectLatest {
-                fixtures = it
-                delay(1000)
-                isRefreshing = false
+            if (date.first!=today){
+                matchViewModel.getMatches(date.second, false).collectLatest { result ->
+                    fixtures = result
+                    delay(1000)
+                    isRefreshing = false
+                }
+            }else{
+                matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
+                    fixtures = result
+                    delay(1000)
+                    isRefreshing = false
+                }
             }
         }
     }
@@ -212,7 +220,7 @@ fun MatchListing(
     ) {
         when (fixtures) {
             is Result.Error -> {
-                Error(liveMatch)
+                MatchError(liveMatch, exception = (fixtures as Result.Error).exception, onRetry = onRefresh)
             }
 
             is Result.Success -> {
@@ -226,7 +234,7 @@ fun MatchListing(
                     )
 
                 } else {
-                    Error(liveMatch)
+                    MatchError(liveMatch = liveMatch, onRetry = onRefresh)
                 }
             }
 
@@ -245,7 +253,7 @@ fun MatchListing(
                         matchViewModel.toggleLive()
 
                     },
-                    containerColor = if (liveMatch) Color(0xFFB5DC88) else MaterialTheme.colorScheme.surface,
+                    containerColor = if (liveMatch) Color(0xFFB5DC88) else Color(0xE1838080),
                     shape = CircleShape,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
                     modifier = Modifier
@@ -254,7 +262,6 @@ fun MatchListing(
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_live_ball),
@@ -273,11 +280,11 @@ fun MatchListing(
 }
 
 @Composable
-private fun Error(liveMatch: Boolean) {
+private fun MatchError(liveMatch: Boolean, exception: Throwable?= Exception(), onRetry:()-> Unit) {
     if (liveMatch) {
-        Error(errorType = ErrorType.LIVE_MATCHES)
+        Error(errorType = ErrorType.LIVE_MATCHES, throwable = exception, onRetry = onRetry)
     } else {
-        Error(errorType = ErrorType.MATCHES)
+        Error(errorType = ErrorType.MATCHES, throwable = exception, onRetry = onRetry)
     }
 }
 

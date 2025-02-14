@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
@@ -47,7 +48,8 @@ fun SplitHubButton(
         modifier = modifier,
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.onBackground,
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = Color.White
         ),
         contentPadding = contentPadding,
         content = content,

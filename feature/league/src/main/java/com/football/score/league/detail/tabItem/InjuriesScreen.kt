@@ -87,7 +87,7 @@ fun InjuriesScreen(
     ) {
         when (injuries) {
             is Result.Error -> {
-                InjuriesError()
+                InjuriesError((injuries as Result.Error).exception, onRetry = onRefresh)
             }
 
             is Result.Success -> {
@@ -98,7 +98,7 @@ fun InjuriesScreen(
                         onPlayerClick = onPlayerClick
                     )
                 } else {
-                    InjuriesError()
+                    InjuriesError(onRetry = onRefresh)
                 }
             }
 
@@ -110,10 +110,12 @@ fun InjuriesScreen(
 }
 
 @Composable
-private fun InjuriesError() {
+private fun InjuriesError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
     ItemError(
         type = stringResource(R.string.league),
-        item = stringResource(R.string.injuries)
+        item = stringResource(R.string.injuries),
+        onRetry = onRetry,
+        throwable = throwable
     )
 }
 

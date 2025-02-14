@@ -195,5 +195,14 @@
     <string name="passes_accurate">Passes precisos</string>
     <string name="passes">Passes %</string>
     <string name="goal_prevented">Gols evitados</string>
+    <string name="whoops">Ops!!</string>
+    <string name="try_again">Tente novamente</string>
+    <string name="no_internet_message">Nenhuma conexão com a Internet foi encontrada. Verifique \n sua conexão ou tente novamente.</string>
+    <string name="share_message">
+        ⚽ Ama futebol? O Format11 é indispensável! 🔥\n
+        Obtenha pontuações ao vivo, atualizações de jogos, estatísticas e muito mais em um só lugar! 📲⚡\n\n
 
+        Baixe o Format11 agora e fique à frente do jogo! 🏆⚽👇\n
+        👉 https://play.google.com/store/apps/details?id=com.football.score.app
+    </string>
 </resources>

@@ -54,6 +54,23 @@ fun FootImage(
     )
 }
 
+@Composable
+fun FootPlayerImage(
+    modifier: Modifier = Modifier,
+    url: String?,
+    contentScale: ContentScale = ContentScale.Fit,
+
+    ) {
+    AsyncImage(
+        model = url,
+        contentDescription = "Player",
+        modifier = modifier,
+        contentScale = contentScale,
+        placeholder = painterResource(R.drawable.ic_default_user),
+        error = painterResource(R.drawable.ic_default_user)
+    )
+}
+
 
 @Composable
 fun NiaImage(

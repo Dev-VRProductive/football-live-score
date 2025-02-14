@@ -1,1 +1,76 @@
-/build
+# Gradle files
+.gradle/
+build/
+!gradle-wrapper.jar
+.gradle/
+local.properties
+*.iml
+.idea/
+captures/
+
+# Android Generated Files
+.cxx/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.so
+*.jar
+*.class
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# CleverTap Logs & Temp Files
+clevertap/
+
+# Firebase & Google Services
+/google-services.json
+/app/google-services.json
+/google-services.json.bak
+
+# Crashlytics & Debug Files
+fabric/
+crashlytics.properties
+crashlytics-build.properties
+
+# Jetpack Compose & Kotlin Cache
+/.caches/
+/buildSrc/build/
+
+# NDK & JNI
+obj/
+.ndk/
+
+# Dependency Caches
+.idea/libraries/
+*.hprof
+*.log
+
+# Misc
+.vscode/
+*.orig
+*.log
+*.bak
+node_modules/
+
+# Ignore CI/CD Artifacts
+fastlane/report.xml
+fastlane/metadata/android/
+fastlane/screenshots/
+fastlane/report.xml
+output.json
+
+# Exclude Android Studio generated local files
+*.keystore
+*.jks
+/.idea/workspace.xml
+/.idea/caches/
+/.idea/modules.xml
+/.idea/gradle.xml
+/.idea/libraries/
+/.idea/shelf/
+/.idea/modules.xml
+*.iws
