@@ -1,6 +1,8 @@
 package com.football.score.app
 
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -37,6 +39,7 @@ import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
 import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
+import com.football.common.extensions.recordException
 import com.football.common.navigators.HOME
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
@@ -127,10 +130,30 @@ class MainActivity : ComponentActivity() {
                 mainViewModel.inAppUpdateConfig.collectLatest {
                     it?.let {appUpdateConfig->
                         appUpdateConfig.apply {
-                            val currentVersion = packageManager.getPackageInfo(packageName, 0).longVersionCode
-                            if (inAppUpdateEnable && currentVersion < targetVersion) {
-                                startUpdateFlow(updateType)
+                            try {
+                                val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    packageManager.getPackageInfo(packageName, 0)
+                                }
+
+                                val currentVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                    packageInfo.longVersionCode
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    packageInfo.versionCode.toLong()
+                                }
+
+                                if (inAppUpdateEnable && currentVersion < targetVersion) {
+                                    startUpdateFlow(updateType)
+                                }
+                            } catch (e: Exception) {
+                                // Log or report exception properly
+                                e.recordException()
+                                // FirebaseCrashlytics.getInstance().recordException(e) // Uncomment if using Firebase
                             }
+
                         }
                     }
                 }
