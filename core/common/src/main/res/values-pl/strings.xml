@@ -125,8 +125,6 @@
     <string name="favourite_team">Ulubiona drużyna</string>
     <string name="favourite_player">Ulubiony zawodnik</string>
     <string name="choose_your_team">Wybierz swoją ulubioną drużynę, aby nigdy nie przegapić aktualizacji w czasie rzeczywistym</string>
-    <string name="choose_your_league">Wybierz swoją ulubioną ligę, aby nigdy nie przegapić aktualizacji w czasie rzeczywistym</string>
-    <string name="choose_your_player">Wybierz swojego ulubionego zawodnika, aby nigdy nie przegapić aktualizacji w czasie rzeczywistym</string>
     <string name="next">Dalej</string>
     <string name="suggested">Sugerowane</string>
     <string name="promotion">Awans</string>
@@ -206,4 +204,26 @@
         Pobierz Format11 teraz i bądź na bieżąco! 🏆⚽👇\n
         👉 https://play.google.com/store/apps/details?id=com.football.score.app
     </string>
+    <string name="continue_text">Kontynuuj</string>
+    <string name="you_are_almost_there">Jesteś prawie na miejscu</string>
+    <string name="skip">Pomiń</string>
+    <string name="share_app_subject">Sprawdź Format11: Twój najlepszy przewodnik po wynikach na żywo!</string>
+    <string name="feedback_email_body">
+    Cześć, Format&#49;&#49;\n
+    \n
+    Chciałbym podzielić się z Tobą moją opinią:\n
+    \n
+    [Tutaj wpisz swoją opinię]\n
+    \n
+    ---\n
+    Proszę nie usuwać poniższych informacji, abyśmy mogli zapewnić lepsze doświadczenie i obsługę użytkownika.\n
+    \n
+    📱 Wersja aplikacji: %1$s\n
+    📲 Model urządzenia: %2$s\n
+    ⚙️ Wersja Androida: %3$s\n
+    📦 Nazwa pakietu: %4$s\n
+    ---\n
+    \n
+    Dziękujemy!
+</string>
 </resources>

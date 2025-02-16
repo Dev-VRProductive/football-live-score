@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -41,6 +40,7 @@ import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.extensions.recordException
 import com.football.common.navigators.HOME
+import com.football.common.navigators.ONBOARDING
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.score.app.ui.isSystemInDarkTheme
@@ -90,6 +90,8 @@ class MainActivity : ComponentActivity() {
     private val appUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
 
     private val UPDATE_REQUEST_CODE = 12221
+
+    private var isOnboardingDone = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.setLocale(newBase, Format11App.myLang))
@@ -164,7 +166,7 @@ class MainActivity : ComponentActivity() {
                     isSystemInDarkTheme(),
                     mainViewModel.userConfig,
                 ) { systemDark, uiState ->
-
+                    isOnboardingDone = uiState.isOnboardingDone
                     AppSetting(
                         isDarkTheme = mainViewModel.isDarkMode(
                             systemDark,
@@ -238,7 +240,7 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                startDestination = HOME,
+                                startDestination = if (isOnboardingDone) HOME else ONBOARDING,
                             )
                         }
                     }

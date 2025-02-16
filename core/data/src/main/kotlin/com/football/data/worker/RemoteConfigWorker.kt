@@ -170,7 +170,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     private suspend fun fetchAndActivateRemoteConfig() {
         val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
         val configSettings = remoteConfigSettings {
-            minimumFetchIntervalInSeconds = 0
+            minimumFetchIntervalInSeconds = cacheExpiration
         }
         remoteConfig.setConfigSettingsAsync(configSettings)
         remoteConfig.fetchAndActivate().await()

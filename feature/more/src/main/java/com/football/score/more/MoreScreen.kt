@@ -2,7 +2,6 @@ package com.football.score.more
 
 import android.app.Activity
 import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,9 +42,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
-import com.football.common.extensions.opeWebPage
-import com.football.common.extensions.openGmailWithEmail
+import com.football.common.extensions.openGmailForFeedback
 import com.football.common.extensions.shareApp
+import com.football.common.extensions.toStringOrEmpty
 import designsystem.F11Card
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
@@ -57,7 +56,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
+fun SettingsScreen(
+    onWebPage: (String, String) -> Unit,
+    settingViewModel: SettingViewModel = hiltViewModel()
+) {
     val canShowLanguageDialog = remember { mutableStateOf(false) }
     val canShowAppThemeDialog = remember { mutableStateOf(false) }
     var currentLanguage by remember { mutableStateOf("en") }
@@ -130,9 +132,9 @@ fun SettingsScreen(settingViewModel: SettingViewModel = hiltViewModel()) {
                 SpacerItem()
                 ShareFeedback()
                 SpacerItem()
-                PrivacyItem()
+                PrivacyItem(onWebPage)
                 SpacerItem()
-                TermsOfUseItem()
+                TermsOfUseItem(onWebPage)
                 MinSpace()
             }
         }
@@ -149,7 +151,7 @@ fun ShareFeedback() {
             .fillMaxWidth()
             .padding(4.dp)
             .clickable {
-                context.openGmailWithEmail()
+                context.openGmailForFeedback()
             }) {
         SmallSpace()
         Icon(
@@ -365,7 +367,11 @@ private fun SpacerItem() {
 }
 
 @Composable
-private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel()) {
+private fun TermsOfUseItem(
+    onNavigate: (String, String) -> Unit,
+    settingViewModel: SettingViewModel = hiltViewModel()
+) {
+    val title = stringResource(id = R.string.terms_of_use)
     var webUrl: String? by remember { mutableStateOf(null) }
     LaunchedEffect(Unit) {
         settingViewModel.getTermsOfUse().collectLatest {
@@ -377,9 +383,9 @@ private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel())
         Modifier
             .fillMaxWidth()
             .clickable {
-                if (!webUrl.isNullOrBlank()){
+                if (!webUrl.isNullOrBlank()) {
                     webUrl?.apply {
-                        context.opeWebPage(this)
+                        onNavigate.invoke(title, this)
                     }
                 }
             }
@@ -390,14 +396,18 @@ private fun TermsOfUseItem(settingViewModel: SettingViewModel = hiltViewModel())
         )
         SmallSpace()
         Column {
-            Text(text = stringResource(id = R.string.terms_of_use))
+            Text(text = title)
         }
     }
 }
 
 @Composable
-private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
+private fun PrivacyItem(
+    onNavigate: (String, String) -> Unit,
+    settingViewModel: SettingViewModel = hiltViewModel()
+) {
     var webUrl: String? by remember { mutableStateOf(null) }
+    val title = stringResource(R.string.privacy_policy)
     LaunchedEffect(Unit) {
         settingViewModel.getPrivacyPolicyUrl().collectLatest {
             webUrl = it
@@ -409,9 +419,7 @@ private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
             .fillMaxWidth()
             .clickable {
                 if (!webUrl.isNullOrBlank()) {
-                    webUrl?.apply {
-                        context.opeWebPage(this)
-                    }
+                    onNavigate.invoke(title, webUrl.toStringOrEmpty())
                 }
             }
             .padding(4.dp)) {
@@ -421,7 +429,7 @@ private fun PrivacyItem(settingViewModel: SettingViewModel = hiltViewModel()) {
         )
         SmallSpace()
         Column {
-            Text(text = stringResource(id = R.string.privacy_policy))
+            Text(text = title)
         }
     }
 }

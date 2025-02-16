@@ -86,14 +86,14 @@ fun NiaApp(
 
                             Icon(
                                 imageVector = destination.unselectedIcon,
-                                contentDescription = null,
+                                contentDescription = "Item",
                                 tint = iconColor
 
                             )
                         } else {
                             Image(
                                 painter = painterResource(destination.unselectedIcon as Int),
-                                contentDescription = null,
+                                contentDescription = "Item",
                                 colorFilter = ColorFilter.tint(iconColor)
 
                             )
@@ -114,13 +114,13 @@ fun NiaApp(
                             if (destination.selectedIcon is ImageVector) {
                                 Icon(
                                     imageVector = destination.selectedIcon,
-                                    contentDescription = null,
+                                    contentDescription = "Item",
                                     tint = iconColor
                                 )
                             } else {
                                 Image(
                                     painter = painterResource(destination.selectedIcon as Int),
-                                    contentDescription = null,
+                                    contentDescription = "Item",
                                     colorFilter = ColorFilter.tint(iconColor)
                                 )
 

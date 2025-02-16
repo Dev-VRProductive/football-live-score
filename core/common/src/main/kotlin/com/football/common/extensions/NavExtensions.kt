@@ -1,10 +1,8 @@
 package com.football.common.extensions
 
 import androidx.navigation.NavController
-import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.League
-import com.football.model.Team
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import kotlinx.serialization.Serializable
@@ -35,6 +33,12 @@ data class MatchDetailRoute(
 )
 
 @Serializable
+data class WebRoute(
+    val url: String,
+    val title: String
+)
+
+@Serializable
 data class TeamDetailRoute(val teamId: String, val teamName: String, val logo: String)
 
 fun NavController.navigateToPlayerDetail(player: PlayerNav) {
@@ -61,6 +65,18 @@ fun NavController.navigateToMatchDetail(
             team2Logo = match.teams?.away?.logo.toStringOrEmpty(),
             teamId1 = match.teams?.home?.id.toStringOrEmpty(),
             teamId2 = match.teams?.away?.id.toStringOrEmpty()
+        )
+    )
+
+}
+
+fun NavController.navigateToWebPage(
+    title: String, url: String
+) {
+    navigate(
+        WebRoute(
+            url = url,
+            title = title
         )
     )
 

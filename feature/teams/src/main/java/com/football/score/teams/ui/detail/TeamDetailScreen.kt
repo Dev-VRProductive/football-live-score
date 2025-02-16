@@ -2,7 +2,6 @@ package com.football.score.teams.ui.detail
 
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,7 +44,6 @@ import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.League
-import com.football.model.Team
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
@@ -55,8 +53,7 @@ import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
 import com.football.score.teams.ui.detail.tabItem.TeamStatsScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTableScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTransferScreen
-import com.football.ui.FavButton
-import com.football.ui.UnFavButton
+import com.football.ui.FavUnFavBtn
 import com.football.ui.getDominantColor
 import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
@@ -115,16 +112,18 @@ fun TeamDetailScreen(
 
                     MinSpace()
                     teamInfo?.team?.apply {
-                        if (!isFollowing) {
-                            UnFavButton(onFollowClick = {
-                                viewModel.logFavoriteAction()
-                                viewModel.addTeamToFollowing(this)
-                            }, modifier = Modifier.align(Alignment.CenterVertically))
-                        } else {
-                            FavButton(onFollowClick = {
-                                viewModel.removeTeamToFollowing(this)
-                            }, modifier = Modifier.align(Alignment.CenterVertically))
-                        }
+                        FavUnFavBtn(
+                            onFollowClick = {
+                                if (it) {
+                                    viewModel.logFavoriteAction()
+                                    viewModel.addTeamToFollowing(this)
+                                } else {
+                                    viewModel.removeTeamToFollowing(this)
+
+                                }
+                            }, modifier = Modifier.align(Alignment.CenterVertically),
+                            isFollowing = isFollowing
+                        )
                     }
                     SmallSpace()
                 }
@@ -165,15 +164,16 @@ fun TeamHeader(
         ) {
             val painter = rememberAsyncImagePainter(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data( viewModel.teamDetailInfo.logo)
+                    .data(viewModel.teamDetailInfo.logo)
                     .allowHardware(false)
                     .size(coil.size.Size.ORIGINAL) // Set the target size to load the image at.
-                    .build())
+                    .build()
+            )
             var bitmap: Bitmap? = null
 
             when (val state = painter.state) {
                 is AsyncImagePainter.State.Success -> {
-                    if (state.result.drawable is BitmapDrawable){
+                    if (state.result.drawable is BitmapDrawable) {
                         bitmap = (state.result.drawable as BitmapDrawable).bitmap
                         getDominantColor(bitmap) {
                             viewModel.updateTabColor(it)
@@ -187,8 +187,10 @@ fun TeamHeader(
                         )
                     }
                 }
-                is AsyncImagePainter.State.Error->{
+
+                is AsyncImagePainter.State.Error -> {
                 }
+
                 else -> {
                     // Handle other states (e.g., loading, error)
 
@@ -253,13 +255,13 @@ fun TeamHeader(
                     .weight(1f),
                 beyondViewportPageCount = 0
             ) { index ->
-                if (pagerState.currentPage==index){
+                if (pagerState.currentPage == index) {
                     when (index) {
-                        0 -> TeamMatchesScreen(onFixtureClick = onFixtureClick,)
+                        0 -> TeamMatchesScreen(onFixtureClick = onFixtureClick)
                         1 -> TeamTableScreen(onTeamClick = onTeamClick)
                         2 -> TeamStatsScreen()
-                        3 -> TeamTransferScreen(onPlayerClick = onPlayerClick,)
-                        4 -> TeamSquadScreen(onPlayerClick = onPlayerClick,)
+                        3 -> TeamTransferScreen(onPlayerClick = onPlayerClick)
+                        4 -> TeamSquadScreen(onPlayerClick = onPlayerClick)
                     }
                 }
             }
@@ -276,8 +278,9 @@ fun getBitmapFromAsyncImage(imageUrl: String): Bitmap? {
 
     when (val state = painter.state) {
         is AsyncImagePainter.State.Success -> {
-             bitmap = (state.result.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+            bitmap = (state.result.drawable as android.graphics.drawable.BitmapDrawable).bitmap
         }
+
         else -> {
             // Handle other states (e.g., loading, error)
         }

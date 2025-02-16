@@ -16,6 +16,17 @@ fun com.football.model.Team.toTeams(isSync: Boolean): Team =
         synced = isSync
     )
 
+fun Team.toTeams(): com.football.model.Team =
+    com.football.model.Team(
+        code = code.toStringOrEmpty(),
+        country = country.toStringOrEmpty(),
+        founded = founded.toIntOrDefault(),
+        id = id.toIntOrDefault(),
+        logo = logo.toStringOrEmpty(),
+        name = name.toStringOrEmpty(),
+        national = national == true,
+    )
+
 
 fun com.football.model.Player.toPlayer(isSync: Boolean): Player =
     Player(
@@ -26,6 +37,16 @@ fun com.football.model.Player.toPlayer(isSync: Boolean): Player =
         photo = photo.toStringOrEmpty(),
         position = position.toStringOrEmpty(),
         synced = isSync
+    )
+
+fun Player.toPlayer(): com.football.model.Player =
+    com.football.model.Player(
+        age = age.toIntOrDefault(),
+        id = id.toIntOrDefault(),
+        name = name.toStringOrEmpty(),
+        number = number,
+        photo = photo.toStringOrEmpty(),
+        position = position.toStringOrEmpty(),
     )
 
 fun com.football.model.League.toLeague(isSync: Boolean): League =

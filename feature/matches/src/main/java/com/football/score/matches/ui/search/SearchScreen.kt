@@ -1,6 +1,5 @@
 package com.football.score.matches.ui.search
 
-import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -18,10 +17,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
@@ -36,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,9 +48,9 @@ import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import designsystem.F11Card
 import designsystem.component.FootImage
 import designsystem.component.NiaFilterChip
-import kotlin.math.log
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -67,10 +65,11 @@ fun SearchScreen(
     var query by remember { mutableStateOf("") }
     var isActive by remember { mutableStateOf(true) }
     val focusRequester = remember { FocusRequester() }
-
+    val keyboardController = LocalSoftwareKeyboardController.current
     LaunchedEffect(isActive) {
         if (isActive) {
             focusRequester.requestFocus()
+            keyboardController?.show()
         }
     }
 
@@ -96,7 +95,9 @@ fun SearchScreen(
                 SearchBarDefaults.InputField(
                     query = query,
                     onQueryChange = { query = it },
-                    onSearch = { /* Perform search */ },
+                    onSearch = { /* Perform search */
+                        keyboardController?.hide()
+                    },
                     expanded = isActive,
                     onExpandedChange = { isActive = it },
                     enabled = true,
@@ -111,6 +112,7 @@ fun SearchScreen(
                                 .padding(end = 5.dp)
                                 .clickable {
                                     query = ""
+                                    keyboardController?.hide()
                                     onBack.invoke()
                                 }
                         )
@@ -185,7 +187,7 @@ fun SearchScreen(
 fun LeagueItem(
     modifier: Modifier = Modifier, fixture: Leagues.Response, onLeagueClick: (League) -> Unit
 ) {
-    Card(
+    F11Card(
         onClick = { fixture.league?.let { onLeagueClick.invoke(it) } },
         modifier = Modifier
             .fillMaxWidth()
@@ -219,7 +221,7 @@ fun PlayerItem(
     player: PlayerProfile.Response.Player?,
     onPlayer: (PlayerNav) -> Unit
 ) {
-    Card(
+    F11Card(
         onClick = {
             onPlayer.invoke(
                 PlayerNav(
@@ -257,7 +259,7 @@ fun PlayerItem(
 fun TeamItem(
     modifier: Modifier = Modifier, team: Team?, onTeamClick: (TeamNav?) -> Unit
 ) {
-    Card(
+    F11Card(
         onClick = {
             onTeamClick.invoke(
                 TeamNav(

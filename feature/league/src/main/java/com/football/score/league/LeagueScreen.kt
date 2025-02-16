@@ -1,6 +1,5 @@
 package com.football.score.league
 
-import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -15,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,25 +54,28 @@ import coil.size.Size
 import com.football.common.extensions.DrawColor
 import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.result.NoInternetException
 import com.football.common.result.Result
-import com.football.data.util.NetworkMonitor
 import com.football.model.AdItem
 import com.football.model.CountryLeagues
 import com.football.model.League
+import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobAdaptiveInline
 import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import com.football.ui.FavButton
-import com.football.ui.UnFavButton
+import com.football.ui.FavBtn
+import com.football.ui.FavUnFavBtn
 import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
+import designsystem.component.NiaChip
+import designsystem.component.SmallSpace
+import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.flow.collectLatest
+
 
 @Composable
 internal fun LeagueScreen(
@@ -79,40 +84,86 @@ internal fun LeagueScreen(
     leagueViewModel: LeagueViewModel = hiltViewModel(),
 ) {
     val followingLeagues by leagueViewModel.followingLeagues.collectAsStateWithLifecycle()
-    val leaguesResult = leagueViewModel.leaguesByCountry.collectAsStateWithLifecycle(Result.Loading())
 
-    BaseLayout {
-        when (leaguesResult.value) {
-            is Result.Error -> {
-                Error(errorType = ErrorType.COMMON, throwable = (leaguesResult.value as Result.Error).exception, onRetry = {
-                    leagueViewModel.leaguesByCountry
-                })
-            }
+    var leagueByCountry by remember { mutableStateOf(true) }
 
-            is Result.Loading -> {
-                ShimmerLoading(
-                    modifier = Modifier
-                        .size(Dp.Infinity, 50.dp)
-                        .padding(5.dp)
+    val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle()
+
+
+    Column {
+        Row {
+            MinSpace()
+            NiaChip(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .wrapContentHeight()
+                    .padding(5.dp),
+                selected = leagueByCountry == false,
+                onSelectedChange = {
+                    leagueByCountry = false
+                }) {
+                Text(
+                    text = stringResource(com.football.common.R.string.league),
+                    textAlign = TextAlign.Center
                 )
             }
+            NiaChip(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .wrapContentHeight()
+                    .padding(5.dp),
+                selected = leagueByCountry == true,
+                onSelectedChange = {
+                    leagueByCountry = true
+                }) {
+                Text(
+                    text = stringResource(com.football.common.R.string.country),
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        BaseLayout {
+            when (leaguesResult.value) {
+                is Result.Error -> {
+                    Error(
+                        errorType = ErrorType.COMMON,
+                        throwable = (leaguesResult.value as Result.Error).exception,
+                        onRetry = {
+                            leagueViewModel.fetchLeagues()
+                        })
+                }
 
-            is Result.Success -> {
-                val items = (leaguesResult.value as Result.Success<List<ListItem>>).data
-                if (items.isEmpty()) {
-                    Error(errorType = ErrorType.COMMON)
-                } else {
-                    LeaguesItems(
-                        leagues = items,
-                        onLeagueClick = onLeagueClick,
-                        followingLeagues = followingLeagues
+                is Result.Loading -> {
+                    ShimmerLoading(
+                        modifier = Modifier
+                            .size(Dp.Infinity, 50.dp)
+                            .padding(5.dp)
                     )
+                }
+
+                is Result.Success -> {
+                    val items =
+                        (leaguesResult.value as Result.Success<Pair<List<ListItem>, List<ListItem>>>).data
+                    if (items.first.isEmpty()) {
+                        Error(errorType = ErrorType.COMMON)
+                    } else {
+                        val items = if (leagueByCountry) {
+                            items.first
+                        } else {
+                            items.second
+                        }
+                        LeaguesItems(
+                            leagues = items,
+                            onLeagueClick = onLeagueClick,
+                            followingLeagues = followingLeagues,
+                        )
+                    }
                 }
             }
         }
+
     }
 }
-
 
 
 @Composable
@@ -124,50 +175,61 @@ fun LeaguesItems(
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
     var adUnit by remember { mutableStateOf("") }
-    var leagueByCountry by  remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         leagueViewModel.getLeaguesAdUnit().collectLatest {
-            if (it!=null){
-                adUnit=it.adUnit.toStringOrEmpty()
+            if (it != null) {
+                adUnit = it.adUnit.toStringOrEmpty()
             }
         }
     }
-        LazyColumn(Modifier
+    LazyColumn(
+        Modifier
             .fillMaxSize()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-        ) {
-            item {
-                if (followingLeagues.isNotEmpty()) {
-                    FollowingLeaguesHeader(followingLeagues, onLeagueClick)
-                }
-            }
-            item {
-                if (leagueByCountry){
+    ) {
 
-                }
+        item {
+            if (followingLeagues.isNotEmpty()) {
+                FollowingLeaguesHeader(followingLeagues, onLeagueClick)
             }
-            items(leagues){leagues->
-                when (leagues) {
-                    is CountryLeagues -> {
-                        CountryLeagues(
+        }
+
+
+        items(leagues) { leagues ->
+            when (leagues) {
+                is CountryLeagues -> {
+                    CountryLeagues(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp, bottom = 8.dp),
+                        countryLeagues = leagues,
+                        onLeagueClick = onLeagueClick
+                    )
+                }
+
+                is Leagues.Response -> {
+                    F11Card(
+                        modifier = Modifier
+                            .padding(top = 5.dp, bottom = 5.dp)
+                    ) {
+                        LeagueItem(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp, bottom = 8.dp)
-                            ,
-                            countryLeagues = leagues,
-                            onLeagueClick = onLeagueClick
+                                .padding(top = 5.dp, bottom = 5.dp),
+                            leagueItem = leagues.league,
+                            onLeagueClick = onLeagueClick,
+                            isCountryWise = true
                         )
                     }
+                }
 
+                is AdItem -> {
+                    AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
 
-                    is AdItem -> {
-                        AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
-
-                    }
                 }
             }
-
         }
+
+    }
 
 }
 
@@ -178,7 +240,7 @@ fun FollowingLeaguesHeader(
     onLeagueClick: (League) -> Unit,
 ) {
     if (leagues.isNotEmpty()) {
-        F11Card(modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)) {
+        F11Card(modifier = Modifier.padding(top = 1.dp, bottom = 8.dp)) {
             Column(Modifier.padding(5.dp)) {
                 Text(
                     stringResource(com.football.common.R.string.following),
@@ -186,12 +248,11 @@ fun FollowingLeaguesHeader(
                     fontWeight = FontWeight.Bold
                 )
                 leagues.forEach {
-                    LeagueItem(
+                    FollowingLeagueItem(
                         modifier = Modifier
-                            .padding(top = 5.dp, bottom = 5.dp),
-                        leagueItem = it.toLeague(),
+                            .padding(top = 10.dp, bottom = 5.dp, start = 5.dp, end = 5.dp),
+                        league = it,
                         onLeagueClick = onLeagueClick,
-                        isCountryWise = true
                     )
                 }
 
@@ -309,6 +370,60 @@ fun CountryLeagues(
 }
 
 @Composable
+private fun FollowingLeagueItem(
+    modifier: Modifier = Modifier,
+    league: com.football.score.database.model.League,
+    onLeagueClick: (League) -> Unit,
+    followingViewModel: LeagueViewModel = hiltViewModel()
+) {
+    league.apply {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .clickable {
+                    onLeagueClick.invoke(
+                        com.football.model.League(
+                            name = name,
+                            id = id,
+                            logo = logo
+                        )
+                    )
+
+                }) {
+
+            Row {
+                SmallTeamIcon(
+                    url = logo.toStringOrEmpty(),
+                    contentDescription = "Away",
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .align(Alignment.CenterVertically)
+                )
+                SmallSpace()
+                Text(
+                    text = name.toStringOrEmpty(),
+                    modifier = Modifier
+                        .weight(0.7f)
+                        .align(alignment = Alignment.CenterVertically),
+                    style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                )
+                FavBtn(
+                    onClick = {
+                        followingViewModel.removeLeagueFromFollowing(league.toLeague())
+                    },
+                    modifier = Modifier
+                        .weight(0.1f)
+                        .align(Alignment.CenterVertically),
+                )
+            }
+
+        }
+
+    }
+
+}
+@Composable
 fun LeagueItem(
     modifier: Modifier = Modifier,
     leagueItem: League?,
@@ -317,7 +432,11 @@ fun LeagueItem(
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
     val favoriteLeagues by leagueViewModel.favoriteLeagues.collectAsState()
-    val isFollowing = leagueItem?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
+
+    // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
+    val isFollowing = remember(favoriteLeagues, leagueItem?.id) {
+        leagueItem?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
+    }
 
     LaunchedEffect(leagueItem?.id) {
         leagueItem?.id?.let { leagueViewModel.checkLeagueFavorite(it.toStringOrEmpty()) }
@@ -344,29 +463,27 @@ fun LeagueItem(
             Spacer(modifier = Modifier.size(10.dp))
             Text(
                 modifier = Modifier.weight(0.8f),
-                text = if (isCountryWise) leagueItem?.name.toStringOrEmpty() else "${leagueItem?.country.toStringOrEmpty()} - ${leagueItem?.name.toStringOrEmpty()}"
+                text = if (isCountryWise) leagueItem?.name.toStringOrEmpty()
+                else "${leagueItem?.country.toStringOrEmpty()} - ${leagueItem?.name.toStringOrEmpty()}"
             )
 
             leagueItem?.let { league ->
-                if (!isFollowing) {
-                    UnFavButton(
-                        onFollowClick = {
+                FavUnFavBtn(
+                    onFollowClick = { isFav ->
+                        if (isFav) {
                             leagueViewModel.addLeagueToFollowing(league)
-                        },
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                } else {
-                    FavButton(
-                        onFollowClick = {
+                        } else {
                             leagueViewModel.removeLeagueFromFollowing(league)
-                        },
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                }
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    isFollowing = isFollowing // Ensure recomposition happens
+                )
             }
         }
     }
 }
+
 
 
 

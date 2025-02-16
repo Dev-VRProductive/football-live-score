@@ -29,10 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toTeams
 import com.football.model.navigation.TeamNav
 import com.football.score.database.model.Team
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.FavBtn
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
@@ -73,7 +75,9 @@ fun FavoritesTeam(
 
 @Composable
 private fun FavoriteTeamItem(
-    modifier: Modifier = Modifier, team: Team, onTeamClick: (TeamNav) -> Unit
+    modifier: Modifier = Modifier, team: Team, onTeamClick: (TeamNav) -> Unit,
+    followingViewModel: FavoritesViewModel = hiltViewModel()
+
 ) {
     team.apply {
         Column(
@@ -99,7 +103,9 @@ private fun FavoriteTeamItem(
                         .align(Alignment.CenterVertically)
                 )
                 SmallSpace()
-                Column(Modifier.align(Alignment.CenterVertically)) {
+                Column(Modifier
+                    .weight(0.8f)
+                    .align(Alignment.CenterVertically)) {
                     Text(
                         text = name.toStringOrEmpty(),
                         style = TextStyle(
@@ -107,6 +113,12 @@ private fun FavoriteTeamItem(
                         ),
                     )
                 }
+                FavBtn(
+                    onClick = {
+                        followingViewModel.removeTeamToFollowing(team.toTeams())
+                    },
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
             }
             MinSpace()
             HorizontalDivider(

@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -38,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -58,7 +56,6 @@ import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
-import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootPlayerImage
 import designsystem.component.MinSpace
@@ -296,10 +293,7 @@ private fun EventItem(
                 MinSpace()
                 Image(
                     painter = painterResource(id = fixtureEvent.type.handleEvent()),
-                    contentDescription = "",
-                    colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
-                        color = MaterialTheme.colorScheme.primary
-                    ) else null,
+                    contentDescription = "Event Type",
                     modifier = Modifier.size(15.dp)
                 )
                 MinSpace()
@@ -334,7 +328,7 @@ private fun EventItem(
                 FootPlayerImage(
                     url = fixtureEvent.player?.photo.toStringOrEmpty(),
                     modifier = Modifier
-                        .size(35.dp)
+                        .size(50.dp)
                         .clip(CircleShape)
                         .align(Alignment.TopCenter)
                         .clickable {
@@ -356,16 +350,17 @@ private fun EventItem(
                         .size(15.dp)
                         .align(Alignment.BottomEnd)
                 ) {
-
                     Image(
                         painter = painterResource(id = fixtureEvent.type.handleEvent()),
-                        contentDescription = "",
-                        colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
-                            color = MaterialTheme.colorScheme.primary
-                        ) else null,
+                        contentDescription = "EventType",
+
                         modifier = Modifier
                             .size(15.dp)
                             .align(Alignment.Center)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .padding(4.dp)
+
                     )
 
                 }
@@ -419,7 +414,8 @@ private fun EventItem(
             )
         }
         Row(Modifier.align(Alignment.CenterHorizontally)) {
-            Text(
+
+        Text(
                 text = fixtureEvent.type.handleTitle(),
                 fontSize = 12.sp,
                 modifier = Modifier
@@ -427,7 +423,6 @@ private fun EventItem(
                     .align(Alignment.CenterVertically),
                 textAlign = TextAlign.Center,
                 style = TextStyle(fontWeight = FontWeight.Light),
-                color = if (isSystemInDarkTheme()) Color.LightGray else headerColor
             )
         }
         Space()

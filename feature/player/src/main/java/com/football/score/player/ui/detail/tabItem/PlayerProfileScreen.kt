@@ -143,7 +143,7 @@ fun PlayerPosition(data: PlayerStatistics.Response) {
                     Box {
                         Image(
                             painter = painterResource(id = R.drawable.football_ground_grey),
-                            contentDescription = "",
+                            contentDescription = "Background",
                             modifier = Modifier.height(150.dp),
                             contentScale = ContentScale.Crop
                         )

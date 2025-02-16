@@ -117,40 +117,31 @@ fun NiaChip(
         enabled = enabled,
         shape = CircleShape,
         border = FilterChipDefaults.filterChipBorder(
-            borderColor = MaterialTheme.colorScheme.onBackground,
-            selectedBorderColor = MaterialTheme.colorScheme.onBackground,
-            disabledBorderColor = MaterialTheme.colorScheme.onBackground.copy(
-                alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA,
-            ),
-            disabledSelectedBorderColor = MaterialTheme.colorScheme.onBackground.copy(
-                alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA,
-            ),
+            borderColor = MaterialTheme.colorScheme.primary, // Unselected border color
+            selectedBorderColor = MaterialTheme.colorScheme.primary, // White when selected
+            disabledBorderColor = MaterialTheme.colorScheme.primary,
+            disabledSelectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
             selectedBorderWidth = NiaChipDefaults.ChipBorderWidth,
             enabled = true,
             selected = true
         ),
         colors = FilterChipDefaults.filterChipColors(
-            labelColor = MaterialTheme.colorScheme.onBackground,
-            iconColor = MaterialTheme.colorScheme.onBackground,
+            labelColor = MaterialTheme.colorScheme.primary, // Unselected text color
+            selectedLabelColor = Color.White, // White when selected
+            iconColor = MaterialTheme.colorScheme.primary, // Unselected icon color
+            selectedLeadingIconColor = Color.White, // White when selected
             disabledContainerColor = if (selected) {
-                MaterialTheme.colorScheme.onBackground.copy(
-                    alpha = NiaChipDefaults.DISABLED_CHIP_CONTAINER_ALPHA,
-                )
+                Color.White.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTAINER_ALPHA)
             } else {
                 Color.Transparent
             },
-            disabledLabelColor = MaterialTheme.colorScheme.onBackground.copy(
-                alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA,
-            ),
-            disabledLeadingIconColor = MaterialTheme.colorScheme.onBackground.copy(
-                alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA,
-            ),
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            selectedLabelColor = MaterialTheme.colorScheme.onBackground,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onBackground,
+            disabledLabelColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
+            disabledLeadingIconColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
         ),
     )
 }
+
 
 @ThemePreviews
 @Composable

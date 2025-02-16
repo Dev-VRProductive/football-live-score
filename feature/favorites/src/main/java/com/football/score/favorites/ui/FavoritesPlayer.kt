@@ -35,11 +35,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.common.extensions.toPlayer
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.navigation.PlayerNav
 import com.football.score.database.model.Player
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.FavBtn
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import kotlinx.coroutines.flow.collectLatest
@@ -80,10 +82,11 @@ fun FollowingPlayer(
 
 @Composable
 private fun FollowingPlayerItem(
-    modifier: Modifier = Modifier,
     player: Player,
-    onPlayerClick: (PlayerNav) -> Unit
-) {
+    onPlayerClick: (PlayerNav) -> Unit,
+    followingViewModel: FavoritesViewModel = hiltViewModel(),
+
+    ) {
     player.apply {
         Column(Modifier
             .fillMaxWidth()
@@ -136,7 +139,9 @@ private fun FollowingPlayerItem(
 
                 }
                 Spacer(modifier = Modifier.size(15.dp))
-                Column(Modifier.align(Alignment.CenterVertically)) {
+                Column(Modifier
+                    .weight(0.8f)
+                    .align(Alignment.CenterVertically)) {
                     Text(text = name.toStringOrEmpty(), style = TextStyle(
                         fontSize = 18.sp, fontWeight = FontWeight.Bold
                     ))
@@ -146,6 +151,12 @@ private fun FollowingPlayerItem(
                         ))
                     }
                 }
+                FavBtn(
+                    onClick = {
+                        followingViewModel.removePlayerToFollowing(player.toPlayer())
+                    },
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
             }
 
             MinSpace()

@@ -79,7 +79,8 @@ fun CollapsingToolbar(
         color = MaterialTheme.colorScheme.primary,
         modifier = modifier
     ) {
-        Box (modifier = Modifier.background(MaterialTheme.colorScheme.surface)
+        Box (modifier = Modifier
+            .background(MaterialTheme.colorScheme.surface)
             .fillMaxSize()) {
             //#region Background Image
             Box(
@@ -88,7 +89,8 @@ fun CollapsingToolbar(
                     .background(MaterialTheme.colorScheme.surface)
                     .graphicsLayer {
                         alpha = progress * Alpha
-                    }.align(BiasAlignment(0f, 1f - ((1f - progress) * 0.75f)))
+                    }
+                    .align(BiasAlignment(0f, 1f - ((1f - progress) * 0.75f)))
             )
             //#endregion
             Row(
@@ -205,7 +207,7 @@ fun CollapsingToolbar(
                     }*/
                     Image(
                         painter = painterResource(id = R.drawable.ic_venue_icon),
-                        contentDescription = null,
+                        contentDescription = "Venue",
                         modifier = Modifier
                             .padding(logoPadding)
                             .height(MapHeight)
@@ -260,7 +262,12 @@ fun CollapsingToolbar(
                                 Icon(
                                     imageVector = Icons.Outlined.StarOutline,
                                     modifier = Modifier
-                                        .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                                        .padding(
+                                            start = 10.dp,
+                                            end = 10.dp,
+                                            top = 6.dp,
+                                            bottom = 6.dp
+                                        )
                                         .clickable {
 
                                         },
@@ -270,7 +277,12 @@ fun CollapsingToolbar(
                                 Icon(
                                     imageVector = NiaIcons.MoreVert,
                                     modifier = Modifier
-                                        .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                                        .padding(
+                                            start = 10.dp,
+                                            end = 10.dp,
+                                            top = 6.dp,
+                                            bottom = 6.dp
+                                        )
                                         .clickable {
 
                                         },

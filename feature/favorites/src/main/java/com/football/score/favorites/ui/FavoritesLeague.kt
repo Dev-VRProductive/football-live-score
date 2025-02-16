@@ -28,10 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.database.model.League
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.FavBtn
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.flow.collectLatest
@@ -75,7 +77,8 @@ fun FavoritesLeague(
 private fun FollowingLeagueItem(
     modifier: Modifier = Modifier,
     league: League,
-    onLeagueClick: (com.football.model.League) -> Unit
+    onLeagueClick: (com.football.model.League) -> Unit,
+    followingViewModel: FavoritesViewModel = hiltViewModel()
 ) {
     league.apply {
         Column(
@@ -105,10 +108,17 @@ private fun FollowingLeagueItem(
                 SmallSpace()
                 Text(
                     text = name.toStringOrEmpty(),
-                    modifier = Modifier.align(alignment = Alignment.CenterVertically),
+                    modifier = Modifier
+                        .weight(0.8f)
+                        .align(alignment = Alignment.CenterVertically),
                     style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 )
-
+                FavBtn(
+                    onClick = {
+                        followingViewModel.removeLeagueToFollowing(league.toLeague())
+                    },
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
             }
             SmallSpace()
             HorizontalDivider(

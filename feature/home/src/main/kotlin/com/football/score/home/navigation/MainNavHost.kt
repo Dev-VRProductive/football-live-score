@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.football.common.navigators.HOME
+import com.football.common.navigators.ONBOARDING
 import com.football.score.home.ui.NiaApp
 import com.football.score.home.ui.NiaAppState
 
@@ -17,7 +18,7 @@ fun MainNiaNavHost(
     appState: NiaAppState,
     onShowSnackbar: suspend (String, String?) -> Boolean,
     modifier: Modifier = Modifier,
-    startDestination: String = HOME,
+    startDestination: String = ONBOARDING,
     mainController: NavController,
 ) {
         val navController = rememberNavController()
@@ -30,9 +31,7 @@ fun MainNiaNavHost(
             composable(HOME) {
                 NiaApp(appState = appState, isDarkMode = isDarkMode)
             }
-            teamOnboarding(navController)
-            leagueOnboarding(navController)
-            playerOnboarding(navController)
+            onBoardingScreen(navController)
 
 
 

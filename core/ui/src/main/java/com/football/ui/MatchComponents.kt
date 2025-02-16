@@ -55,6 +55,6 @@ fun LiveStatus(modifier: Modifier = Modifier) {
         painter = painterResource(com.football.common.R.drawable.live_label),
         modifier = modifier,
         contentScale = ContentScale.Crop,
-        contentDescription = ""
+        contentDescription = "Live"
     )
 }

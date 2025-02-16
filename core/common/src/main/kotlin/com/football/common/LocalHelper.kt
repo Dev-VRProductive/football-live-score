@@ -3,7 +3,6 @@ package com.football.common
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
-import androidx.annotation.RequiresApi
 import java.util.Locale
 
 object LocaleHelper {
@@ -27,4 +26,15 @@ object LocaleHelper {
         }
     }
 
+    fun getSupportedLanguage(): String {
+        val locale = Locale.getDefault()
+        val language = locale.language  // e.g., "en", "pl", "pt"
+        val country = locale.country    // e.g., "US", "PL", "BR"
+        return when {
+            language == "en" -> "en"
+            language == "pl" -> "pl"
+            language == "pt" && country == "BR" -> "pt-rBR"
+            else -> "en"  // Default to English
+        }
+    }
 }

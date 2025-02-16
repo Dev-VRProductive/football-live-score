@@ -265,10 +265,10 @@ fun MatchListing(
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_live_ball),
-                            contentDescription = null,
+                            contentDescription = "Live",
                             modifier = Modifier.size(20.dp)
                         )
-                        Text(stringResource(R.string.live))
+                        Text(stringResource(R.string.live), color = Color.White)
                     }
 
                 }

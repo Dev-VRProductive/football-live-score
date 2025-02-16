@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import com.football.model.Player
 import com.football.model.PlayerSquad
 import com.football.score.player.ui.detail.PlayerDetailViewModel
 import com.football.ui.ItemError
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
 import kotlinx.coroutines.delay
@@ -130,7 +130,7 @@ fun TeamSquadList(modifier: Modifier = Modifier, squad: PlayerSquad.Response?) {
 
 @Composable
 private fun PlayerList(coaches: List<Player?>?, headerName: String) {
-    Card(Modifier.padding(5.dp)) {
+    F11Card(Modifier.padding(5.dp)) {
         Column(Modifier.padding(10.dp)) {
             Text(text = headerName, fontSize = 16.sp)
             Spacer(modifier = Modifier.size(5.dp))

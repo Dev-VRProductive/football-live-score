@@ -1,27 +1,20 @@
-package com.football.score.home.ui.onboarding
+package com.football.score.home.ui.onboarding.items
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,14 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -49,26 +36,21 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.Team
 import com.football.model.Teams
+import com.football.score.home.ui.onboarding.OnboardingViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
-import com.football.ui.FavButton
-import com.football.ui.NextGreenButton
-import com.football.ui.UnFavButton
+import com.football.ui.FavUnFavBtn
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
-import designsystem.component.NiaBackground
 import designsystem.component.SmallSpace
 import designsystem.component.TransparentNiaTab
 import designsystem.component.TransparentTabRow
-import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingTeamScreen(
-    modifier: Modifier = Modifier,
-    onNext: () -> Unit
-
+    modifier: Modifier = Modifier
 ) {
     val tabs = listOf(Utils.getLocalCountry(), stringResource(R.string.suggested))
     var tabIndex by remember { mutableIntStateOf(0) }
@@ -81,79 +63,45 @@ fun OnboardingTeamScreen(
     LaunchedEffect(key1 = pagerState.currentPage) {
         tabIndex = pagerState.currentPage
     }
-    FootballTheme {
-        NiaBackground {
-
-            Scaffold(
-                modifier = Modifier.semantics {
-                    testTagsAsResourceId = true
-                },
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onBackground,
-                contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            ) { common ->
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(top = common.calculateTopPadding())
-                ) {
-                    TopAppBar(title = {
-                        Text(
-                            text = stringResource(id = R.string.favourite_team),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .wrapContentWidth(Alignment.Start)
-                                .padding(5.dp),
-                            fontSize = 22.sp,
-                            style = TextStyle(fontWeight = FontWeight.Bold)
-                        )
-                    })
-                    /* Text(
-                         stringResource(R.string.choose_your_team), modifier = Modifier.padding(4.dp)
-                     )*/
-                    TransparentTabRow(selectedTabIndex = tabIndex) {
-                        tabs.forEachIndexed { index, title ->
-                            TransparentNiaTab(
-                                selected = tabIndex == index,
-                                onClick = { tabIndex = index },
-                                text = title
-                            )
-                        }
-                    }
-                    HorizontalPager(
-                        state = pagerState,
+    Column(
+        Modifier.fillMaxSize()
+    ) {
+        /* Text(
+             stringResource(R.string.choose_your_team), modifier = Modifier.padding(4.dp)
+         )*/
+        TransparentTabRow(selectedTabIndex = tabIndex) {
+            tabs.forEachIndexed { index, title ->
+                TransparentNiaTab(
+                    selected = tabIndex == index,
+                    onClick = { tabIndex = index },
+                    text = title
+                )
+            }
+        }
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .fillMaxWidth(),
+        ) { index ->
+            when (index) {
+                0 -> {
+                    CurrentCountryTeams(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .fillMaxHeight(0.9f),
-                    ) { index ->
-                        when (index) {
-                            0 -> {
-                                CurrentCountryTeams(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                )
-                            }
-
-                            else -> {
-                                SuggestedCountryTeams(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                )
-                            }
-                        }
-                    }
-                    SmallSpace()
-                    NextGreenButton(
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        onNext = onNext
+                            .fillMaxSize()
                     )
-                    SmallSpace()
+                }
+
+                else -> {
+                    SuggestedCountryTeams(
+                        modifier = Modifier
+                            .fillMaxSize()
+                    )
                 }
             }
         }
-
-
+        SmallSpace()
     }
+
 }
 
 
@@ -172,7 +120,14 @@ fun CurrentCountryTeams(
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         when (currentTeams) {
             is Result.Error -> {
-                Error(errorType = ErrorType.NoTeamsFound,modifier = Modifier.align(Alignment.Center))
+                Error(
+                    errorType = ErrorType.NoTeamsFound,
+                    modifier = Modifier.align(Alignment.Center),
+                    throwable = (currentTeams as Result.Error).exception,
+                    onRetry = {
+
+                    }
+                )
             }
 
             is Result.Loading -> {
@@ -184,7 +139,7 @@ fun CurrentCountryTeams(
                 if (items.isNotEmpty()) {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(items) { team ->
-                            FollowTeamItem(teamItem = team.team) {
+                            TeamItem(teamItem = team.team) {
                                 team.team?.let { it1 ->
                                     viewModel.addTeamToFollowing(
                                         it1
@@ -194,7 +149,10 @@ fun CurrentCountryTeams(
                         }
                     }
                 } else {
-                    Error(errorType = ErrorType.NoTeamsFound,modifier = Modifier.align(Alignment.Center))
+                    Error(
+                        errorType = ErrorType.NoTeamsFound,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
 
                 }
             }
@@ -213,9 +171,9 @@ fun SuggestedCountryTeams(
 
     LaunchedEffect(Unit) {
         viewModel.getSuggestedCountries().collectLatest {
-            if (it.isEmpty()){
-                suggestedCountries= arrayListOf("Brazil")
-            }else{
+            if (it.isEmpty()) {
+                suggestedCountries = arrayListOf("Brazil")
+            } else {
                 suggestedCountries = ArrayList(
                     it.removePrefix("[")
                         .removeSuffix("]")
@@ -235,7 +193,7 @@ fun SuggestedCountryTeams(
             items(lazyPagingItems.itemCount) { index ->
                 val item = lazyPagingItems.get(index)
                 item?.apply {
-                    FollowTeamItem(teamItem = team) {
+                    TeamItem(teamItem = team) {
                         team?.let { it1 ->
                             viewModel.addTeamToFollowing(
                                 it1
@@ -246,7 +204,7 @@ fun SuggestedCountryTeams(
             }
             when (lazyPagingItems.loadState.append) {
                 is LoadState.Loading -> {
-                    item { CircularProgressIndicator(modifier = Modifier.padding(16.dp),) }
+                    item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
                 }
 
                 is LoadState.Error -> {
@@ -264,7 +222,7 @@ fun SuggestedCountryTeams(
 }
 
 @Composable
-fun FollowTeamItem(
+fun TeamItem(
     modifier: Modifier = Modifier,
     teamItem: Team?,
     onboardingViewModel: OnboardingViewModel = hiltViewModel(),
@@ -280,41 +238,38 @@ fun FollowTeamItem(
             }
         }
     }
-    Card(
-        Modifier
-            .fillMaxWidth()
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+
+        modifier = Modifier
             .padding(5.dp)
+            .fillMaxWidth()
     ) {
+        MinSpace()
+        FootImage(
+            url = teamItem?.logo.toStringOrEmpty(),
+            modifier = Modifier.size(50.dp),
+            contentDescription = "League"
+        )
+        Spacer(modifier = Modifier.size(10.dp))
+        Text(
+            text = teamItem?.name.toStringOrEmpty(), modifier = Modifier.weight(0.6f)
+        )
+        Spacer(modifier = Modifier.size(10.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-
-            modifier = Modifier
-                .padding(5.dp)
-                .fillMaxWidth()
-        ) {
-            MinSpace()
-            FootImage(
-                url = teamItem?.logo.toStringOrEmpty(),
-                modifier = Modifier.size(30.dp),
-                contentDescription = "League"
-            )
-            Spacer(modifier = Modifier.size(10.dp))
-            Text(
-                text = teamItem?.name.toStringOrEmpty(), modifier = Modifier.weight(0.6f)
-            )
-            Spacer(modifier = Modifier.size(10.dp))
-
-            if (!followed) {
-                UnFavButton(onFollowClick = {
+        FavUnFavBtn(
+            onFollowClick = {
+                if (it) {
                     followed = true
                     onFollow.invoke(it)
-                })
-            } else {
-                FavButton()
-            }
+                } else {
+                    followed = false
+                }
+            }, modifier = Modifier.align(Alignment.CenterVertically),
+            isFollowing = followed
+        )
 
-        }
     }
 
 

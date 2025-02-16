@@ -9,9 +9,11 @@ import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
+import com.football.common.result.Result
 import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.model.League
+import com.football.model.ListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
@@ -31,6 +33,12 @@ class LeagueViewModel @Inject constructor(
     @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
+    init {
+        fetchLeagues()
+    }
+
+    private var cachedLeagues: Pair<List<ListItem>, List<ListItem>>? = null
+
     private val _favoriteLeagues = MutableStateFlow<Set<String>>(emptySet())
     val favoriteLeagues: StateFlow<Set<String>> = _favoriteLeagues.asStateFlow()
     private val _followingLeagues =
@@ -38,7 +46,9 @@ class LeagueViewModel @Inject constructor(
     val followingLeagues: StateFlow<List<com.football.score.database.model.League>> =
         _followingLeagues.asStateFlow()
 
-    val leaguesByCountry = leagueUseCase.getLeaguesByCountry()
+    private val _leagues =
+        MutableStateFlow<Result<Pair<List<ListItem>, List<ListItem>>>>(Result.Loading())
+    val leagues: StateFlow<Result<Pair<List<ListItem>, List<ListItem>>>> = _leagues
     init {
         viewModelScope.launch(ioDispatcher) {
             followingUseCase.getAllLeagues().collect { leagues ->
@@ -55,6 +65,20 @@ class LeagueViewModel @Inject constructor(
         )
     }
 
+    fun fetchLeagues() {
+        if (cachedLeagues != null) {
+            _leagues.value = Result.Success(cachedLeagues!!)
+            return
+        }
+        viewModelScope.launch {
+            leagueUseCase.getLeaguesData().collectLatest { result ->
+                if (result is Result.Success) {
+                    cachedLeagues = result.data
+                }
+                _leagues.value = result
+            }
+        }
+    }
     fun checkLeagueFavorite(leagueId: String) {
         viewModelScope.launch(ioDispatcher) {
             followingUseCase.isLeagueFavorite(leagueId).collectLatest { favoriteLeague ->

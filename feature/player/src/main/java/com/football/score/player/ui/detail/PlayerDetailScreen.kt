@@ -58,8 +58,7 @@ import com.football.network.BuildConfig
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
-import com.football.ui.FavButton
-import com.football.ui.UnFavButton
+import com.football.ui.FavUnFavBtn
 import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
@@ -169,16 +168,17 @@ fun PlayerDetailScreen(
                 Row {
                     SmallSpace()
                     profileInfo?.player?.apply {
-                        if (!isFollowing) {
-                            UnFavButton(onFollowClick = {
-                                viewModel.logFavoriteAction()
-                                viewModel.addPlayerToFollowing(this)
-                            }, modifier = Modifier.align(Alignment.CenterVertically))
-                        } else {
-                            FavButton(onFollowClick = {
-                                viewModel.removePlayerToFollowing(this)
-                            }, modifier = Modifier.align(Alignment.CenterVertically))
-                        }
+                        FavUnFavBtn(
+                            onFollowClick = {
+                                if (it) {
+                                    viewModel.logFavoriteAction()
+                                    viewModel.addPlayerToFollowing(this)
+                                } else {
+                                    viewModel.removePlayerToFollowing(this)
+                                }
+                            }, modifier = Modifier.align(Alignment.CenterVertically),
+                            isFollowing = isFollowing
+                        )
                     }
                     SmallSpace()
                 }

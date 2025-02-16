@@ -2,7 +2,6 @@
 
 package designsystem.component
 
-import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -148,7 +147,7 @@ fun MyTopAppBarWithNavigation(
             NiaImage(
                 drawableRes = com.football.common.R.drawable.ic_app_header,
                 contentDescription = "TopIcon",
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(38.dp)
             )
 
         },

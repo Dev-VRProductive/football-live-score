@@ -65,8 +65,7 @@ import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
 import com.football.score.matches.ui.list.ShimmerLoading
-import com.football.ui.FavButton
-import com.football.ui.UnFavButton
+import com.football.ui.FavUnFavBtn
 import com.football.ui.getDominantColor
 import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
@@ -111,20 +110,17 @@ fun LeagueDetailScreen(
                 leagueItem?.league?.let { league ->
                     Row {
                         SmallSpace()
-                        if (!isFollowing) {
-                            UnFavButton(
-                                onFollowClick = {
+                        FavUnFavBtn(
+                            onFollowClick = {
+                                if (it) {
                                     viewModel.logFavoriteAction()
                                     viewModel.addLeagueToFollowing(league)
-                                },
-                                modifier = Modifier.align(Alignment.CenterVertically)
-                            )
-                        } else {
-                            FavButton(
-                                onFollowClick = { viewModel.removeLeagueToFollowing(league) },
-                                modifier = Modifier.align(Alignment.CenterVertically)
-                            )
-                        }
+                                } else {
+                                    viewModel.removeLeagueToFollowing(league)
+                                }
+                            }, modifier = Modifier.align(Alignment.CenterVertically),
+                            isFollowing = isFollowing
+                        )
                         SmallSpace()
                     }
                 }

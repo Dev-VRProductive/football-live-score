@@ -1,9 +1,7 @@
 package com.football.domain.domain
 
-import android.util.Log
 import com.football.common.extensions.execute
 import com.football.common.extensions.stringToIntArraySafe
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.data.repository.league.LeagueRepository
@@ -18,15 +16,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import kotlin.collections.map
 
 class LeagueUseCase @Inject constructor(
     private val leagueRepository: LeagueRepository,
@@ -53,101 +46,52 @@ class LeagueUseCase @Inject constructor(
 
     suspend fun getLeaguesAdUnit() = leagueRepository.getListingUnit()
 
-    fun getLeaguesByCountry(): Flow<Result<List<ListItem>>> = flow {
+    fun getLeaguesData(): Flow<Result<Pair<List<ListItem>, List<ListItem>>>> = flow {
         try {
-            val leaguesFlow = flow {
-                try {
-                    val listItems: MutableList<ListItem> = mutableListOf()
+            val listItemsByCountry = mutableListOf<ListItem>()
+            val homeLeaguesList = mutableListOf<ListItem>()
 
-                    val leagues = leagueRepository.getLeagues(hashMapOf())
-                    if (leagues is Result.Success) {
-                        leagues.data.response?.groupBy { it?.country }
-                            ?.map { CountryLeagues(country = it.key, response = it.value) }
-                            ?.let { listItems.addAll(it) }
-                    }
+            // Single API call to fetch leagues
+            val leagues = leagueRepository.getLeagues(hashMapOf())
+            if (leagues is Result.Success) {
+                // Process "Leagues By Country"
+                leagues.data.response?.groupBy { it?.country }
+                    ?.map { CountryLeagues(country = it.key, response = it.value) }
+                    ?.let { listItemsByCountry.addAll(it) }
 
-                    emit(listItems) // Emit correctly typed list
-                } catch (e: Exception) {
-                    emit(emptyList()) // Emit empty list on error
-                    throw e
-                }
+                // Process "Home Leagues"
+                leagues.data.response?.map { it?.let { homeLeaguesList.add(it as ListItem) } }
             }
 
-            val adUnitFlow = leagueRepository.getListingUnit()
-                .catch { e ->
-                    emit(null)
-                }
+            // Fetch ad positions
+            val adUnit = leagueRepository.getListingUnit().firstOrNull()
 
-            combine(leaguesFlow, adUnitFlow) { leaguesList, adUnit ->
-                val mutableLeaguesList = leaguesList.toMutableList() // Ensures mutability
-
-                adUnit?.secondaryValue?.let { items ->
-                    if (items.isNotEmpty()) {
-                        val positions = items.stringToIntArraySafe()
-                        positions.forEach { position ->
-                            if (mutableLeaguesList.size > position) {
-                                mutableLeaguesList.add(position, AdItem(-1)) // Insert ad item safely
-                            }
+            // Insert ads at specified positions
+            adUnit?.secondaryValue?.let { items ->
+                if (items.isNotEmpty()) {
+                    val positions = items.stringToIntArraySafe()
+                    positions.forEach { position ->
+                        if (homeLeaguesList.size > position) {
+                            homeLeaguesList.add(position, AdItem(-1)) // Insert ad in Home Leagues
+                        }
+                        if (listItemsByCountry.size > position) {
+                            listItemsByCountry.add(
+                                position,
+                                AdItem(-1)
+                            ) // Insert ad in Leagues By Country
                         }
                     }
                 }
-
-                Result.Success(mutableLeaguesList as List<ListItem>) // Ensure correct return type
-            }.collect { result ->
-                emit(result)
             }
+
+            // Emit the combined result as a Pair
+            emit(Result.Success(Pair(listItemsByCountry, homeLeaguesList)))
 
         } catch (e: Exception) {
             emit(Result.Error(e))
         }
-    }.flowOn(Dispatchers.IO).catch { e ->
-        emit(Result.Error(e))
-    }
+    }.flowOn(Dispatchers.IO).catch { emit(Result.Error(it)) }
 
-
-
-
-
-    fun getHomeLeagues(): Flow<Result<List<ListItem>>> = channelFlow {
-        try {
-            val listItems = arrayListOf<ListItem>()
-            val leagues= leagueRepository.getLeagues(hashMapOf())
-            if (leagues is Result.Success){
-
-                leagues.data.response?.map {
-                    it.let {
-                        listItems.add(it as ListItem)
-                    }
-                }
-                leagueRepository.getListingUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                    Log.d( "getHomeMatches: ",adUnit.toStringOrEmpty() )
-                    if (adUnit != null) {
-                        val items = adUnit.secondaryValue
-                        if (items?.isNotEmpty() == true) {
-                            val positions = items.stringToIntArraySafe()
-                            positions.forEach { position ->
-                                if (listItems.size > position) {
-                                    listItems.add(position, AdItem(-1))
-                                }
-                            }
-                        }
-                    }
-                    flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
-                }.collect { // Collect the flow from flatMapConcat
-                    send(it)
-                }
-            }
-
-
-        } catch (e: Exception) {
-            Log.d( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
-            send(Result.Error(e))
-        }
-    }.flowOn(Dispatchers.IO).catch {
-        Log.d("FlowError: ", it.localizedMessage.toStringOrEmpty())
-        emit(Result.Error(it))
-
-    }
 
     fun getLeagueTabs() = leagueTabs[selectedYear]
 
@@ -212,7 +156,7 @@ class LeagueUseCase @Inject constructor(
                     leagueTabs.put(it?.year ?: 0, getTabsToBeActive(coverage = it?.coverage))
                 }
             }
-            emit(response as Result.Success<Leagues>)
+            emit(response)
         }
     }
 

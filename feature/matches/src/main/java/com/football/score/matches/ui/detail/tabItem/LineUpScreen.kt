@@ -334,7 +334,7 @@ private fun Ground(
         Image(
             painter = painterResource(R.drawable.goalkeeper_area),
             modifier = Modifier.align(Alignment.TopCenter),
-            contentDescription = ""
+            contentDescription = "Goal Keeper Area"
         )
 
         Image(
@@ -343,14 +343,14 @@ private fun Ground(
                 .align(Alignment.Center)
                 .fillMaxWidth(),
             contentScale = ContentScale.FillWidth,
-            contentDescription = ""
+            contentDescription = "Ground"
         )
         Image(
             painter = painterResource(R.drawable.goalkeeper_area),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .rotate(180f),
-            contentDescription = ""
+            contentDescription = "Goal Keeper Area"
         )
         lineUps.forEachIndexed { index, lineup ->
             if (index == 0) {
@@ -560,7 +560,6 @@ private fun TeamLineupHeader(lineup: FixtureDetail.Response.Lineup) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.surface)
             .padding(top = 5.dp)
     ) {
         SmallSpace()
