@@ -2,6 +2,7 @@ package com.football.score.home.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.football.common.extensions.navigateToLeagueDetail
 import com.football.common.extensions.navigateToMatchDetail
@@ -27,6 +28,7 @@ import com.football.score.teams.navigation.teamDetailScreen
 fun NiaNavHost(
     appState: NiaAppState,
     onShowSnackbar: suspend (String, String?) -> Boolean,
+    mainNavHostController: NavHostController,
     modifier: Modifier = Modifier,
 ) {
     val navController = appState.navController
@@ -51,8 +53,7 @@ fun NiaNavHost(
             onTeamClick = navController::navigateToTeamDetail,
             onPlayerClick = navController::navigateToPlayerDetail
         )
-        webScreen(onBack = navController::onBack)
-        moreScreen(onWebPage = navController::navigateToWebPage)
+        moreScreen(onWebPage = mainNavHostController::navigateToWebPage)
         matchDetailScreen(
             onBack = navController::onBack,
             onFlagClick = navController::navigateToTeamDetail,

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.football.common.extensions.navigateToSearch
 import com.football.data.util.NetworkMonitor
@@ -65,6 +66,7 @@ fun NiaApp(
     isDarkMode: Boolean,
     windowSizeClass: WindowSizeClass,
     networkMonitor: NetworkMonitor,
+    mainNavController: NavHostController,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
    ) {
     val navController = rememberNavController()
@@ -196,6 +198,7 @@ fun NiaApp(
                 ) {
                     NiaNavHost(
                         appState = appState,
+                        mainNavHostController=mainNavController,
                         onShowSnackbar = { message, action ->
                             snackbarHostState.showSnackbar(
                                 message = message,
