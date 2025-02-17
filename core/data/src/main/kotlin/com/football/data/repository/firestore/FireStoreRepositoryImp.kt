@@ -4,11 +4,11 @@ import android.content.Context
 import android.util.Log
 import com.football.common.extensions.getAndroidId
 import com.football.common.extensions.toStringOrEmpty
+import com.football.data.firestore.FireStoreCollection.FAVORITES
+import com.football.data.firestore.FireStoreCollection.ITEMS
 import com.football.data.firestore.FireStoreDocument.USERS
 import com.football.data.firestore.FireStoreFields
 import com.football.data.firestore.FireStoreParam
-import com.football.data.firestore.FirestoreCollection.FAVORITES
-import com.football.data.firestore.FirestoreCollection.ITEMS
 import com.football.data.repository.datastore.DataStoreRepository
 import com.football.model.League
 import com.football.model.Player

@@ -1,39 +1,38 @@
 package com.football.score.home.navigation
 
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.football.common.navigators.HOME
 import com.football.common.navigators.ONBOARDING
+import com.football.data.util.NetworkMonitor
 import com.football.score.home.ui.NiaApp
-import com.football.score.home.ui.NiaAppState
 
 
 @Composable
 fun MainNiaNavHost(
     isDarkMode: Boolean,
-    appState: NiaAppState,
     onShowSnackbar: suspend (String, String?) -> Boolean,
     modifier: Modifier = Modifier,
+    windowSizeClass: WindowSizeClass,
+    networkMonitor: NetworkMonitor,
     startDestination: String = ONBOARDING,
-    mainController: NavController,
 ) {
-        val navController = rememberNavController()
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
-            modifier = modifier,
-        ) {
+    val navController = rememberNavController()
 
-            composable(HOME) {
-                NiaApp(appState = appState, isDarkMode = isDarkMode)
-            }
-            onBoardingScreen(navController)
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier,
+    ) {
 
-
+        composable(HOME) {
+            NiaApp(isDarkMode = isDarkMode, windowSizeClass, networkMonitor)
+        }
+        onBoardingScreen(navController::navigateToHome)
 
 
     }

@@ -9,10 +9,12 @@ import com.football.score.home.ui.onboarding.OnboardingScreen
 
 
 fun NavGraphBuilder.onBoardingScreen(
-    navController: NavController
+    onNavigateToHome: () -> Unit,
 ) {
     composable(route = ONBOARDING) {
-        OnboardingScreen(navController::navigateToHome)
+        OnboardingScreen(onNavigateToHome)
     }
 }
-fun NavController.navigateToHome() = navigate(HOME)
+fun NavController.navigateToHome() = navigate(HOME){
+    popUpTo(ONBOARDING) { inclusive = true }
+}

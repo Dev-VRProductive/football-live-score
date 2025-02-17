@@ -276,6 +276,9 @@ private fun EventItem(
                         .size(50.dp)
                         .clip(CircleShape)
                         .clickable {
+                            if (fixtureEvent.player?.id==null){
+                                return@clickable
+                            }
                             fixtureEvent.player?.apply {
                                 onPlayerClick.invoke(
                                     PlayerNav(
@@ -303,6 +306,9 @@ private fun EventItem(
                         .size(50.dp)
                         .clip(CircleShape)
                         .clickable {
+                            if (fixtureEvent.assist?.id==null){
+                                return@clickable
+                            }
                             fixtureEvent.assist?.apply {
                                 onPlayerClick.invoke(
                                     PlayerNav(
@@ -332,6 +338,9 @@ private fun EventItem(
                         .clip(CircleShape)
                         .align(Alignment.TopCenter)
                         .clickable {
+                            if (fixtureEvent.player?.id==null){
+                                return@clickable
+                            }
                             fixtureEvent.player?.apply {
                                 onPlayerClick.invoke(
                                     PlayerNav(
@@ -386,7 +395,7 @@ private fun EventItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = fixtureEvent.player?.name.toStringOrEmpty(),
+                    text = fixtureEvent.player?.name?:fixtureEvent.team?.name.toStringOrEmpty(),
                     modifier = Modifier.weight(1f),
                     fontSize = 12.sp,
                     textAlign = TextAlign.End,
@@ -404,7 +413,7 @@ private fun EventItem(
             }
         } else {
             Text(
-                text = fixtureEvent.player?.name.toStringOrEmpty(),
+                text =fixtureEvent.player?.name?:fixtureEvent.team?.name.toStringOrEmpty(),
                 modifier = Modifier
                     .wrapContentWidth()
                     .align(Alignment.CenterHorizontally),

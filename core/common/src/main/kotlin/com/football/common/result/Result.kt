@@ -1,6 +1,5 @@
 package com.football.common.result
 
-import com.football.common.R
 import kotlinx.serialization.Serializable
 import java.io.IOException
 

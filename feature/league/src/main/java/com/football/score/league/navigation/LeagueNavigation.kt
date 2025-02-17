@@ -5,37 +5,40 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import com.football.common.extensions.LeagueDetailRoute
-import com.football.common.extensions.navigateToLeagueDetail
-import com.football.common.extensions.navigateToMatchDetail
-import com.football.common.extensions.navigateToPlayerDetail
-import com.football.common.extensions.navigateToTeamDetail
-import com.football.common.extensions.onBack
+import com.football.model.Fixtures
+import com.football.model.League
+import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.score.league.LeagueScreen
 import com.football.score.league.detail.LeagueDetailScreen
 import kotlinx.serialization.Serializable
 
 
-@Serializable object LeagueRoute
+@Serializable
+object LeagueRoute
 
-fun NavGraphBuilder.leagueScreen(
-    navController: NavController) {
-    composable<LeagueRoute>{
-        LeagueScreen(onLeagueClick = navController::navigateToLeagueDetail)
+fun NavGraphBuilder.leagueScreen(onLeagueClick: (League) -> Unit) {
+    composable<LeagueRoute> {
+        LeagueScreen(onLeagueClick = onLeagueClick)
     }
 }
 
-fun NavController.navigateToLeague(navOptions: NavOptions) = navigate(route = LeagueRoute, navOptions)
+fun NavController.navigateToLeague(navOptions: NavOptions) =
+    navigate(route = LeagueRoute, navOptions)
 
 
-
-
-fun NavGraphBuilder.leagueDetailScreen(navController: NavController) {
+fun NavGraphBuilder.leagueDetailScreen(
+    onBack: (() -> Unit)? = null,
+    onPlayerClick: (PlayerNav) -> Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onTeamClick: (TeamNav) -> Unit
+) {
     composable<LeagueDetailRoute> { backStackEntry ->
         LeagueDetailScreen(
-            onBack = navController::onBack,
-            onPlayerClick = navController::navigateToPlayerDetail,
-            onFixtureClick = navController::navigateToMatchDetail,
-            onTeamClick = navController::navigateToTeamDetail
+            onBack = onBack,
+            onPlayerClick = onPlayerClick,
+            onFixtureClick = onFixtureClick,
+            onTeamClick = onTeamClick
         )
     }
 

@@ -6,11 +6,10 @@ import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.SearchRoute
-import com.football.common.extensions.navigateToLeagueDetail
-import com.football.common.extensions.navigateToMatchDetail
-import com.football.common.extensions.navigateToPlayerDetail
-import com.football.common.extensions.navigateToTeamDetail
-import com.football.common.extensions.onBack
+import com.football.model.Fixtures
+import com.football.model.League
+import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.MatchDetailScreen
 import com.football.score.matches.ui.list.MatchesScreen
 import com.football.score.matches.ui.search.SearchScreen
@@ -18,26 +17,37 @@ import kotlinx.serialization.Serializable
 
 
 fun NavController.navigateToMatches(navOptions: NavOptions) = navigate(MatchRoute, navOptions)
+
 @Serializable
 object MatchRoute
-fun NavGraphBuilder.matchesScreen(navController: NavController) {
+
+fun NavGraphBuilder.matchesScreen(
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onLeagueClick: (League) -> Unit,
+) {
     composable<MatchRoute> {
         MatchesScreen(
-            onFixtureClick = navController::navigateToMatchDetail,
-            onLeagueClick = navController::navigateToLeagueDetail,
+            onFixtureClick = onFixtureClick,
+            onLeagueClick = onLeagueClick,
         )
     }
 }
 
 
-fun NavGraphBuilder.matchDetailScreen(navController: NavController) {
+fun NavGraphBuilder.matchDetailScreen(
+    onBack: (() -> Unit)? = null,
+    onTeam: (TeamNav) -> Unit,
+    onFlagClick: ((TeamNav) -> Unit)? = null,
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit
+) {
     composable<MatchDetailRoute> { backStackEntry ->
         MatchDetailScreen(
-            onBack = navController::onBack,
-            onFlagClick = navController::navigateToTeamDetail,
-            onPlayerClick = navController::navigateToPlayerDetail,
-            onFixtureClick = navController::navigateToMatchDetail,
-            onTeam = navController::navigateToTeamDetail
+            onBack = onBack,
+            onFlagClick = onFlagClick,
+            onPlayerClick = onPlayerClick,
+            onFixtureClick = onFixtureClick,
+            onTeam = onTeam
         )
 
     }
@@ -45,13 +55,18 @@ fun NavGraphBuilder.matchDetailScreen(navController: NavController) {
 }
 
 
-fun NavGraphBuilder.searchScreen(navController: NavController) {
+fun NavGraphBuilder.searchScreen(
+    onLeagueClick: (League) -> Unit,
+    onTeamClick: (TeamNav?) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
+    onBack: () -> Unit
+) {
     composable<SearchRoute> { backStackEntry ->
         SearchScreen(
-            onBack = navController::onBack,
-            onLeagueClick = navController::navigateToLeagueDetail,
-            onTeamClick = navController::navigateToTeamDetail,
-            onPlayerClick = navController::navigateToPlayerDetail
+            onBack = onBack,
+            onLeagueClick = onLeagueClick,
+            onTeamClick = onTeamClick,
+            onPlayerClick  = onPlayerClick
         )
     }
 

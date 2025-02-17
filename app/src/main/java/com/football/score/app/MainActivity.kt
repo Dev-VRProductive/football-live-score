@@ -34,7 +34,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.metrics.performance.JankStats
-import androidx.navigation.compose.rememberNavController
 import com.football.analytics.AnalyticsHelper
 import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
@@ -45,8 +44,6 @@ import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.home.navigation.MainNiaNavHost
-import com.football.score.home.ui.NiaAppState
-import com.football.score.home.ui.rememberNiaAppState
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
@@ -200,14 +197,7 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { mainViewModel.userConfig.value.shouldKeepSplashScreen() }
 
         setContent {
-            val navController = rememberNavController()
 
-            val appState: NiaAppState = rememberNiaAppState(
-                networkMonitor = networkMonitor,
-                windowSizeClass = calculateWindowSizeClass(this@MainActivity),
-                mainNavController = navController,
-                isDarkTheme = themeSettings.isDarkTheme
-            )
             val snackbarHostState = remember { SnackbarHostState() }
 
             CompositionLocalProvider(
@@ -232,7 +222,8 @@ class MainActivity : ComponentActivity() {
 
                             MainNiaNavHost(
                                 isDarkMode = themeSettings.isDarkTheme,
-                                appState = appState, mainController = navController,
+                                networkMonitor= networkMonitor,
+                                windowSizeClass = calculateWindowSizeClass(this@MainActivity),
                                 onShowSnackbar = { message, action ->
                                     snackbarHostState.showSnackbar(
                                         message = message,

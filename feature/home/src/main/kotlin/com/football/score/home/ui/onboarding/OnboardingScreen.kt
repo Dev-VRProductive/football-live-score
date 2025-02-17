@@ -97,20 +97,22 @@ fun OnboardingScreen(
         ) {
             // Top Chip Group
             TopAppBar(title = {
-                Text(
-                    stringResource(R.string.you_are_almost_there),
-                    style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Column {
+                    MinSpace()
+                    Text(
+                        stringResource(R.string.you_are_almost_there),
+                        style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    MinSpace()
+                    Text(
+                        stringResource(R.string.choose_your_team, itemType.lowercase()),
+                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Light)
+                    )
+                }
             })
 
-            MinSpace()
-            Text(
-                stringResource(R.string.choose_your_team, itemType.lowercase()),
-                modifier = Modifier.padding(10.dp),
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Light)
-            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -158,7 +160,7 @@ fun OnboardingScreen(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .padding(16.dp)
+                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
                 ) {
                     Text(
                         stringResource(R.string.skip),
@@ -181,7 +183,7 @@ fun OnboardingScreen(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .padding(16.dp)
+                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
                 ) {
                     Text(
                         if (pagerState.currentPage == 2) stringResource(R.string.continue_text) else stringResource(
@@ -203,7 +205,7 @@ fun PageIndicator(pageCount: Int, currentPage: Int) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
+            .padding(top = 4.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -1,7 +1,5 @@
 package com.football.score.matches.ui.detail.tabItem
 
-import com.football.common.MatchStats
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
+import com.football.common.MatchStats
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result

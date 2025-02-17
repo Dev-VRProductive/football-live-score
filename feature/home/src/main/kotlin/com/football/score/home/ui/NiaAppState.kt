@@ -14,7 +14,6 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.football.data.util.NetworkMonitor
 import com.football.score.favorites.navigation.navigateToFavorite
@@ -32,11 +31,11 @@ import kotlinx.coroutines.flow.stateIn
 fun rememberNiaAppState(
     windowSizeClass: WindowSizeClass,
     networkMonitor: NetworkMonitor,
+    navController: NavHostController,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
-    navController: NavHostController = rememberNavController(),
-    mainNavController: NavController,
     isDarkTheme: Boolean
 ): NiaAppState {
+
     NavigationTrackingSideEffect(navController)
     return remember(
         navController,
@@ -49,7 +48,6 @@ fun rememberNiaAppState(
             coroutineScope,
             windowSizeClass,
             networkMonitor,
-            mainNavController,
             isDarkTheme = isDarkTheme
         )
     }
@@ -61,7 +59,6 @@ class NiaAppState(
     val coroutineScope: CoroutineScope,
     val windowSizeClass: WindowSizeClass,
     val networkMonitor: NetworkMonitor,
-    val mainNavController: NavController,
     val isDarkTheme: Boolean
 ) {
     private val previousDestination = mutableStateOf<NavDestination?>(null)

@@ -1,6 +1,5 @@
 package com.football.network.retrofit
 
-import android.util.Log
 import com.football.common.result.NoInternetException
 import com.football.common.result.Result
 import okhttp3.Request

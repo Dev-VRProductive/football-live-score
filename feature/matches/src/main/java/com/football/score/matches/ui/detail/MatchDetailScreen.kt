@@ -13,11 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +48,6 @@ import com.football.common.result.Result
 import com.football.data.util.MatchItem
 import com.football.model.FixtureDetail
 import com.football.model.Fixtures
-import com.football.model.Team
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.tabItem.EventScreen
@@ -67,12 +63,9 @@ import designsystem.component.BackItem
 import designsystem.component.FootImage
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
-import designsystem.component.NiaBackground
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
-import designsystem.component.SmallSpace
 import kotlinx.coroutines.flow.collectLatest
-import kotlin.math.log
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -352,18 +345,21 @@ private fun FixtureHeader(
                             }
                         } else if (this.goals != null && this.goals?.home != null && this.goals?.away != null) {
                             if (this.fixture?.status?.short.toStringOrEmpty() == "LIVE") {
-                                Text(
-                                    text = stringResource(id = R.string.live),
-                                    color = Color.White,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                                )
-                                LiveStatus(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .align(Alignment.CenterHorizontally)
-                                )
+                                Row (modifier = Modifier.align(Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically){
+                                    LiveStatus(
+                                        modifier = Modifier
+                                            .size(4.dp)
+                                    )
+                                    MinSpace()
+                                    Text(
+                                        text = stringResource(id = R.string.live),
+                                        color = Color.White,
+                                        textAlign = TextAlign.Center,
+                                        fontSize = 12.sp
+                                    )
+                                }
                             }
+                            MinSpace()
                             Text(
                                 text = "${this.goals?.home.toStringOrEmpty()} - ${this.goals?.away.toStringOrEmpty()}",
                                 color = Color.White,
@@ -373,7 +369,7 @@ private fun FixtureHeader(
                                     .align(Alignment.CenterHorizontally),
                                 style = TextStyle(fontSize = 32.sp)
                             )
-                            SmallSpace()
+                            MinSpace()
                             Text(
                                 text = this.fixture?.status?.long.toStringOrEmpty(),
                                 color = Color.White,

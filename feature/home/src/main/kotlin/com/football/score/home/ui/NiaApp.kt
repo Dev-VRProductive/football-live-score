@@ -25,6 +25,7 @@ import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -46,7 +47,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.compose.rememberNavController
 import com.football.common.extensions.navigateToSearch
+import com.football.data.util.NetworkMonitor
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
@@ -60,10 +63,18 @@ import kotlin.reflect.KClass
 @Composable
 fun NiaApp(
     isDarkMode: Boolean,
+    windowSizeClass: WindowSizeClass,
+    networkMonitor: NetworkMonitor,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
-    appState: NiaAppState
-) {
+   ) {
+    val navController = rememberNavController()
 
+    val appState: NiaAppState = rememberNiaAppState(
+        networkMonitor = networkMonitor,
+        windowSizeClass = windowSizeClass,
+        isDarkTheme = isDarkMode,
+        navController = navController
+    )
     val currentDestination = appState.currentDestination
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -169,7 +180,7 @@ fun NiaApp(
                     MyTopAppBarWithNavigation(
                         titleTextId = destination.titleTextId,
                         onSearch = {
-                            appState.navController.navigateToSearch("Leagues")
+                            navController.navigateToSearch("Leagues")
                         })
                 }
 

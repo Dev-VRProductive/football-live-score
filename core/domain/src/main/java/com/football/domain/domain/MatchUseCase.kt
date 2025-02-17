@@ -1,6 +1,5 @@
 package com.football.domain.domain
 
-import com.football.common.MatchStats
 import android.content.Context
 import android.util.Log
 import androidx.paging.Pager
@@ -8,7 +7,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.football.common.Utils
+import com.football.common.MatchStats
 import com.football.common.extensions.callApiEveryMinute
 import com.football.common.extensions.execute
 import com.football.common.extensions.shouldShowEventsTab
@@ -32,7 +31,6 @@ import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
-import com.football.model.SignIn
 import com.football.score.database.model.AdUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -44,8 +42,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
-import kotlin.collections.contains
-import kotlin.collections.map
 
 class MatchUseCase @Inject constructor(private val matchRepository: MatchRepository,private val context: Context) {
 

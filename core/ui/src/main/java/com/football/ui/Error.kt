@@ -39,7 +39,6 @@ import com.football.common.result.NoInternetException
 import designsystem.component.MinSpace
 import designsystem.component.Space
 import designsystem.component.SplitHubButton
-import java.io.IOException
 
 @Composable
 @DevicePreviews

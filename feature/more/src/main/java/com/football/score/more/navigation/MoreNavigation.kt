@@ -5,8 +5,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import com.football.common.extensions.WebRoute
-import com.football.common.extensions.navigateToWebPage
-import com.football.common.extensions.onBack
 import com.football.score.more.SecureWebViewScreen
 import com.football.score.more.SettingsScreen
 import kotlinx.serialization.Serializable
@@ -16,16 +14,16 @@ import kotlinx.serialization.Serializable
 
 fun NavController.navigateToMore(navOptions: NavOptions) = navigate(route = SettingRoute, navOptions)
 
-fun NavGraphBuilder.moreScreen(navController: NavController) {
+fun NavGraphBuilder.moreScreen(onWebPage: (String, String) -> Unit) {
     composable<SettingRoute> {
-        SettingsScreen(onWebPage = navController::navigateToWebPage)
+        SettingsScreen(onWebPage = onWebPage)
     }
 }
 
 fun NavGraphBuilder.webScreen(
-    navController: NavController
+    onBack: () -> Unit
 ) {
     composable<WebRoute> {
-        SecureWebViewScreen(onBack = navController::onBack)
+        SecureWebViewScreen(onBack = onBack)
     }
 }

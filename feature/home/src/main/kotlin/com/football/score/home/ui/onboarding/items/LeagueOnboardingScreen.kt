@@ -90,7 +90,7 @@ fun LeagueItem(
     var isFollowed by remember { mutableStateOf(false) }
 
     // Observe if the league is already followed
-    LaunchedEffect(Unit) {
+    LaunchedEffect(isFollowed) {
         viewModel.isLeagueFollowed(leagueId = leagueItem.league?.id.toStringOrEmpty())
             .collectLatest {
                 it?.let {
@@ -125,8 +125,6 @@ fun LeagueItem(
                     }
                 } else {
                     isFollowed = false
-
-
                 }
             }, modifier = Modifier.align(Alignment.CenterVertically),
             isFollowing = isFollowed

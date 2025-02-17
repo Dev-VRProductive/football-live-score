@@ -8,10 +8,10 @@ import androidx.work.WorkerParameters
 import com.football.common.extensions.getAndroidId
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.di.MyEntryPoint
+import com.football.data.firestore.FireStoreCollection.FAVORITES
+import com.football.data.firestore.FireStoreCollection.ITEMS
 import com.football.data.firestore.FireStoreDocument.USERS
 import com.football.data.firestore.FireStoreFields
-import com.football.data.firestore.FirestoreCollection.FAVORITES
-import com.football.data.firestore.FirestoreCollection.ITEMS
 import com.football.score.database.model.League
 import com.football.score.database.model.Player
 import com.football.score.database.model.Team

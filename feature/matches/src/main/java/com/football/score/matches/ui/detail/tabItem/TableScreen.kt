@@ -1,6 +1,5 @@
 package com.football.score.matches.ui.detail.tabItem
 
-import android.util.Log
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition

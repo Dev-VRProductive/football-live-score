@@ -3,6 +3,13 @@ package com.football.score.home.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
+import com.football.common.extensions.navigateToLeagueDetail
+import com.football.common.extensions.navigateToMatchDetail
+import com.football.common.extensions.navigateToPlayerDetail
+import com.football.common.extensions.navigateToSearch
+import com.football.common.extensions.navigateToTeamDetail
+import com.football.common.extensions.navigateToWebPage
+import com.football.common.extensions.onBack
 import com.football.score.favorites.navigation.favoriteScreen
 import com.football.score.home.ui.NiaAppState
 import com.football.score.league.navigation.leagueDetailScreen
@@ -22,21 +29,56 @@ fun NiaNavHost(
     onShowSnackbar: suspend (String, String?) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val navController = appState.navController
     NavHost(
-        navController = appState.navController,
+        navController = navController,
         startDestination = MatchRoute,
         modifier = modifier,
     ) {
-        favoriteScreen(appState.navController)
-        matchesScreen(appState.navController)
-        leagueScreen(appState.navController)
-        searchScreen(appState.navController)
-        webScreen(appState.navController)
-        moreScreen(appState.navController)
-        matchDetailScreen(appState.navController)
-        teamDetailScreen(appState.navController)
-        playerDetailScreen(appState.navController)
-        leagueDetailScreen(appState.navController)
+        favoriteScreen(
+            onLeagueClick = navController::navigateToLeagueDetail,
+            onPlayerClick = navController::navigateToPlayerDetail,
+            onTeamClick = navController::navigateToTeamDetail
+        )
+        matchesScreen(
+            onFixtureClick = navController::navigateToMatchDetail,
+            onLeagueClick = navController::navigateToLeagueDetail,
+        )
+        leagueScreen(navController::navigateToLeagueDetail)
+        searchScreen(
+            onBack = navController::onBack,
+            onLeagueClick = navController::navigateToLeagueDetail,
+            onTeamClick = navController::navigateToTeamDetail,
+            onPlayerClick = navController::navigateToPlayerDetail
+        )
+        webScreen(onBack = navController::onBack)
+        moreScreen(onWebPage = navController::navigateToWebPage)
+        matchDetailScreen(
+            onBack = navController::onBack,
+            onFlagClick = navController::navigateToTeamDetail,
+            onPlayerClick = navController::navigateToPlayerDetail,
+            onFixtureClick = navController::navigateToMatchDetail,
+            onTeam = navController::navigateToTeamDetail
+        )
+        teamDetailScreen(
+            onBack = navController::onBack,
+            onFixtureClick = navController::navigateToMatchDetail,
+            onPlayerClick = navController::navigateToPlayerDetail,
+            onLeagueClick = navController::navigateToLeagueDetail,
+            onTeamSearch = navController::navigateToSearch,
+            onTeamClick = navController::navigateToTeamDetail
+        )
+        playerDetailScreen(
+            onBack = navController::onBack,
+            onPlayerClick = navController::navigateToPlayerDetail,
+            onLeagueClick = navController::navigateToLeagueDetail
+        )
+        leagueDetailScreen(
+            onBack = navController::onBack,
+            onPlayerClick = navController::navigateToPlayerDetail,
+            onFixtureClick = navController::navigateToMatchDetail,
+            onTeamClick = navController::navigateToTeamDetail
+        )
 
     }
 }

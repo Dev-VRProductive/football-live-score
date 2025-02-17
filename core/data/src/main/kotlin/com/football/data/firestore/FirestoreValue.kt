@@ -4,7 +4,7 @@ object FireStoreParam {
     const val FCM_TOKEN = "fcm_token"
     const val DEVICE_ID = "device_id"
 }
-object FirestoreCollection{
+object FireStoreCollection{
     const val FAVORITES="favorites"
     const val ITEMS="items"
 }

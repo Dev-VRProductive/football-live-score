@@ -2,7 +2,6 @@ package com.football.score.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.football.score.database.model.Player
 import com.google.gson.annotations.SerializedName
 
 @Entity("following_teams")
