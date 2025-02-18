@@ -29,11 +29,11 @@ import com.football.model.Leagues
 import com.football.model.Standings
 import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.tabItem.TableListing
-import com.football.score.matches.ui.detail.tabItem.TableLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.BaseLayout
+import designsystem.component.TableLoading
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable

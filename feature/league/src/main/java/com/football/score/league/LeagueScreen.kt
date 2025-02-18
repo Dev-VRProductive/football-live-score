@@ -62,7 +62,6 @@ import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobAdaptiveInline
-import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavBtn
@@ -72,6 +71,7 @@ import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
+import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.flow.collectLatest

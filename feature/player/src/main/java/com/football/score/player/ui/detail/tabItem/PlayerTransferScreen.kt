@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlayerTransferScreen(
@@ -54,16 +56,24 @@ fun PlayerTransferScreen(
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.TRANSFERS)
     var transfersResult by remember { mutableStateOf<Result<Transfers>>(Result.Loading()) }
 
+    val coroutineScope = rememberCoroutineScope()
+    fun fetchTransfers() {
+        coroutineScope.launch {
+            teamDetailViewModel.getPlayerTransfers(teamDetailViewModel.playerId).collectLatest {
+                transfersResult = it
+            }
+        }
+    }
+
+
     LaunchedEffect(Unit) {
-       teamDetailViewModel.getPlayerTransfers(teamDetailViewModel.playerId).collectLatest {
-           transfersResult=it
-       }
+        fetchTransfers()
     }
     BaseLayout {
         when (transfersResult) {
             is Result.Error -> {
                 TransfersError(throwable = (transfersResult as Result.Error).exception, onRetry ={
-
+                    fetchTransfers()
                 })
             }
 

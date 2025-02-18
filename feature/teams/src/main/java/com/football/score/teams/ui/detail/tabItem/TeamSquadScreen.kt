@@ -58,6 +58,8 @@ import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
+import designsystem.component.SquadLoading
+import designsystem.component.SquadShimmerItem
 
 @Composable
 fun TeamSquadScreen(
@@ -293,97 +295,5 @@ private fun PlayerItem(
     }
 }
 
-@Composable
-fun SquadLoading(
-    modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(
-        Color.LightGray.copy(alpha = 0.4f),
-        Color.LightGray.copy(alpha = 0.1f),
-        Color.LightGray.copy(alpha = 0.4f)
-    )
-) {
-    val transition = rememberInfiniteTransition()
-    val translateX by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500)
-        )
-    )
-    Column {
 
-        SquadShimmerItem(modifier, colors, translateX)
-        SquadShimmerItem(modifier, colors, translateX)
-        SquadShimmerItem(modifier, colors, translateX)
-        SquadShimmerItem(modifier, colors, translateX)
 
-    }
-}
-
-@Composable
-private fun SquadShimmerItem(
-    modifier: Modifier,
-    colors: List<Color>,
-    translateX: Float
-) {
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(40.dp)
-                            .height(10.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors,
-                                    startX = translateX,
-                                    endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
-            }
-        }
-
-        items(2) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = colors,
-                                startX = translateX,
-                                endX = translateX + 500f
-                            ), RoundedCornerShape(4.dp)
-                        )
-                )
-                Box(
-                    modifier = modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = colors,
-                                startX = translateX,
-                                endX = translateX + 500f
-                            ), RoundedCornerShape(4.dp)
-                        )
-                )
-
-            }
-
-            MinSpace()
-        }
-    }
-}

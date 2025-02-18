@@ -2,6 +2,7 @@ package com.football.score.more
 
 import android.app.Activity
 import android.content.Context
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,8 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -85,8 +90,8 @@ fun SettingsScreen(
             currentLanguage = languages.firstOrNull { it.first == language.language }?.second
                 ?: languages.first().second
             currentAppTheme = language.appTheme
-            if (currentAppTheme.isEmpty()){
-                currentAppTheme= AppTheme.APP_THEME.name
+            if (currentAppTheme.isEmpty()) {
+                currentAppTheme = AppTheme.APP_THEME.name
             }
         }
     }
@@ -135,6 +140,8 @@ fun SettingsScreen(
                 PrivacyItem(onWebPage)
                 SpacerItem()
                 TermsOfUseItem(onWebPage)
+                SpacerItem()
+                AppVersion()
                 MinSpace()
             }
         }
@@ -301,31 +308,6 @@ fun LangChipGroup(
     }
 }
 
-@Composable
-fun ChipGroup(
-    options: List<String>,
-    selectedOption: String,
-    onOptionSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight(align = Alignment.CenterVertically)
-    ) {
-        options.forEachIndexed { index, option ->
-            NiaChip(
-                selected = selectedOption == option,
-                onSelectedChange = { onOptionSelected(option) },
-            ) {
-                Text(text = option)
-            }
-            if (index < options.size - 1) { // Add spacer only before all but the last chip
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-        }
-    }
-}
 
 @Composable
 fun AppChipGroup(
@@ -378,7 +360,6 @@ private fun TermsOfUseItem(
             webUrl = it
         }
     }
-    val context: Context = LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
@@ -456,7 +437,7 @@ private fun AppThemeItem(showAppThemeSelect: MutableState<Boolean>, theme: Strin
                 R.string.dark_theme
             )
         )
-        val themeItem=when (theme) {
+        val themeItem = when (theme) {
             AppTheme.LIGHT.name -> {
                 appThemes[1]
             }
@@ -510,6 +491,35 @@ private fun LanguageItem(
         Column {
             Text(text = stringResource(id = R.string.language))
             Text(text = currentLanguage, style = moreDescStyle())
+        }
+    }
+}
+
+@Composable
+private fun AppVersion() {
+    val context = LocalContext.current
+    val appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(4.dp)
+    ) {
+        SmallSpace()
+        Image(
+            painterResource(R.drawable.ic_app_header),
+            contentDescription = "",
+            modifier = Modifier
+                .size(25.dp)
+                .align(
+                    Alignment.CenterVertically
+                ),
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primaryContainer)
+
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.app_version))
+            Text(text = appVersion.toStringOrEmpty(), style = moreDescStyle())
         }
     }
 }

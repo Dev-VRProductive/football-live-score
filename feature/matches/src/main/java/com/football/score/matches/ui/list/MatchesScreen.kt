@@ -104,6 +104,8 @@ import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
+import designsystem.component.NotificationPermissionRequest
+import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
@@ -123,6 +125,18 @@ fun MatchesScreen(
     var tabIndex by remember { mutableIntStateOf(tabs.size.div(2).plus(1)) }
     val pagerState = rememberPagerState {
         tabs.size
+    }
+    var showPermissionRequest by remember { mutableStateOf(false) }
+
+    // Delay the permission request by 1 second
+    LaunchedEffect(Unit) {
+        delay(1000) // 1 second delay
+        showPermissionRequest = true
+    }
+    if (showPermissionRequest){
+        NotificationPermissionRequest {
+            Log.d("Permission", "Notification permission granted!")
+        }
     }
     LaunchedEffect(tabIndex) {
         pagerState.animateScrollToPage(tabIndex)
@@ -181,14 +195,14 @@ fun MatchListing(
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
-    val today= stringResource(R.string.today)
+    val today = stringResource(R.string.today)
     LaunchedEffect(liveMatch) {
 
-        if (date.first!=today){
+        if (date.first != today) {
             matchViewModel.getMatches(date.second, false).collectLatest { result ->
                 fixtures = result
             }
-        }else{
+        } else {
             matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
                 fixtures = result
             }
@@ -198,13 +212,13 @@ fun MatchListing(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            if (date.first!=today){
+            if (date.first != today) {
                 matchViewModel.getMatches(date.second, false).collectLatest { result ->
                     fixtures = result
                     delay(1000)
                     isRefreshing = false
                 }
-            }else{
+            } else {
                 matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
                     fixtures = result
                     delay(1000)
@@ -220,7 +234,11 @@ fun MatchListing(
     ) {
         when (fixtures) {
             is Result.Error -> {
-                MatchError(liveMatch, exception = (fixtures as Result.Error).exception, onRetry = onRefresh)
+                MatchError(
+                    liveMatch,
+                    exception = (fixtures as Result.Error).exception,
+                    onRetry = onRefresh
+                )
             }
 
             is Result.Success -> {
@@ -246,8 +264,8 @@ fun MatchListing(
                 )
             }
         }
-        Box(modifier = Modifier.fillMaxSize()){
-            if (date.first==stringResource(R.string.today)||date.first==stringResource(R.string.ongoing)){
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (date.first == stringResource(R.string.today) || date.first == stringResource(R.string.ongoing)) {
                 FloatingActionButton(
                     onClick = {
                         matchViewModel.toggleLive()
@@ -280,7 +298,11 @@ fun MatchListing(
 }
 
 @Composable
-private fun MatchError(liveMatch: Boolean, exception: Throwable?= Exception(), onRetry:()-> Unit) {
+private fun MatchError(
+    liveMatch: Boolean,
+    exception: Throwable? = Exception(),
+    onRetry: () -> Unit
+) {
     if (liveMatch) {
         Error(errorType = ErrorType.LIVE_MATCHES, throwable = exception, onRetry = onRetry)
     } else {
@@ -305,8 +327,8 @@ fun FixtureItems(
     LaunchedEffect(Unit) {
 
         matchViewModel.getAdListing().collectLatest {
-            if (it!=null){
-                adUnit= it.adUnit.toStringOrEmpty()
+            if (it != null) {
+                adUnit = it.adUnit.toStringOrEmpty()
             }
         }
     }
@@ -378,9 +400,12 @@ fun FixtureItems(
 @OptIn(ExperimentalMaterial3Api::class)
 @DevicePreviews
 @Composable
-fun SignInItem(modifier: Modifier = Modifier,googleSignInViewModel: GoogleSignInViewModel= hiltViewModel()) {
+fun SignInItem(
+    modifier: Modifier = Modifier,
+    googleSignInViewModel: GoogleSignInViewModel = hiltViewModel()
+) {
     var isBottomSheetVisible by remember { mutableStateOf(false) }
-    val uiContext=  LocalContext.current
+    val uiContext = LocalContext.current
     if (isBottomSheetVisible) {
         ModalBottomSheet(
             onDismissRequest = { isBottomSheetVisible = false },
@@ -412,11 +437,14 @@ fun SignInItem(modifier: Modifier = Modifier,googleSignInViewModel: GoogleSignIn
                     painter = painterResource(id = R.drawable.android_neutral_sq_si),
                     contentDescription = "Google signin",
                     modifier = Modifier.clickable {
-                        googleSignInViewModel.signInWithGoogle (context =uiContext,onSuccess = {t,yp->
+                        googleSignInViewModel.signInWithGoogle(
+                            context = uiContext,
+                            onSuccess = { t, yp ->
 
-                        }, onError = {
+                            },
+                            onError = {
 
-                        })
+                            })
                     })
 
                 Spacer(modifier = Modifier.height(15.dp))
@@ -435,7 +463,7 @@ fun SignInItem(modifier: Modifier = Modifier,googleSignInViewModel: GoogleSignIn
             Text(
                 text = stringResource(id = R.string.signin),
                 style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp),
-                modifier= Modifier.clickable{
+                modifier = Modifier.clickable {
 
                 }
             )
@@ -878,70 +906,5 @@ fun MatchItem(
     }
 }
 
-@Composable
-fun ShimmerLoading(
-    modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(
-        Color.LightGray.copy(alpha = 0.4f),
-        Color.LightGray.copy(alpha = 0.1f),
-        Color.LightGray.copy(alpha = 0.4f)
-    )
-) {
-    val transition = rememberInfiniteTransition()
-    val translateX by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500)
-        )
-    )
-    LazyColumn {
-        items(20) {
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = colors,
-                            startX = translateX,
-                            endX = translateX + 500f
-                        ), RoundedCornerShape(4.dp)
-                    )
-            )
-            MinSpace()
-        }
-    }
-}
 
-@Composable
-fun TeamMatchesLoading(
-    modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(
-        Color.LightGray.copy(alpha = 0.4f),
-        Color.LightGray.copy(alpha = 0.1f),
-        Color.LightGray.copy(alpha = 0.4f)
-    )
-) {
-    val transition = rememberInfiniteTransition()
-    val translateX by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500)
-        )
-    )
-    Column {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = colors,
-                        startX = translateX,
-                        endX = translateX + 500f
-                    ), RoundedCornerShape(4.dp)
-                )
-        )
-        MinSpace()
-    }
-}
+

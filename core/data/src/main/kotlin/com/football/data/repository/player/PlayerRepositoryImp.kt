@@ -11,6 +11,7 @@ class PlayerRepositoryImp @Inject constructor(
     private val api: RetrofitNiaNetwork
 ) :
     PlayerRepository {
+
     override suspend fun getPlayerSeason(player: String) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersSeason(player) else api.getPlayersSeason(player)
 
@@ -25,6 +26,7 @@ class PlayerRepositoryImp @Inject constructor(
 
     override suspend fun getFixtures(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getFixtures(hashMap) else api.getFixtures(hashMap)
+
     override suspend fun getPlayerSquad(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerSquads(hashMap) else api.getPlayerSquads(hashMap)
 

@@ -64,6 +64,7 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import designsystem.component.StatsLoading
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -685,41 +686,7 @@ fun SelectLeagueItem(
     }
 }
 
-@Composable
-fun StatsLoading(
-    modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(
-        Color.LightGray.copy(alpha = 0.4f),
-        Color.LightGray.copy(alpha = 0.1f),
-        Color.LightGray.copy(alpha = 0.4f)
-    )
-) {
-    val transition = rememberInfiniteTransition()
-    val translateX by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500)
-        )
-    )
-    LazyColumn {
 
-        items(5) {
-            Box(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = colors,
-                            startX = translateX,
-                            endX = translateX + 500f
-                        ), RoundedCornerShape(4.dp)
-                    )
-            )
-            MinSpace()
-        }
-    }
-}
 
 @Composable
 fun SelectLeagueItem(

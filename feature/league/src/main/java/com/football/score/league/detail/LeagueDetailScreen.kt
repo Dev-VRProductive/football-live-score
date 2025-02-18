@@ -64,13 +64,13 @@ import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
-import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.FavUnFavBtn
 import com.football.ui.getDominantColor
 import designsystem.component.BackItem
 import designsystem.component.FootballTopAppBar
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
+import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 
 
@@ -159,9 +159,10 @@ fun LeagueYearDropdown(
             Row(modifier = Modifier.clickable { leagueExpand = !leagueExpand }) {
                 Text(
                     it.toString(),
-                    modifier = Modifier.align(Alignment.CenterVertically),
+                    modifier = Modifier.align(Alignment.Top),
                     color = Color.White,
-                    fontSize = 16.sp
+                    fontSize = 16.sp,
+
                 )
                 Spacer(modifier = Modifier.size(4.dp))
                 Image(

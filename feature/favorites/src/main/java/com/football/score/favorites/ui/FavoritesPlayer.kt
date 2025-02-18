@@ -101,7 +101,7 @@ private fun FollowingPlayerItem(
                     )
                 )
             }
-            .padding(10.dp)) {
+            .padding(start = 10.dp, end = 10.dp)) {
 
             Row {
                 Box(Modifier.size(60.dp)) {

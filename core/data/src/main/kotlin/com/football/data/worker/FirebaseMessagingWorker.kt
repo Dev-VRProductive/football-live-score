@@ -27,7 +27,7 @@ class FirebaseMessagingWorker @AssistedInject constructor(
     }
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-          val result=  FirebaseMessaging.getInstance().token.await()
+            val result=  FirebaseMessaging.getInstance().token.await()
             Log.d("FCMTOKEN: ",result)
             myEntryPoint.provideFireStore().addFCMToken( fcmToken = result)
             Result.success()

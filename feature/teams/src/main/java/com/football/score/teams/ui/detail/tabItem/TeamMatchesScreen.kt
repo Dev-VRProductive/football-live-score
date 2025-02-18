@@ -24,10 +24,10 @@ import com.football.common.FixtureType
 import com.football.common.R
 import com.football.model.Fixtures
 import com.football.score.matches.ui.list.MatchItem
-import com.football.score.matches.ui.list.TeamMatchesLoading
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
+import designsystem.component.TeamMatchesLoading
 
 @Composable
 fun TeamMatchesScreen(

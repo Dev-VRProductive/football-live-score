@@ -24,9 +24,9 @@ import com.football.model.Fixtures
 import com.football.model.ListItem
 import com.football.score.league.detail.LeagueDetailViewModel
 import com.football.score.matches.ui.list.FixtureItems
-import com.football.score.matches.ui.list.ShimmerLoading
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.ShimmerLoading
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch

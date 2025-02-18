@@ -74,6 +74,7 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import designsystem.component.TableLoading
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -674,76 +675,7 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
 
 }
 
-@Composable
-fun TableLoading(
-    modifier: Modifier = Modifier,
-    colors: List<Color> = listOf(
-        Color.LightGray.copy(alpha = 0.4f),
-        Color.LightGray.copy(alpha = 0.1f),
-        Color.LightGray.copy(alpha = 0.4f)
-    )
-) {
-    val transition = rememberInfiniteTransition()
-    val translateX by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500)
-        )
-    )
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
 
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(100.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors,
-                                    startX = translateX,
-                                    endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                    Box(
-                        modifier = modifier
-                            .width(70.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopEnd)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors,
-                                    startX = translateX,
-                                    endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
-            }
-        }
-        items(1) {
-            Box(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .height(800.dp)
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = colors,
-                            startX = translateX,
-                            endX = translateX + 500f
-                        ), RoundedCornerShape(4.dp)
-                    )
-            )
-            MinSpace()
-        }
-    }
-}
 
 @Preview
 @Composable

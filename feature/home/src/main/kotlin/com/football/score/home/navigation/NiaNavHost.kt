@@ -37,6 +37,7 @@ fun NiaNavHost(
         startDestination = MatchRoute,
         modifier = modifier,
     ) {
+
         favoriteScreen(
             onLeagueClick = navController::navigateToLeagueDetail,
             onPlayerClick = navController::navigateToPlayerDetail,

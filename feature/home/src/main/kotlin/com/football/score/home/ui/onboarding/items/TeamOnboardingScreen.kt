@@ -12,11 +12,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
@@ -42,6 +43,7 @@ import com.football.ui.ErrorType
 import com.football.ui.FavUnFavBtn
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
+import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.TransparentNiaTab
 import designsystem.component.TransparentTabRow
@@ -131,7 +133,11 @@ fun CurrentCountryTeams(
             }
 
             is Result.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp) // Adjust size as needed
+                )
             }
 
             is Result.Success -> {
@@ -139,13 +145,7 @@ fun CurrentCountryTeams(
                 if (items.isNotEmpty()) {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(items) { team ->
-                            TeamItem(teamItem = team.team) {
-                                team.team?.let { it1 ->
-                                    viewModel.addTeamToFollowing(
-                                        it1
-                                    )
-                                }
-                            }
+                            TeamItem(teamItem = team.team)
                         }
                     }
                 } else {
@@ -191,20 +191,20 @@ fun SuggestedCountryTeams(
         LazyColumn(modifier) {
 
             items(lazyPagingItems.itemCount) { index ->
-                val item = lazyPagingItems.get(index)
+                val item = lazyPagingItems[index]
                 item?.apply {
-                    TeamItem(teamItem = team) {
-                        team?.let { it1 ->
-                            viewModel.addTeamToFollowing(
-                                it1
-                            )
-                        }
-                    }
+                    TeamItem(teamItem = team)
                 }
             }
             when (lazyPagingItems.loadState.append) {
                 is LoadState.Loading -> {
-                    item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
+                    item {
+                        ShimmerLoading(
+                            modifier = Modifier
+                                .size(Dp.Infinity, 100.dp)
+                                .padding(5.dp) // Adjust size as needed
+                        )
+                    }
                 }
 
                 is LoadState.Error -> {
@@ -225,18 +225,16 @@ fun SuggestedCountryTeams(
 fun TeamItem(
     modifier: Modifier = Modifier,
     teamItem: Team?,
-    onboardingViewModel: OnboardingViewModel = hiltViewModel(),
-    onFollow: (Boolean) -> Unit
-) {
-    var followed by remember { mutableStateOf(false) }
+    onboardingViewModel: OnboardingViewModel = hiltViewModel(), ) {
+    val favorite by onboardingViewModel.favoriteTeams.collectAsState()
 
+    // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
+    val isFollowing = remember(favorite, teamItem?.id) {
+        teamItem?.id?.let { favorite.contains(it.toStringOrEmpty()) } == true
+    }
 
-    LaunchedEffect(Unit) {
-        onboardingViewModel.isTeamFollowed(teamId = teamItem?.id.toStringOrEmpty()).collectLatest {
-            it?.let {
-                followed = true
-            }
-        }
+    LaunchedEffect(teamItem?.id) {
+        teamItem?.id?.let { onboardingViewModel.checkTeamFavorite(it.toStringOrEmpty()) }
     }
 
     Row(
@@ -258,17 +256,19 @@ fun TeamItem(
         )
         Spacer(modifier = Modifier.size(10.dp))
 
-        FavUnFavBtn(
-            onFollowClick = {
-                if (it) {
-                    followed = true
-                    onFollow.invoke(it)
-                } else {
-                    followed = false
-                }
-            }, modifier = Modifier.align(Alignment.CenterVertically),
-            isFollowing = followed
-        )
+        teamItem?.let {
+
+            FavUnFavBtn(
+                onFollowClick = {
+                    if (it) {
+                        onboardingViewModel.addTeamToFollowing(teamItem)
+                    } else {
+                        onboardingViewModel.removeTeamFromFollowing(teamItem)
+                    }
+                }, modifier = Modifier.align(Alignment.CenterVertically),
+                isFollowing = isFollowing
+            )
+        }
 
     }
 

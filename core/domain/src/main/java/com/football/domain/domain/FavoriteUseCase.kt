@@ -38,7 +38,10 @@ class FavoriteUseCase @Inject constructor(
                 }
             }
         }
+        FootballTopic.subscribeLeague(league.id.toStringOrEmpty())
+
     }
+
 
     suspend fun removeLeagueToFavorite(league: League) = withContext(ioDispatcher) {
         favoriteRepository.removeLeagueToFavorite(league.toLeague(true)) // Remove from local DB
@@ -48,6 +51,8 @@ class FavoriteUseCase @Inject constructor(
 
             }
         }
+        FootballTopic.unSubscribeLeague(league.id.toStringOrEmpty())
+
     }
 
     suspend fun isLeagueFavorite(leagueId: String) = favoriteRepository.isLeagueFavorite(leagueId)
@@ -82,7 +87,7 @@ class FavoriteUseCase @Inject constructor(
     suspend fun addTeamToFavorite(team: Team) = withContext(ioDispatcher) {
         val localTeam = team
         favoriteRepository.addTeamToFavorite(localTeam.toTeams(false)) // Add locally first
-
+        FootballTopic.subscribeTeam(team.id.toStringOrEmpty())
         fireStoreRepository.addFavTeam(team) { success ->
             if (success) {
                 CoroutineScope(ioDispatcher).launch {
@@ -90,7 +95,6 @@ class FavoriteUseCase @Inject constructor(
                 }
             }
         }
-        FootballTopic.subscribeTeam(team.id.toStringOrEmpty())
     }
 
     suspend fun removeTeamToFollowing(team: Team) = withContext(ioDispatcher) {

@@ -71,7 +71,7 @@ fun PlayerCareerScreen(
     ) {
         when (playerSquadResult) {
             is Result.Error -> {
-                CareerError()
+                CareerError(throwable = (playerSquadResult as Result.Error).exception, onRetry = onRefresh)
             }
 
             is Result.Success -> {
@@ -90,7 +90,7 @@ fun PlayerCareerScreen(
     }
 }
 @Composable
-private fun CareerError() {
+private fun CareerError(throwable: Throwable?=null,onRetry:()-> Unit={}) {
     ItemError(
         type =stringResource(R.string.players),
         item = stringResource(R.string.career)

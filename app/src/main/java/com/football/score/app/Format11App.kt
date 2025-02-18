@@ -9,7 +9,10 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.football.common.LocaleHelper
 import com.football.data.repository.datastore.DataStoreRepository
+import com.google.firebase.BuildConfig
 import com.google.firebase.FirebaseApp
+import com.google.firebase.crashlytics.ktx.crashlytics
+import com.google.firebase.ktx.Firebase
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +42,9 @@ class Format11App : Application(), Configuration.Provider{
             }
         }
         FirebaseApp.initializeApp(this)
+
+        Firebase.crashlytics.isCrashlyticsCollectionEnabled = !BuildConfig.DEBUG
+
         /*val appCheck = FirebaseAppCheck.getInstance()
         if (BuildConfig.DEBUG) {
             Firebase.appCheck.installAppCheckProviderFactory(

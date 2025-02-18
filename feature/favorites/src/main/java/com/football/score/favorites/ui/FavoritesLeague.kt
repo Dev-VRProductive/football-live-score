@@ -34,6 +34,7 @@ import com.football.score.database.model.League
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavBtn
+import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.flow.collectLatest
@@ -84,7 +85,7 @@ private fun FollowingLeagueItem(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(10.dp)
+                .padding(start = 10.dp, end = 10.dp)
                 .clickable {
                     onLeagueClick.invoke(
                         com.football.model.League(
@@ -95,6 +96,7 @@ private fun FollowingLeagueItem(
                     )
 
                 }) {
+            MinSpace()
 
             Row {
                 SmallTeamIcon(
@@ -120,7 +122,7 @@ private fun FollowingLeagueItem(
                     modifier = Modifier.align(Alignment.CenterVertically),
                 )
             }
-            SmallSpace()
+            MinSpace()
             HorizontalDivider(
                 modifier = Modifier.fillMaxWidth(),
                 thickness = 2.dp,

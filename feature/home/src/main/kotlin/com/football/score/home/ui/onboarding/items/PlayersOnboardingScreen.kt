@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
@@ -36,6 +37,7 @@ import com.football.ui.ErrorType
 import com.football.ui.FavUnFavBtn
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
+import designsystem.component.ShimmerLoading
 import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
@@ -54,16 +56,14 @@ fun OnboardingPlayerScreen(
         }
     }
 
-    val lazyPagingItems =
-        viewModel.getPlayersForTeams(followingLeague).collectAsLazyPagingItems()
+    val lazyPagingItems = viewModel.getPlayersForTeams(followingLeague).collectAsLazyPagingItems()
     Column(
         Modifier
             .fillMaxSize()
             .padding(5.dp)
     ) {
         Box(
-            Modifier
-                .fillMaxWidth()
+            Modifier.fillMaxWidth()
         ) {
             if (followingLeague.isNotEmpty()) {
 
@@ -76,18 +76,18 @@ fun OnboardingPlayerScreen(
                     items(players?.players?.size.toIntOrDefault()) { index ->
                         val item = players?.players?.get(index)
                         item?.let {
-                            PlayerItem(leagueItem = item) {
-                                item.let { it1 ->
-                                    viewModel.addPlayerToFollowing(
-                                        it1
-                                    )
-                                }
-                            }
+                            PlayerItem(playerItem = item)
                         }
                     }
                     when (lazyPagingItems.loadState.append) {
                         is LoadState.Loading -> {
-                            item { CircularProgressIndicator(modifier = Modifier.padding(16.dp)) }
+                            item {
+                                ShimmerLoading(
+                                    modifier = Modifier
+                                        .size(Dp.Infinity, 100.dp)
+                                        .padding(5.dp) // Adjust size as needed
+                                )
+                            }
                         }
 
                         is LoadState.Error -> {
@@ -119,9 +119,21 @@ fun OnboardingPlayerScreen(
 
 @Composable
 fun PlayerItem(
-    modifier: Modifier = Modifier, leagueItem: Player?, onFollow: (Boolean) -> Unit
+    modifier: Modifier = Modifier,
+    playerItem: Player?,
+    onboardingViewModel: OnboardingViewModel = hiltViewModel()
 ) {
-    var followed by remember { mutableStateOf(false) }
+    val favorite by onboardingViewModel.favoritePlayers.collectAsState()
+
+    // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
+    val isFollowing = remember(favorite, playerItem?.id) {
+        playerItem?.id?.let { favorite.contains(it.toStringOrEmpty()) } == true
+    }
+
+    LaunchedEffect(playerItem?.id) {
+        playerItem?.id?.let { onboardingViewModel.checkPlayerFavorite(it.toStringOrEmpty()) }
+    }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
 
@@ -131,7 +143,7 @@ fun PlayerItem(
     ) {
         MinSpace()
         FootImage(
-            url = leagueItem?.photo.toStringOrEmpty(),
+            url = playerItem?.photo.toStringOrEmpty(),
             modifier = Modifier
                 .size(50.dp)
                 .clip(CircleShape),
@@ -139,22 +151,22 @@ fun PlayerItem(
         )
         Spacer(modifier = Modifier.size(10.dp))
         Text(
-            text = leagueItem?.name.toStringOrEmpty(), modifier = Modifier.weight(0.6f)
+            text = playerItem?.name.toStringOrEmpty(), modifier = Modifier.weight(0.6f)
         )
         Spacer(modifier = Modifier.size(10.dp))
 
         FavUnFavBtn(
             onFollowClick = {
                 if (it) {
-                    followed = true
-                    onFollow.invoke(it)
+                    playerItem?.let {
+                        onboardingViewModel.addPlayerToFollowing(playerItem)
+                    }
                 } else {
-                    followed = false
-                    onFollow.invoke(it)
-
+                    playerItem?.let {
+                        onboardingViewModel.removePlayerFromFollowing(playerItem)
+                    }
                 }
-            }, modifier = Modifier.align(Alignment.CenterVertically),
-            isFollowing = followed
+            }, modifier = Modifier.align(Alignment.CenterVertically), isFollowing = isFollowing
         )
 
     }

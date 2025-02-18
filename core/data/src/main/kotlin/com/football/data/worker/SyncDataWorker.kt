@@ -12,6 +12,7 @@ import com.football.data.firestore.FireStoreCollection.FAVORITES
 import com.football.data.firestore.FireStoreCollection.ITEMS
 import com.football.data.firestore.FireStoreDocument.USERS
 import com.football.data.firestore.FireStoreFields
+import com.football.data.messaging.FootballTopic
 import com.football.score.database.model.League
 import com.football.score.database.model.Player
 import com.football.score.database.model.Team
@@ -97,6 +98,7 @@ class SyncDataWorker @AssistedInject constructor(
                     val team = it.toObject(Team::class.java)
                     if (team != null) {
                         CoroutineScope(Dispatchers.IO).launch {
+                            FootballTopic.subscribeTeam(team.id.toStringOrEmpty())
                             myEntryPoint.favoriteRepository().addTeamToFavorite(team)
                         }
                     }
@@ -118,6 +120,7 @@ class SyncDataWorker @AssistedInject constructor(
                     val player = it.toObject(Player::class.java)
                     if (player != null) {
                         CoroutineScope(Dispatchers.IO).launch {
+                            FootballTopic.subscribePlayer(player.id.toStringOrEmpty())
                             myEntryPoint.favoriteRepository().addPlayerToFavorite(player)
                         }
                     }
@@ -140,6 +143,7 @@ class SyncDataWorker @AssistedInject constructor(
                     league?.synced=true
                     if (league!=null){
                         CoroutineScope(Dispatchers.IO).launch {
+                            FootballTopic.subscribeLeague(league.id.toStringOrEmpty())
                             myEntryPoint.favoriteRepository().addLeagueToFavorite(league)
                         }
                     }

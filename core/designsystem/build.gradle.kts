@@ -36,5 +36,6 @@ dependencies {
     testImplementation(libs.roborazzi)
     androidTestImplementation(libs.androidx.compose.ui.test)
     implementation(libs.coil.kt.svg)
+    implementation(libs.accompanist.permissions)
 
 }

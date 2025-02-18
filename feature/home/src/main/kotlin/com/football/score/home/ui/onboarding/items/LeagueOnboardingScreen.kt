@@ -14,12 +14,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +36,7 @@ import com.football.ui.FavUnFavBtn
 import designsystem.F11Card
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
+import designsystem.component.ShimmerLoading
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -47,7 +50,11 @@ fun OnboardingLeagueScreen(
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (leaguesState) {
             is Result.Loading -> {
-                CircularProgressIndicator()
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp) // Adjust size as needed
+                )
             }
 
             is Result.Error -> {
@@ -87,16 +94,15 @@ fun LeagueItem(
     leagueItem: Leagues.Response,
     viewModel: OnboardingViewModel
 ) {
-    var isFollowed by remember { mutableStateOf(false) }
+    val favoriteLeagues by viewModel.favoriteLeagues.collectAsState()
 
-    // Observe if the league is already followed
-    LaunchedEffect(isFollowed) {
-        viewModel.isLeagueFollowed(leagueId = leagueItem.league?.id.toStringOrEmpty())
-            .collectLatest {
-                it?.let {
-                    isFollowed = true
-                }
-            }
+    // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
+    val isFollowing = remember(favoriteLeagues, leagueItem.league?.id) {
+        leagueItem.league?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
+    }
+
+    LaunchedEffect(leagueItem.league?.id) {
+        leagueItem.league?.id?.let { viewModel.checkLeagueFavorite(it.toStringOrEmpty()) }
     }
 
     Row(
@@ -121,13 +127,14 @@ fun LeagueItem(
                 if (it) {
                     leagueItem.league?.let {
                         viewModel.addLeagueToFollowing(it)
-                        isFollowed = true
                     }
                 } else {
-                    isFollowed = false
+                    leagueItem.league?.let {
+                        viewModel.removeLeagueFromFollowing(it)
+                    }
                 }
             }, modifier = Modifier.align(Alignment.CenterVertically),
-            isFollowing = isFollowed
+            isFollowing = isFollowing
         )
 
     }
