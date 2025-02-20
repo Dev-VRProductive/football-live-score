@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
@@ -46,76 +46,65 @@ fun OnboardingPlayerScreen(
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
-    var followingLeague by remember { mutableStateOf<List<Int>>(emptyList()) }
-    LaunchedEffect(Unit) {
-        viewModel.followingTeams().collectLatest {
-            followingLeague = it.map { league ->
-                league.id.toIntOrDefault()
-            }
+    var followingLeagues by remember { mutableStateOf(emptyList<Int>()) }
 
+    LaunchedEffect(viewModel) {
+        viewModel.followingTeams().collectLatest { teams ->
+            followingLeagues = teams.map { it.id.toIntOrDefault() }
         }
     }
 
-    val lazyPagingItems = viewModel.getPlayersForTeams(followingLeague).collectAsLazyPagingItems()
+    val lazyPagingItems = viewModel.getPlayersForTeams(followingLeagues).collectAsLazyPagingItems()
+
+    if (followingLeagues.isEmpty()) {
+        FullScreenError(ErrorType.PLAYER) // Show full-screen error if no leagues followed
+        return
+    }
+
     Column(
-        Modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(5.dp)
     ) {
-        Box(
-            Modifier.fillMaxWidth()
-        ) {
-            if (followingLeague.isNotEmpty()) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(lazyPagingItems.itemCount) { index ->
+                lazyPagingItems[index]?.players?.forEach { player ->
+                    PlayerItem(playerItem = player)
+                }
+            }
 
-                LazyColumn(Modifier.fillMaxSize()) {
+            when (lazyPagingItems.loadState.append) {
+                is LoadState.Loading -> item {
+                    ShimmerLoading(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(100.dp)
+                            .padding(5.dp)
+                    )
+                }
+
+                is LoadState.Error, is LoadState.NotLoading -> {
                     if (lazyPagingItems.itemCount == 0) {
-                        return@LazyColumn
-                    }
-
-                    val players = lazyPagingItems[0]
-                    items(players?.players?.size.toIntOrDefault()) { index ->
-                        val item = players?.players?.get(index)
-                        item?.let {
-                            PlayerItem(playerItem = item)
-                        }
-                    }
-                    when (lazyPagingItems.loadState.append) {
-                        is LoadState.Loading -> {
-                            item {
-                                ShimmerLoading(
-                                    modifier = Modifier
-                                        .size(Dp.Infinity, 100.dp)
-                                        .padding(5.dp) // Adjust size as needed
-                                )
-                            }
-                        }
-
-                        is LoadState.Error -> {
-                            item {
-                                if (lazyPagingItems.itemCount == 0) {
-                                    Error(errorType = ErrorType.PLAYER)
-                                }
-                            }
-                        }
-
-                        is LoadState.NotLoading -> {
-                            item {
-                                if (lazyPagingItems.itemCount == 0) {
-                                    Error(errorType = ErrorType.PLAYER)
-
-                                }
-                            }
-                        }
-
-                        else -> {
-
-                        }
+                        item { FullScreenError(ErrorType.PLAYER) }
                     }
                 }
             }
         }
     }
 }
+
+@Composable
+fun FullScreenError(errorType: ErrorType) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Error(errorType = errorType)
+    }
+}
+
 
 @Composable
 fun PlayerItem(

@@ -182,7 +182,6 @@ fun TeamSquadList(
                 }
 
                 // Spacing between sections
-                item { MinSpace() }
 
                 // Players Grid
                 items(players.chunked(2)) { rowItems ->

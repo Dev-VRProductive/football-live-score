@@ -58,11 +58,6 @@ class Format11App : Application(), Configuration.Provider{
 
     }
 
-    override fun getWorkManagerConfiguration() = Configuration.Builder()
-        .setMinimumLoggingLevel(Log.DEBUG) // For debugging
-        .setWorkerFactory(workerFactory)
-        .build()
-
     private fun isDebuggable(): Boolean {
         return 0 != applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE
     }
@@ -77,6 +72,13 @@ class Format11App : Application(), Configuration.Provider{
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LocaleHelper.setLocale(base, myLang))
     }
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setMinimumLoggingLevel(Log.DEBUG) // For debugging
+            .setWorkerFactory(workerFactory)
+            .build()
+
 
     companion object {
         var myLang = LocaleHelper.getSupportedLanguage()
