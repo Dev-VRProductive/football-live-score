@@ -1,6 +1,7 @@
 package com.football.network.retrofit.endpoint
 
 import com.football.common.result.Result
+import com.football.model.AllPlayers
 import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.FixturePredictions
@@ -12,6 +13,8 @@ import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.Standings
+import com.football.model.SuggestedPlayers
+import com.football.model.SuggestedTeams
 import com.football.model.TeamCoach
 import com.football.model.TeamStats
 import com.football.model.Teams
@@ -50,5 +53,8 @@ interface NiaNetworkDataSource {
     suspend fun getTransfers(map: HashMap<String, Any>): Transfers
 
     suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries
+    suspend fun getAllPlayer(hashMap: HashMap<String, Any>): AllPlayers
+    suspend fun getSuggestedTeams(): SuggestedTeams
+    suspend fun getSuggestedPlayers(): Result<SuggestedPlayers>
 
 }

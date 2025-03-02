@@ -226,5 +226,10 @@
     Obrigado!
 </string>
     <string name="app_version">Versão do aplicativo</string>
+    <string name="let_go">Let\'s go</string>
+    <string name="your_ultimate_football_companion">Seu companheiro de futebol definitivo</string>
+    <string name="search_leagues">Pesquisar ligas…</string>
+    <string name="search_teams">Pesquisar equipes</string>
+    <string name="search_players">Pesquisar jogadores</string>
 
 </resources>

@@ -1,7 +1,6 @@
 package com.football.score.matches.ui.detail
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,6 +64,7 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
+import designsystem.component.debounceClick
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -292,9 +292,15 @@ private fun FixtureHeader(
                     modifier = Modifier
                         .size(60.dp)
                         .align(Alignment.CenterHorizontally)
-                        .clickable {
+                        .debounceClick {
                             matchDetailViewModel.matchDetail.apply {
-                                onFlagClick?.invoke(TeamNav(logo = team1Logo,name = team1Name, id =teamId1))
+                                onFlagClick?.invoke(
+                                    TeamNav(
+                                        logo = team1Logo,
+                                        name = team1Name,
+                                        id = teamId1
+                                    )
+                                )
                             }
                         })
                 Spacer(modifier = Modifier.size(10.dp))
@@ -416,9 +422,15 @@ private fun FixtureHeader(
                     modifier = Modifier
                         .size(60.dp)
                         .align(Alignment.CenterHorizontally)
-                        .clickable {
+                        .debounceClick {
                             matchDetailViewModel.matchDetail.apply {
-                                onFlagClick?.invoke(TeamNav(logo = team2Logo,name = team2Name, id =teamId2))
+                                onFlagClick?.invoke(
+                                    TeamNav(
+                                        logo = team2Logo,
+                                        name = team2Name,
+                                        id = teamId2
+                                    )
+                                )
                             }
                         })
                 Spacer(modifier = Modifier.size(10.dp))

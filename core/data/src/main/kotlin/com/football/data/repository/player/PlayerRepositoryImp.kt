@@ -1,5 +1,8 @@
 package com.football.data.repository.player
 
+import com.football.common.result.Result
+import com.football.model.AllPlayers
+import com.football.model.SuggestedPlayers
 import com.football.model.Transfers
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
@@ -27,8 +30,17 @@ class PlayerRepositoryImp @Inject constructor(
     override suspend fun getFixtures(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getFixtures(hashMap) else api.getFixtures(hashMap)
 
+    override suspend fun getSuggestedPlayers(): Result<SuggestedPlayers> {
+        return api.getSuggestedPlayers()
+    }
+
     override suspend fun getPlayerSquad(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerSquads(hashMap) else api.getPlayerSquads(hashMap)
+
+    override suspend fun getAllPlayers(hashMap: HashMap<String, Any>): AllPlayers =
+        if (BuildConfig.FLAVOR == "demo") demoApi.getAllPlayer(hashMap) else api.getAllPlayer(
+            hashMap
+        )
 
 
 }

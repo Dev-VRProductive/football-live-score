@@ -1,5 +1,7 @@
 package com.football.score.home.ui.onboarding.items
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,7 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -37,8 +41,8 @@ import designsystem.F11Card
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.ShimmerLoading
-import kotlinx.coroutines.flow.collectLatest
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingLeagueScreen(
     modifier: Modifier = Modifier,
@@ -46,21 +50,24 @@ fun OnboardingLeagueScreen(
 ) {
     val leaguesState by viewModel.leagues.collectAsStateWithLifecycle(Result.Loading())
 
+    var searchQuery by remember { mutableStateOf(TextFieldValue("")) } // Search state
+
     viewModel.fetchLeagues()
+
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (leaguesState) {
             is Result.Loading -> {
                 ShimmerLoading(
                     modifier = Modifier
                         .size(Dp.Infinity, 100.dp)
-                        .padding(5.dp) // Adjust size as needed
+                        .padding(5.dp)
                 )
             }
 
             is Result.Error -> {
                 val error = (leaguesState as Result.Error).exception
                 Error(errorType = ErrorType.NoResult, throwable = error) {
-                    viewModel.fetchLeagues() // Trigger refresh
+                    viewModel.fetchLeagues() // Retry on error
                 }
             }
 
@@ -71,8 +78,34 @@ fun OnboardingLeagueScreen(
                 if (items.first.isEmpty()) {
                     Error(errorType = ErrorType.NoResult)
                 } else {
-                    LazyColumn {
-                        items(items.second) { item ->
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        stickyHeader {
+                            OutlinedTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                placeholder = { Text("Search leagues...") },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(8.dp)
+                                    .background(MaterialTheme.colorScheme.background)
+                            )
+
+                            // 🔍 Filter leagues based on search query
+
+                        }
+                        val filteredLeagues = items.second.filter { item ->
+                            item is Leagues.Response &&
+                                    (item.league?.name?.contains(
+                                        searchQuery.text,
+                                        ignoreCase = true
+                                    ) == true ||
+                                            item.country?.name?.contains(
+                                                searchQuery.text,
+                                                ignoreCase = true
+                                            ) == true)
+                        }
+
+                        items(filteredLeagues) { item ->
                             if (item is Leagues.Response) {
                                 F11Card(
                                     modifier = Modifier
@@ -88,6 +121,7 @@ fun OnboardingLeagueScreen(
         }
     }
 }
+
 
 @Composable
 fun LeagueItem(

@@ -39,7 +39,7 @@ import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.extensions.recordException
 import com.football.common.navigators.HOME
-import com.football.common.navigators.ONBOARDING
+import com.football.common.navigators.WELCOME
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.score.app.ui.isSystemInDarkTheme
@@ -231,7 +231,7 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                startDestination = if (isOnboardingDone) HOME else ONBOARDING,
+                                startDestination = if (isOnboardingDone) HOME else WELCOME,
                             )
                         }
                     }

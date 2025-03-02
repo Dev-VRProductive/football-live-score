@@ -2,22 +2,21 @@ package com.football.score.home.ui.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import com.football.common.Utils
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
 import com.football.common.result.Result
-import com.football.data.Param
+import com.football.domain.domain.CoreUseCase
 import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.TeamUseCase
 import com.football.model.League
 import com.football.model.ListItem
+import com.football.model.Location
 import com.football.model.Player
-import com.football.model.PlayerSquad
+import com.football.model.SuggestedPlayers
+import com.football.model.SuggestedTeams
 import com.football.model.Team
 import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -37,6 +36,7 @@ class OnboardingViewModel @Inject constructor(
     private val leagueUseCase: LeagueUseCase,
     private val teamUseCase: TeamUseCase,
     private val playerUseCase: PlayerUseCase,
+    private val coreUseCase: CoreUseCase,
     @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -44,6 +44,7 @@ class OnboardingViewModel @Inject constructor(
         MutableStateFlow<Result<Pair<List<ListItem>, List<ListItem>>>>(Result.Loading())
     val leagues: StateFlow<Result<Pair<List<ListItem>, List<ListItem>>>> = _leagues.asStateFlow()
 
+    var location: Location = Location()
 
     private val _favoriteLeagues = MutableStateFlow<Set<String>>(emptySet())
     val favoriteLeagues: StateFlow<Set<String>> = _favoriteLeagues.asStateFlow()
@@ -62,6 +63,12 @@ class OnboardingViewModel @Inject constructor(
     private val _followingPlayers =
         MutableStateFlow<List<com.football.score.database.model.Player>>(emptyList())
 
+
+    private val _suggestedTeams = MutableStateFlow<Result<SuggestedTeams>>(Result.Loading())
+    val suggestedTeams: StateFlow<Result<SuggestedTeams>> = _suggestedTeams.asStateFlow()
+
+    private val _suggestedPlayers = MutableStateFlow<Result<SuggestedPlayers>>(Result.Loading())
+    val suggestedPlayers: StateFlow<Result<SuggestedPlayers>> = _suggestedPlayers.asStateFlow()
     init {
         viewModelScope.launch(ioDispatcher) {
             followingUseCase.getAllLeagues().collect { leagues ->
@@ -77,10 +84,21 @@ class OnboardingViewModel @Inject constructor(
                 _favoritePlayers.value = player.map { it.id.toStringOrEmpty() }.toSet()
                 _followingPlayers.value = player
             }
+
+
         }
+
+
     }
 
-    suspend fun followingTeams() = followingUseCase.getAllTeams()
+    fun getLocation() {
+        viewModelScope.launch(ioDispatcher) {
+            val currentCountry = coreUseCase.getLocaleCountry()
+            location.apply {
+                countryFullName = currentCountry
+            }
+        }
+    }
 
     fun removeLeagueFromFollowing(league: League) {
         viewModelScope.launch {
@@ -182,14 +200,24 @@ class OnboardingViewModel @Inject constructor(
         followingUseCase.addPlayerToFavorite(player)
     }
 
-    suspend fun getSuggestedCountries() = leagueUseCase.getSuggestedCountries()
+    fun getCurrentTeams(searchQuery: String): Flow<Result<Teams>> =
+        teamUseCase.getCountryTeams(searchQuery, location.countryFullName)
 
-    fun getCurrentTeams(): Flow<Result<Teams>> =
-        teamUseCase.getTeams(hashMapOf(Param.COUNTRY to Utils.getLocalCountry()))
+    fun getSuggestedTeams() {
+        viewModelScope.launch(ioDispatcher) {
+            teamUseCase.getSuggestedTeams().collectLatest {
+                _suggestedTeams.emit(it)
+            }
+        }
+    }
 
-    fun getSuggestedTeams(countries: List<String>) = teamUseCase.getCurrentTeams(countries)
-    fun getPlayersForTeams(leagueIds: List<Int>): Flow<PagingData<PlayerSquad.Response>> =
-        playerUseCase.getPlayersForTeams(leagueIds).cachedIn(viewModelScope)
+    fun getSuggestedPlayers() {
+        viewModelScope.launch(ioDispatcher) {
+            playerUseCase.getSuggestedPlayers().collectLatest {
+                _suggestedPlayers.emit(it)
+            }
+        }
+    }
 
     fun onboardingCompleted() = viewModelScope.launch {
         followingUseCase.onBoardingCompleted()

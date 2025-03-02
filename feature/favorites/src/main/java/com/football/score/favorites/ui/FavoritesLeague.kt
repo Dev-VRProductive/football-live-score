@@ -1,6 +1,5 @@
 package com.football.score.favorites.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +36,7 @@ import com.football.ui.FavBtn
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import designsystem.component.debounceClick
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -86,7 +86,7 @@ private fun FollowingLeagueItem(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(start = 10.dp, end = 10.dp)
-                .clickable {
+                .debounceClick {
                     onLeagueClick.invoke(
                         com.football.model.League(
                             name = name,

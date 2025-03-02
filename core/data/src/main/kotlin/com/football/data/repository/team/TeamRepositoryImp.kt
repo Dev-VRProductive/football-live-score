@@ -1,6 +1,7 @@
 package com.football.data.repository.team
 
 import com.football.model.Fixtures
+import com.football.model.SuggestedTeams
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoNiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
@@ -33,6 +34,9 @@ class TeamRepositoryImp @Inject constructor(
     override suspend fun getSquads(map: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerSquads(map) else api.getPlayerSquads(map)
 
+    override suspend fun getSuggestedTeams(): SuggestedTeams {
+        return api.getSuggestedTeams()
+    }
 
 
 }

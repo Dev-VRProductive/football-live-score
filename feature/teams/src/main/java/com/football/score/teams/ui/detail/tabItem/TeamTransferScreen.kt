@@ -5,7 +5,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +57,7 @@ import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
+import designsystem.component.debounceClick
 
 @Composable
 fun TeamTransferScreen(
@@ -187,7 +187,7 @@ fun TeamPlayerTransferItem(
             Modifier
                 .fillMaxWidth()
                 .padding(5.dp)
-                .clickable {
+                .debounceClick {
                     if (isIN) {
                         transfer.player?.apply {
 

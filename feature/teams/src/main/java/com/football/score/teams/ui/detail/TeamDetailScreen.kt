@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -61,6 +60,7 @@ import designsystem.component.MinSpace
 import designsystem.component.NiaScrollableTabRow
 import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
+import designsystem.component.debounceClick
 import designsystem.icon.NiaIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,7 +104,7 @@ fun TeamDetailScreen(
                                 start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
                             )
                             .align(Alignment.CenterVertically)
-                            .clickable {
+                            .debounceClick {
                                 onTeamSearch.invoke("Teams")
                             },
                         contentDescription = "", tint = Color.White

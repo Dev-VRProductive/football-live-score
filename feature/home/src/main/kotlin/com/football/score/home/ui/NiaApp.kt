@@ -141,7 +141,8 @@ fun NiaApp(
                         }
                     },
                     label = {
-                        val iconColor =
+
+                    val iconColor =
                             if (isDarkMode) Color.White else Color(0xFF1A1C1A)
                         Text(stringResource(destination.iconTextId), color = iconColor, textAlign = TextAlign.Center, maxLines = 1)
                     },

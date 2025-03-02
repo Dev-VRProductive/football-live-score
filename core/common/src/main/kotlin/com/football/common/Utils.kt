@@ -9,7 +9,6 @@ import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Locale
 
 
 object Utils {
@@ -26,8 +25,10 @@ object Utils {
                         LocalDate.now(ZoneId.systemDefault()) -> context.getString(R.string.today)
                         LocalDate.now(ZoneId.systemDefault())
                             .minusDays(1) -> context.getString(R.string.yesterday)
+
                         LocalDate.now(ZoneId.systemDefault())
                             .plusDays(1) -> context.getString(R.string.tomorrow)
+
                         else -> it.formatDate(
                             "EEE dd MMM"
                         )
@@ -38,22 +39,24 @@ object Utils {
     }
 
     fun isConnected(context: Context): Boolean {
-        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return false
+        val connectivityManager =
+            context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return false
 
         val currentNetwork: Network? = connectivityManager.activeNetwork
-        val networkCapabilities = currentNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
+        val networkCapabilities =
+            currentNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
 
-        Log.d("NetworkCapabilities:" ,"$networkCapabilities")
+        Log.d("NetworkCapabilities:", "$networkCapabilities")
 
-      return  networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        return networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
-    fun getLocalCountry(): String = if (Locale.getDefault().displayCountry.isNotEmpty()) Locale.getDefault().displayCountry else "Brazil"
+
     fun logNonFatalException(e: Throwable) {
         runCatching {
             FirebaseCrashlytics.getInstance().recordException(e)
         }.onFailure {
-            Log.d("Firebase"," record exception failed")
+            Log.d("Firebase", " record exception failed")
         }
     }
 }

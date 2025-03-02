@@ -2,6 +2,7 @@ package com.football.network.retrofit.endpoint
 
 import android.util.Log
 import com.football.common.result.Result
+import com.football.model.AllPlayers
 import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.FixturePredictions
@@ -13,6 +14,8 @@ import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.Standings
+import com.football.model.SuggestedPlayers
+import com.football.model.SuggestedTeams
 import com.football.model.TeamCoach
 import com.football.model.TeamStats
 import com.football.model.Teams
@@ -77,6 +80,10 @@ interface RetrofitNiaNetworkApi {
     suspend fun getPlayerSquads(@QueryMap map: HashMap<String, Any>): PlayerSquad
 
 
+    @GET(value = "players/all")
+    suspend fun getAllPlayer(@QueryMap map: HashMap<String, Any>): AllPlayers
+
+
     @GET(value = "teams/statistics")
     suspend fun getTeamStatistics(@QueryMap map: HashMap<String, Any>): TeamStats
 
@@ -99,6 +106,12 @@ interface RetrofitNiaNetworkApi {
 
     @GET(value = "injuries")
     suspend fun getInjuries(@QueryMap map: HashMap<String, Any>): Injuries
+
+    @GET(value = "suggestedTeams")
+    suspend fun getSuggestedTeams(): SuggestedTeams
+
+    @GET(value = "suggestedPlayers")
+    suspend fun getSuggestedPlayers(): Result<SuggestedPlayers>
 
 }
 
@@ -198,4 +211,14 @@ class RetrofitNiaNetwork @Inject constructor(
 
     override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =
         getNetworkApi().getInjuries(hashMap)
+
+    override suspend fun getAllPlayer(hashMap: HashMap<String, Any>): AllPlayers =
+        getNetworkApi().getAllPlayer(hashMap)
+
+    override suspend fun getSuggestedTeams(): SuggestedTeams =
+        getNetworkApi().getSuggestedTeams()
+
+    override suspend fun getSuggestedPlayers() =
+        getNetworkApi().getSuggestedPlayers()
+
 }

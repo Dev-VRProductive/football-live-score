@@ -3,10 +3,6 @@ package com.football.score.matches.ui.list
 import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,7 +51,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -109,6 +105,7 @@ import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
+import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -168,15 +165,14 @@ fun MatchesScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
+            beyondViewportPageCount = 2
         ) { index ->
-            if (pagerState.currentPage == index) {
-                MatchListing(
-                    tabs[tabIndex],
-                    onFixtureClick = onFixtureClick,
-                    onLeagueClick = onLeagueClick,
-                    matchViewModel = matchViewModel
-                )
-            }
+            MatchListing(
+                tabs[index],
+                onFixtureClick = onFixtureClick,
+                onLeagueClick = onLeagueClick,
+                matchViewModel = matchViewModel
+            )
         }
 
     }
@@ -322,6 +318,8 @@ fun FixtureItems(
     matchViewModel: MatchViewModel = hiltViewModel()
 
 ) {
+    val isClickable = remember { mutableStateOf(true) } // Shared state for all items
+
 
     var adUnit by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
@@ -372,7 +370,8 @@ fun FixtureItems(
                                 fixtureItem = fixture,
                                 onFixtureClick = onFixtureClick,
                                 teamId = teamId,
-                                fixtureType
+                                fixtureType,
+                                isClickable
                             )
                         }
                     }
@@ -552,6 +551,8 @@ fun FixtureItemByLeagues(
     hideAll: Boolean = false,
 
     ) {
+    val isClickable = remember { mutableStateOf(true) } // Shared state for all items
+
     var canShowFixtures by remember {
         mutableStateOf(true)
     }
@@ -569,7 +570,7 @@ fun FixtureItemByLeagues(
                     modifier = Modifier
                         .padding(8.dp)
                         .weight(.85f)
-                        .clickable {
+                        .debounceClick {
                             leagueItem.league?.let { onLeagueClick.invoke(it) }
                         }) {
                     val painter = rememberAsyncImagePainter(
@@ -639,7 +640,7 @@ fun FixtureItemByLeagues(
             AnimatedVisibility(canShowFixtures) {
                 Column {
                     leagueItem.leagueFixtures?.forEach { fixtureItem ->
-                        MatchItem(fixtureItem, onFixtureClick, teamId)
+                        MatchItem(fixtureItem, onFixtureClick, teamId, isClickable = isClickable)
                     }
                 }
             }
@@ -652,15 +653,15 @@ fun MatchItem(
     fixtureItem: Fixtures.Response,
     onFixtureClick: (Fixtures.Response) -> Unit,
     teamId: String? = null,
-    fixtureType: FixtureType = FixtureType.LISTING
+    fixtureType: FixtureType = FixtureType.LISTING,
+    isClickable: MutableState<Boolean>
 ) {
     fixtureItem.apply {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(4.dp)
-
-                .clickable {
+                .debounceClick(isClickable = isClickable) {
                     onFixtureClick.invoke(fixtureItem)
                 }) {
             when (fixtureType) {

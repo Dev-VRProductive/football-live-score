@@ -60,6 +60,7 @@ import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootPlayerImage
 import designsystem.component.MinSpace
 import designsystem.component.Space
+import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -276,7 +277,7 @@ private fun EventItem(
                         .size(50.dp)
                         .clip(CircleShape)
                         .clickable {
-                            if (fixtureEvent.player?.id==null){
+                            if (fixtureEvent.player?.id == null) {
                                 return@clickable
                             }
                             fixtureEvent.player?.apply {
@@ -305,9 +306,9 @@ private fun EventItem(
                     modifier = Modifier
                         .size(50.dp)
                         .clip(CircleShape)
-                        .clickable {
-                            if (fixtureEvent.assist?.id==null){
-                                return@clickable
+                        .debounceClick {
+                            if (fixtureEvent.assist?.id == null) {
+                                return@debounceClick
                             }
                             fixtureEvent.assist?.apply {
                                 onPlayerClick.invoke(
@@ -337,9 +338,9 @@ private fun EventItem(
                         .size(50.dp)
                         .clip(CircleShape)
                         .align(Alignment.TopCenter)
-                        .clickable {
-                            if (fixtureEvent.player?.id==null){
-                                return@clickable
+                        .debounceClick {
+                            if (fixtureEvent.player?.id == null) {
+                                return@debounceClick
                             }
                             fixtureEvent.player?.apply {
                                 onPlayerClick.invoke(

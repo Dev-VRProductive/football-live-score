@@ -74,6 +74,7 @@ import designsystem.component.NiaChip
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import designsystem.component.debounceClick
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -380,7 +381,7 @@ private fun FollowingLeagueItem(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .clickable {
+                .debounceClick {
                     onLeagueClick.invoke(
                         com.football.model.League(
                             name = name,
