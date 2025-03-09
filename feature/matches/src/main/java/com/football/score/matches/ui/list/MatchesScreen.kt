@@ -13,31 +13,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PersonAddAlt1
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -90,21 +84,16 @@ import com.football.model.ListItem
 import com.football.model.SignIn
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobAdaptiveInline
-import com.football.ui.DevicePreviews
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.ShortStatus
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.DynamicTabRow
 import designsystem.component.MinSpace
-import designsystem.component.NiaChip
-import designsystem.component.NiaScrollableTabRow
-import designsystem.component.NiaTab
 import designsystem.component.NotificationPermissionRequest
 import designsystem.component.ShimmerLoading
-import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
-import designsystem.component.Space
 import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -151,14 +140,9 @@ fun MatchesScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
 
-        NiaScrollableTabRow(selectedTabIndex = tabIndex) {
-            tabs.forEachIndexed { index, title ->
-                NiaTab(
-                    selected = tabIndex == index,
-                    onClick = { tabIndex = index },
-                    text = title.first
-                )
-            }
+        val items= tabs.map { it.first }
+        DynamicTabRow(tabs = items, selectedIndex = tabIndex) {
+            tabIndex = it
         }
         HorizontalPager(
             state = pagerState,
@@ -353,11 +337,11 @@ fun FixtureItems(
                     }
 
                     is Filter -> {
-                        FilterItem()
+                        //FilterItem()
                     }
 
                     is SignIn -> {
-                        SignInItem()
+                       // SignInItem()
                     }
 
                     is Fixtures.Response -> {
@@ -396,7 +380,7 @@ fun FixtureItems(
 
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/*@OptIn(ExperimentalMaterial3Api::class)
 @DevicePreviews
 @Composable
 fun SignInItem(
@@ -483,42 +467,9 @@ fun SignInItem(
             }
         }
     }
-}
+}*/
 
-@DevicePreviews
-@Composable
-fun FilterItem(modifier: Modifier = Modifier) {
-    val filters = listOf("ALL", "NS", "LIVE", "FT")
-    var selectedChip by remember { mutableStateOf("ALL") }
 
-    F11Card(
-        Modifier
-            .fillMaxWidth()
-            .padding(8.dp)
-    ) {
-        Row(Modifier.padding(10.dp)) {
-            Text(
-                text = stringResource(id = R.string.filter),
-                modifier.align(Alignment.CenterVertically)
-            )
-            Space()
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(filters) { chip ->
-                    NiaChip(
-                        selected = chip == selectedChip,
-                        onSelectedChange = { selectedChip = chip },
-                        label = { Text(chip) },
-                    )
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean) {

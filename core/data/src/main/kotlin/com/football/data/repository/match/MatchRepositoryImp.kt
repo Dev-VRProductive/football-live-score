@@ -36,4 +36,8 @@ class MatchRepositoryImp @Inject constructor(
     override suspend fun getListingAdUnit(): Flow<AdUnit?> {
         return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.MATCH_LISTING_AD_UNIT)
     }
+
+    override suspend fun getDetailAdUnit(): Flow<AdUnit?> {
+        return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.MATCH_DETAIL_AD_UNIT)
+    }
 }

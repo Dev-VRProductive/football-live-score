@@ -136,6 +136,12 @@ class NiaAppState(
         }
 
     }
+    fun popupBackStack(topLevelDestination: TopLevelDestination){
+        navController.popBackStack(
+            topLevelDestination.baseRoute.qualifiedName ?: "",
+            inclusive = false
+        )
+    }
 
     fun navigateToSearch() /*= navController.navigateToSearch()*/ {}
 }

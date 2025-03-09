@@ -154,9 +154,13 @@ fun OnboardingScreen(
                 pageCount = 3,
                 currentPage = pagerState.currentPage
             )
+            LaunchedEffect(pagerState.currentPage) {
+                tabIndex = pagerState.currentPage
+                itemType = items[tabIndex]  // Ensure itemType updates on swipe
+            }
+
             LaunchedEffect(tabIndex) {
                 pagerState.animateScrollToPage(tabIndex)
-                itemType = items[tabIndex]
             }
             Row {
                 SplitOutlinedButton(

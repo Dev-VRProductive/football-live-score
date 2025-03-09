@@ -399,6 +399,10 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         return matchRepository.getListingAdUnit()
     }
 
+    suspend fun getDetailAdUnit(): Flow<AdUnit?>{
+        return matchRepository.getDetailAdUnit()
+    }
+
     fun getPredictions(fixtureId: String) = flow {
         mapFixturePredictions(fixtureId)
     }.execute()
@@ -409,6 +413,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         val response = matchRepository.getPredictions(fixtureId)
         emit(Result.Success(response))
     }
+
 
 
 }

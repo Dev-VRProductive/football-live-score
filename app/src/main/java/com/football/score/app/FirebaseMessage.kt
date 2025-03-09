@@ -76,7 +76,8 @@ class FirebaseMessage: FirebaseMessagingService() {
             "penalty" -> com.football.common.R.drawable.goal
             "own_goal" -> com.football.common.R.drawable.goal
             "var" -> com.football.common.R.drawable.goal
-            else -> com.football.common.R.drawable.goalkeeper_area // Default icon
+            "schedule" -> com.football.common.R.drawable.baseline_calendar_month_24
+            else -> com.football.common.R.drawable.ic_app_header_primary // Default icon
         }
 
         return getBitmapFromVectorDrawable(this, drawableId)

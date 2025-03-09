@@ -147,6 +147,7 @@ class LeagueUseCase @Inject constructor(
         return tabs
     }
 
+    suspend fun getDetailAdUnit() = leagueRepository.getDetailAdUnit()
     private suspend fun FlowCollector<Result.Success<Leagues>>.mapLeagueData(hashMap: HashMap<String, Any>) {
         val response = leagueRepository.getLeagueById(hashMap)
         if (response is Result.Success){

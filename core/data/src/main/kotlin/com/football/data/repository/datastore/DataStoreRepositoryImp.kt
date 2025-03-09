@@ -11,10 +11,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.AppConfiguration
 import com.football.data.util.InAppUpdateConfig
 import com.football.datastore.keys.PreferencesKeys
-import com.football.datastore.keys.PreferencesKeys.h2hAdUnit
 import com.football.datastore.keys.PreferencesKeys.isOnboardingDone
-import com.football.datastore.keys.PreferencesKeys.leagueAdUnit
-import com.football.datastore.keys.PreferencesKeys.matchListingAdUnit
 import com.football.datastore.keys.PreferencesKeys.syncWithFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -77,25 +74,6 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override suspend fun saveTheme(ln: String) {
         context.edit {
             it[PreferencesKeys.APP_THEME] = ln
-        }
-    }
-
-    override suspend fun getH2HAdUnit(): Flow<String> {
-        return context.data.map {
-            it[h2hAdUnit].toStringOrEmpty()
-        }
-    }
-
-    override suspend fun getLeaguesListingAdUnit(): Flow<String> {
-        return context.data.map {
-            it[leagueAdUnit].toStringOrEmpty()
-        }
-
-    }
-
-    override suspend fun getMatchesListingAdUnit(): Flow<String> {
-        return context.data.map {
-            it[matchListingAdUnit].toStringOrEmpty()
         }
     }
 

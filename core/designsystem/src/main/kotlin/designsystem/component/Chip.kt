@@ -141,6 +141,51 @@ fun NiaChip(
         ),
     )
 }
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+fun LeagueChip(
+    selected: Boolean,
+    onSelectedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    label: @Composable () -> Unit
+) {
+    FilterChip(
+        selected = selected,
+        onClick = { onSelectedChange(!selected) },
+        label = {
+            ProvideTextStyle(value = MaterialTheme.typography.labelSmall) {
+                label()
+            }
+        },
+        modifier = modifier,
+        enabled = enabled,
+        shape = CircleShape,
+        border = FilterChipDefaults.filterChipBorder(
+            borderColor = MaterialTheme.colorScheme.primary, // Unselected border color
+            selectedBorderColor = MaterialTheme.colorScheme.primary, // White when selected
+            disabledBorderColor = MaterialTheme.colorScheme.primary,
+            disabledSelectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
+            selectedBorderWidth = NiaChipDefaults.ChipBorderWidth,
+            enabled = true,
+            selected = true
+        ),
+        colors = FilterChipDefaults.filterChipColors(
+            labelColor = MaterialTheme.colorScheme.primary, // Unselected text color
+            selectedLabelColor = Color.Black, // White when selected
+            iconColor = MaterialTheme.colorScheme.primary, // Unselected icon color
+            selectedLeadingIconColor = Color.White, // White when selected
+            disabledContainerColor = if (selected) {
+                Color.White.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTAINER_ALPHA)
+            } else {
+                Color.Transparent
+            },
+            disabledLabelColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
+            disabledLeadingIconColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
+            selectedContainerColor = Color.White
+        ),
+    )
+}
 
 
 @ThemePreviews
@@ -159,7 +204,7 @@ fun ChipPreview() {
 fun SimpleChipPreview() {
     FootballTheme {
         NiaBackground(modifier = Modifier.size(80.dp, 20.dp)) {
-            NiaChip(modifier = Modifier.wrapContentWidth(),selected = true, onSelectedChange = {}) {
+            LeagueChip(modifier = Modifier.wrapContentWidth(),selected = true, onSelectedChange = {}) {
                 Text("Chip", textAlign = TextAlign.Center)
             }
         }

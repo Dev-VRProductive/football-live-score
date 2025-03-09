@@ -6,6 +6,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.football.common.extensions.getAndroidId
+import com.football.common.extensions.recordException
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.di.MyEntryPoint
 import com.football.data.firestore.FireStoreCollection.FAVORITES
@@ -99,7 +100,11 @@ class SyncDataWorker @AssistedInject constructor(
                     if (team != null) {
                         CoroutineScope(Dispatchers.IO).launch {
                             FootballTopic.subscribeTeam(team.id.toStringOrEmpty())
-                            myEntryPoint.favoriteRepository().addTeamToFavorite(team)
+                            try {
+                                myEntryPoint.favoriteRepository().addTeamToFavorite(team)
+                            } catch (e: Exception) {
+                                e.recordException()
+                            }
                         }
                     }
                 }
@@ -121,7 +126,11 @@ class SyncDataWorker @AssistedInject constructor(
                     if (player != null) {
                         CoroutineScope(Dispatchers.IO).launch {
                             FootballTopic.subscribePlayer(player.id.toStringOrEmpty())
-                            myEntryPoint.favoriteRepository().addPlayerToFavorite(player)
+                            try {
+                                myEntryPoint.favoriteRepository().addPlayerToFavorite(player)
+                            }catch (e: Exception){
+                                e.recordException()
+                            }
                         }
                     }
                 }
@@ -144,7 +153,11 @@ class SyncDataWorker @AssistedInject constructor(
                     if (league!=null){
                         CoroutineScope(Dispatchers.IO).launch {
                             FootballTopic.subscribeLeague(league.id.toStringOrEmpty())
-                            myEntryPoint.favoriteRepository().addLeagueToFavorite(league)
+                            try {
+                                myEntryPoint.favoriteRepository().addLeagueToFavorite(league)
+                            } catch (e: Exception) {
+                                e.recordException()
+                            }
                         }
                     }
                 }

@@ -168,9 +168,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         }
     }
 
-
-
-
+    suspend fun getListingAdUnit()= playerRepository.getDetailAdUnit()
 
 
     class PlayerStatisticsPagingSource(

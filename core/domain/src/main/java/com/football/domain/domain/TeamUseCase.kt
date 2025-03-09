@@ -154,5 +154,7 @@ class TeamUseCase @Inject constructor(
         emit(Result.Success(response))
     }
 
+   suspend fun getDetailAdUnit()= teamRepository.getDetailAdUnit()
+
 
 }

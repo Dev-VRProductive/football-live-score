@@ -8,10 +8,15 @@ import androidx.compose.ui.graphics.Color
 import com.football.model.FixtureDetail
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.gson.Gson
+import java.util.Locale
 
 fun Any?.toStringOrEmpty() = this?.toString() ?: ""
 fun Any?.toStringOrHypen() = this?.toString() ?: " - "
 
+
+fun String?.toFormattedRatingOrHyphen(): String {
+    return this?.toFloatOrNull()?.let { String.format(Locale.US, "%.2f", it) } ?: "-"
+}
 
 fun String.isNumericRegex() :Boolean {
     val regex = "-?\\d+(\\.\\d+)?".toRegex()

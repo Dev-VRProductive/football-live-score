@@ -1,5 +1,6 @@
 package com.football.score.home.ui
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,10 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -80,6 +84,7 @@ fun NiaApp(
     val currentDestination = appState.currentDestination
 
     val snackbarHostState = remember { SnackbarHostState() }
+    var lastClickTime by remember { mutableStateOf(0L) }
 
 
     NiaNavigationSuiteScaffold(
@@ -90,7 +95,20 @@ fun NiaApp(
 
                 item(
                     selected = selected,
-                    onClick = { appState.navigateToTopLevelDestination(destination) },
+                    onClick = {
+                        val currentTime = System.currentTimeMillis()
+                        // Check for double tap within 500ms
+                        if (currentTime - lastClickTime < 500) {
+                            Log.d("NiaApp: ","Double Tap" )
+                            appState.popupBackStack(destination)
+                        }else{
+                            Log.d("NiaApp: ","Single Tap" )
+                            appState.navigateToTopLevelDestination(destination)
+
+                        }
+                        lastClickTime = currentTime
+                       // appState.navigateToTopLevelDestination(destination)
+                    },
                     icon = {
                         val iconColor =
                             if (isDarkMode) Color.White else Color(0xFF1A1C1A)

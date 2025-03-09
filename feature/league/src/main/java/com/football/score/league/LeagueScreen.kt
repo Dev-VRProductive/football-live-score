@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -28,10 +30,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,13 +73,14 @@ import com.football.ui.FavUnFavBtn
 import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.FootImage
+import designsystem.component.LeagueChip
 import designsystem.component.MinSpace
-import designsystem.component.NiaChip
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -86,19 +91,19 @@ internal fun LeagueScreen(
 ) {
     val followingLeagues by leagueViewModel.followingLeagues.collectAsStateWithLifecycle()
 
-    var leagueByCountry by remember { mutableStateOf(true) }
+    var leagueByCountry by remember { mutableStateOf(false) }
 
     val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle()
 
 
     Column {
-        Row {
+        Row (Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer)){
             MinSpace()
-            NiaChip(
+            LeagueChip(
                 modifier = Modifier
                     .wrapContentWidth()
                     .wrapContentHeight()
-                    .padding(5.dp),
+                    .padding(start = 5.dp),
                 selected = leagueByCountry == false,
                 onSelectedChange = {
                     leagueByCountry = false
@@ -108,11 +113,11 @@ internal fun LeagueScreen(
                     textAlign = TextAlign.Center
                 )
             }
-            NiaChip(
+            LeagueChip(
                 modifier = Modifier
                     .wrapContentWidth()
                     .wrapContentHeight()
-                    .padding(5.dp),
+                    .padding(start = 5.dp),
                 selected = leagueByCountry == true,
                 onSelectedChange = {
                     leagueByCountry = true
@@ -176,6 +181,9 @@ fun LeaguesItems(
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
     var adUnit by remember { mutableStateOf("") }
+    val scrollState = rememberLazyListState() // Track scrolling
+    val expandedItemIndex = remember { mutableStateOf<Int?>(null) } // Track expanded item
+
     LaunchedEffect(Unit) {
         leagueViewModel.getLeaguesAdUnit().collectLatest {
             if (it != null) {
@@ -183,20 +191,20 @@ fun LeaguesItems(
             }
         }
     }
+
     LazyColumn(
-        Modifier
+        state = scrollState,
+        modifier = Modifier
             .fillMaxSize()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
     ) {
-
         item {
             if (followingLeagues.isNotEmpty()) {
                 FollowingLeaguesHeader(followingLeagues, onLeagueClick)
             }
         }
 
-
-        items(leagues) { leagues ->
+        itemsIndexed(leagues) { index, leagues ->
             when (leagues) {
                 is CountryLeagues -> {
                     CountryLeagues(
@@ -204,18 +212,19 @@ fun LeaguesItems(
                             .fillMaxWidth()
                             .padding(top = 8.dp, bottom = 8.dp),
                         countryLeagues = leagues,
-                        onLeagueClick = onLeagueClick
+                        onLeagueClick = onLeagueClick,
+                        scrollState = scrollState,
+                        index = index,
+                        expandedItemIndex = expandedItemIndex
                     )
                 }
 
                 is Leagues.Response -> {
                     F11Card(
-                        modifier = Modifier
-                            .padding(top = 5.dp, bottom = 5.dp)
+                        modifier = Modifier.padding(top = 5.dp, bottom = 5.dp)
                     ) {
                         LeagueItem(
-                            modifier = Modifier
-                                .padding(top = 5.dp, bottom = 5.dp),
+                            modifier = Modifier.padding(top = 5.dp, bottom = 5.dp),
                             leagueItem = leagues.league,
                             onLeagueClick = onLeagueClick,
                             isCountryWise = true
@@ -225,14 +234,12 @@ fun LeaguesItems(
 
                 is AdItem -> {
                     AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
-
                 }
             }
         }
-
     }
-
 }
+
 
 
 @Composable
@@ -266,25 +273,37 @@ fun FollowingLeaguesHeader(
 
 @Composable
 fun CountryLeagues(
-    modifier: Modifier = Modifier, countryLeagues: CountryLeagues, onLeagueClick: (League) -> Unit
+    modifier: Modifier = Modifier,
+    countryLeagues: CountryLeagues,
+    onLeagueClick: (League) -> Unit,
+    scrollState: LazyListState,
+    index: Int, // Position of the item
+    expandedItemIndex:
+    MutableState<Int?> // Holds the currently expanded item index
 ) {
-    var canShowFixtures by remember {
-        mutableStateOf(false)
-    }
+    val isExpanded = expandedItemIndex.value == index
+    val coroutineScope = rememberCoroutineScope()
+
     F11Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 5.dp, bottom = 5.dp)
+            .clickable {
+                if (!isExpanded) {
+                    expandedItemIndex.value = index // Set the tapped item as expanded
+
+                    coroutineScope.launch {
+                        scrollState.animateScrollToItem(index) // Scroll to the tapped item
+                    }
+                } else {
+                    expandedItemIndex.value = null // Collapse if it's already expanded
+                }
+            }
     ) {
         Column(
-            Modifier
-                .fillMaxWidth()
-                .clickable {
-                    canShowFixtures = !canShowFixtures
-
-                }) {
+            Modifier.fillMaxWidth()
+        ) {
             Box(Modifier.padding(4.dp)) {
-
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -297,7 +316,7 @@ fun CountryLeagues(
                             .data(countryLeagues.country?.flag.toStringOrEmpty())
                             .error(com.football.common.R.drawable.ic_league_default)
                             .placeholder(com.football.common.R.drawable.ic_league_default)
-                            .size(Size.ORIGINAL) // Set the target size to load the image at.
+                            .size(Size.ORIGINAL)
                             .build()
                     )
                     Image(
@@ -306,7 +325,7 @@ fun CountryLeagues(
                         modifier = Modifier
                             .size(20.dp)
                             .clip(CircleShape),
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.Crop
                     )
                     Spacer(modifier = Modifier.size(10.dp))
                     Text(
@@ -314,36 +333,31 @@ fun CountryLeagues(
                         style = TextStyle(fontWeight = FontWeight.Bold),
                         fontSize = 18.sp
                     )
-
                 }
-                Row(
-                    Modifier.align(Alignment.CenterEnd)
-                ) {
 
-                    if (!canShowFixtures) {
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    if (!isExpanded) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .defaultMinSize(20.dp) // Set the size of the circle
+                                .defaultMinSize(20.dp)
                                 .border(1.dp, shape = CircleShape, color = DrawColor)
                                 .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surface)
-                                .align(Alignment.CenterVertically)// Set the background color
+                                .align(Alignment.CenterVertically)
                         ) {
                             Text(
                                 text = countryLeagues.response?.size.toStringOrEmpty(),
-                                color = MaterialTheme.colorScheme.primary, // Text color
-                                style = MaterialTheme.typography.titleSmall // Text style
-                                ,
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.titleSmall,
                                 modifier = Modifier.padding(start = 5.dp, end = 5.dp)
-
                             )
                         }
                     }
 
                     Icon(
-                        imageVector = if (canShowFixtures) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-                        contentDescription = "League",
+                        imageVector = if (isExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                        contentDescription = "Expand",
                         modifier = Modifier
                             .size(35.dp)
                             .padding(4.dp),
@@ -352,7 +366,7 @@ fun CountryLeagues(
                 }
             }
             HorizontalDivider(thickness = 1.dp)
-            AnimatedVisibility(canShowFixtures) {
+            AnimatedVisibility(isExpanded) {
                 Column {
                     countryLeagues.response?.forEach { fixtureItem ->
                         LeagueItem(
@@ -364,11 +378,11 @@ fun CountryLeagues(
                         )
                     }
                 }
-
             }
         }
     }
 }
+
 
 @Composable
 private fun FollowingLeagueItem(
@@ -407,7 +421,7 @@ private fun FollowingLeagueItem(
                     modifier = Modifier
                         .weight(0.7f)
                         .align(alignment = Alignment.CenterVertically),
-                    style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Medium)
                 )
                 FavBtn(
                     onClick = {

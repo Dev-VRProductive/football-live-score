@@ -9,6 +9,8 @@ import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.SuggestedPlayers
 import com.football.model.Transfers
+import com.football.score.database.model.AdUnit
+import kotlinx.coroutines.flow.Flow
 
 interface PlayerRepository {
     suspend fun getPlayerSeason(player: String): PlayerSeasons
@@ -19,5 +21,6 @@ interface PlayerRepository {
     suspend fun getAllPlayers(hashMap: HashMap<String, Any>): AllPlayers
     suspend fun getFixtures(hashMap: HashMap<String, Any>): Fixtures
     suspend fun getSuggestedPlayers(): Result<SuggestedPlayers>
+    suspend fun getDetailAdUnit(): Flow<AdUnit?>
 
 }

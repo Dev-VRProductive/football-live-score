@@ -18,19 +18,12 @@ fun AdmobBanner(modifier: Modifier = Modifier,isDebug: Boolean=false, adUnit: St
         factory = { context ->
             // on below line specifying ad view.
             AdView(context).apply {
-                // on below line specifying ad size
-                //adSize = AdSize.BANNER
-                // on below line specifying ad unit id
-                // currently added a test ad unit id.
+                adUnitId = if (isDebug) "ca-app-pub-3940256099942544/6300978111" else adUnit.toStringOrEmpty()
                 setAdSize(AdSize.BANNER)
-               /* if (isDebug){
-                    adUnitId = "ca-app-pub-3940256099942544/6300978111"
-                }else{
-                }*/
-                adUnitId = adUnit.toStringOrEmpty()
-                // calling load ad to load our ad.
                 loadAd(AdRequest.Builder().build())
             }
+        },update = { adView ->
+            adView.loadAd(AdRequest.Builder().build()) // Reload the ad if needed
         }
     )
 }

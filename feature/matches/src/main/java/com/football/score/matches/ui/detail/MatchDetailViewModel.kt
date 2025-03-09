@@ -119,5 +119,5 @@ class MatchDetailViewModel @Inject constructor(
     )
 
 
-
+    suspend fun getAdUnit() = matchUseCase.getDetailAdUnit()
 }

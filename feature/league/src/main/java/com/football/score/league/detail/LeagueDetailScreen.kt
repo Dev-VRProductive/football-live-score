@@ -54,6 +54,7 @@ import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
+import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayerStatsScreen
@@ -67,11 +68,11 @@ import com.football.score.league.detail.tabItem.TopYellowScreen
 import com.football.ui.FavUnFavBtn
 import com.football.ui.getDominantColor
 import designsystem.component.BackItem
+import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
-import designsystem.component.NiaScrollableTabRow
-import designsystem.component.NiaTab
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
+import kotlinx.coroutines.flow.collectLatest
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,7 +90,15 @@ fun LeagueDetailScreen(
     val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
     val isFollowing by viewModel.isLeagueFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
+    var adUnit by remember {mutableStateOf("") }
 
+    LaunchedEffect(Unit) {
+        viewModel.getDetailAdUnit().collectLatest {
+            if (it!=null){
+                adUnit= it.adUnit.toStringOrEmpty()
+            }
+        }
+    }
     // Fetch league details once when leagueId is set
     LaunchedEffect(viewModel.leagueId) {
         viewModel.leagueId.toIntOrNull()?.let { leagueId ->
@@ -129,17 +138,28 @@ fun LeagueDetailScreen(
         )
 
         /*** 🔹 League Header ***/
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.TopCenter
+        Column(
+            modifier = Modifier.fillMaxSize()
         ) {
-            LeagueHeader(
-                onFixtureClick = onFixtureClick,
-                onPlayerClick = onPlayerClick,
-                onTeamClick = onTeamClick,
-                dominantColor = teamColor
+            // League Header takes available space, but doesn't push the ad out
+            Box(modifier = Modifier.weight(1f)) {
+                LeagueHeader(
+                    onFixtureClick = onFixtureClick,
+                    onPlayerClick = onPlayerClick,
+                    onTeamClick = onTeamClick,
+                    dominantColor = teamColor
+                )
+            }
+
+            // AdMob Banner is fixed at the bottom
+            AdmobBanner(
+                modifier = Modifier.fillMaxWidth(),
+                isDebug = BuildConfig.DEBUG,
+                adUnit = adUnit
             )
         }
+
+
     }
 }
 
@@ -293,18 +313,10 @@ fun LeagueHeader(
                 }
 
                 if (tabs.isNotEmpty()) {
+                    val items= tabs.map { stringResource(it.res) }
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        NiaScrollableTabRow(
-                            containerColor = Color(dominantColor),
-                            selectedTabIndex = tabIndex
-                        ) {
-                            tabs.forEachIndexed { index, title ->
-                                NiaTab(
-                                    selected = tabIndex == index,
-                                    onClick = { tabIndex = index },
-                                    text = stringResource(id = title.res)
-                                )
-                            }
+                        DynamicTabRow(containerColor = Color(dominantColor),tabs = items, selectedIndex = tabIndex) {
+                            tabIndex = it
                         }
 
                         HorizontalPager(

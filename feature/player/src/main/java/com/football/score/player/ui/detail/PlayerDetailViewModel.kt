@@ -152,4 +152,7 @@ class PlayerDetailViewModel @Inject constructor(
         }
     }
 
+    suspend fun getAdListing() = playerUseCase.getListingAdUnit()
+
+
 }

@@ -183,4 +183,7 @@ class LeagueDetailViewModel @Inject constructor(
         followingUseCase.removeLeagueToFavorite(team)
         _isFollowing.emit(false)
     }
+
+    suspend fun getDetailAdUnit() = leagueUseCase.getDetailAdUnit()
+
 }
