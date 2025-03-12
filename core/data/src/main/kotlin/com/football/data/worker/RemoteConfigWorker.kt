@@ -154,7 +154,7 @@ class RemoteConfigWorker @AssistedInject constructor(
         inAppUpdateObj.forceUpdateVersionCode?.let {
             myEntryPoint.provideDataStore().setValue(
                 FORCE_VERSION_CODE,
-                inAppUpdateObj.forceUpdateVersionCode.toIntOrDefault()
+                it
             )
         }
 

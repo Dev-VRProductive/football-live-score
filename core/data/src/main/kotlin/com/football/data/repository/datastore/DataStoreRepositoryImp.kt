@@ -111,7 +111,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
                 inAppUpdateEnable = it[PreferencesKeys.enableInAppUpdate] == true, // Boolean check
                 updateType = it[PreferencesKeys.inAppUpdateType]
                     ?: "", // Fallback to empty string if null
-                targetVersion = it[PreferencesKeys.forceAppVersionCode]?.toLongOrNull()
+                targetVersion = it[PreferencesKeys.forceAppVersionCode]
                     ?: 0L // Fallback to 0L if null
             )
         }

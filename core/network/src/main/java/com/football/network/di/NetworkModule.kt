@@ -85,7 +85,7 @@ internal object NetworkModule {
                 try {
                     FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
                 } catch (e: Exception) {
-                    Log.e("AppCheck Token: ", e.localizedMessage)
+                    Log.d("AppCheck Token: ", e.localizedMessage)
                     "" // Return an empty string if token retrieval fails
                 }
             }

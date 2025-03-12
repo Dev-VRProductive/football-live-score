@@ -93,10 +93,12 @@ class OnboardingViewModel @Inject constructor(
 
     fun getLocation() {
         viewModelScope.launch(ioDispatcher) {
-            val currentCountry = coreUseCase.getLocaleCountry()
+            var currentCountry = coreUseCase.getLocaleCountry()
+            if (currentCountry.isEmpty()) currentCountry="Brazil"
             location.apply {
                 countryFullName = currentCountry
             }
+
         }
     }
 

@@ -1,13 +1,16 @@
 package com.football.score.app
 
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +48,7 @@ import com.football.data.util.TimeZoneMonitor
 import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.home.navigation.MainNiaNavHost
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewException
@@ -128,6 +132,7 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch{
                 mainViewModel.inAppUpdateConfig.collectLatest {
                     it?.let {appUpdateConfig->
+                        Log.d("InAppUpdate: ","Init" )
                         appUpdateConfig.apply {
                             try {
                                 val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -143,8 +148,11 @@ class MainActivity : ComponentActivity() {
                                     @Suppress("DEPRECATION")
                                     packageInfo.versionCode.toLong()
                                 }
+                                Log.d("InAppUpdate: ","${targetVersion}" )
 
                                 if (inAppUpdateEnable && currentVersion < targetVersion) {
+                                    Log.d("InAppUpdate: ","Starting UpdateFlow" )
+
                                     startUpdateFlow(updateType)
                                 }
                             } catch (e: Exception) {
@@ -276,27 +284,48 @@ class MainActivity : ComponentActivity() {
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
 
         try {
+            Log.d("InAppUpdate: ","startUpdateFlow" )
             appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
                 if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                    Log.d("InAppUpdate: ","UPDATE_AVAILABLE" )
+                    Log.d("InAppUpdate: ","$updateType" )
+
                     val installType = when (updateType) {
                         "IMMEDIATE" -> AppUpdateType.IMMEDIATE
                         else -> AppUpdateType.FLEXIBLE
                     }
 
                     appUpdateManager.startUpdateFlowForResult(
+                        // Pass the intent that is returned by 'getAppUpdateInfo()'.
                         appUpdateInfo,
-                        installType,
-                        this,
-                        UPDATE_REQUEST_CODE
-                    )
+                        // an activity result launcher registered via registerForActivityResult
+                        intentSenderLauncher,
+                        // Or pass 'AppUpdateType.FLEXIBLE' to newBuilder() for
+                        // flexible updates.
+                        AppUpdateOptions.newBuilder(installType).build())
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
+    private val intentSenderLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                // Handle success
+                val data = result.data
+                Log.d("InAppUpdate: ","${data?.extras}" )
 
+                // Process returned data if needed
+            } else {
+                Log.d("InAppUpdate: ",result.resultCode.toString() )
+
+                // Handle failure or cancellation
+            }
+        }
 }
+
+
 
 
 private val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)

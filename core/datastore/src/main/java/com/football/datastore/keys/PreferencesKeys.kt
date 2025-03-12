@@ -1,6 +1,7 @@
 package com.football.datastore.keys
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 object PreferencesKeys {
@@ -19,7 +20,7 @@ object PreferencesKeys {
     const val IN_APP_UPDATE_TYPE = "IN_APP_UPDATE_TYPE"
     val inAppUpdateType = stringPreferencesKey(IN_APP_UPDATE_TYPE)
     val enableInAppUpdate= booleanPreferencesKey(ENABLE_IN_APP_UPDATE)
-    val forceAppVersionCode = stringPreferencesKey(FORCE_VERSION_CODE)
+    val forceAppVersionCode = longPreferencesKey(FORCE_VERSION_CODE)
 
     //
     val syncWithFirestore = booleanPreferencesKey(SYNC_WITH_FIRESTORE)
