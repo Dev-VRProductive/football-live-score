@@ -30,7 +30,7 @@ workflows:
 jobs:
   buildDebug:
     docker:
-      - image: azabost/android-sdk:jdk17-sdk32
+      - image: azabost/android-sdk:jdk17-sdk35
     steps:
       - checkout
       - restore_cache:
@@ -50,7 +50,7 @@ jobs:
 
   buildRelease:
     docker:
-      - image: azabost/android-sdk:jdk17-sdk32
+      - image: azabost/android-sdk:jdk17-sdk35
     steps:
       - checkout
       - restore_cache:
