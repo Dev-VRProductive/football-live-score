@@ -39,7 +39,7 @@ jobs:
             - gradle-dependencies-
       - run:
           name: Build project
-          command: ./gradlew assembleDebug
+          command: ./gradlew clean assembleDebug
       - save_cache:
           paths:
             - ~/.gradle
@@ -59,7 +59,7 @@ jobs:
             - gradle-dependencies-
       - run:
           name: Build project
-          command: ./gradlew assembleRelease
+          command: ./gradlew clean assembleRelease
       - save_cache:
           paths:
             - ~/.gradle
