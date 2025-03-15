@@ -55,16 +55,17 @@ import com.football.model.League
 import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
+import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
 import com.football.ui.FavUnFavBtn
 import designsystem.component.BackItem
+import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
-import designsystem.component.NiaScrollableTabRow
-import designsystem.component.NiaTab
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,7 +86,15 @@ fun PlayerDetailScreen(
     val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
     var leagueExpand by remember { mutableStateOf(false) }
     var profileInfo by remember { mutableStateOf<PlayerStatistics.Response?>(null) }
+    var adUnit by remember { mutableStateOf("") }
 
+    LaunchedEffect(Unit) {
+        viewModel.getAdListing().collectLatest {
+            if (it != null) {
+                adUnit = it.adUnit.toStringOrEmpty()
+            }
+        }
+    }
     when (profileState.value) {
         is Result.Error -> {
 
@@ -112,7 +121,7 @@ fun PlayerDetailScreen(
     }
 
 
-    Column {
+    Column (modifier = Modifier.fillMaxSize()){
         FootballTopAppBar(
             color = Color(viewModel.colorCode.defaultColor()),
             title = {
@@ -188,12 +197,14 @@ fun PlayerDetailScreen(
         )
 
 
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
             PlayerHeader(
                 onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick,
                 profile = profileInfo
             )
         }
+        AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+
     }
 }
 
@@ -284,16 +295,12 @@ fun PlayerHeader(
             tabIndex = pagerState.currentPage
         }
         Column(modifier = Modifier.fillMaxWidth()) {
-            NiaScrollableTabRow(
+            DynamicTabRow(
                 containerColor = Color(viewModel.colorCode.defaultColor()),
-                selectedTabIndex = tabIndex
+                tabs = tabs,
+                selectedIndex = tabIndex
             ) {
-                tabs.forEachIndexed { index, title ->
-                    NiaTab(
-                        selected = tabIndex == index, onClick = { tabIndex = index }, text = title
-                    )
-
-                }
+                tabIndex = it
             }
             HorizontalPager(
                 state = pagerState, modifier = Modifier

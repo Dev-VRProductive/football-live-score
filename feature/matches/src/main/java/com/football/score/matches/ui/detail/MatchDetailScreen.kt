@@ -1,7 +1,6 @@
 package com.football.score.matches.ui.detail
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,6 +49,8 @@ import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
+import com.football.network.BuildConfig
+import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen
 import com.football.score.matches.ui.detail.tabItem.LineUpScreen
@@ -60,11 +61,11 @@ import com.football.ui.DevicePreviews
 import com.football.ui.LiveStatus
 import com.football.ui.TimerWithFutureTimestamp
 import designsystem.component.BackItem
+import designsystem.component.DynamicTabRow
 import designsystem.component.FootImage
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
-import designsystem.component.NiaScrollableTabRow
-import designsystem.component.NiaTab
+import designsystem.component.debounceClick
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -84,20 +85,36 @@ fun MatchDetailScreen(
     LaunchedEffect(viewModel.matchDetail) {
         viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
     }
+    var adUnit by remember {mutableStateOf("") }
 
+    LaunchedEffect(Unit) {
+        viewModel.getAdUnit().collectLatest {
+            if (it!=null){
+                adUnit= it.adUnit.toStringOrEmpty()
+            }
+        }
+    }
     DisposableEffect(Unit) {
         onDispose {
             viewModel.stopPolling()
         }
     }
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        FixtureDetailScreen(
-            modifier = Modifier.align(Alignment.TopCenter),
-            onFlagClick = onFlagClick,
-            onBack = onBack,
-            onFixtureClick = onFixtureClick,
-            onPlayerClick = onPlayerClick,
-            onTeam = onTeam
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            FixtureDetailScreen(
+                modifier = Modifier.align(Alignment.TopCenter),
+                onFlagClick = onFlagClick,
+                onBack = onBack,
+                onFixtureClick = onFixtureClick,
+                onPlayerClick = onPlayerClick,
+                onTeam = onTeam
+            )
+        }
+        // AdMob Banner is fixed at the bottom
+        AdmobBanner(
+            modifier = Modifier.fillMaxWidth(),
+            isDebug = BuildConfig.DEBUG,
+            adUnit = adUnit
         )
     }
 }
@@ -115,6 +132,7 @@ fun FixtureDetailScreen(
 
 ) {
     val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle(arrayListOf())
+
 
 
     Column(
@@ -170,18 +188,11 @@ private fun FixturePage(
         }
     }
     Column(Modifier) {
-        NiaScrollableTabRow(
-            modifier = Modifier, selectedTabIndex = tabIndex
-        ) {
-            tabs.forEachIndexed { index, title ->
-                NiaTab(
-                    selected = tabIndex == index,
-                    onClick = { tabIndex = index },
-                    text = stringResource(
-                        id = title.res
-                    )
-                )
-            }
+        val items= tabs.map { stringResource(
+            id = it.res
+        ) }
+        DynamicTabRow(tabs = items, selectedIndex = tabIndex) {
+            tabIndex = it
         }
         HorizontalPager(
             state = pagerState, modifier = Modifier
@@ -292,9 +303,15 @@ private fun FixtureHeader(
                     modifier = Modifier
                         .size(60.dp)
                         .align(Alignment.CenterHorizontally)
-                        .clickable {
+                        .debounceClick {
                             matchDetailViewModel.matchDetail.apply {
-                                onFlagClick?.invoke(TeamNav(logo = team1Logo,name = team1Name, id =teamId1))
+                                onFlagClick?.invoke(
+                                    TeamNav(
+                                        logo = team1Logo,
+                                        name = team1Name,
+                                        id = teamId1
+                                    )
+                                )
                             }
                         })
                 Spacer(modifier = Modifier.size(10.dp))
@@ -416,9 +433,15 @@ private fun FixtureHeader(
                     modifier = Modifier
                         .size(60.dp)
                         .align(Alignment.CenterHorizontally)
-                        .clickable {
+                        .debounceClick {
                             matchDetailViewModel.matchDetail.apply {
-                                onFlagClick?.invoke(TeamNav(logo = team2Logo,name = team2Name, id =teamId2))
+                                onFlagClick?.invoke(
+                                    TeamNav(
+                                        logo = team2Logo,
+                                        name = team2Name,
+                                        id = teamId2
+                                    )
+                                )
                             }
                         })
                 Spacer(modifier = Modifier.size(10.dp))

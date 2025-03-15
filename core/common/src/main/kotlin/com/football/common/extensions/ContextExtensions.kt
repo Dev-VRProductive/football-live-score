@@ -40,7 +40,7 @@ fun Context.shareApp() {
 
         startActivity(Intent.createChooser(shareIntent, "Share app")) // Show the share dialog
     } catch (e: Exception) {
-        Log.e("shareApp: ", e.localizedMessage)
+        Log.d("shareApp: ", e.localizedMessage)
         Toast.makeText(this, "Error sharing app", Toast.LENGTH_SHORT).show()
         e.printStackTrace()
     }

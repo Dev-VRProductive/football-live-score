@@ -83,4 +83,5 @@ abstract class DataModule {
     internal abstract fun firestoreRepository(
         fireStoreRepositoryImp: FireStoreRepositoryImp
     ): FireStoreRepository
+
 }

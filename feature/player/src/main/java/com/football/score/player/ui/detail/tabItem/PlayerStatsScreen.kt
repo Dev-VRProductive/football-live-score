@@ -40,9 +40,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
+import com.football.common.extensions.toFormattedRatingOrHyphen
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.extensions.toStringOrHypen
 import com.football.common.result.Result
 import com.football.model.PlayerStatistics
 import com.football.score.player.ui.detail.PlayerDetailViewModel
@@ -180,7 +180,7 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = playerStatByLeague?.games?.rating.toStringOrHypen(),
+                                text = playerStatByLeague?.games?.rating.toFormattedRatingOrHyphen(),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(4.dp))
                                     .background(

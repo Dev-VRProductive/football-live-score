@@ -3,6 +3,7 @@ package com.football.network.demo
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
 import com.football.common.result.Result
+import com.football.model.AllPlayers
 import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.FixturePredictions
@@ -14,6 +15,8 @@ import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
 import com.football.model.Standings
+import com.football.model.SuggestedPlayers
+import com.football.model.SuggestedTeams
 import com.football.model.TeamCoach
 import com.football.model.TeamStats
 import com.football.model.Teams
@@ -178,4 +181,21 @@ class DemoNiaNetworkDataSource @Inject constructor(
         withContext(ioDispatcher) {
             assets.open(INJURIES).use(networkJson::decodeFromStream)
         }
+
+    override suspend fun getAllPlayer(hashMap: HashMap<String, Any>): AllPlayers {
+        return withContext(ioDispatcher) {
+            assets.open(PLAYER_SQUAD).use(networkJson::decodeFromStream)
+        }
+
+    }
+
+
+    override suspend fun getSuggestedTeams(): SuggestedTeams {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getSuggestedPlayers(): Result<SuggestedPlayers> {
+        TODO("Not yet implemented")
+    }
+
 }

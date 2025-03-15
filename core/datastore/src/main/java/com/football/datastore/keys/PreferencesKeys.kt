@@ -1,6 +1,7 @@
 package com.football.datastore.keys
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 
 object PreferencesKeys {
@@ -19,16 +20,17 @@ object PreferencesKeys {
     const val IN_APP_UPDATE_TYPE = "IN_APP_UPDATE_TYPE"
     val inAppUpdateType = stringPreferencesKey(IN_APP_UPDATE_TYPE)
     val enableInAppUpdate= booleanPreferencesKey(ENABLE_IN_APP_UPDATE)
-    val forceAppVersionCode = stringPreferencesKey(FORCE_VERSION_CODE)
+    val forceAppVersionCode = longPreferencesKey(FORCE_VERSION_CODE)
 
     //
-    val leagueAdUnit = stringPreferencesKey(LEAGUES_LISTING_AD_UNIT)
     val syncWithFirestore = booleanPreferencesKey(SYNC_WITH_FIRESTORE)
-    val h2hAdUnit = stringPreferencesKey(H2H_LISTING_AD_UNIT)
-    val matchListingAdUnit = stringPreferencesKey(MATCH_LISTING_AD_UNIT)
     const val H2H_LISTING_AD_UNIT = "H2H_LISTING_AD_UNIT"
     const val LEAGUES_LISTING_AD_UNIT = "LEAGUES_LISTING_AD_UNIT"
     const val MATCH_LISTING_AD_UNIT = "MATCH_LISTING_AD_UNIT"
+    const val MATCH_DETAIL_AD_UNIT = "MATCH_DETAIL_AD_UNIT"
+    const val LEAGUE_DETAIL_AD_UNIT = "LEAGUE_DETAIL_AD_UNIT"
+    const val TEAM_DETAIL_AD_UNIT = "TEAM_DETAIL_AD_UNIT"
+    const val PLAYER_DETAIL_AD_UNIT = "PLAYER_DETAIL_AD_UNIT"
     const val BASE_URL = "BASE_URL"
     const val SUGGESTED_COUNTRY = "suggested_country"
     const val PRIVACY_POLICY_URL = "PRIVACY_POLICY_URL"

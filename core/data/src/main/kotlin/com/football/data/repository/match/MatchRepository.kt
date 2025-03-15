@@ -15,4 +15,5 @@ interface MatchRepository {
     suspend fun getHeadToHead(hashMap: HashMap<String, Any>):FixtureH2H
     suspend fun getH2hUnit(): Flow<AdUnit?>
     suspend fun getListingAdUnit(): Flow<AdUnit?>
+    suspend fun getDetailAdUnit(): Flow<AdUnit?>
 }

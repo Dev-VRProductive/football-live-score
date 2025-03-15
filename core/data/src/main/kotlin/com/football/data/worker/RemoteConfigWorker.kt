@@ -133,7 +133,7 @@ class RemoteConfigWorker @AssistedInject constructor(
         val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
         val adUnitsObj = Gson().fromJson(adUnits, AdUnits::class.java)
         adUnitsObj.forEach {
-            Log.d(TAG, "AdUnits-> ${it.key.toStringOrEmpty()} ")
+            Log.d(TAG, "AdUnits-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
             myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
                 AdUnit(
                     adUnit = it.adUnit.toStringOrEmpty(),
@@ -154,7 +154,7 @@ class RemoteConfigWorker @AssistedInject constructor(
         inAppUpdateObj.forceUpdateVersionCode?.let {
             myEntryPoint.provideDataStore().setValue(
                 FORCE_VERSION_CODE,
-                inAppUpdateObj.forceUpdateVersionCode.toIntOrDefault()
+                it
             )
         }
 

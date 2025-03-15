@@ -224,5 +224,7 @@ class TeamDetailViewModel @Inject constructor(
         favoriteUseCase.removeTeamToFollowing(team)
         _isFollowing.emit(false)
     }
+    suspend fun getDetailAdUnit() = teamUseCase.getDetailAdUnit()
+
 
 }

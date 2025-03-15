@@ -35,6 +35,8 @@ fun TeamMatchesScreen(
     onFixtureClick: ((Fixtures.Response) -> Unit),
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
+    val isClickable = remember { mutableStateOf(true) } // Shared state for all items
+
     val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId).collectAsLazyPagingItems()
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.MATCHES)
     var showEmptyView by remember { mutableStateOf(false) }
@@ -52,7 +54,8 @@ fun TeamMatchesScreen(
                             fixtureItem = item,
                             onFixtureClick = onFixtureClick,
                             teamId = teamDetailViewModel.teamDetailInfo.teamId,
-                            fixtureType = FixtureType.TEAMS
+                            fixtureType = FixtureType.TEAMS,
+                            isClickable = isClickable
                         )
                     }
                 }

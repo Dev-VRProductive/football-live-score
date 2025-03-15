@@ -35,5 +35,9 @@ class LeagueRepositoryImp @Inject constructor(
         return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.LEAGUES_LISTING_AD_UNIT)
     }
 
+    override suspend fun getDetailAdUnit(): Flow<AdUnit?> {
+        return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.LEAGUE_DETAIL_AD_UNIT)
+    }
+
 
 }

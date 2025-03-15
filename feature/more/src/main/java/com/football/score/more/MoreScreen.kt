@@ -3,12 +3,15 @@ package com.football.score.more
 import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -120,33 +123,36 @@ fun SettingsScreen(
             }, selectedOption = currentAppTheme
         )
     }
-    Column(
-        modifier = Modifier
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-            .fillMaxSize()
-    ) {
+    Column {
+        Box(Modifier.fillMaxWidth().height(40.dp).background(MaterialTheme.colorScheme.primaryContainer))
+        Column(
+            modifier = Modifier
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+                .fillMaxSize()
+        ) {
 
-        SmallSpace()
-        F11Card(Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
-                AppThemeItem(canShowAppThemeDialog, currentAppTheme)
-                SpacerItem()
-                LanguageItem(canShowLanguageDialog, currentLanguage)
-                SpacerItem()
-                ShareItem()
-                SpacerItem()
-                ShareFeedback()
-                SpacerItem()
-                PrivacyItem(onWebPage)
-                SpacerItem()
-                TermsOfUseItem(onWebPage)
-                SpacerItem()
-                AppVersion()
-                MinSpace()
+            SmallSpace()
+            F11Card(Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
+                    AppThemeItem(canShowAppThemeDialog, currentAppTheme)
+                    SpacerItem()
+                    LanguageItem(canShowLanguageDialog, currentLanguage)
+                    SpacerItem()
+                    ShareItem()
+                    SpacerItem()
+                    ShareFeedback()
+                    SpacerItem()
+                    PrivacyItem(onWebPage)
+                    SpacerItem()
+                    TermsOfUseItem(onWebPage)
+                    SpacerItem()
+                    AppVersion()
+                    MinSpace()
+                }
             }
+
+
         }
-
-
     }
 }
 

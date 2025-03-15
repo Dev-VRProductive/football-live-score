@@ -13,4 +13,5 @@ object Param {
     const val TIMEZONE = "timezone"
     const val STATUS = "status"
     const val H2H = "h2h"
+    const val SEARCH = "search"
 }

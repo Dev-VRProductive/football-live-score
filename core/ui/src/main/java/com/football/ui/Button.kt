@@ -97,3 +97,18 @@ fun NextGreenButton(modifier: Modifier = Modifier, onNext: () -> Unit = {}) {
         )
     ) { Text(stringResource(R.string.next)) }
 }
+
+@DevicePreviews
+@Composable
+fun LetsGoGreenButton(modifier: Modifier = Modifier, onNext: () -> Unit = {}) {
+    Button(
+        onClick = onNext,
+        modifier = modifier,
+        colors = ButtonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = Color.White,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = Color.Black
+        )
+    ) { Text(stringResource(R.string.let_go)) }
+}

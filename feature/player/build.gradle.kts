@@ -20,6 +20,8 @@ dependencies {
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(project(":core:ui"))
+    implementation(project(":core:ads"))
+
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)
 }

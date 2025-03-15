@@ -1,5 +1,6 @@
 package com.football.score.home.ui.onboarding.items
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,18 +32,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.paging.LoadState
-import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.R
-import com.football.common.Utils
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.model.SuggestedTeams
 import com.football.model.Team
 import com.football.model.Teams
 import com.football.score.home.ui.onboarding.OnboardingViewModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavUnFavBtn
+import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.ShimmerLoading
@@ -52,9 +55,13 @@ import kotlinx.coroutines.flow.collectLatest
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingTeamScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onboardingViewModel: OnboardingViewModel = hiltViewModel()
 ) {
-    val tabs = listOf(Utils.getLocalCountry(), stringResource(R.string.suggested))
+    val tabs = listOf(
+        onboardingViewModel.location.countryFullName ?: "Brazil",
+        stringResource(R.string.suggested)
+    )
     var tabIndex by remember { mutableIntStateOf(0) }
     val pagerState = rememberPagerState {
         tabs.size
@@ -96,7 +103,8 @@ fun OnboardingTeamScreen(
                 else -> {
                     SuggestedCountryTeams(
                         modifier = Modifier
-                            .fillMaxSize()
+                            .fillMaxSize(),
+                        viewModel = onboardingViewModel
                     )
                 }
             }
@@ -106,59 +114,69 @@ fun OnboardingTeamScreen(
 
 }
 
-
 @Composable
 fun CurrentCountryTeams(
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
+    var searchQuery by remember { mutableStateOf("") }
     var currentTeams by remember { mutableStateOf<Result<Teams>>(Result.Loading()) }
-    LaunchedEffect(Unit) {
-        viewModel.getCurrentTeams().collectLatest {
+
+    LaunchedEffect(searchQuery) {
+        viewModel.getCurrentTeams(searchQuery).collectLatest {
             currentTeams = it
         }
     }
 
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        when (currentTeams) {
-            is Result.Error -> {
-                Error(
-                    errorType = ErrorType.NoTeamsFound,
-                    modifier = Modifier.align(Alignment.Center),
-                    throwable = (currentTeams as Result.Error).exception,
-                    onRetry = {
-
-                    }
-                )
-            }
-
-            is Result.Loading -> {
-                ShimmerLoading(
-                    modifier = Modifier
-                        .size(Dp.Infinity, 100.dp)
-                        .padding(5.dp) // Adjust size as needed
-                )
-            }
-
-            is Result.Success -> {
-                val items = (currentTeams as Result.Success<Teams>).data.response
-                if (items.isNotEmpty()) {
-                    LazyColumn(Modifier.fillMaxSize()) {
-                        items(items) { team ->
-                            TeamItem(teamItem = team.team)
-                        }
-                    }
-                } else {
+    Column(modifier = modifier) {
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+                .background(MaterialTheme.colorScheme.background),
+            placeholder = { Text(stringResource(R.string.search_teams)) }
+        )
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            when (currentTeams) {
+                is Result.Error -> {
                     Error(
                         errorType = ErrorType.NoTeamsFound,
-                        modifier = Modifier.align(Alignment.Center)
+                        modifier = Modifier.align(Alignment.Center),
+                        throwable = (currentTeams as Result.Error).exception,
+                        onRetry = {
+                            viewModel.getCurrentTeams(searchQuery)
+                        }
                     )
+                }
 
+                is Result.Loading -> {
+                    ShimmerLoading(
+                        modifier = Modifier
+                            .size(Dp.Infinity, 100.dp)
+                            .padding(5.dp)
+                    )
+                }
+
+                is Result.Success -> {
+                    val items = (currentTeams as Result.Success<Teams>).data.response
+                    if (items.isNotEmpty()) {
+                        LazyColumn(Modifier.fillMaxSize()) {
+                            items(items) { team ->
+                                TeamItem(teamItem = team.team)
+                            }
+                        }
+                    } else {
+                        Error(
+                            errorType = ErrorType.NoTeamsFound,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
                 }
             }
         }
     }
-
 }
 
 @Composable
@@ -167,65 +185,49 @@ fun SuggestedCountryTeams(
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
 
-    var suggestedCountries by remember { mutableStateOf<List<String>>(listOf()) }
+    val suggestedTeams = viewModel.suggestedTeams.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        viewModel.getSuggestedCountries().collectLatest {
-            if (it.isEmpty()) {
-                suggestedCountries = arrayListOf("Brazil")
-            } else {
-                suggestedCountries = ArrayList(
-                    it.removePrefix("[")
-                        .removeSuffix("]")
-                        .split(", ")
+
+    BaseLayout {
+        when (suggestedTeams.value) {
+            is Result.Error -> {
+                Error(errorType = ErrorType.NoTeamsFound)
+
+            }
+
+            is Result.Loading<*> -> {
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp)
                 )
             }
-        }
 
-    }
+            is Result.Success -> {
+                val items = (suggestedTeams.value as Result.Success<SuggestedTeams>).data
+                if (items.teams?.isEmpty() == true) {
+                    Error(errorType = ErrorType.NoTeamsFound)
 
-    if (suggestedCountries.isNotEmpty()) {
+                } else {
+                    LazyColumn {
+                        items(items.teams) { suggestedTeam ->
+                            TeamItem(teamItem = suggestedTeam)
 
-        val lazyPagingItems =
-            viewModel.getSuggestedTeams(suggestedCountries).collectAsLazyPagingItems()
-        LazyColumn(modifier) {
 
-            items(lazyPagingItems.itemCount) { index ->
-                val item = lazyPagingItems[index]
-                item?.apply {
-                    TeamItem(teamItem = team)
-                }
-            }
-            when (lazyPagingItems.loadState.append) {
-                is LoadState.Loading -> {
-                    item {
-                        ShimmerLoading(
-                            modifier = Modifier
-                                .size(Dp.Infinity, 100.dp)
-                                .padding(5.dp) // Adjust size as needed
-                        )
+                        }
                     }
                 }
-
-                is LoadState.Error -> {
-                    item {
-                        Error(errorType = ErrorType.PLAYER)
-                    }
-                }
-
-                else -> {}
             }
         }
     }
-
-
 }
 
 @Composable
 fun TeamItem(
     modifier: Modifier = Modifier,
     teamItem: Team?,
-    onboardingViewModel: OnboardingViewModel = hiltViewModel(), ) {
+    onboardingViewModel: OnboardingViewModel = hiltViewModel(),
+) {
     val favorite by onboardingViewModel.favoriteTeams.collectAsState()
 
     // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
@@ -274,4 +276,5 @@ fun TeamItem(
 
 
 }
+
 

@@ -17,8 +17,5 @@ interface DataStoreRepository {
     fun getAppConfiguration(): Flow<AppConfiguration>
     fun getInAppUpdateConfiguration(): Flow<InAppUpdateConfig>
     suspend fun saveTheme(ln: String)
-    suspend fun getH2HAdUnit(): Flow<String>
-    suspend fun getLeaguesListingAdUnit(): Flow<String>
-    suspend fun getMatchesListingAdUnit(): Flow<String>
     suspend fun isDataSyncWithFireStore(): Flow<Boolean>
 }

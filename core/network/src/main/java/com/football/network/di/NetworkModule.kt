@@ -11,6 +11,7 @@ import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoAssetManager
 import com.football.network.retrofit.endpoint.TOKEN
+import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -18,12 +19,17 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.Json
 import okhttp3.Call
+import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
+import java.net.Inet4Address
+import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
@@ -46,12 +52,18 @@ internal object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(context: Context): OkHttpClient {
-
+        val ipv4Dns = object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> {
+                return InetAddress.getAllByName(hostname).filter { it is Inet4Address }
+            }
+        }
         return OkHttpClient().newBuilder()
             .addInterceptor(AppCheckInterceptor(context)) // Add your custom interceptor
             .connectTimeout(10000L, TimeUnit.MILLISECONDS)
             .readTimeout(10000L, TimeUnit.MILLISECONDS)
             .writeTimeout(10000L, TimeUnit.MILLISECONDS)
+            .dns(ipv4Dns) // Force IPv4
+
             .build()
     }
 
@@ -69,14 +81,27 @@ internal object NetworkModule {
                  Log.d( "FirebaseAppCheck:  ",e.localizedMessage)
                  "" // Handle error or return empty
              }*/
+            val token = runBlocking {
+                try {
+                    FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
+                } catch (e: Exception) {
+                    Log.d("AppCheck Token: ", e.localizedMessage)
+                    "" // Return an empty string if token retrieval fails
+                }
+            }
+
             Log.d("API_Logger", "Request URL: ${request.url}")
             Log.d("API_Logger", "Request Method: ${request.method}")
             Log.d("API_Logger", "Request Headers: ${request.headers}")
+
             // Add headers to the request
             val newRequest = request.newBuilder()
                 .addHeader("x-rapidapi-key", TOKEN)
                 .addHeader("x-rapidapi-host", "v3.football.api-sports.io")
-                //.addHeader("X-Firebase-AppCheck", token)
+                .addHeader("User-Agent", "PostmanRuntime/7.32.2") // Same as Postman
+                .addHeader("X-Firebase-AppCheck", token)
+                .addHeader("Accept", "application/json")
+
                 .build()
             Log.d("API_Logger", "Headers: ${newRequest.headers}")
 

@@ -12,4 +12,6 @@ interface LeagueRepository {
     suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries
 
     suspend fun getListingUnit(): Flow<AdUnit?>
+    suspend fun getDetailAdUnit(): Flow<AdUnit?>
+
 }

@@ -1,7 +1,6 @@
 package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,6 +41,7 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import designsystem.component.debounceClick
 
 @Composable
 fun LeaguePlayersScreen(
@@ -155,7 +155,7 @@ fun LeaguePlayerItem(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clickable {
+                        .debounceClick {
                             onPlayerClick?.invoke(
                                 PlayerNav(
                                     id = id.toStringOrEmpty(),

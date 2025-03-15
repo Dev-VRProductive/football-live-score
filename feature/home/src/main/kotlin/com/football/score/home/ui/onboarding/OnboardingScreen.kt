@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -23,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,7 +51,7 @@ import com.football.score.home.ui.onboarding.items.OnboardingPlayerScreen
 import com.football.score.home.ui.onboarding.items.OnboardingTeamScreen
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
-import designsystem.component.SmallSpace
+import designsystem.component.Space
 import designsystem.component.SplitHubButton
 import designsystem.component.SplitOutlinedButton
 
@@ -72,17 +72,25 @@ fun OnboardingScreen(
     )
     var tabIndex by remember { mutableIntStateOf(0) }
     var itemType by remember { mutableStateOf(items[0]) }
+    onboardingViewModel.apply {
+        getSuggestedTeams()
+        getLocation()
+        getSuggestedPlayers()
+        getCurrentTeams("")
+    }
 
     Scaffold(
-        modifier = Modifier.semantics {
-            testTagsAsResourceId = true
-        },
+        modifier = Modifier
+            .navigationBarsPadding()
+            .statusBarsPadding()
+            .semantics {
+                testTagsAsResourceId = true
+            },
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onBackground,
         contentWindowInsets = WindowInsets(10, 0, 10, 0),
         snackbarHost = { },
     ) { padding ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -95,23 +103,21 @@ fun OnboardingScreen(
                     ),
                 )
         ) {
-            // Top Chip Group
-            TopAppBar(title = {
-                Column {
-                    MinSpace()
-                    Text(
-                        stringResource(R.string.you_are_almost_there),
-                        style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    MinSpace()
-                    Text(
-                        stringResource(R.string.choose_your_team, itemType.lowercase()),
-                        style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Light)
-                    )
-                }
-            })
+            Space()
+
+            Text(
+                stringResource(R.string.you_are_almost_there),
+                style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            MinSpace()
+            Text(
+                stringResource(R.string.choose_your_team, itemType.lowercase()),
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Light),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Row(
                 modifier = Modifier
@@ -140,7 +146,7 @@ fun OnboardingScreen(
             ) { page ->
                 when (page) {
                     0 -> LeaguesPage()
-                    1 -> TeamsPage()
+                    1 -> TeamsPage(onboardingViewModel)
                     2 -> PlayersPage()
                 }
             }
@@ -148,9 +154,13 @@ fun OnboardingScreen(
                 pageCount = 3,
                 currentPage = pagerState.currentPage
             )
+            LaunchedEffect(pagerState.currentPage) {
+                tabIndex = pagerState.currentPage
+                itemType = items[tabIndex]  // Ensure itemType updates on swipe
+            }
+
             LaunchedEffect(tabIndex) {
                 pagerState.animateScrollToPage(tabIndex)
-                itemType = items[tabIndex]
             }
             Row {
                 SplitOutlinedButton(
@@ -192,8 +202,6 @@ fun OnboardingScreen(
                     )
                 }
             }
-            // Bottom Navigation Button
-            SmallSpace()
         }
     }
 }
@@ -230,8 +238,8 @@ fun LeaguesPage() {
 }
 
 @Composable
-fun TeamsPage() {
-    OnboardingTeamScreen()
+fun TeamsPage(onboardingViewModel: OnboardingViewModel) {
+    OnboardingTeamScreen(onboardingViewModel = onboardingViewModel)
 }
 
 @Composable

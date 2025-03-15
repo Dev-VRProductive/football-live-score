@@ -18,7 +18,7 @@ fun <T : Any> Flow<Result<T>>.execute(
     }
         .flowOn(Dispatchers.IO)
         .catch {
-            Log.d("FlowError: ",it.localizedMessage )
+            Log.d("FlowError: ",it.localizedMessage.toStringOrEmpty() )
             emit(Result.Error(it))
 
         }
