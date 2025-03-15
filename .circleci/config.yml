@@ -31,7 +31,6 @@ jobs:
   buildDebug:
     docker:
       - image: azabost/android-sdk:jdk11-sdk32
-    resource_class: xlarge
     steps:
       - checkout
       - restore_cache:
@@ -57,7 +56,6 @@ jobs:
   buildRelease:
     docker:
       - image: azabost/android-sdk:jdk11-sdk32
-    resource_class: xlarge
     steps:
       - checkout
       - restore_cache:
