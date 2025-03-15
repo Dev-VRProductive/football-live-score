@@ -7,7 +7,6 @@ ajcore.*
 # Keystore Files
 *.keystore
 *.keystore.enc
-*.jks
 
 # bundletool
 bundletool.jar
