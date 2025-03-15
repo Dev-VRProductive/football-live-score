@@ -41,6 +41,35 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:734356692831:android:66f14d2752435dba60e0ea",
+        "android_client_info": {
+          "package_name": "com.football.score.demo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "734356692831-i4enalg6sqarpjshl27or4qaaq4i2ohv.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHmAC1LjDXX2mITv3lotRWG2ggJMHrn3U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "734356692831-i4enalg6sqarpjshl27or4qaaq4i2ohv.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"
