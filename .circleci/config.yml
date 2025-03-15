@@ -31,6 +31,7 @@ jobs:
   buildDebug:
     docker:
       - image: azabost/android-sdk:jdk17-sdk35
+    resource_class: large
     steps:
       - checkout
       - restore_cache:
@@ -51,6 +52,7 @@ jobs:
   buildRelease:
     docker:
       - image: azabost/android-sdk:jdk17-sdk35
+    resource_class: large
     steps:
       - checkout
       - restore_cache:
