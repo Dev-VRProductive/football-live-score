@@ -1,7 +1,6 @@
 package com.football.score.app.appStartup
 
 import android.content.Context
-import android.util.Log
 import androidx.startup.Initializer
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder

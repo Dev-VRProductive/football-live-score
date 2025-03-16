@@ -1,8 +1,6 @@
 package com.football.data.messaging
 
-import android.util.Log
 import com.google.firebase.ktx.Firebase
-import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.ktx.messaging
 import timber.log.Timber
 

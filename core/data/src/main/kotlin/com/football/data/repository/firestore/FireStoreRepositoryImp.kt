@@ -1,7 +1,6 @@
 package com.football.data.repository.firestore
 
 import android.content.Context
-import android.util.Log
 import com.football.common.extensions.getAndroidId
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.firestore.FireStoreCollection.FAVORITES

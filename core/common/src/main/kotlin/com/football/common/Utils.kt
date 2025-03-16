@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.util.Log
 import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber

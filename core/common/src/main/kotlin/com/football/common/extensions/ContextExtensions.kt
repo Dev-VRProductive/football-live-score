@@ -8,12 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import com.football.common.R
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
-import androidx.core.net.toUri
 
 fun Context.opeWebPage(url: String) {
     try {

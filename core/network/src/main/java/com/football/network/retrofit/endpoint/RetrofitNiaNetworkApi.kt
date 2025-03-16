@@ -1,6 +1,5 @@
 package com.football.network.retrofit.endpoint
 
-import android.util.Log
 import com.football.common.result.Result
 import com.football.model.AllPlayers
 import com.football.model.FixtureDetail

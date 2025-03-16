@@ -1,6 +1,5 @@
 package com.football.common.extensions
 
-import android.util.Log
 import com.football.common.result.Result
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

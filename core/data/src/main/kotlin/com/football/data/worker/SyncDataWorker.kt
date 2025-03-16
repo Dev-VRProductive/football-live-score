@@ -1,7 +1,6 @@
 package com.football.data.worker
 
 import android.content.Context
-import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -69,7 +68,6 @@ class SyncDataWorker @AssistedInject constructor(
                              Timber.d("addingFavoritesPlayers: ${e.localizedMessage}")
                         }
                     }
-                    FootballTopic.subscribeGeneralTopic()
                     // Wait for all jobs to finish
                     teamJob.await()
                     leagueJob.await()
@@ -112,7 +110,9 @@ class SyncDataWorker @AssistedInject constructor(
     fun addingFavoritesPlayers(
         onFailure: (Exception) -> Unit
     ) {
-         Timber.d("addingFavoritesPlayers: ", )
+         Timber.d("addingFavoritesPlayers: ")
+        FootballTopic.subscribeGeneralTopic()
+
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.PLAYERS)
             .collection(ITEMS) // Get all favorite items inside the type

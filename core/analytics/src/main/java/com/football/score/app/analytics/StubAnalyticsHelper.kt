@@ -17,7 +17,6 @@
 package com.football.analytics
 
 import android.util.Log
-import java.util.logging.Logger
 import javax.inject.Inject
 import javax.inject.Singleton
 

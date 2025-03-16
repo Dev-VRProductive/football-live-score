@@ -2,7 +2,6 @@ package com.football.domain.domain
 
 import android.content.Context
 import android.telephony.TelephonyManager
-import android.util.Log
 import java.util.Locale
 import javax.inject.Inject
 

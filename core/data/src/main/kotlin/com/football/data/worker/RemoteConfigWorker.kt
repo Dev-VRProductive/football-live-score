@@ -1,11 +1,9 @@
 package com.football.data.worker
 
 import android.content.Context
-import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.remoteconfig.RemoteConfigKeys.AD_UNITS
 import com.football.common.remoteconfig.RemoteConfigKeys.FOLLOWING_ONBOARDING
