@@ -1,0 +1,74 @@
+version: 2.1
+
+workflows:
+  version: 2
+  build:
+    jobs:
+      - buildDebug:
+          context:
+            - repos
+            - android
+          filters:
+            branches:
+              only:
+                - master
+                - circleci-project-setup
+            tags:
+              only: /.*/
+      - buildRelease:
+          context:
+            - repos
+            - android
+          filters:
+            branches:
+              only:
+                - master
+                - circleci-project-setup
+            tags:
+              only: /.*/
+
+jobs:
+  buildDebug:
+    docker:
+      - image: azabost/android-sdk:jdk17-sdk35
+    resource_class: large
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
+            - gradle-dependencies-
+      - run:
+          name: Build project
+          command: ./gradlew clean assembleDebug
+      - save_cache:
+          paths:
+            - ~/.gradle
+          key: gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
+      - store_artifacts:
+          path: app/build/outputs/apk/debug
+          destination: apk-debug
+
+  buildRelease:
+    docker:
+      - image: azabost/android-sdk:jdk17-sdk35
+    resource_class: large
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
+            - gradle-dependencies-
+      - run:
+          name: Build project
+          command: ./gradlew clean assembleRelease
+      - save_cache:
+          paths:
+            - ~/.gradle
+          key: gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
+      - store_artifacts:
+          path: app/build/outputs/apk/release
+          destination: apk-release
+      - store_artifacts:
+          path: app/build/outputs/bundle/release
+          destination: bundle-release

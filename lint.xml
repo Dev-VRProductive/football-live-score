@@ -1,0 +1,4 @@
+<lint>
+    <issue id="Deprecated" severity="ignore" />
+    <issue id="UnusedResources" severity="ignore" />
+</lint>
