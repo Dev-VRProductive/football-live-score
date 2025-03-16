@@ -27,6 +27,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 @HiltWorker
 class SyncDataWorker @AssistedInject constructor(
@@ -44,34 +45,31 @@ class SyncDataWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            Log.d(TAG, "doWork: ${getAndroidId(appContext).toStringOrEmpty()}")
+            Timber.d( "$TAG doWork: ${getAndroidId(appContext).toStringOrEmpty()}")
             myEntryPoint.provideDataStore().isDataSync().collectLatest { isSyncDone ->
                 if (!isSyncDone) {
 
                     val teamJob = async {
                         addingFavoritesTeams { e ->
-                            Log.d(
-                                TAG,
-                                "addingFavoritesTeams: ${e.localizedMessage}"
+                             Timber.d(
+                                
+                                "$TAG addingFavoritesTeams: ${e.localizedMessage}"
                             )
                         }
                     }
                     val leagueJob = async {
                         addingFavoritesLeagues { e ->
-                            Log.d(
-                                TAG,
-                                "addingFavoritesLeagues: ${e.localizedMessage}"
+                             Timber.d(
+                                "$TAG addingFavoritesLeagues: ${e.localizedMessage}"
                             )
                         }
                     }
                     val playerJob = async {
                         addingFavoritesPlayers { e ->
-                            Log.d(
-                                TAG,
-                                "addingFavoritesPlayers: ${e.localizedMessage}"
-                            )
+                             Timber.d("addingFavoritesPlayers: ${e.localizedMessage}")
                         }
                     }
+                    FootballTopic.subscribeGeneralTopic()
                     // Wait for all jobs to finish
                     teamJob.await()
                     leagueJob.await()
@@ -81,7 +79,7 @@ class SyncDataWorker @AssistedInject constructor(
             }
             Result.success()
         } catch (e: Exception) {
-            Log.d(TAG, "Unexpected error: ${e.message}")
+             Timber.e(e)
             Result.failure()
         }
     }
@@ -89,12 +87,12 @@ class SyncDataWorker @AssistedInject constructor(
     fun addingFavoritesTeams(
         onFailure: (Exception) -> Unit
     ) {
-        Log.d(TAG, "addingFavoritesTeams: ", )
+         Timber.d( "addingFavoritesTeams: ", )
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.TEAMS)
             .collection(ITEMS) // Get all favorite items inside the type
             .get().addOnSuccessListener { result ->
-                Log.d(TAG, "addingFavoritesTeams: ${result.size()}")
+                 Timber.d( "addingFavoritesTeams: ${result.size()}")
                 result.documents.forEach {
                     val team = it.toObject(Team::class.java)
                     if (team != null) {
@@ -114,12 +112,12 @@ class SyncDataWorker @AssistedInject constructor(
     fun addingFavoritesPlayers(
         onFailure: (Exception) -> Unit
     ) {
-        Log.d(TAG, "addingFavoritesPlayers: ", )
+         Timber.d("addingFavoritesPlayers: ", )
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.PLAYERS)
             .collection(ITEMS) // Get all favorite items inside the type
             .get().addOnSuccessListener { result ->
-                Log.d(TAG, "addingFavoritesPlayers: ${result.size()}")
+                 Timber.d("addingFavoritesPlayers: ${result.size()}")
 
                 result.documents.forEach {
                     val player = it.toObject(Player::class.java)
@@ -140,12 +138,12 @@ class SyncDataWorker @AssistedInject constructor(
     fun addingFavoritesLeagues(
         onFailure: (Exception) -> Unit
     ) {
-        Log.d(TAG, "addingFavoritesLeagues: ", )
+         Timber.d("addingFavoritesLeagues: ", )
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.LEAGUES)
             .collection(ITEMS) // Get all favorite items inside the type
             .get().addOnSuccessListener { result ->
-                Log.d(TAG, "addingFavoritesLeagues: ${result.size()}")
+                 Timber.d("addingFavoritesLeagues: ${result.size()}")
 
                 result.documents.forEach {
                     val league = it.toObject(League::class.java)

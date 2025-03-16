@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.util.Log
 import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import timber.log.Timber
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -47,7 +48,7 @@ object Utils {
         val networkCapabilities =
             currentNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
 
-        Log.d("NetworkCapabilities:", "$networkCapabilities")
+        Timber.d("NetworkCapabilities:$networkCapabilities")
 
         return networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
@@ -56,7 +57,7 @@ object Utils {
         runCatching {
             FirebaseCrashlytics.getInstance().recordException(e)
         }.onFailure {
-            Log.d("Firebase", " record exception failed")
+            Timber.d("Firebase record exception failed")
         }
     }
 }

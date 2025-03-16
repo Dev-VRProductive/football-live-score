@@ -190,7 +190,6 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetail
     var lossPercentage =
         if (header.totalMatches > 0) (losses.toFloat() / header.totalMatches) else 0f
 
-    Log.d("TopH2HHeaderItem: ", "$winPercentage $drawPercentage $lossPercentage")
     val options = listOf(
         stringResource(id = R.string.home),
         stringResource(id = R.string.away),
@@ -337,7 +336,9 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetail
 
             }
         }
-        AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+        if (adUnit.isNotEmpty() || BuildConfig.DEBUG){
+            AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+        }
 
 
     }

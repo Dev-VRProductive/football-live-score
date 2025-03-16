@@ -151,7 +151,9 @@ fun TeamDetailScreen(
                 dominantColor = teamColor.value
             )
         }
-        AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+        if (adUnit.isNotEmpty() || BuildConfig.DEBUG){
+            AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+        }
 
     }
 }

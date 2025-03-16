@@ -16,6 +16,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -45,7 +46,7 @@ class GoogleSignInViewModel @Inject constructor(@ApplicationContext private val 
                 if (result.credential is GoogleIdTokenCredential) {
                     val email = (result.credential as GoogleIdTokenCredential).id
                     val displayName = (result.credential as GoogleIdTokenCredential).displayName
-                    Log.d("GoogleSignIn", "User Signed In: $displayName ($email)")
+                    Timber.d("GoogleSignIn User Signed In: $displayName ($email)")
                     onSuccess(email, displayName)
                 } else {
                     onError("Invalid Google Credential")
@@ -53,7 +54,7 @@ class GoogleSignInViewModel @Inject constructor(@ApplicationContext private val 
                 handleSignIn(result)
 
             } catch (e: Exception) {
-                Log.d("GoogleSignIn", "Error: ${e.message}")
+                Timber.d("GoogleSignIn Error: ${e.message}")
                 onError(e.message ?: "Google Sign-In failed")
             }
         }
@@ -88,23 +89,23 @@ class GoogleSignInViewModel @Inject constructor(@ApplicationContext private val 
                         val googleIdTokenCredential = GoogleIdTokenCredential
                             .createFrom(credential.data)
                     } catch (e: GoogleIdTokenParsingException) {
-                        Log.d(TAG, "Received an invalid google id token response", e)
+                        Timber.e(e)
                     }
                 } else {
                     // Catch any unrecognized custom credential type here.
-                    Log.d(TAG, "Unexpected type of credential")
+                    Timber.d( "Unexpected type of credential")
                 }
             }
 
             else -> {
                 // Catch any unrecognized credential type here.
-                Log.d(TAG, "Unexpected type of credential")
+                Timber.d( "Unexpected type of credential")
             }
         }
     }
     fun signOut(onSuccess: () -> Unit) {
         /*request.signOut().addOnCompleteListener {
-            Log.d("GoogleSignIn", "User Signed Out")
+            Logger.d("GoogleSignIn", "User Signed Out")
             onSuccess()
         }*/
     }

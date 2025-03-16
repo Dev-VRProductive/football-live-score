@@ -13,7 +13,6 @@ class CoreUseCase @Inject constructor(
         val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
         val countryCode =
             tm.networkCountryIso.uppercase(Locale.getDefault()) // Get ISO country code
-        Log.d("Test: ", Locale("", countryCode).displayCountry)
         return Locale("", countryCode).displayCountry
 
     }

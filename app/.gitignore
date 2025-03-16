@@ -1,6 +1,7 @@
 # Gradle files
 .gradle/
 build/
+app/prod/
 !gradle-wrapper.jar
 .gradle/
 local.properties

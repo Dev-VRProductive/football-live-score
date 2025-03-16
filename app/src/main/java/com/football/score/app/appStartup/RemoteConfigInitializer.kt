@@ -9,12 +9,13 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.football.common.extensions.recordException
 import com.football.data.worker.RemoteConfigWorker
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
 class RemoteConfigInitializer: Initializer<Unit> {
     override fun create(context: Context) {
         try {
-            Log.d("AppStartup:"," RemoteConfigInitializer Initialized")
+            Timber.d("AppStartup:  RemoteConfigInitializer Initialized")
             val workRequest = PeriodicWorkRequestBuilder<RemoteConfigWorker>(
                 repeatInterval = 24,
                 TimeUnit.HOURS

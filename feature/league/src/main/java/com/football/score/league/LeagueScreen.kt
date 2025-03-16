@@ -233,7 +233,9 @@ fun LeaguesItems(
                 }
 
                 is AdItem -> {
-                    AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+                    if (adUnit.isNotEmpty()){
+                        AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+                    }
                 }
             }
         }

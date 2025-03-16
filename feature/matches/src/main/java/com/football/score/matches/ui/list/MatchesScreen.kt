@@ -98,6 +98,7 @@ import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,7 +122,7 @@ fun MatchesScreen(
     }
     if (showPermissionRequest){
         NotificationPermissionRequest {
-            Log.d("Permission", "Notification permission granted!")
+            Timber.d("Permission Notification permission granted!")
         }
     }
     LaunchedEffect(tabIndex) {
@@ -325,7 +326,9 @@ fun FixtureItems(
             items(fixtures) { fixture ->
                 when (fixture) {
                     is AdItem -> {
-                        AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+                        if (adUnit.isNotEmpty()){
+                            AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+                        }
                     }
 
                     is HideAll -> {
@@ -766,10 +769,6 @@ fun MatchItem(
                 ) {
 
                     if (goals != null && goals?.home != null && goals?.away != null) {
-                        Log.d(
-                            "MatchItem: ",
-                            "TeamId $teamId :->Home ${teams?.home?.id} Away ${teams?.away?.id} --> Goals Home ${goals?.home} Away ${goals?.away}"
-                        )
                         val color = if (teamId != null) {
                             if (goals?.away == goals?.home) {
                                 DrawColor

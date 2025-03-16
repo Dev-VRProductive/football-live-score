@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -47,7 +48,11 @@ class Format11App : Application(), Configuration.Provider{
             }
         }
         FirebaseApp.initializeApp(this)
-
+        if (BuildConfig.DEBUG) {
+            Timber.plant(Timber.DebugTree()) // Logs in debug mode
+        } else {
+            Timber.plant(ReleaseTree()) // No logs in production
+        }
         Firebase.crashlytics.isCrashlyticsCollectionEnabled = !BuildConfig.DEBUG
 
         try {
@@ -91,5 +96,10 @@ class Format11App : Application(), Configuration.Provider{
 
     companion object {
         var myLang = LocaleHelper.getSupportedLanguage()
+    }
+    class ReleaseTree : Timber.Tree() {
+        override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+            // Don't log anything in release mode
+        }
     }
 }

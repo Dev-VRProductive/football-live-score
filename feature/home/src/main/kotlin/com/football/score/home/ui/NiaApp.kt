@@ -99,10 +99,8 @@ fun NiaApp(
                         val currentTime = System.currentTimeMillis()
                         // Check for double tap within 500ms
                         if (currentTime - lastClickTime < 500) {
-                            Log.d("NiaApp: ","Double Tap" )
                             appState.popupBackStack(destination)
                         }else{
-                            Log.d("NiaApp: ","Single Tap" )
                             appState.navigateToTopLevelDestination(destination)
 
                         }

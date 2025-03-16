@@ -39,6 +39,7 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 @HiltWorker
 class RemoteConfigWorker @AssistedInject constructor(
@@ -68,10 +69,11 @@ class RemoteConfigWorker @AssistedInject constructor(
 
             Result.success()
         } catch (e: FirebaseRemoteConfigException) {
-            Log.d("RemoteConfigWorker", "Failed to fetch Remote Config: ${e.message}")
+            Timber.e(e)
             Result.retry() // Retry the work request
         } catch (e: Exception) {
-            Log.d("RemoteConfigWorker", "Unexpected error: ${e.message}")
+            Timber.e(e)
+
             Result.failure()
         }
     }
@@ -108,7 +110,7 @@ class RemoteConfigWorker @AssistedInject constructor(
 
     private suspend fun coreItemSetup() {
         Firebase.remoteConfig.apply {
-            Log.d(TAG, "SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ")
+            Timber.d(TAG, "SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ")
             myEntryPoint.provideDataStore()
                 .setValue(API_FOOTBALL_API_KEY, getString(API_FOOTBALL_API_KEY))
             myEntryPoint.provideDataStore()
@@ -119,11 +121,11 @@ class RemoteConfigWorker @AssistedInject constructor(
 
     private suspend fun secondUrlSetup() {
         val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
-        Log.d(TAG, "SecondaryUrls -> ${secondaryUrls} ")
+        Timber.d(TAG, "SecondaryUrls -> ${secondaryUrls} ")
 
         val secondaryUrlsObj = Gson().fromJson(secondaryUrls, SecondaryUrls::class.java)
         secondaryUrlsObj.forEach {
-            Log.d(TAG, "SecondaryUrls -> ${it.key.toStringOrEmpty()} ")
+            Timber.d(TAG, "SecondaryUrls -> ${it.key.toStringOrEmpty()} ")
             myEntryPoint.provideDataStore()
                 .setValue(it.key.toStringOrEmpty(), it.url.toStringOrEmpty())
         }
@@ -133,7 +135,7 @@ class RemoteConfigWorker @AssistedInject constructor(
         val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
         val adUnitsObj = Gson().fromJson(adUnits, AdUnits::class.java)
         adUnitsObj.forEach {
-            Log.d(TAG, "AdUnits-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
+            Timber.d(TAG, "AdUnits-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
             myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
                 AdUnit(
                     adUnit = it.adUnit.toStringOrEmpty(),
@@ -147,9 +149,9 @@ class RemoteConfigWorker @AssistedInject constructor(
     private suspend fun inAppUpdateSetup() {
         val inAppUpdate = Firebase.remoteConfig.getString(IN_APP_UPDATE_SETUP)
         val inAppUpdateObj = Gson().fromJson(inAppUpdate, InAppUpdate::class.java)
-        Log.d(TAG, "ForceUpdateVersionCode-> ${inAppUpdateObj.forceUpdateVersionCode.toStringOrEmpty()} ")
-        Log.d(TAG, "EnableInAppUpdate-> ${inAppUpdateObj.enableInAppUpdate.toStringOrEmpty()} ")
-        Log.d(TAG, "InAppUpdateType-> ${inAppUpdateObj.updateType.toStringOrEmpty()} ")
+        Timber.d(TAG, "ForceUpdateVersionCode-> ${inAppUpdateObj.forceUpdateVersionCode.toStringOrEmpty()} ")
+        Timber.d(TAG, "EnableInAppUpdate-> ${inAppUpdateObj.enableInAppUpdate.toStringOrEmpty()} ")
+        Timber.d(TAG, "InAppUpdateType-> ${inAppUpdateObj.updateType.toStringOrEmpty()} ")
 
         inAppUpdateObj.forceUpdateVersionCode?.let {
             myEntryPoint.provideDataStore().setValue(

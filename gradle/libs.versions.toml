@@ -64,6 +64,7 @@ roborazzi = "1.39.0"
 room = "2.6.1"
 secrets = "2.0.1"
 startupRuntime = "1.2.0"
+timber = "5.0.1"
 truth = "1.4.4"
 turbine = "1.0.0"
 junit = "4.13.2"
@@ -164,6 +165,7 @@ roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", versi
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 truth = { group = "com.google.truth", name = "truth", version.ref = "truth" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 # Dependencies of the included build-logic
@@ -211,6 +213,7 @@ football-application-flavors = { id = "football.application.flavors", version = 
 football-application-jacoco = { id = "football.application.jacoco", version = "unspecified" }
 football-feature = { id = "football.feature", version = "unspecified" }
 football-hilt = { id = "football.hilt", version = "unspecified" }
+football-timber = { id = "football.timber", version = "unspecified" }
 football-library = { id = "football.library", version = "unspecified" }
 football-library-compose = { id = "football.library.compose", version = "unspecified" }
 football-library-jacoco = { id = "football.library.jacoco", version = "unspecified" }

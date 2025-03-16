@@ -65,6 +65,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -132,7 +133,7 @@ class MainActivity : ComponentActivity() {
             lifecycleScope.launch{
                 mainViewModel.inAppUpdateConfig.collectLatest {
                     it?.let {appUpdateConfig->
-                        Log.d("InAppUpdate: ","Init" )
+                        Timber.d("InAppUpdate: Init" )
                         appUpdateConfig.apply {
                             try {
                                 val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -148,11 +149,10 @@ class MainActivity : ComponentActivity() {
                                     @Suppress("DEPRECATION")
                                     packageInfo.versionCode.toLong()
                                 }
-                                Log.d("InAppUpdate: ","${targetVersion}" )
+                                Timber.d("InAppUpdate: ${targetVersion}" )
 
                                 if (inAppUpdateEnable && currentVersion < targetVersion) {
-                                    Log.d("InAppUpdate: ","Starting UpdateFlow" )
-
+                                    Timber.d("InAppUpdate: Starting UpdateFlow" )
                                     startUpdateFlow(updateType)
                                 }
                             } catch (e: Exception) {
@@ -284,11 +284,11 @@ class MainActivity : ComponentActivity() {
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
 
         try {
-            Log.d("InAppUpdate: ","startUpdateFlow" )
+            Timber.d("InAppUpdate: startUpdateFlow" )
             appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
                 if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
-                    Log.d("InAppUpdate: ","UPDATE_AVAILABLE" )
-                    Log.d("InAppUpdate: ","$updateType" )
+                    Timber.d("InAppUpdate: UPDATE_AVAILABLE" )
+                    Timber.d("InAppUpdate: $updateType" )
 
                     val installType = when (updateType) {
                         "IMMEDIATE" -> AppUpdateType.IMMEDIATE
@@ -314,11 +314,11 @@ class MainActivity : ComponentActivity() {
             if (result.resultCode == Activity.RESULT_OK) {
                 // Handle success
                 val data = result.data
-                Log.d("InAppUpdate: ","${data?.extras}" )
+                Timber.d("InAppUpdate:${data?.extras}" )
 
                 // Process returned data if needed
             } else {
-                Log.d("InAppUpdate: ",result.resultCode.toString() )
+                Timber.d("InAppUpdate: ${result.resultCode}" )
 
                 // Handle failure or cancellation
             }

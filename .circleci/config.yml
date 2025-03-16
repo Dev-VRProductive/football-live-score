@@ -11,8 +11,8 @@ workflows:
           filters:
             branches:
               only:
-                - master
-                - circleci-project-setup
+                #- master
+                #- circleci-project-setup
             tags:
               only: /.*/
       - buildRelease:
@@ -22,8 +22,8 @@ workflows:
           filters:
             branches:
               only:
-                - master
-                - circleci-project-setup
+                #- master
+                #- circleci-project-setup
             tags:
               only: /.*/
 

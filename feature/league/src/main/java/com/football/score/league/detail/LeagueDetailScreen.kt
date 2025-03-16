@@ -152,11 +152,13 @@ fun LeagueDetailScreen(
             }
 
             // AdMob Banner is fixed at the bottom
-            AdmobBanner(
-                modifier = Modifier.fillMaxWidth(),
-                isDebug = BuildConfig.DEBUG,
-                adUnit = adUnit
-            )
+            if (adUnit.isNotEmpty() || BuildConfig.DEBUG){
+                AdmobBanner(
+                    modifier = Modifier.fillMaxWidth(),
+                    isDebug = BuildConfig.DEBUG,
+                    adUnit = adUnit
+                )
+            }
         }
 
 

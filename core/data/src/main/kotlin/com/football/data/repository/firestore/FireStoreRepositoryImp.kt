@@ -15,6 +15,7 @@ import com.football.model.Player
 import com.football.model.Team
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.collectLatest
+import timber.log.Timber
 import javax.inject.Inject
 
 class FireStoreRepositoryImp @Inject constructor(
@@ -34,8 +35,8 @@ class FireStoreRepositoryImp @Inject constructor(
                 db.collection(USERS)
                     .document(getAndroidId(context).toStringOrEmpty())
                     .set(user)
-                    .addOnSuccessListener { Log.d(TAG, "DocumentSnapshot added with ID: ${it}") }
-                    .addOnFailureListener { e -> Log.w(TAG, "Error adding document", e) }
+                    .addOnSuccessListener { Timber.d( "$TAG DocumentSnapshot added with ID: ${it}") }
+                    .addOnFailureListener { e -> Timber.d( "$TAG Error adding document $e") }
             }
         }
     }
@@ -99,20 +100,20 @@ class FireStoreRepositoryImp @Inject constructor(
             "logo" to league.logo,
             "type" to league.type
         )
-        Log.d(TAG, "addFavLeague:", )
+        Timber.d("TAG addFavLeague:", )
 
         dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            Log.d(TAG, "addFavLeague: $it", )
+            Timber.d(" $TAG addFavLeague: $it", )
             if (it) {
                 db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
                     .collection(FAVORITES).document(FireStoreFields.LEAGUES)
                     .collection(ITEMS).document(league.id.toStringOrEmpty())
                     .set(itemMap)
                     .addOnSuccessListener { onSuccess(true)
-                        Log.d(TAG, "addFavLeague: onSuccess:", )
+                        Timber.d( "$TAG addFavLeague: onSuccess:", )
                     }
                     .addOnFailureListener { e -> onSuccess(false)
-                        Log.d(TAG, "addFavLeague: onFailure: ${e.localizedMessage}", )
+                        Timber.d("$TAG addFavLeague: onFailure: ${e.localizedMessage}", )
 
                     }
             }
@@ -125,7 +126,7 @@ class FireStoreRepositoryImp @Inject constructor(
         type: String,
         onSuccess: (Boolean) -> Unit
     ) {
-        Log.d("Firestore", "Attempting to remove: $leagueId")
+        Timber.d("Firestore Attempting to remove: $leagueId")
 
         dataStoreRepository.isDataSyncWithFireStore().collectLatest {
             if (it) {
@@ -134,11 +135,11 @@ class FireStoreRepositoryImp @Inject constructor(
                     .collection(ITEMS).document(leagueId) // Locate the favorite item
                     .delete()
                     .addOnSuccessListener {
-                        Log.d("Firestore", "Successfully removed: $leagueId")
+                        Timber.d("Firestore Successfully removed: $leagueId")
                         onSuccess(true)
                     }
                     .addOnFailureListener { e ->
-                        Log.d("Firestore", "Failed to remove: ${e.message}")
+                        Timber.d("Firestore Failed to remove: ${e.message}")
 
                         onSuccess(false)
                     }

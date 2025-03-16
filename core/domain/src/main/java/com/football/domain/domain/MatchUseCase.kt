@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import timber.log.Timber
 import javax.inject.Inject
 
 class MatchUseCase @Inject constructor(private val matchRepository: MatchRepository,private val context: Context) {
@@ -156,7 +157,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
             }
             matchRepository.getListingAdUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                Log.d( "getHomeMatches: ",adUnit.toStringOrEmpty() )
+                Timber.d( "getHomeMatches: ${adUnit.toStringOrEmpty()}" )
 
                 if (adUnit != null) {
                     val items = adUnit.secondaryValue
@@ -176,11 +177,12 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
 
 
         } catch (e: Exception) {
-            Log.d( "getHomeLeagues: ", e.localizedMessage.toStringOrEmpty())
+            Timber.e(e)
             send(Result.Error(e))
         }
     }.flowOn(Dispatchers.IO).catch {
-        Log.d("FlowError: ", it.localizedMessage.toStringOrEmpty())
+        Timber.e(it)
+
         emit(Result.Error(it))
 
     }
@@ -289,7 +291,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
                 }
                 val photo = player?.players?.map { it?.player?.photo }
 
-                Log.d("Photo: ", photo.toStringOrEmpty())
+                Timber.d("Photo: ${photo.toStringOrEmpty()}")
                 event?.player = event.player.apply {
                     this?.photo =
                         player?.players?.firstOrNull { it?.player?.id == this.id }?.player?.photo
@@ -309,7 +311,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         team: FixtureDetail.Response.MatchPlayer.Team?
     ): List<StartXI?>? {
         if (startXI == null || players == null) {
-            Log.d("mapFixtureDetail", "Missing data: startXI or players is null")
+            Timber.d("mapFixtureDetail Missing data: startXI or players is null")
             return startXI
         }
         return startXI.map { lineupPlayer ->
@@ -348,7 +350,7 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
         team: FixtureDetail.Response.MatchPlayer.Team?
     ): List<FixtureDetail.Response.Lineup.Substitute?>? {
         if (startXI == null || players == null) {
-            Log.d("mapFixtureDetail", "Missing data: startXI or players is null")
+            Timber.d("mapFixtureDetail Missing data: startXI or players is null")
             return startXI
         }
         return startXI.map { lineupPlayer ->

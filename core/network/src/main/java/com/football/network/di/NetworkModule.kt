@@ -28,6 +28,7 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
+import timber.log.Timber
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
@@ -78,21 +79,21 @@ internal object NetworkModule {
              val token = try {
                  Tasks.await(task).token
              } catch (e: Exception) {
-                 Log.d( "FirebaseAppCheck:  ",e.localizedMessage)
+                 Logger.d( "FirebaseAppCheck:  ",e.localizedMessage)
                  "" // Handle error or return empty
              }*/
             val token = runBlocking {
                 try {
                     FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
                 } catch (e: Exception) {
-                    Log.d("AppCheck Token: ", e.localizedMessage)
+                    Timber.e(e)
                     "" // Return an empty string if token retrieval fails
                 }
             }
 
-            Log.d("API_Logger", "Request URL: ${request.url}")
-            Log.d("API_Logger", "Request Method: ${request.method}")
-            Log.d("API_Logger", "Request Headers: ${request.headers}")
+            Timber.d("API_Logger Request URL: ${request.url}")
+            Timber.d("API_Logger Request Method: ${request.method}")
+            Timber.d("API_Logger Request Headers: ${request.headers}")
 
             // Add headers to the request
             val newRequest = request.newBuilder()
@@ -103,7 +104,7 @@ internal object NetworkModule {
                 .addHeader("Accept", "application/json")
 
                 .build()
-            Log.d("API_Logger", "Headers: ${newRequest.headers}")
+            Timber.d("API_Logger Headers: ${newRequest.headers}")
 
             return chain.proceed(newRequest)
         }

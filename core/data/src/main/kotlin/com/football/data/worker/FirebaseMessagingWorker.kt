@@ -13,6 +13,7 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 @HiltWorker
 class FirebaseMessagingWorker @AssistedInject constructor(
@@ -28,11 +29,11 @@ class FirebaseMessagingWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             val result=  FirebaseMessaging.getInstance().token.await()
-            Log.d("FCMTOKEN: ",result)
+            Timber.d("FCMTOKEN: $result")
             myEntryPoint.provideFireStore().addFCMToken( fcmToken = result)
             Result.success()
         } catch (e: Exception) {
-            Log.d("RemoteConfigWorker", "Unexpected error: ${e.message}")
+            Timber.d("RemoteConfigWorker Unexpected error: ${e.message}")
             Result.failure()
         }
     }

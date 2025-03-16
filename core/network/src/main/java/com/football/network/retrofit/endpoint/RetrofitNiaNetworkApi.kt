@@ -35,6 +35,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Query
 import retrofit2.http.QueryMap
+import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -136,12 +137,12 @@ class RetrofitNiaNetwork @Inject constructor(
         val currentApi = networkApi // Local variable to avoid multiple volatile reads
 
         if (currentApi != null && currentBaseUrl == getCurrentBaseUrl()) { // Check both API and URL
-            Log.d("API_Logger", "BaseUrl: ${currentBaseUrl}")
+            Timber.d("API_Logger BaseUrl: ${currentBaseUrl}")
 
             return currentApi
         }
         currentBaseUrl = getCurrentBaseUrl()
-        Log.d("API_Logger", "BaseUrl: ${currentBaseUrl}")
+        Timber.d("API_Logger BaseUrl: ${currentBaseUrl}")
 
         val retrofit = Retrofit.Builder()
             .baseUrl(currentBaseUrl)

@@ -106,6 +106,7 @@ dependencies {
     implementation(libs.firebase.appcheck.debug)
     implementation(libs.firebase.installations.ktx)
     implementation(libs.integrity)
+    implementation(libs.timber)
 
 }
 

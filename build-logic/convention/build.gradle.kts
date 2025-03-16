@@ -89,5 +89,9 @@ gradlePlugin {
             id = "football.room"
             implementationClass = "AndroidRoomConventionPlugin"
         }
+        register("timber"){
+            id="football.timber"
+            implementationClass ="AndroidTimberPlugin"
+        }
     }
 }

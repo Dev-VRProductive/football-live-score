@@ -52,7 +52,6 @@ class MatchDetailViewModel @Inject constructor(
                         Param.ID to fixtureId
                     )
                 ).collectLatest {
-                    Log.d("loadMatchDetails: ", it.toString())
                     when(it){
                         is Result.Error -> {
 
@@ -96,7 +95,6 @@ class MatchDetailViewModel @Inject constructor(
                     Param.ID to fixtureId
                 )
             ).collectLatest {
-                Log.d("loadMatchDetails: ", it.toString())
                 _matchDetail.emit(it)
             }
         }

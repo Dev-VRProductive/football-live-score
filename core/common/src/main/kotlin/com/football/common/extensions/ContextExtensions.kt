@@ -6,17 +6,18 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.football.common.R
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
+import androidx.core.net.toUri
 
 fun Context.opeWebPage(url: String) {
     try {
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        val browserIntent = Intent(Intent.ACTION_VIEW, url.toUri())
         startActivity(browserIntent)
     } catch (e: Exception) {
         FirebaseCrashlytics.getInstance().recordException(e)
@@ -40,7 +41,7 @@ fun Context.shareApp() {
 
         startActivity(Intent.createChooser(shareIntent, "Share app")) // Show the share dialog
     } catch (e: Exception) {
-        Log.d("shareApp: ", e.localizedMessage)
+        Timber.d("shareApp: ${e.localizedMessage}")
         Toast.makeText(this, "Error sharing app", Toast.LENGTH_SHORT).show()
         e.printStackTrace()
     }
@@ -83,7 +84,7 @@ fun Context.openGmailForFeedback() {
             packageName
         )
         val intent = Intent(Intent.ACTION_SENDTO).apply {
-            data = Uri.parse("mailto:") // Use mailto: for sending emails
+            data = "mailto:".toUri() // Use mailto: for sending emails
             putExtra(
                 Intent.EXTRA_EMAIL,
                 arrayOf(getString(R.string.contact_email))

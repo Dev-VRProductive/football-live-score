@@ -16,6 +16,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 apply("football.library")
                 apply("football.hilt")
                 apply("kotlin-parcelize")
+                apply("football.timber")
                 apply("org.jetbrains.kotlin.plugin.serialization")
 
             }
