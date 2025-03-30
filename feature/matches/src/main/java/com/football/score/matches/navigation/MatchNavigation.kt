@@ -24,11 +24,15 @@ object MatchRoute
 fun NavGraphBuilder.matchesScreen(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
+    matchDate: String? = null,
+    currentMatchDate: (String) -> Unit
 ) {
     composable<MatchRoute> {
         MatchesScreen(
             onFixtureClick = onFixtureClick,
             onLeagueClick = onLeagueClick,
+            matchDate = matchDate,
+            currentMatchDate = currentMatchDate
         )
     }
 }
@@ -59,6 +63,7 @@ fun NavGraphBuilder.searchScreen(
     onLeagueClick: (League) -> Unit,
     onTeamClick: (TeamNav?) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
     onBack: () -> Unit
 ) {
     composable<SearchRoute> { backStackEntry ->
@@ -66,7 +71,8 @@ fun NavGraphBuilder.searchScreen(
             onBack = onBack,
             onLeagueClick = onLeagueClick,
             onTeamClick = onTeamClick,
-            onPlayerClick  = onPlayerClick
+            onPlayerClick = onPlayerClick,
+            onFixtureClick = onFixtureClick
         )
     }
 

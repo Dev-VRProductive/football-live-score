@@ -5,15 +5,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.football.common.extensions.SearchRoute
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
+import com.football.data.Param
 import com.football.domain.domain.LeagueUseCase
+import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.TeamUseCase
+import com.football.model.Fixtures
+import com.football.model.ListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel
@@ -21,32 +29,34 @@ class SearchViewModel @Inject constructor(
     val savedStateHandle: SavedStateHandle,
     private val leagueUseCase: LeagueUseCase,
     private val teamUseCase: TeamUseCase,
-    private val playerUseCase: PlayerUseCase
+    private val playerUseCase: PlayerUseCase,
+    private val matchUseCase: MatchUseCase
 ) : ViewModel() {
-    private var _items = MutableSharedFlow<List<Any?>>()
-    val items: Flow<List<Any?>> get() = _items
+    private var _items = MutableStateFlow<Result<List<ListItem?>>>(Result.Loading())
+    val items: Flow<Result<List<ListItem?>>> get() = _items
+    private var matchItems: ArrayList<Fixtures.Response?> = arrayListOf()
+    private val _selectedDate = MutableStateFlow(savedStateHandle.get<String>("date") ?: "")
+    val selectedDate: StateFlow<String> = _selectedDate
 
-    private var _error = MutableSharedFlow<Boolean>()
-    val error: Flow<Boolean> get() = _error
-
-    val search= savedStateHandle.toRoute<SearchRoute>()
+    val search = savedStateHandle.toRoute<SearchRoute>()
     fun searchLeague(league: String) {
         viewModelScope.launch {
             if (league.isNotEmpty() && league.length > 3) {
                 leagueUseCase.getLeagues(hashMapOf("search" to league)).collectLatest {
 
-                    when(it){
+                    when (it) {
                         is Result.Error -> {
-                            _error.emit(true)
+                            _items.emit(Result.Error(it.exception))
                         }
 
                         is Result.Loading -> {
+                            _items.emit(Result.Loading())
 
                         }
+
                         is Result.Success -> {
-                            it.data.response?.let {
-                                it1 -> _items.emit(it1)
-                                _error.emit(false)
+                            it.data.response?.let { it1 ->
+                                _items.emit(Result.Success(it1))
 
                             }
                         }
@@ -55,7 +65,7 @@ class SearchViewModel @Inject constructor(
 
                 }
             } else {
-                _items.emit(emptyList())
+                _items.emit(Result.Success(emptyList()))
 
             }
 
@@ -70,27 +80,27 @@ class SearchViewModel @Inject constructor(
                     when (it) {
                         is Result.Success -> {
                             val response = it.data.response
-                            if (response?.isEmpty() == true) {
-                                _error.emit(true)
+                            if (response.isEmpty() == true) {
+                                _items.emit(Result.Error(Exception("No Data found")))
 
                             } else {
-                                _items.emit(response!!)
-                                _error.emit(false)
+                                _items.emit(Result.Success(response!!))
                             }
 
                         }
 
                         is Result.Error -> {
-                            _error.emit(true)
+                            _items.emit(Result.Error(it.exception))
                         }
 
                         is Result.Loading -> {
+                            _items.emit(Result.Loading())
 
                         }
                     }
                 }
             } else {
-                _items.emit(emptyList())
+                _items.emit(Result.Success(emptyList()))
 
             }
 
@@ -107,26 +117,26 @@ class SearchViewModel @Inject constructor(
                         is Result.Success -> {
                             val response = it.data.response
                             if (response?.isEmpty() == true) {
-                                _error.emit(true)
+                                _items.emit(Result.Error(Exception("No Data found")))
 
                             } else {
-                                _items.emit(response!!)
-                                _error.emit(false)
+                                _items.emit(Result.Success(response!!))
                             }
 
                         }
 
                         is Result.Error -> {
-                            _error.emit(true)
+                            _items.emit(Result.Error(it.exception))
                         }
 
                         is Result.Loading -> {
+                            _items.emit(Result.Loading())
 
                         }
                     }
                 }
             } else {
-                _items.emit(emptyList())
+                _items.emit(Result.Success(emptyList()))
                 //  _error.emit(false)
             }
 
@@ -134,11 +144,70 @@ class SearchViewModel @Inject constructor(
 
     }
 
-    fun getType(type: String, chipItems: List<String>):String{
-        return when(type){
-            "Teams"-> chipItems.first()
-            "Leagues"->chipItems[1]
-            else -> chipItems[2]
+    fun getType(type: String, chipItems: List<String>): String {
+        return when (type) {
+            "Teams" -> chipItems.first()
+            "Leagues" -> chipItems[1]
+            "Players" -> chipItems[2]
+            else -> chipItems[3]
         }
     }
+
+    fun getMatchForToday(date: String) {
+        val hashMap: HashMap<String, Any> = hashMapOf(
+            Param.DATE to date, Param.TIMEZONE to ZoneId.systemDefault()
+        )
+
+        viewModelScope.launch(Dispatchers.IO) {
+            _items.emit(Result.Loading())
+            matchUseCase.getSearchMatches(
+                hashMap
+            ).collectLatest {
+                when (it) {
+                    is Result.Error -> {
+                        _items.emit(Result.Error(it.exception))
+                    }
+
+                    is Result.Loading<*> -> {
+                    }
+
+                    is Result.Success<*> -> {
+                        _items.emit(it)
+
+                        val ii = it as Result.Success<List<ListItem>>
+                        matchItems.clear()
+                        ii.data.map {
+                            if (it is Fixtures.Response) {
+                                matchItems.add(it)
+                            }
+                        }
+
+
+                    }
+                }
+            }
+        }
+    }
+
+    fun searchInMatch(query: String) {
+        val items = matchItems.filter { item ->
+            val leagueName = item?.league?.name.orEmpty() // Ensure non-null string
+            val homeTeam = item?.teams?.home?.name.orEmpty()
+            val awayTeam = item?.teams?.away?.name.orEmpty()
+
+            leagueName.contains(query, ignoreCase = true) ||
+                    homeTeam.contains(query, ignoreCase = true) ||
+                    awayTeam.contains(query, ignoreCase = true)
+        }
+
+        viewModelScope.launch {
+            _items.emit(Result.Success(items))
+        }
+    }
+
+    fun updateDate(newDate: String?) {
+        _selectedDate.value = newDate.toStringOrEmpty()
+        savedStateHandle["date"] = newDate
+    }
+
 }

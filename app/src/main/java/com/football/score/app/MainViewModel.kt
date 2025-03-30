@@ -5,9 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.football.common.AppTheme
 import com.football.data.repository.datastore.DataStoreRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -38,6 +41,23 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
         started = SharingStarted.WhileSubscribed(4_000),
     )
 
+    private val _hasUsedFor7Days = MutableStateFlow(false)
+    val hasUsedFor7Days: StateFlow<Boolean> = _hasUsedFor7Days
+
+    init {
+        viewModelScope.launch {
+            dataStoreRepository.hasUserUsedFor7Days()
+                .collect { isEligible ->
+                    _hasUsedFor7Days.value = isEligible
+                }
+        }
+    }
+
+    fun saveInstallTime() {
+        viewModelScope.launch {
+            dataStoreRepository.saveInstallTime()
+        }
+    }
     sealed interface MainActivityUiState {
 
         data object Loading : MainActivityUiState

@@ -15,6 +15,7 @@ import com.football.datastore.keys.PreferencesKeys.isOnboardingDone
 import com.football.datastore.keys.PreferencesKeys.syncWithFirestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class DataStoreRepositoryImp @Inject constructor(private val context: androidx.datastore.core.DataStore<Preferences>) :
@@ -83,6 +84,13 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
         }
     }
 
+    override suspend fun saveInstallTime() {
+        context.edit {
+            it[PreferencesKeys.appInstallTimeStamp] = System.currentTimeMillis()
+        }
+    }
+
+
     override fun getAppLanguage(): Flow<String> {
         return context.data.map {
             it[PreferencesKeys.LANGUAGE] ?: LocaleHelper.getSupportedLanguage()
@@ -117,5 +125,20 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
         }
     }
 
+
+    override fun getAppInstallTimeStamp(): Flow<Long> {
+        return context.data.map {
+            it[PreferencesKeys.appInstallTimeStamp] ?: 0
+        }
+    }
+
+    override fun hasUserUsedFor7Days(): Flow<Boolean> {
+        return getAppInstallTimeStamp().map { installTime ->
+            if (installTime == null) return@map false
+            val currentTime = System.currentTimeMillis()
+            val daysSinceInstall = TimeUnit.MILLISECONDS.toDays(currentTime - installTime)
+            daysSinceInstall >= 2 // ✅ Returns true if 7 days have passed
+        }
+    }
 
 }

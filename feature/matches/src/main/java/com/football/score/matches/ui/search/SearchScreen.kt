@@ -1,10 +1,10 @@
 package com.football.score.matches.ui.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,16 +15,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,24 +34,38 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.R
+import com.football.common.Utils
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
+import com.football.model.Fixtures
 import com.football.model.League
 import com.football.model.Leagues
+import com.football.model.ListItem
 import com.football.model.PlayerProfile
 import com.football.model.Team
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
+import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.F11Card
+import designsystem.component.BaseLayout
+import designsystem.component.DatePickerBottomSheet
 import designsystem.component.FootImage
+import designsystem.component.MinSpace
 import designsystem.component.NiaFilterChip
+import designsystem.component.ShimmerLoading
+import designsystem.icon.NiaIcons
+import kotlinx.coroutines.delay
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -60,50 +75,95 @@ fun SearchScreen(
     onLeagueClick: (League) -> Unit,
     onTeamClick: (TeamNav?) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
-    onBack: () -> Unit, viewModel: SearchViewModel = hiltViewModel()
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onBack: () -> Unit,
+    viewModel: SearchViewModel = hiltViewModel()
 ) {
+    val context = LocalContext.current
+    val result by viewModel.items.collectAsStateWithLifecycle(Result.Loading())
+    val selectedDate = viewModel.selectedDate.collectAsStateWithLifecycle(null)
     var query by remember { mutableStateOf("") }
-    var isActive by remember { mutableStateOf(true) }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    var isActive by remember { mutableStateOf(true) }
+    val isClickable = remember { mutableStateOf(true) } // Shared state for all items
+    var showSheet by remember { mutableStateOf(false) }
+
+    var selectedHint by remember { mutableStateOf("") }
     LaunchedEffect(isActive) {
         if (isActive) {
+            delay(300) // Give time for UI to settle
             focusRequester.requestFocus()
             keyboardController?.show()
         }
     }
-
     val chipItems = listOf(
         stringResource(id = R.string.teams),
         stringResource(id = R.string.leagues),
         stringResource(id = R.string.players),
+        stringResource(id = R.string.matches)
     )
-    val defaultType = viewModel.getType(viewModel.search.type, chipItems)
-    var selectedChip by remember { mutableStateOf(defaultType) }
-    val result by viewModel.items.collectAsState(initial = emptyList())
-    val error by viewModel.error.collectAsState(initial = false)
-    if (selectedChip == chipItems[0]) {
-        viewModel.searchTeam(query)
-    } else if (selectedChip == chipItems[1]) {
-        viewModel.searchLeague(query)
-    } else if (selectedChip == chipItems[2]) {
-        viewModel.searchPlayer(query)
+
+    val chipHint = listOf(
+        stringResource(id = R.string.search_teams),
+        stringResource(id = R.string.search_leagues),
+        stringResource(id = R.string.search_players),
+        stringResource(id = R.string.search_matches)
+    )
+
+    var selectedChip by remember {
+        mutableStateOf(
+            viewModel.getType(
+                viewModel.search.type, chipItems
+            )
+        )
     }
-    Column(modifier = Modifier) {
+
+    LaunchedEffect(selectedChip, query) {
+        when (selectedChip) {
+            chipItems[0] -> {
+                viewModel.searchTeam(query)
+                selectedHint = chipHint[0]
+            }
+
+            chipItems[1] -> {
+                viewModel.searchLeague(query)
+                selectedHint = chipHint[1]
+
+            }
+
+            chipItems[2] -> {
+                selectedHint = chipHint[2]
+                viewModel.searchPlayer(query)
+
+            }
+
+            chipItems[3] -> {
+                viewModel.searchInMatch(query)
+                selectedHint = chipHint[3]
+
+            }
+        }
+    }
+    LaunchedEffect(selectedDate.value) {
+        if (selectedChip.equals(chipItems[3])) {
+            viewModel.getMatchForToday(selectedDate.value.toStringOrEmpty())
+        }
+    }
+    BaseLayout {
         SearchBar(
             inputField = {
                 SearchBarDefaults.InputField(
                     query = query,
                     onQueryChange = { query = it },
-                    onSearch = { /* Perform search */
-                        keyboardController?.hide()
-                    },
+                    onSearch = { keyboardController?.hide() },
                     expanded = isActive,
                     onExpandedChange = { isActive = it },
-                    enabled = true,
-                    placeholder = { Text("Search") },
+                    placeholder = { Text(selectedHint) },
                     leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = "Search Icon")
+                        Icon(
+                            Icons.Default.Search, contentDescription = "Search Icon"
+                        )
                     },
                     trailingIcon = {
                         Text(
@@ -113,9 +173,8 @@ fun SearchScreen(
                                 .clickable {
                                     query = ""
                                     keyboardController?.hide()
-                                    onBack.invoke()
-                                }
-                        )
+                                    onBack()
+                                })
                     },
                     colors = SearchBarDefaults.colors().inputFieldColors
                 )
@@ -126,171 +185,183 @@ fun SearchScreen(
                 .focusRequester(focusRequester)
                 .focusable(),
             content = {
-                LazyColumn {
-                    stickyHeader {
-                        LazyRow(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            items(chipItems) { chip ->
-                                NiaFilterChip(
-                                    selected = chip == selectedChip,
-                                    onSelectedChange = { selectedChip = chip },
-                                    label = { Text(chip) },
-                                )
-                            }
+
+                Column(Modifier.fillMaxSize()) {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(chipItems) { chip ->
+                            NiaFilterChip(
+                                selected = chip == selectedChip,
+                                onSelectedChange = { selectedChip = chip },
+                                label = { Text(chip) })
                         }
                     }
-                    item {
-                        if (error) {
-                            Box(modifier = Modifier.fillMaxSize()) {
+                    if (selectedChip == chipItems[3]) {
+                        Row(Modifier.align(Alignment.End)) {
+                            Row(
+                                Modifier
+                                    .background(
+                                        MaterialTheme.colorScheme.primaryContainer,
+                                        RoundedCornerShape(10.dp)
+                                    )
+                                    .padding(5.dp)
+                                    .clickable {
+                                        showSheet = true
+                                    }
+
+
+                            ) {
+                                Icon(
+                                    imageVector = NiaIcons.Calender,
+                                    modifier = Modifier
+                                        .size(15.dp)
+                                        .align(Alignment.CenterVertically),
+                                    contentDescription = ""
+                                )
+                                MinSpace()
+                                Text(
+                                    Utils.getReadableMatchDate(
+                                        context = context,
+                                        selectedDate.value
+                                    ), modifier = Modifier
+                                )
+                            }
+                            MinSpace()
+                        }
+                    }
+                    when (result) {
+                        is Result.Error -> {
+                            Error(
+                                modifier = Modifier.fillMaxSize(),
+                                errorType = ErrorType.NoResult,
+                                message = stringResource(
+                                    id = R.string.no_result_found_for, query
+                                )
+                            )
+                        }
+
+                        is Result.Loading -> {
+                            ShimmerLoading(
+                                modifier = Modifier
+                                    .size(Dp.Infinity, 100.dp)
+                                    .padding(5.dp)
+                            )
+                        }
+
+                        is Result.Success -> {
+                            val data = (result as Result.Success<List<ListItem?>>).data
+                            if (data.isEmpty() && query.isNotEmpty()) {
                                 Error(
-                                    modifier = Modifier.align(Alignment.Center),
+                                    modifier = Modifier.fillMaxSize(),
                                     errorType = ErrorType.NoResult,
                                     message = stringResource(
-                                        id = R.string.no_result_found_for,
-                                        query
+                                        id = R.string.no_result_found_for, query
                                     )
                                 )
+                            } else {
+
+                                LazyColumn {
+                                    items(data) { item ->
+                                        when (item) {
+                                            is Leagues.Response -> LeagueItem(
+                                                item.league, onLeagueClick
+                                            )
+
+                                            is Teams.Response -> TeamItem(
+                                                item.team,
+                                                onTeamClick
+                                            )
+
+                                            is PlayerProfile.Response -> PlayerItem(
+                                                item.player, onPlayerClick
+                                            )
+
+                                            is Fixtures.Response -> MatchItem(
+                                                item, onFixtureClick, isClickable = isClickable
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
-
                     }
-
-                    items(result) {
-                        if (it != null) {
-                            when (it) {
-                                is Leagues.Response -> {
-                                    LeagueItem(fixture = it, onLeagueClick = onLeagueClick)
-                                }
-
-                                is Teams.Response -> {
-                                    TeamItem(team = it.team, onTeamClick = onTeamClick)
-                                }
-
-                                is PlayerProfile.Response -> {
-                                    PlayerItem(player = it.player, onPlayer = onPlayerClick)
-                                }
-                            }
-                        }
+                    if (showSheet) {
+                        DatePickerBottomSheet(
+                            onDismiss = {
+                                showSheet = false
+                            },
+                            matchDate = {
+                                viewModel.updateDate(it)
+                            })
                     }
                 }
-            }
-        )
-    }
 
+
+            })
+    }
 }
 
 @Composable
-fun LeagueItem(
-    modifier: Modifier = Modifier, fixture: Leagues.Response, onLeagueClick: (League) -> Unit
+fun LeagueItem(league: League?, onLeagueClick: (League) -> Unit) {
+    ListItemCard(
+        logo = league?.logo,
+        title = "${league?.country.orEmpty()} - ${league?.name.orEmpty()}",
+        onClick = { league?.let { onLeagueClick(it) } })
+}
+
+@Composable
+fun PlayerItem(player: PlayerProfile.Response.Player?, onPlayerClick: (PlayerNav) -> Unit) {
+    ListItemCard(
+        logo = player?.photo, title = player?.name.orEmpty(), onClick = {
+            onPlayerClick(
+                PlayerNav(
+                    id = player?.id.toStringOrEmpty(),
+                    name = player?.name.orEmpty(),
+                    logo = player?.photo.orEmpty()
+                )
+            )
+        })
+}
+
+@Composable
+fun TeamItem(team: Team?, onTeamClick: (TeamNav?) -> Unit) {
+    ListItemCard(
+        logo = team?.logo, title = team?.name.orEmpty(), onClick = {
+            onTeamClick(
+                TeamNav(
+                    id = team?.id.toStringOrEmpty(),
+                    name = team?.name.orEmpty(),
+                    logo = team?.logo.orEmpty()
+                )
+            )
+        })
+}
+
+@Composable
+fun ListItemCard(
+    logo: String?, title: String, onClick: () -> Unit
 ) {
     F11Card(
-        onClick = { fixture.league?.let { onLeagueClick.invoke(it) } },
-        modifier = Modifier
+        onClick = onClick, modifier = Modifier
             .fillMaxWidth()
             .padding(10.dp)
     ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(10.dp)
-            ) {
-                Spacer(modifier = Modifier.size(20.dp))
-                FootImage(
-                    url = fixture.league?.logo.toStringOrEmpty(),
-                    modifier = Modifier.size(30.dp),
-                    contentDescription = "League"
-                )
-                Spacer(modifier = Modifier.size(10.dp))
-                Text(text = "${fixture.country?.name.toStringOrEmpty()} - ${fixture.league?.name.toStringOrEmpty()}")
-            }
-
-        }
-    }
-
-}
-
-@Composable
-fun PlayerItem(
-    modifier: Modifier = Modifier,
-    player: PlayerProfile.Response.Player?,
-    onPlayer: (PlayerNav) -> Unit
-) {
-    F11Card(
-        onClick = {
-            onPlayer.invoke(
-                PlayerNav(
-                    id = player?.id.toStringOrEmpty(),
-                    name = player?.name.toStringOrEmpty(),
-                    logo = player?.photo.toStringOrEmpty()
-                )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
+        ) {
+            Spacer(modifier = Modifier.size(20.dp))
+            FootImage(
+                url = logo.orEmpty(), modifier = Modifier.size(30.dp), contentDescription = "Image"
             )
-        },
-        modifier = Modifier.padding(10.dp)
-    ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(10.dp)
-            ) {
-                Spacer(modifier = Modifier.size(20.dp))
-                FootImage(
-                    url = player?.photo.toStringOrEmpty(),
-                    modifier = Modifier.size(30.dp),
-                    contentDescription = "League"
-                )
-                Spacer(modifier = Modifier.size(10.dp))
-                Text(text = player?.name.toStringOrEmpty())
-            }
-
+            Spacer(modifier = Modifier.size(10.dp))
+            Text(text = title)
         }
     }
-
 }
-
-@Composable
-fun TeamItem(
-    modifier: Modifier = Modifier, team: Team?, onTeamClick: (TeamNav?) -> Unit
-) {
-    F11Card(
-        onClick = {
-            onTeamClick.invoke(
-                TeamNav(
-                    id = team?.id.toStringOrEmpty(),
-                    name = team?.name,
-                    logo = team?.logo
-                )
-            )
-        },
-        modifier = Modifier.padding(10.dp)
-    ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(10.dp)
-            ) {
-                Spacer(modifier = Modifier.size(20.dp))
-                FootImage(
-                    url = team?.logo.toStringOrEmpty(),
-                    modifier = Modifier.size(30.dp),
-                    contentDescription = "League"
-                )
-                Spacer(modifier = Modifier.size(10.dp))
-                Text(text = team?.name.toStringOrEmpty())
-            }
-
-        }
-    }
-
-}
-
-

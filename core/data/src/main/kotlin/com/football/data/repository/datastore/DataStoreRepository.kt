@@ -18,4 +18,7 @@ interface DataStoreRepository {
     fun getInAppUpdateConfiguration(): Flow<InAppUpdateConfig>
     suspend fun saveTheme(ln: String)
     suspend fun isDataSyncWithFireStore(): Flow<Boolean>
+    suspend fun saveInstallTime()
+    fun getAppInstallTimeStamp(): Flow<Long>
+    fun hasUserUsedFor7Days(): Flow<Boolean>
 }

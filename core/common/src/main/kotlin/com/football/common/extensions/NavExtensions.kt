@@ -19,7 +19,7 @@ data class PlayerDetailRoute(
     val colorCode: Long? = null
 )
 @Serializable
-data class SearchRoute(val type: String)
+data class SearchRoute(val type: String, val date: String)
 
 @Serializable
 data class MatchDetailRoute(
@@ -44,9 +44,9 @@ data class TeamDetailRoute(val teamId: String, val teamName: String, val logo: S
 fun NavController.navigateToPlayerDetail(player: PlayerNav) {
     navigate(
         route = PlayerDetailRoute(
-            playerId = player?.id.toStringOrEmpty(),
+            playerId = player.id.toStringOrEmpty(),
             teamName = player.teamName.toStringOrEmpty(),
-            playerImage = player?.logo.toStringOrEmpty(),
+            playerImage = player.logo.toStringOrEmpty(),
             playerName = player.name.toStringOrEmpty(),
             colorCode = player.colorCode
         )
@@ -56,6 +56,7 @@ fun NavController.navigateToPlayerDetail(player: PlayerNav) {
 
 fun NavController.navigateToMatchDetail(
     match: Fixtures.Response, ) {
+
     navigate(
         MatchDetailRoute(
             matchId = match.fixture?.id.toStringOrEmpty(),
@@ -102,7 +103,8 @@ fun NavController.navigateToLeagueDetail(league: League) {
     )
 }
 
-fun NavController.navigateToSearch(type: String) = navigate(SearchRoute(type = type))
+fun NavController.navigateToSearch(type: String, date: String = "") =
+    navigate(SearchRoute(type = type, date = date))
 fun NavController.onBack() {
     this.navigateUp()
 }

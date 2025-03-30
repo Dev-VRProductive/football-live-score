@@ -1,6 +1,5 @@
 package com.football.score.matches.ui.list
 
-import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,10 +34,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -90,14 +91,12 @@ import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.DynamicTabRow
 import designsystem.component.MinSpace
-import designsystem.component.NotificationPermissionRequest
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,65 +104,79 @@ fun MatchesScreen(
     modifier: Modifier = Modifier,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
+    matchDate: String? = null,
+    currentMatchDate: (String) -> Unit,
     matchViewModel: MatchViewModel = hiltViewModel()
 ) {
-    val tabs = Utils.generateDateSequenceAsLong(LocalContext.current)
-    var tabIndex by remember { mutableIntStateOf(tabs.size.div(2).plus(1)) }
-    val pagerState = rememberPagerState {
-        tabs.size
-    }
-    var showPermissionRequest by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var tabs by remember { mutableStateOf(Utils.generateDateSequenceAsLong(context)) }
+    var tabIndex by remember { mutableIntStateOf(tabs.size / 2) }
 
-    // Delay the permission request by 1 second
-    LaunchedEffect(Unit) {
-        delay(1000) // 1 second delay
-        showPermissionRequest = true
-    }
-    if (showPermissionRequest){
-        NotificationPermissionRequest {
-            Timber.d("Permission Notification permission granted!")
-        }
-    }
-    LaunchedEffect(tabIndex) {
-        pagerState.animateScrollToPage(tabIndex)
-    }
-    LaunchedEffect(key1 = pagerState.currentPage) {
-        tabIndex = pagerState.currentPage
-    }
+    // ✅ Correct PagerState setup
+    val pagerState = rememberPagerState(
+        initialPage = tabIndex,
+        pageCount = { tabs.size }
+    )
+
+    // ✅ Sync `tabIndex` with `pagerState.currentPage`
     LaunchedEffect(pagerState) {
-        // Collect from the a snapshotFlow reading the currentPage
         snapshotFlow { pagerState.currentPage }.collect { page ->
-            // Do something with each page change, for example:
-            // viewModel.sendPageSelectedEvent(page)
+            tabIndex = page
             matchViewModel.logScreenEvent(tabs[page].second)
+            currentMatchDate.invoke(tabs[page].second)
         }
     }
-    Column(modifier = Modifier.fillMaxSize()) {
-
-        val items= tabs.map { it.first }
-        DynamicTabRow(tabs = items, selectedIndex = tabIndex) {
-            tabIndex = it
+    LaunchedEffect(matchDate) {
+        if (matchDate?.isNotEmpty() == true) {
+            tabs = Utils.generateDateSequenceAsLong(context, matchDate)
+            tabIndex = tabs.size / 2
         }
+    }
+
+    // ✅ Sync `pagerState` with `tabIndex`
+    LaunchedEffect(tabIndex) {
+        pagerState.scrollToPage(tabIndex)
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        val items = tabs.map { it.first }
+
+        // ✅ Tab Click updates Pager
+        DynamicTabRow(tabs = items, selectedIndex = tabIndex) { index ->
+            tabIndex = index
+        }
+
+        // ✅ Pager Scroll updates Tab
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            beyondViewportPageCount = 2
+            beyondViewportPageCount = 1
         ) { index ->
-            MatchListing(
-                tabs[index],
-                onFixtureClick = onFixtureClick,
-                onLeagueClick = onLeagueClick,
-                matchViewModel = matchViewModel
-            )
+            key(tabs[index].second) {
+                val isToday = Utils.isTodayDate(tabs[index].second)
+                if (isToday){
+                    TodayMatchListing(
+                        date = tabs[index],
+                        onFixtureClick = onFixtureClick,
+                        onLeagueClick = onLeagueClick,
+                        matchViewModel = matchViewModel
+                    )
+                }else{
+                    MatchListing(
+                        date = tabs[index],
+                        onFixtureClick = onFixtureClick,
+                        onLeagueClick = onLeagueClick,
+                        matchViewModel = matchViewModel
+                    )
+                }
+            }
         }
-
     }
 }
 
 
-@SuppressLint("MutableCollectionMutableState")
 @Composable
 fun MatchListing(
     date: Pair<String, String>,
@@ -174,53 +187,32 @@ fun MatchListing(
     var isRefreshing by remember { mutableStateOf(false) }
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
-    val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
-    val today = stringResource(R.string.today)
-    LaunchedEffect(liveMatch) {
 
-        if (date.first != today) {
-            matchViewModel.getMatches(date.second, false).collectLatest { result ->
-                fixtures = result
-            }
-        } else {
-            matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
-                fixtures = result
-            }
+    // ✅ Trigger recomposition when `date.second` changes
+    LaunchedEffect(date.second, ) {
+        matchViewModel.getMatches(date.second, false).collectLatest { result ->
+            fixtures = result
         }
     }
 
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            if (date.first != today) {
-                matchViewModel.getMatches(date.second, false).collectLatest { result ->
-                    fixtures = result
-                    delay(1000)
-                    isRefreshing = false
-                }
-            } else {
-                matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
-                    fixtures = result
-                    delay(1000)
-                    isRefreshing = false
-                }
+            matchViewModel.getMatchesWithPullToRefresh(date.second, false).collectLatest { result ->
+                fixtures = result
+                delay(200)
+                isRefreshing = false
             }
         }
     }
 
-    CommonPullToRefresh(
-        isRefreshing,
-        onRefresh,
-    ) {
+    CommonPullToRefresh(isRefreshing, onRefresh) {
         when (fixtures) {
-            is Result.Error -> {
-                MatchError(
-                    liveMatch,
-                    exception = (fixtures as Result.Error).exception,
-                    onRetry = onRefresh
-                )
-            }
-
+            is Result.Error -> MatchError(
+                false,
+                exception = (fixtures as Result.Error).exception,
+                onRetry = onRefresh
+            )
             is Result.Success -> {
                 val schedule = (fixtures as Result.Success).data
                 if (schedule.isNotEmpty()) {
@@ -230,17 +222,78 @@ fun MatchListing(
                         onLeagueClick = onLeagueClick,
                         fixtureType = FixtureType.LISTING,
                     )
-
                 } else {
-                    MatchError(liveMatch = liveMatch, onRetry = onRefresh)
+                    MatchError(liveMatch = false, onRetry = onRefresh)
                 }
             }
-
             is Result.Loading -> {
                 ShimmerLoading(
                     modifier = Modifier
                         .size(Dp.Infinity, 100.dp)
-                        .padding(5.dp) // Adjust size as needed
+                        .padding(5.dp)
+                )
+            }
+        }
+
+    }
+
+
+}
+@Composable
+fun TodayMatchListing(
+    date: Pair<String, String>,
+    matchViewModel: MatchViewModel = hiltViewModel(),
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onLeagueClick: (League) -> Unit
+) {
+    var isRefreshing by remember { mutableStateOf(false) }
+    var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
+    val coroutineScope = rememberCoroutineScope()
+    val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
+
+    // ✅ Trigger recomposition when `date.second` changes
+    LaunchedEffect(date.second, liveMatch) {
+        matchViewModel.getMatches(date.second, liveMatch).collectLatest { result ->
+            fixtures = result
+        }
+    }
+
+    val onRefresh: () -> Unit = {
+        isRefreshing = true
+        coroutineScope.launch {
+            matchViewModel.getMatchesWithPullToRefresh(date.second, liveMatch).collectLatest { result ->
+                fixtures = result
+                delay(200)
+                isRefreshing = false
+            }
+        }
+    }
+
+    CommonPullToRefresh(isRefreshing, onRefresh) {
+        when (fixtures) {
+            is Result.Error -> MatchError(
+                liveMatch,
+                exception = (fixtures as Result.Error).exception,
+                onRetry = onRefresh
+            )
+            is Result.Success -> {
+                val schedule = (fixtures as Result.Success).data
+                if (schedule.isNotEmpty()) {
+                    FixtureItems(
+                        fixtures = schedule,
+                        onFixtureClick = onFixtureClick,
+                        onLeagueClick = onLeagueClick,
+                        fixtureType = FixtureType.LISTING,
+                    )
+                } else {
+                    MatchError(liveMatch = liveMatch, onRetry = onRefresh)
+                }
+            }
+            is Result.Loading -> {
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp)
                 )
             }
         }
@@ -505,10 +558,8 @@ fun FixtureItemByLeagues(
 
     ) {
     val isClickable = remember { mutableStateOf(true) } // Shared state for all items
+    var canShowFixtures by rememberSaveable { mutableStateOf(!hideAll) }
 
-    var canShowFixtures by remember {
-        mutableStateOf(true)
-    }
     canShowFixtures = !hideAll
     F11Card(
         modifier = Modifier

@@ -228,8 +228,9 @@
     <string name="app_version">App Version</string>
     <string name="let_go">Let\'s go</string>
     <string name="your_ultimate_football_companion">Your Ultimate Football Companion</string>
-    <string name="search_leagues">Search leagues…</string>
-    <string name="search_teams">"Search Teams</string>
-    <string name="search_players">Search Players</string>
+    <string name="search_leagues">Search leagues (min 3 char.)</string>
+    <string name="search_teams">"Search teams (min 3 char.)</string>
+    <string name="search_players">Search players (min 3 char.)</string>
+    <string name="search_matches">Search league, teams in match</string>
 
 </resources>

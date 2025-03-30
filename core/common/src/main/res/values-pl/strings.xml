@@ -229,8 +229,9 @@
     <string name="app_version">Wersja aplikacji</string>
     <string name="let_go">Let\'s go</string>
     <string name="your_ultimate_football_companion">Twój ostateczny towarzysz piłkarski</string>
-    <string name="search_leagues">Szukaj lig…</string>
-    <string name="search_teams">Szukaj drużyn</string>
-    <string name="search_players">Szukaj graczy</string>
+    <string name="search_leagues">Wyszukaj ligi (min. 3 znaki)</string>
+    <string name="search_teams">Wyszukaj drużyny (min. 3 znaki)</string>
+    <string name="search_players">Wyszukaj zawodników (min. 3 znaki)</string>
+    <string name="search_matches">Wyszukaj ligę, drużyny w meczu</string>
 
 </resources>

@@ -22,6 +22,8 @@ import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -118,53 +120,56 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class, ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
-
         super.onCreate(savedInstanceState)
-        //appReview()
         var themeSettings by mutableStateOf(
             AppSetting(
                 isDarkTheme = resources.configuration.isSystemInDarkTheme,
                 language = "en",
             ),
         )
-        lifecycleScope.launch {
 
-            lifecycleScope.launch{
-                mainViewModel.inAppUpdateConfig.collectLatest {
-                    it?.let {appUpdateConfig->
-                        Timber.d("InAppUpdate: Init" )
-                        appUpdateConfig.apply {
-                            try {
-                                val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+        lifecycleScope.launch {
+            mainViewModel.inAppUpdateConfig.collectLatest {
+                it?.let { appUpdateConfig ->
+                    Timber.d("InAppUpdate: Init")
+                    appUpdateConfig.apply {
+                        try {
+                            val packageInfo =
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    packageManager.getPackageInfo(
+                                        packageName, PackageManager.PackageInfoFlags.of(0)
+                                    )
                                 } else {
-                                    @Suppress("DEPRECATION")
-                                    packageManager.getPackageInfo(packageName, 0)
+                                    @Suppress("DEPRECATION") packageManager.getPackageInfo(
+                                        packageName,
+                                        0
+                                    )
                                 }
 
-                                val currentVersion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            val currentVersion =
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                                     packageInfo.longVersionCode
                                 } else {
-                                    @Suppress("DEPRECATION")
-                                    packageInfo.versionCode.toLong()
+                                    @Suppress("DEPRECATION") packageInfo.versionCode.toLong()
                                 }
-                                Timber.d("InAppUpdate: ${targetVersion}" )
+                            Timber.d("InAppUpdate: ${targetVersion}")
 
-                                if (inAppUpdateEnable && currentVersion < targetVersion) {
-                                    Timber.d("InAppUpdate: Starting UpdateFlow" )
-                                    startUpdateFlow(updateType)
-                                }
-                            } catch (e: Exception) {
-                                // Log or report exception properly
-                                e.recordException()
-                                // FirebaseCrashlytics.getInstance().recordException(e) // Uncomment if using Firebase
+                            if (inAppUpdateEnable && currentVersion < targetVersion) {
+                                Timber.d("InAppUpdate: Starting UpdateFlow")
+                                startUpdateFlow(updateType)
                             }
-
+                        } catch (e: Exception) {
+                            // Log or report exception properly
+                            e.recordException()
+                            // FirebaseCrashlytics.getInstance().recordException(e) // Uncomment if using Firebase
                         }
+
                     }
                 }
-
             }
+
+        }
+        lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
                     isSystemInDarkTheme(),
@@ -173,8 +178,7 @@ class MainActivity : ComponentActivity() {
                     isOnboardingDone = uiState.isOnboardingDone
                     AppSetting(
                         isDarkTheme = mainViewModel.isDarkMode(
-                            systemDark,
-                            uiState.appTheme(uiState.appTheme)
+                            systemDark, uiState.appTheme(uiState.appTheme)
                         ), language = uiState.appLanguage
                     )
                 }.onEach {
@@ -191,22 +195,24 @@ class MainActivity : ComponentActivity() {
                                 darkScrim,
                             ) { darkTheme.isDarkTheme },
                         )
-                        // Turn off the decor fitting system windows, which allows us to handle insets,
-                        // including IME animations, and go edge-to-edge.
-                        // This is the same parameters as the default enableEdgeToEdge call, but we manually
-                        // resolve whether or not to show dark theme using uiState, since it can be different
-                        // than the configuration's dark theme value based on the user preference.
-
                     }
                 }
             }
+
         }
+
         splashScreen.setKeepOnScreenCondition { mainViewModel.userConfig.value.shouldKeepSplashScreen() }
 
         setContent {
 
             val snackbarHostState = remember { SnackbarHostState() }
-
+            val hasUsedFor7Days by mainViewModel.hasUsedFor7Days.collectAsState()
+            LaunchedEffect(Unit) {
+                mainViewModel.saveInstallTime() // ✅ Ensure install time is saved once
+            }
+            if (hasUsedFor7Days) {
+                appReview()
+            }
             CompositionLocalProvider(
                 LocalAnalyticsHelper provides analyticsHelper,
             ) {
@@ -229,7 +235,7 @@ class MainActivity : ComponentActivity() {
 
                             MainNiaNavHost(
                                 isDarkMode = themeSettings.isDarkTheme,
-                                networkMonitor= networkMonitor,
+                                networkMonitor = networkMonitor,
                                 windowSizeClass = calculateWindowSizeClass(this@MainActivity),
                                 onShowSnackbar = { message, action ->
                                     snackbarHostState.showSnackbar(
@@ -279,15 +285,16 @@ class MainActivity : ComponentActivity() {
             FirebaseCrashlytics.getInstance().recordException(e)
         }
     }
+
     private fun startUpdateFlow(updateType: String) {
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
 
         try {
-            Timber.d("InAppUpdate: startUpdateFlow" )
+            Timber.d("InAppUpdate: startUpdateFlow")
             appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
                 if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
-                    Timber.d("InAppUpdate: UPDATE_AVAILABLE" )
-                    Timber.d("InAppUpdate: $updateType" )
+                    Timber.d("InAppUpdate: UPDATE_AVAILABLE")
+                    Timber.d("InAppUpdate: $updateType")
 
                     val installType = when (updateType) {
                         "IMMEDIATE" -> AppUpdateType.IMMEDIATE
@@ -301,30 +308,30 @@ class MainActivity : ComponentActivity() {
                         intentSenderLauncher,
                         // Or pass 'AppUpdateType.FLEXIBLE' to newBuilder() for
                         // flexible updates.
-                        AppUpdateOptions.newBuilder(installType).build())
+                        AppUpdateOptions.newBuilder(installType).build()
+                    )
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
+
     private val intentSenderLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 // Handle success
                 val data = result.data
-                Timber.d("InAppUpdate:${data?.extras}" )
+                Timber.d("InAppUpdate:${data?.extras}")
 
                 // Process returned data if needed
             } else {
-                Timber.d("InAppUpdate: ${result.resultCode}" )
+                Timber.d("InAppUpdate: ${result.resultCode}")
 
                 // Handle failure or cancellation
             }
         }
 }
-
-
 
 
 private val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)

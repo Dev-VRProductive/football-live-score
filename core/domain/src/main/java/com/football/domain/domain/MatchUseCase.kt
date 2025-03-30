@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.transform
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -124,34 +125,65 @@ class MatchUseCase @Inject constructor(private val matchRepository: MatchReposit
     }
     fun getHomeMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> = channelFlow {
         try {
-            val listItems = arrayListOf<ListItem>()
-            matchRepository.getFixtures(hashMap).response.apply {
+            val listItems = mutableListOf<ListItem>()
+            val fixtures = matchRepository.getFixtures(hashMap).response
+
+            if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
+                team1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
+                listItems.addAll(fixtures)
+            } else if (hashMap.contains(Param.LEAGUE)) {
+                fixtures.groupBy { it.fixture?.date?.toDateFormat() }
+                    .forEach { (date, leagueFixtures) ->
+                        listItems.add(LeagueDateResponse(date = date, leagueFixtures = leagueFixtures))
+                    }
+                listItems.addAll(fixtures)
+            } else {
+                fixtures.groupBy { it.league }
+                    .forEach { (league, leagueFixtures) ->
+                        listItems.add(LeagueResponse(league = league, leagueFixtures = leagueFixtures))
+                    }
+            }
+
+            if (listItems.size > 6 && !isSingleMatch(hashMap)) {
+                listItems.add(4, HideAll(-1))
+            }
+
+            matchRepository.getListingAdUnit()
+                .transform { adUnit ->
+                    adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
+                        if (listItems.size > position) {
+                            listItems.add(position, AdItem(-1))
+                        }
+                    }
+                    emit(Result.Success(listItems)) // Emit the final list
+                }
+                .collect { send(it) }
+
+        } catch (e: Exception) {
+            Timber.e(e)
+            send(Result.Error(e))
+        }
+    }.flowOn(Dispatchers.IO).catch {
+        Timber.e(it)
+        emit(Result.Error(it))
+    }
+
+
+    fun getSearchMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> =
+        channelFlow {
+            try {
+                val listItems = arrayListOf<ListItem>()
+                matchRepository.getFixtures(hashMap).response.apply {
 //                if (!isSingleMatch(hashMap)) {
 //                    listItems.add(SignIn())
 //                    // listItems.add(Filter())
 //                }
-                if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
-                    team1Id = this[0].teams?.home?.id ?: 0
                     listItems.addAll(this)
-                } else if (hashMap.contains(Param.LEAGUE)) {
-                    groupBy {
-                        it.fixture?.date?.toDateFormat()
-                    }.map { (date, fixtures) ->
-                        listItems.add(LeagueDateResponse(date = date, leagueFixtures = fixtures))
-                    }
-                    listItems.addAll(this)
-                } else {
-                    groupBy {
-                        it.league
-                    }.map { (leagues, fixtures) ->
-                        listItems.add(LeagueResponse(league = leagues, leagueFixtures = fixtures))
-                    }
                 }
-            }
 
-            if (listItems.size>6){
-                if (!isSingleMatch(hashMap)) {
-                    listItems.add(4, HideAll(-1))
+                if (listItems.size > 6) {
+                    if (!isSingleMatch(hashMap)) {
+                        listItems.add(4, HideAll(-1))
                 }
 
             }

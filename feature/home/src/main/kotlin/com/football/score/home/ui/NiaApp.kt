@@ -28,6 +28,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,8 +54,10 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.football.common.extensions.navigateToSearch
+import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
 import com.football.score.home.navigation.NiaNavHost
+import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
 import kotlin.reflect.KClass
@@ -71,7 +74,7 @@ fun NiaApp(
     networkMonitor: NetworkMonitor,
     mainNavController: NavHostController,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
-   ) {
+) {
     val navController = rememberNavController()
 
     val appState: NiaAppState = rememberNiaAppState(
@@ -83,9 +86,11 @@ fun NiaApp(
     val currentDestination = appState.currentDestination
 
     val snackbarHostState = remember { SnackbarHostState() }
-    var lastClickTime by remember { mutableStateOf(0L) }
+    var lastClickTime by remember { mutableLongStateOf(0L) }
 
-
+    var showSheet by remember { mutableStateOf(false) }
+    var matchDateChange by remember { mutableStateOf("") }
+    var currentMatch by remember { mutableStateOf("") }
     NiaNavigationSuiteScaffold(
         navigationSuiteItems = {
             appState.topLevelDestinations.forEach { destination ->
@@ -99,12 +104,11 @@ fun NiaApp(
                         // Check for double tap within 500ms
                         if (currentTime - lastClickTime < 500) {
                             appState.popupBackStack(destination)
-                        }else{
+                        } else {
                             appState.navigateToTopLevelDestination(destination)
 
                         }
                         lastClickTime = currentTime
-                       // appState.navigateToTopLevelDestination(destination)
                     },
                     icon = {
                         val iconColor =
@@ -157,9 +161,14 @@ fun NiaApp(
                     },
                     label = {
 
-                    val iconColor =
+                        val iconColor =
                             if (isDarkMode) Color.White else Color(0xFF1A1C1A)
-                        Text(stringResource(destination.iconTextId), color = iconColor, textAlign = TextAlign.Center, maxLines = 1)
+                        Text(
+                            stringResource(destination.iconTextId),
+                            color = iconColor,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1
+                        )
                     },
                     modifier =
                         Modifier
@@ -198,7 +207,9 @@ fun NiaApp(
                     MyTopAppBarWithNavigation(
                         titleTextId = destination.titleTextId,
                         onSearch = {
-                            navController.navigateToSearch("Leagues")
+                            navController.navigateToSearch(it, currentMatch)
+                        }, onMatchSchedule = {
+                            showSheet = true
                         })
                 }
 
@@ -212,9 +223,18 @@ fun NiaApp(
                         },
                     ),
                 ) {
+                    if (showSheet) {
+                        DatePickerBottomSheet(
+                            onDismiss = {
+                                showSheet = false
+                            },
+                            matchDate = {
+                                matchDateChange = it.toStringOrEmpty()
+                            })
+                    }
                     NiaNavHost(
                         appState = appState,
-                        mainNavHostController=mainNavController,
+                        mainNavHostController = mainNavController,
                         onShowSnackbar = { message, action ->
                             snackbarHostState.showSnackbar(
                                 message = message,
@@ -222,11 +242,12 @@ fun NiaApp(
                                 duration = Short,
                             ) == ActionPerformed
                         },
+                        matchDateChange = matchDateChange,
+                        currentMatchDate = {
+                            currentMatch = it
+                        }
                     )
                 }
-
-                // TODO: We may want to add padding or spacer when the snackbar is shown so that
-                //  content doesn't display behind it.
             }
         }
     }

@@ -13,7 +13,7 @@ data class PlayerProfile(
     data class Response(
         @SerializedName("player")
         val player: Player? = Player()
-    ) {
+    ) : ListItem {
         @Serializable
         data class Player(
             @SerializedName("age")

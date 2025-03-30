@@ -48,9 +48,11 @@ class Format11App : Application(), Configuration.Provider{
             }
         }
         FirebaseApp.initializeApp(this)
-        if (BuildConfig.DEBUG) {
+        if (com.football.network.BuildConfig.DEBUG) {
+            Log.e("onCreate: ", "Debug")
             Timber.plant(Timber.DebugTree()) // Logs in debug mode
         } else {
+            Log.e("onCreate: ", "ReleaseTree")
             Timber.plant(ReleaseTree()) // No logs in production
         }
         Firebase.crashlytics.isCrashlyticsCollectionEnabled = !BuildConfig.DEBUG

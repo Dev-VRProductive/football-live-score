@@ -16,7 +16,7 @@ data class Teams(
         val team: Team?=null,
         @SerializedName("venue")
         val venue: Venue?=null
-    ) {
+    ) : ListItem {
 
         @Serializable
         data class Venue(

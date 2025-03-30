@@ -68,10 +68,14 @@ class SyncDataWorker @AssistedInject constructor(
                              Timber.d("addingFavoritesPlayers: ${e.localizedMessage}")
                         }
                     }
+                    val generalJob = async {
+                        addGeneralTopic()
+                    }
                     // Wait for all jobs to finish
                     teamJob.await()
                     leagueJob.await()
                     playerJob.await()
+                    generalJob.await()
                     myEntryPoint.provideDataStore().onSyncCompleted()
                 }
             }
@@ -111,7 +115,6 @@ class SyncDataWorker @AssistedInject constructor(
         onFailure: (Exception) -> Unit
     ) {
          Timber.d("addingFavoritesPlayers: ")
-        FootballTopic.subscribeGeneralTopic()
 
         db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
             .collection(FAVORITES).document(FireStoreFields.PLAYERS)
@@ -133,6 +136,10 @@ class SyncDataWorker @AssistedInject constructor(
                     }
                 }
             }.addOnFailureListener { e -> onFailure(e) }
+    }
+
+    fun addGeneralTopic() {
+        FootballTopic.subscribeGeneralTopic()
     }
 
     fun addingFavoritesLeagues(

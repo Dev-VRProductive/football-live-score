@@ -29,6 +29,8 @@ fun NiaNavHost(
     onShowSnackbar: suspend (String, String?) -> Boolean,
     mainNavHostController: NavHostController,
     modifier: Modifier = Modifier,
+    matchDateChange: String,
+    currentMatchDate: (String) -> Unit
 ) {
     val navController = appState.navController
     NavHost(
@@ -45,13 +47,16 @@ fun NiaNavHost(
         matchesScreen(
             onFixtureClick = navController::navigateToMatchDetail,
             onLeagueClick = navController::navigateToLeagueDetail,
+            matchDate = matchDateChange,
+            currentMatchDate = currentMatchDate
         )
         leagueScreen(navController::navigateToLeagueDetail)
         searchScreen(
             onBack = navController::onBack,
             onLeagueClick = navController::navigateToLeagueDetail,
             onTeamClick = navController::navigateToTeamDetail,
-            onPlayerClick = navController::navigateToPlayerDetail
+            onPlayerClick = navController::navigateToPlayerDetail,
+            onFixtureClick = navController::navigateToMatchDetail
         )
         moreScreen(onWebPage = mainNavHostController::navigateToWebPage)
         matchDetailScreen(

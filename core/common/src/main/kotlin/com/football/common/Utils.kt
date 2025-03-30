@@ -4,38 +4,82 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import com.football.common.extensions.formatDate
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 
 object Utils {
-    fun generateDateSequenceAsLong(context: Context): List<Pair<String, String>> {
+    fun generateDateSequenceAsLong(
+        context: Context?,
+        matchDate: String? = null
+    ): List<Pair<String, String>> {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        val referenceDate = if (matchDate?.isEmpty() == true) {
+            LocalDate.now(ZoneId.systemDefault())
+        } else {
+            matchDate?.let { LocalDate.parse(it, formatter) }
+                ?: LocalDate.now(ZoneId.systemDefault())
+        }
+        val startDate = referenceDate.minusDays(5)
+        val endDate = referenceDate.plusDays(5)
+
         val today = LocalDate.now(ZoneId.systemDefault())
-        val tenDaysBefore = today.minusDays(5)
-        val tenDaysAfter = today.plusDays(5)
 
-        return generateSequence(tenDaysBefore) { it.plusDays(1) }
-            .takeWhile { it <= tenDaysAfter }
-            .map {
-                Pair(
-                    when (it) {
-                        LocalDate.now(ZoneId.systemDefault()) -> context.getString(R.string.today)
-                        LocalDate.now(ZoneId.systemDefault())
-                            .minusDays(1) -> context.getString(R.string.yesterday)
-
-                        LocalDate.now(ZoneId.systemDefault())
-                            .plusDays(1) -> context.getString(R.string.tomorrow)
-
-                        else -> it.formatDate(
-                            "EEE dd MMM"
-                        )
-                    }, it.formatDate("yyyy-MM-dd")
-                )
+        return generateSequence(startDate) { it.plusDays(1) }
+            .takeWhile { it <= endDate }
+            .map { date ->
+                val displayText = when {
+                    context != null && date == today -> context.getString(R.string.today)
+                    context != null && date == today.minusDays(1) -> context.getString(R.string.yesterday)
+                    context != null && date == today.plusDays(1) -> context.getString(R.string.tomorrow)
+                    else -> date.format(DateTimeFormatter.ofPattern("EEE dd MMM"))
+                }
+                displayText to date.format(formatter)
             }
             .toList()
+    }
+
+    fun getReadableMatchDate(context: Context?, matchDate: String?): String {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        val referenceDate = if (matchDate.isNullOrEmpty()) {
+            LocalDate.now(ZoneId.systemDefault())
+        } else {
+            runCatching {
+                LocalDate.parse(
+                    matchDate,
+                    formatter
+                )
+            }.getOrElse { LocalDate.now(ZoneId.systemDefault()) }
+        }
+
+        val today = LocalDate.now(ZoneId.systemDefault())
+
+        return when {
+            context != null && referenceDate == today -> context.getString(R.string.today)
+            context != null && referenceDate == today.minusDays(1) -> context.getString(R.string.yesterday)
+            context != null && referenceDate == today.plusDays(1) -> context.getString(R.string.tomorrow)
+            else -> referenceDate.format(DateTimeFormatter.ofPattern("EEE dd MMM"))
+        }
+    }
+
+    fun isTodayDate(matchDate: String?): Boolean {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        val referenceDate = if (matchDate.isNullOrEmpty()) {
+            LocalDate.now(ZoneId.systemDefault())
+        } else {
+            runCatching {
+                LocalDate.parse(
+                    matchDate,
+                    formatter
+                )
+            }.getOrElse { LocalDate.now(ZoneId.systemDefault()) }
+        }
+
+        val today = LocalDate.now(ZoneId.systemDefault())
+        return referenceDate == today
     }
 
     fun isConnected(context: Context): Boolean {
