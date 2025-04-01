@@ -16,20 +16,21 @@
 
 package com.football.analytics
 
-import android.util.Log
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.logEvent
+import com.mixpanel.android.mpmetrics.MixpanelAPI
+import org.json.JSONObject
 import javax.inject.Inject
 
 /**
  * Implementation of `AnalyticsHelper` which logs events to a Firebase backend.
  */
-internal class FirebaseAnalyticsHelper @Inject constructor(
+internal class AnalyticsHelperImpl @Inject constructor(
     private val firebaseAnalytics: FirebaseAnalytics,
+    private val mixpanel: MixpanelAPI,
 ) : AnalyticsHelper {
 
     override fun logEvent(event: AnalyticsEvent) {
-        Log.d( "logEvent: ",event.toString() )
         firebaseAnalytics.logEvent(event.type) {
             for (extra in event.extras) {
                 // Truncate parameter keys and values according to firebase maximum length values.
@@ -39,5 +40,12 @@ internal class FirebaseAnalyticsHelper @Inject constructor(
                 )
             }
         }
+
+        mixpanel.track(event.type, JSONObject().apply {
+            for (extra in event.extras) {
+                put(extra.key.take(40), extra.value.take(100))
+
+            }
+        })
     }
 }

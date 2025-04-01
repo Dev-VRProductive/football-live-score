@@ -244,7 +244,8 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                startDestination = if (isOnboardingDone) HOME else WELCOME,
+                                //startDestination = if (isOnboardingDone) HOME else WELCOME,
+                                startDestination = HOME
                             )
                         }
                     }

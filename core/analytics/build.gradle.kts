@@ -16,4 +16,7 @@ dependencies {
 
     prodImplementation(platform(libs.firebase.bom))
     prodImplementation(libs.firebase.analytics)
+    prodImplementation(libs.mixpanel.android)
+
+
 }

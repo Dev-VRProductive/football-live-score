@@ -22,7 +22,7 @@ fun MainNiaNavHost(
     modifier: Modifier = Modifier,
     windowSizeClass: WindowSizeClass,
     networkMonitor: NetworkMonitor,
-    startDestination: String = WELCOME,
+    startDestination: String = HOME,
 ) {
     val navController = rememberNavController()
 

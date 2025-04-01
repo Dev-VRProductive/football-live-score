@@ -107,6 +107,7 @@ dependencies {
     implementation(libs.firebase.installations.ktx)
     implementation(libs.integrity)
     implementation(libs.timber)
+    prodImplementation(libs.mixpanel.android)
 
 }
 
