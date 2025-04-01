@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -100,18 +101,16 @@ fun MatchDetailScreen(
         }
     }
     Column(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            FixtureDetailScreen(
-                modifier = Modifier.align(Alignment.TopCenter),
-                onFlagClick = onFlagClick,
-                onBack = onBack,
-                onFixtureClick = onFixtureClick,
-                onPlayerClick = onPlayerClick,
-                onTeam = onTeam
-            )
-        }
+        FixtureDetailScreen(
+            modifier = Modifier.weight(1f).fillMaxSize(),
+            onFlagClick = onFlagClick,
+            onBack = onBack,
+            onFixtureClick = onFixtureClick,
+            onPlayerClick = onPlayerClick,
+            onTeam = onTeam
+        )
         // AdMob Banner is fixed at the bottom
-        if (adUnit.isNotEmpty() || BuildConfig.DEBUG) {
+        if (adUnit.isNotEmpty()) {
             AdmobBanner(
                 modifier = Modifier.fillMaxWidth(),
                 isDebug = BuildConfig.DEBUG,

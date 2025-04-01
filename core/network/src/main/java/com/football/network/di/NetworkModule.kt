@@ -81,14 +81,14 @@ internal object NetworkModule {
                  Logger.d( "FirebaseAppCheck:  ",e.localizedMessage)
                  "" // Handle error or return empty
              }*/
-            val token = runBlocking {
+         /*   val token = runBlocking {
                 try {
                     FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
                 } catch (e: Exception) {
                     Timber.e(e)
                     "" // Return an empty string if token retrieval fails
                 }
-            }
+            }*/
 
             Timber.d("API_Logger Request URL: ${request.url}")
             Timber.d("API_Logger Request Method: ${request.method}")
@@ -99,7 +99,7 @@ internal object NetworkModule {
                 .addHeader("x-rapidapi-key", TOKEN)
                 .addHeader("x-rapidapi-host", "v3.football.api-sports.io")
                 .addHeader("User-Agent", "PostmanRuntime/7.32.2") // Same as Postman
-                .addHeader("X-Firebase-AppCheck", token)
+                //.addHeader("X-Firebase-AppCheck", token)
                 .addHeader("Accept", "application/json")
 
                 .build()

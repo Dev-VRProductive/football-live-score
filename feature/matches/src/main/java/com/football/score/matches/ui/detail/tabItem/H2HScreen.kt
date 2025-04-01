@@ -335,7 +335,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetail
 
             }
         }
-        if (adUnit.isNotEmpty() || BuildConfig.DEBUG){
+        if (adUnit.isNotEmpty()){
             AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
         }
 
