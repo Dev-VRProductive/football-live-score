@@ -211,7 +211,7 @@ class MainActivity : ComponentActivity() {
                 mainViewModel.saveInstallTime() // ✅ Ensure install time is saved once
             }
             if (hasUsedFor7Days) {
-                appReview()
+              //  appReview()
             }
             CompositionLocalProvider(
                 LocalAnalyticsHelper provides analyticsHelper,
