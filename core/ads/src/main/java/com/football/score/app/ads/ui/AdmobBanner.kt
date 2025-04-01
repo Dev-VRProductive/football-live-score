@@ -18,7 +18,6 @@ import com.google.android.gms.ads.AdView
 @SuppressLint("UnsafeThread")
 fun AdmobBanner(modifier: Modifier = Modifier, isDebug: Boolean = false, adUnit: String? = "") {
     val lifecycleOwner = LocalLifecycleOwner.current
-    val isDebug =false
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
