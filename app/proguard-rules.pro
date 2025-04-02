@@ -46,10 +46,4 @@
 -keep class com.google.firebase.crashlytics.** { *; }
 -dontwarn com.google.firebase.crashlytics.**
 
-# Navigation Component
--dontwarn androidx.navigation.**
--keep class androidx.navigation.** { *; }
-# Jetpack Compose
--dontwarn androidx.compose.**
--keep class androidx.compose.** { *; }
 
