@@ -91,12 +91,14 @@ import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.DynamicTabRow
 import designsystem.component.MinSpace
+import designsystem.component.NotificationPermissionRequest
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +119,18 @@ fun MatchesScreen(
         initialPage = tabIndex,
         pageCount = { tabs.size }
     )
+    var showPermissionRequest by remember { mutableStateOf(false) }
 
+    // Delay the permission request by 1 second
+    LaunchedEffect(Unit) {
+        delay(1000) // 1 second delay
+        showPermissionRequest = true
+    }
+    if (showPermissionRequest){
+        NotificationPermissionRequest {
+            Timber.d("Permission Notification permission granted!")
+        }
+    }
     // ✅ Sync `tabIndex` with `pagerState.currentPage`
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->

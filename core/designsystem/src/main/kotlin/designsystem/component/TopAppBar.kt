@@ -147,7 +147,7 @@ fun MyTopAppBarWithNavigation(
             NiaImage(
                 drawableRes = com.football.common.R.drawable.ic_app_header,
                 contentDescription = "TopIcon",
-                modifier = Modifier.size(38.dp)
+                modifier = Modifier.size(50.dp)
             )
 
         },
