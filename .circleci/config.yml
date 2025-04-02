@@ -46,8 +46,8 @@ jobs:
             - ~/.gradle
           key: gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
       - store_artifacts:
-          path: app/build/outputs/apk/debug
-          destination: apk-debug
+          name: Save Production Debug APK
+          path: app/build/outputs/apk/production/debug/app-production-debug.apk
 
   buildRelease:
     docker:
@@ -67,8 +67,11 @@ jobs:
             - ~/.gradle
           key: gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
       - store_artifacts:
-          path: app/build/outputs/apk/release
-          destination: apk-release
+          name: Save Production Release APK
+          path: app/build/outputs/apk/production/release/app-production-release.apk
       - store_artifacts:
-          path: app/build/outputs/bundle/release
-          destination: bundle-release
+          name: Save Production Release AAB
+          path: app/build/outputs/bundle/productionRelease/app-production-release.aab
+      - store_artifacts:
+          name: Save Production Mapping File
+          path: app/build/outputs/mapping/productionRelease/mapping.txt
