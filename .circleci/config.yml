@@ -82,8 +82,8 @@ jobs:
           path: app/build/outputs/apk/prod/release/app-prod-release.apk
           destination: prod-release.apk
       - store_artifacts:
-          path: app/build/outputs/bundle/release/app-prod-release.aab
+          path: app/build/outputs/apk/prod/release/app-prod-release.aab
           destination: prod-release.aab
       - store_artifacts:
-          path: app/build/outputs/mapping/release/mapping.txt
+          path: app/build/outputs/apk/prod/release/mapping.txt
           destination: prod-mapping.txt
