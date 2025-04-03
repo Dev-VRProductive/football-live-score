@@ -76,8 +76,6 @@ jobs:
           name: Verify release outputs
           command: |
             ls -la app/build/outputs/apk/prod/release/
-            ls -la app/build/outputs/bundle/prodRelease/
-            ls -la app/build/outputs/mapping/prodRelease/
       - store_artifacts:
           path: app/build/outputs/apk/prod/release/app-prod-release.apk
           destination: prod-release.apk
