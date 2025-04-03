@@ -1,7 +1,6 @@
 version: 2.2
 
 workflows:
-  version: 2
   build:
     jobs:
       - buildDebug:
@@ -16,6 +15,8 @@ workflows:
             tags:
               only: /.*/
       - buildRelease:
+          requires:  # Add workflow dependency
+            - buildDebug
           context:
             - repos
             - android
@@ -45,9 +46,15 @@ jobs:
           paths:
             - ~/.gradle
           key: gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
+      - run:  # Diagnostic step
+          name: Verify build outputs
+          command: ls -laR app/build/outputs/
       - store_artifacts:
-          name: Save Production Debug APK
-          path: app/build/outputs/apk/production/debug/app-production-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          destination: app-debug.apk
+      - store_artifacts:
+          path: app/build/reports/
+          destination: reports
 
   buildRelease:
     docker:
@@ -66,12 +73,15 @@ jobs:
           paths:
             - ~/.gradle
           key: gradle-dependencies-{{ checksum "app/build.gradle.kts" }}
+      - run:  # Diagnostic step
+          name: Verify release outputs
+          command: ls -laR app/build/outputs/
       - store_artifacts:
-          name: Save Production Release APK
-          path: app/build/outputs/apk/production/release/app-production-release.apk
+          path: app/build/outputs/apk/release/app-release.apk
+          destination: app-release.apk
       - store_artifacts:
-          name: Save Production Release AAB
-          path: app/build/outputs/bundle/productionRelease/app-production-release.aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          destination: app-release.aab
       - store_artifacts:
-          name: Save Production Mapping File
-          path: app/build/outputs/mapping/productionRelease/mapping.txt
+          path: app/build/outputs/mapping/release/mapping.txt
+          destination: mapping.txt
