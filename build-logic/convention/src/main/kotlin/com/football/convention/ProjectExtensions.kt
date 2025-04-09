@@ -1,5 +1,3 @@
-
-
 package com.football.convention
 
 import org.gradle.api.Project

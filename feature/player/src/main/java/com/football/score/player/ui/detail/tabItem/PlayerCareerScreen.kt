@@ -71,7 +71,10 @@ fun PlayerCareerScreen(
     ) {
         when (playerSquadResult) {
             is Result.Error -> {
-                CareerError(throwable = (playerSquadResult as Result.Error).exception, onRetry = onRefresh)
+                CareerError(
+                    throwable = (playerSquadResult as Result.Error).exception,
+                    onRetry = onRefresh
+                )
             }
 
             is Result.Success -> {
@@ -89,10 +92,11 @@ fun PlayerCareerScreen(
         }
     }
 }
+
 @Composable
-private fun CareerError(throwable: Throwable?=null,onRetry:()-> Unit={}) {
+private fun CareerError(throwable: Throwable? = null, onRetry: () -> Unit = {}) {
     ItemError(
-        type =stringResource(R.string.players),
+        type = stringResource(R.string.players),
         item = stringResource(R.string.career)
     )
 }
@@ -139,7 +143,8 @@ private fun PlayerList(coaches: List<Player?>?, headerName: String) {
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 5.dp)) {
+                            .padding(top = 5.dp)
+                    ) {
                         FootImage(
                             url = photo.toStringOrEmpty(),
                             contentDescription = "Photo",

@@ -1,9 +1,8 @@
-
 plugins {
     alias(libs.plugins.football.feature)
     alias(libs.plugins.football.library.compose)
     alias(libs.plugins.football.library.jacoco)
-    
+
 
 }
 
@@ -32,6 +31,6 @@ dependencies {
     implementation(project(":feature:league"))
     implementation(project(":feature:teams"))
     implementation(project(":feature:player"))
-    implementation (libs.androidx.paging.runtime )   // Core Paging library
-    implementation (libs.androidx.paging.compose)
+    implementation(libs.androidx.paging.runtime)   // Core Paging library
+    implementation(libs.androidx.paging.compose)
 }

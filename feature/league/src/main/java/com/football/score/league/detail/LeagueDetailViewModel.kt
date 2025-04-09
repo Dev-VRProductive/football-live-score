@@ -97,7 +97,10 @@ class LeagueDetailViewModel @Inject constructor(
     fun getMatches(leagueId: String, season: String) =
         matchesUseCase.getFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
-    fun getLeaguePlayers(leagueId: Int?, season: Int?): Flow<PagingData<PlayerStatistics.Response>> =
+    fun getLeaguePlayers(
+        leagueId: Int?,
+        season: Int?
+    ): Flow<PagingData<PlayerStatistics.Response>> =
         playerUseCase.loadPlayerStats(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
             .cachedIn(viewModelScope)
 
@@ -117,9 +120,11 @@ class LeagueDetailViewModel @Inject constructor(
             }
         }
     }
+
     fun isProfileStatEmpty(): Boolean {
         return profileState.value?.values?.all { it.isNullOrEmpty() } == true
     }
+
     fun getPlayerStats(leagueId: String, season: Int) {
         try {
             viewModelScope.launch(Dispatchers.IO) {
@@ -174,6 +179,7 @@ class LeagueDetailViewModel @Inject constructor(
             _tabColor.emit(color)
         }
     }
+
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.addLeagueToFavorite(team)
         _isFollowing.emit(true)

@@ -18,17 +18,19 @@ fun String?.toFormattedRatingOrHyphen(): String {
     return this?.toFloatOrNull()?.let { String.format(Locale.US, "%.2f", it) } ?: "-"
 }
 
-fun String.isNumericRegex() :Boolean {
+fun String.isNumericRegex(): Boolean {
     val regex = "-?\\d+(\\.\\d+)?".toRegex()
     return matches(regex)
 }
+
 fun Char.standingFormColor(): Color {
-    return when(this){
-        'W'-> GreenColor
-        'L'-> RedColor
-        else-> DrawColor
+    return when (this) {
+        'W' -> GreenColor
+        'L' -> RedColor
+        else -> DrawColor
     }
 }
+
 fun <A> String.fromJson(type: Class<A>): A {
     return Gson().fromJson(this, type)
 }
@@ -37,15 +39,16 @@ fun <A> A.toJson(): String? {
     return Gson().toJson(this)
 }
 
-fun String?.defaultPersonColor()= this?:"ffffff"
+fun String?.defaultPersonColor() = this ?: "ffffff"
 
 fun String.shouldShowEventsTab(): Boolean {
     return this in listOf(
-        "1H", "HT", "2H", "ET", "P", "BT","LIVE", // Live statuses
+        "1H", "HT", "2H", "ET", "P", "BT", "LIVE", // Live statuses
         "FT", "AET", "PEN"               // Completed statuses
     )
 }
-fun liveMatches():String{
+
+fun liveMatches(): String {
     return "1H-HT-2H-ET-P-BT-SUSP-INT-LIVE"
 }
 
@@ -53,16 +56,17 @@ fun String.shouldShowPredictionsTab(): Boolean {
     return this == "NS" || this in listOf("1H", "HT", "2H", "ET", "P")
 }
 
-fun String.shouldNotPollFixture():Boolean{
-    return this in listOf("TBD","NS","FT","AET","PEN","PST","CANC","ABD","AWD","WO")
+fun String.shouldNotPollFixture(): Boolean {
+    return this in listOf("TBD", "NS", "FT", "AET", "PEN", "PST", "CANC", "ABD", "AWD", "WO")
 }
 
-fun String.shouldShowLineupTab( lineups: List<FixtureDetail.Response.Lineup?>?): Boolean {
+fun String.shouldShowLineupTab(lineups: List<FixtureDetail.Response.Lineup?>?): Boolean {
     return when (this) {
-        "NS", "1H", "HT", "2H", "ET", "FT", "AET", "PEN","LIVE" -> !lineups.isNullOrEmpty()
+        "NS", "1H", "HT", "2H", "ET", "FT", "AET", "PEN", "LIVE" -> !lineups.isNullOrEmpty()
         else -> false
     }
 }
+
 @SuppressLint("HardwareIds")
 fun getAndroidId(context: Context): String? {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -71,13 +75,15 @@ fun getAndroidId(context: Context): String? {
         Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
     }
 }
+
 fun String?.stringToLongSafely(): Long {
     return try {
-        this?.toLong()?:0L
+        this?.toLong() ?: 0L
     } catch (e: NumberFormatException) {
         0L
     }
 }
+
 fun String?.extractLastName(): String {
     val nameParts = this?.trim()?.split("\\s+".toRegex())
     return if (nameParts?.isNotEmpty() == true) nameParts.last() else ""
@@ -87,7 +93,6 @@ fun String?.extractLastName(): String {
 fun String.stringToIntArraySafe(): IntArray {
     return split(",").mapNotNull { it.toIntOrNull() }.toIntArray()
 }
-
 
 
 fun Throwable.recordException() {

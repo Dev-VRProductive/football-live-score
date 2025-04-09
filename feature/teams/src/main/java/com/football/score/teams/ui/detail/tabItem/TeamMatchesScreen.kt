@@ -37,11 +37,12 @@ fun TeamMatchesScreen(
 ) {
     val isClickable = remember { mutableStateOf(true) } // Shared state for all items
 
-    val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId).collectAsLazyPagingItems()
+    val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId)
+        .collectAsLazyPagingItems()
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.MATCHES)
     var showEmptyView by remember { mutableStateOf(false) }
-    BaseLayout{
-        if (showEmptyView){
+    BaseLayout {
+        if (showEmptyView) {
             MatchError()
         }
         LazyColumn(Modifier.fillMaxSize()) {
@@ -62,16 +63,17 @@ fun TeamMatchesScreen(
             }
             when (lazyPagingItems.loadState.append) {
                 is LoadState.Loading -> {
-                    items(20)  {
+                    items(20) {
                         Loading()
                     }
                 }
 
                 is LoadState.Error -> {
-                    showEmptyView= true
+                    showEmptyView = true
                 }
+
                 is LoadState.NotLoading -> {
-                    showEmptyView= false
+                    showEmptyView = false
                     items(20) {
                         Loading()
                     }
@@ -94,9 +96,9 @@ private fun Loading() {
 
 @Composable
 private fun MatchError() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center){
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ItemError(
-            type =stringResource(R.string.team),
+            type = stringResource(R.string.team),
             item = stringResource(R.string.matches)
         )
     }

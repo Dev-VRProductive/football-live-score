@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 data class CountryLeagues(
     @SerializedName("response") var response: List<Leagues.Response?>? = listOf(),
     @SerializedName("country") val country: Country? = Country(),
-    ):ListItem
+) : ListItem
 
 @Serializable
 data class Leagues(
@@ -21,7 +21,7 @@ data class Leagues(
         @SerializedName("country") val country: Country? = Country(),
         @SerializedName("league") val league: League? = League(),
         @SerializedName("seasons") val seasons: List<Season?>? = listOf()
-    ):ListItem {
+    ) : ListItem {
         @Serializable
         data class Country(
             @SerializedName("code") val code: String? = "",

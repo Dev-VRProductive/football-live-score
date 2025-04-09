@@ -69,6 +69,7 @@ class OnboardingViewModel @Inject constructor(
 
     private val _suggestedPlayers = MutableStateFlow<Result<SuggestedPlayers>>(Result.Loading())
     val suggestedPlayers: StateFlow<Result<SuggestedPlayers>> = _suggestedPlayers.asStateFlow()
+
     init {
         viewModelScope.launch(ioDispatcher) {
             followingUseCase.getAllLeagues().collect { leagues ->
@@ -94,7 +95,7 @@ class OnboardingViewModel @Inject constructor(
     fun getLocation() {
         viewModelScope.launch(ioDispatcher) {
             var currentCountry = coreUseCase.getLocaleCountry()
-            if (currentCountry.isEmpty()) currentCountry="Brazil"
+            if (currentCountry.isEmpty()) currentCountry = "Brazil"
             location.apply {
                 countryFullName = currentCountry
             }
@@ -127,6 +128,7 @@ class OnboardingViewModel @Inject constructor(
             }
         }
     }
+
     fun removePlayerFromFollowing(player: Player) {
         viewModelScope.launch {
             followingUseCase.removePlayerToFavorite(player)

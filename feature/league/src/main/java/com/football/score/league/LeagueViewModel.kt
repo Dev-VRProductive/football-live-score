@@ -28,8 +28,7 @@ import javax.inject.Inject
 class LeagueViewModel @Inject constructor(
     private val leagueUseCase: LeagueUseCase,
     private val followingUseCase: FavoriteUseCase,
-    private val analyticsHelper: AnalyticsHelper
-,
+    private val analyticsHelper: AnalyticsHelper,
     @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -49,6 +48,7 @@ class LeagueViewModel @Inject constructor(
     private val _leagues =
         MutableStateFlow<Result<Pair<List<ListItem>, List<ListItem>>>>(Result.Loading())
     val leagues: StateFlow<Result<Pair<List<ListItem>, List<ListItem>>>> = _leagues
+
     init {
         viewModelScope.launch(ioDispatcher) {
             followingUseCase.getAllLeagues().collect { leagues ->
@@ -79,6 +79,7 @@ class LeagueViewModel @Inject constructor(
             }
         }
     }
+
     fun checkLeagueFavorite(leagueId: String) {
         viewModelScope.launch(ioDispatcher) {
             followingUseCase.isLeagueFavorite(leagueId).collectLatest { favoriteLeague ->

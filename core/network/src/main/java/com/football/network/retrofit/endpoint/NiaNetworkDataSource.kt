@@ -22,17 +22,17 @@ import com.football.model.Transfers
 import com.football.model.Venue
 
 interface NiaNetworkDataSource {
-    suspend fun getFixtures(map: HashMap<String,Any>): Fixtures
-    suspend fun getFixtureDetail(map: HashMap<String,Any>): FixtureDetail
-    suspend fun getFixturesHeadtoHead(map: HashMap<String,Any>): FixtureH2H
+    suspend fun getFixtures(map: HashMap<String, Any>): Fixtures
+    suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail
+    suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H
 
-    
-    suspend fun getLeagues(map: HashMap<String,Any>): Result<Leagues>
-    suspend fun getLeagueById(map: HashMap<String,Any>): Result<Leagues>
 
-    suspend fun getTeams(map: HashMap<String,Any>): Teams
+    suspend fun getLeagues(map: HashMap<String, Any>): Result<Leagues>
+    suspend fun getLeagueById(map: HashMap<String, Any>): Result<Leagues>
 
-    suspend fun getCoachs(teamId:Int): Result<List<TeamCoach>>
+    suspend fun getTeams(map: HashMap<String, Any>): Teams
+
+    suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>>
 
     suspend fun getPlayersSeason(teamId: String): PlayerSeasons
 
@@ -43,13 +43,13 @@ interface NiaNetworkDataSource {
     suspend fun getPlayerSquads(map: HashMap<String, Any>): PlayerSquad
 
 
-    suspend fun getTeamStatistics(map: HashMap<String,Any>): TeamStats
+    suspend fun getTeamStatistics(map: HashMap<String, Any>): TeamStats
 
     suspend fun getVenues(map: HashMap<String, Any>): Result<List<Venue>>
 
-    suspend fun getStandings(map: HashMap<String, Any>):Standings
+    suspend fun getStandings(map: HashMap<String, Any>): Standings
 
-    suspend fun getPredictions(fixture:String): FixturePredictions
+    suspend fun getPredictions(fixture: String): FixturePredictions
     suspend fun getTransfers(map: HashMap<String, Any>): Transfers
 
     suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries

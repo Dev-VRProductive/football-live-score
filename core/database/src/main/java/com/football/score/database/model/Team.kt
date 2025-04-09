@@ -24,6 +24,6 @@ data class Team(
     @SerializedName("synced")
     val synced: Boolean = false
 
-){
-    constructor() : this(0,"","", 0,"","",false, false)
+) {
+    constructor() : this(0, "", "", 0, "", "", false, false)
 }

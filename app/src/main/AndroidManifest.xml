@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:allowBackup="true"
         android:name=".Format11App"
-        android:usesCleartextTraffic="true"
+        android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Nia.Splash"
+        android:usesCleartextTraffic="true"
         tools:targetApi="31">
 
-        <meta-data android:name="com.mixpanel.android.MPConfig.EnableDebugLogging"
+        <meta-data
+            android:name="com.mixpanel.android.MPConfig.EnableDebugLogging"
             android:value="true" />
-        <meta-data android:name="com.mixpanel.android.MPConfig.FlushOnBackground"
+        <meta-data
+            android:name="com.mixpanel.android.MPConfig.FlushOnBackground"
             android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="uiMode"
@@ -30,6 +34,7 @@
 
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
+
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <!-- Handle https://yourdomain.com/score/{id} -->
@@ -42,7 +47,7 @@
 
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-3940256099942544~3347511713" />
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
@@ -60,6 +65,7 @@
         <meta-data
             android:name="com.google.android.gms.version"
             android:value="@integer/google_play_services_version" />
+
         <service
             android:name=".FirebaseMessage"
             android:exported="false">
@@ -67,19 +73,24 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
             android:exported="false">
-            <meta-data  android:name="com.football.score.app.ads.appStartup.MobileAdInitializer"
+            <meta-data
+                android:name="com.football.score.app.ads.appStartup.MobileAdInitializer"
                 android:value="androidx.startup" />
 
-            <meta-data  android:name="com.football.score.app.appStartup.RemoteConfigInitializer"
+            <meta-data
+                android:name="com.football.score.app.appStartup.RemoteConfigInitializer"
                 android:value="androidx.startup" />
 
-            <meta-data  android:name="com.football.score.app.appStartup.FirebaseMessagingInitializer"
+            <meta-data
+                android:name="com.football.score.app.appStartup.FirebaseMessagingInitializer"
                 android:value="androidx.startup" />
-            <meta-data  android:name="com.football.score.app.appStartup.SyncInitializer"
+            <meta-data
+                android:name="com.football.score.app.appStartup.SyncInitializer"
                 android:value="androidx.startup" />
             <meta-data
                 android:name="androidx.work.WorkManagerInitializer"

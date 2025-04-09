@@ -66,8 +66,8 @@ fun FavoritesTeam(
                     FavoriteTeamItem(team = it, onTeamClick = onTeamClick)
                 }
 
-                }
             }
+        }
 
     }
 
@@ -103,9 +103,11 @@ private fun FavoriteTeamItem(
                         .align(Alignment.CenterVertically)
                 )
                 SmallSpace()
-                Column(Modifier
-                    .weight(0.8f)
-                    .align(Alignment.CenterVertically)) {
+                Column(
+                    Modifier
+                        .weight(0.8f)
+                        .align(Alignment.CenterVertically)
+                ) {
                     Text(
                         text = name.toStringOrEmpty(),
                         style = TextStyle(

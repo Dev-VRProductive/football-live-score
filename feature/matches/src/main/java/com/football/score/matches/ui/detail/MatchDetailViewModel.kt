@@ -32,7 +32,6 @@ class MatchDetailViewModel @Inject constructor(
 ) : ViewModel() {
 
 
-
     private var pollingJob: Job? = null
 
     private var _matchDetail: MutableStateFlow<Result<FixtureDetail.Response>> =
@@ -41,7 +40,7 @@ class MatchDetailViewModel @Inject constructor(
 
     private var _tabs: MutableStateFlow<List<MatchItem>> = MutableStateFlow(arrayListOf())
     val tabs: Flow<List<MatchItem>> get() = _tabs
-    val matchDetail= savedStateHandle.toRoute<MatchDetailRoute>()
+    val matchDetail = savedStateHandle.toRoute<MatchDetailRoute>()
     fun loadMatchDetails(fixtureId: String) {
         // Ensure no duplicate jobs
         if (pollingJob == null || pollingJob?.isActive == false) {
@@ -51,17 +50,19 @@ class MatchDetailViewModel @Inject constructor(
                         Param.ID to fixtureId
                     )
                 ).collectLatest {
-                    when(it){
+                    when (it) {
                         is Result.Error -> {
 
                         }
+
                         is Result.Loading -> {
 
                         }
+
                         is Result.Success -> {
                             _tabs.emit(matchUseCase.getTabsToBeActive(it.data))
                             _matchDetail.emit(it)
-                            if (it.data.fixture?.status?.short?.shouldNotPollFixture() == true){
+                            if (it.data.fixture?.status?.short?.shouldNotPollFixture() == true) {
                                 stopPolling()
                             }
                         }
@@ -71,14 +72,20 @@ class MatchDetailViewModel @Inject constructor(
         }
     }
 
-    fun logEvent(screenName: String){
+    fun logEvent(screenName: String) {
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.SCREEN_VIEW,
-                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "matches|${matchDetail?.matchId}|${screenName.lowercase()}|${matchDetail?.team1Name} VS ${matchDetail?.team2Name}"))
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = SCREEN_NAME,
+                        "matches|${matchDetail?.matchId}|${screenName.lowercase()}|${matchDetail?.team1Name} VS ${matchDetail?.team2Name}"
+                    )
+                )
             )
         )
     }
+
     // Stop polling API
     fun stopPolling() {
         pollingJob?.cancel()

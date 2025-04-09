@@ -1,5 +1,3 @@
-
-
 package designsystem.component
 
 import androidx.compose.animation.animateColor

@@ -9,7 +9,7 @@ data class Transfers(
     @SerializedName("response")
     var response: List<Response?>? = listOf(),
 
-) {
+    ) {
     @Serializable
     data class Response(
         @SerializedName("player")

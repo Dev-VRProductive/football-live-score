@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.football.feature)
     alias(libs.plugins.football.library.compose)
     alias(libs.plugins.football.library.jacoco)
-    
+
 
 }
 
@@ -28,6 +28,6 @@ dependencies {
     implementation(project(":core:ads"))
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)
-    implementation (libs.androidx.paging.runtime )   // Core Paging library
-    implementation (libs.androidx.paging.compose)
+    implementation(libs.androidx.paging.runtime)   // Core Paging library
+    implementation(libs.androidx.paging.compose)
 }

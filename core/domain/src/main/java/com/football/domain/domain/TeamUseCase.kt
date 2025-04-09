@@ -126,7 +126,9 @@ class TeamUseCase @Inject constructor(
 
     }
 
-    private suspend fun FlowCollector<Result.Success<Pair<Transfers, PlayerSquad>>>.mapTeamTransferResponse(hashMap: HashMap<String, Any>) {
+    private suspend fun FlowCollector<Result.Success<Pair<Transfers, PlayerSquad>>>.mapTeamTransferResponse(
+        hashMap: HashMap<String, Any>
+    ) {
         val response = teamRepository.getTeamTransfers(hashMap)
         val squad = teamRepository.getSquads(hashMap)
 
@@ -135,13 +137,13 @@ class TeamUseCase @Inject constructor(
                 player?.players?.firstOrNull { it?.id == transfers?.player?.id }
             }.firstOrNull()
             transfers?.player?.apply {
-                photo= player?.photo
-                number= player?.number
+                photo = player?.photo
+                number = player?.number
             }
             transfers
         }
         response.response = response.response?.reversed()
-        emit(Result.Success(Pair(response,squad)))
+        emit(Result.Success(Pair(response, squad)))
     }
 
 
@@ -154,7 +156,7 @@ class TeamUseCase @Inject constructor(
         emit(Result.Success(response))
     }
 
-   suspend fun getDetailAdUnit()= teamRepository.getDetailAdUnit()
+    suspend fun getDetailAdUnit() = teamRepository.getDetailAdUnit()
 
 
 }

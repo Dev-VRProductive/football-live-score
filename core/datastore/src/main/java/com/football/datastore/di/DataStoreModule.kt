@@ -18,7 +18,7 @@ internal object DataStoreModule {
 
     @Provides
     @Singleton
-   internal fun provideDataStore(context: Context): DataStore<Preferences> {
+    internal fun provideDataStore(context: Context): DataStore<Preferences> {
         return context.dataStore
 
     }

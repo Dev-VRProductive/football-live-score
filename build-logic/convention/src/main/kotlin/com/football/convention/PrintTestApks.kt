@@ -1,5 +1,3 @@
-
-
 package com.football.convention
 
 import com.android.build.api.artifact.SingleArtifact

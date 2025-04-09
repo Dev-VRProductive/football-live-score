@@ -10,7 +10,6 @@ import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoAssetManager
 import com.football.network.retrofit.endpoint.TOKEN
-import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -18,8 +17,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.Dns
@@ -39,7 +36,7 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideLoggingInterceptor(): HttpLoggingInterceptor{
+    fun provideLoggingInterceptor(): HttpLoggingInterceptor {
         return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
     }
 
@@ -49,6 +46,7 @@ internal object NetworkModule {
     fun providesNetworkJson(): Json = Json {
         ignoreUnknownKeys = true
     }
+
     @Provides
     @Singleton
     fun provideOkHttpClient(context: Context): OkHttpClient {
@@ -71,7 +69,7 @@ internal object NetworkModule {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
             if (!Utils.isConnected(context)) {
-                throw  NoInternetException()
+                throw NoInternetException()
             }
             /* // Synchronously get App Check Token
              val task = Firebase.appCheck.getAppCheckToken(false)
@@ -81,14 +79,14 @@ internal object NetworkModule {
                  Logger.d( "FirebaseAppCheck:  ",e.localizedMessage)
                  "" // Handle error or return empty
              }*/
-         /*   val token = runBlocking {
-                try {
-                    FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
-                } catch (e: Exception) {
-                    Timber.e(e)
-                    "" // Return an empty string if token retrieval fails
-                }
-            }*/
+            /*   val token = runBlocking {
+                   try {
+                       FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
+                   } catch (e: Exception) {
+                       Timber.e(e)
+                       "" // Return an empty string if token retrieval fails
+                   }
+               }*/
 
             Timber.d("API_Logger Request URL: ${request.url}")
             Timber.d("API_Logger Request Method: ${request.method}")

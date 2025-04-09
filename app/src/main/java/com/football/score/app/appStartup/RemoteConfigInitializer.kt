@@ -12,7 +12,7 @@ import com.football.data.worker.RemoteConfigWorker
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
-class RemoteConfigInitializer: Initializer<Unit> {
+class RemoteConfigInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         try {
             Timber.d("AppStartup:  RemoteConfigInitializer Initialized")
@@ -32,13 +32,15 @@ class RemoteConfigInitializer: Initializer<Unit> {
             e.recordException()
         }
     }
+
     fun cancelPeriodicWorkerIfScheduled(context: Context) {
         val workManager = WorkManager.getInstance(context)
         val workerTag = "RemoteConfigWorker"
 
         // Fetch all workers with the given tag
         workManager.getWorkInfosByTagLiveData(workerTag).observeForever { workInfos ->
-            val isWorkerScheduled = workInfos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING }
+            val isWorkerScheduled =
+                workInfos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING }
 
             if (isWorkerScheduled) {
                 workManager.cancelAllWorkByTag(workerTag)

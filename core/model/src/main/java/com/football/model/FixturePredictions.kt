@@ -446,19 +446,20 @@ data class FixturePredictions(
                             @SerializedName("106-120")
                             val x106120: X015? = X015(),
                             @SerializedName("16-30")
-                            val x1630:  X015? = X015(),
+                            val x1630: X015? = X015(),
                             @SerializedName("31-45")
-                            val x3145:  X015? = X015(),
+                            val x3145: X015? = X015(),
                             @SerializedName("46-60")
-                            val x4660:  X015? = X015(),
+                            val x4660: X015? = X015(),
                             @SerializedName("61-75")
                             val x6175: X015? = X015(),
                             @SerializedName("76-90")
-                            val x7690:  X015? = X015(),
+                            val x7690: X015? = X015(),
                             @SerializedName("91-105")
-                            val x91105:  X015? = X015(),
+                            val x91105: X015? = X015(),
                         )
                     }
+
                     @Serializable
 
                     data class CleanSheet(
@@ -469,6 +470,7 @@ data class FixturePredictions(
                         @SerializedName("total")
                         val total: Int? = 0
                     )
+
                     @Serializable
 
                     data class FailedToScore(
@@ -479,6 +481,7 @@ data class FixturePredictions(
                         @SerializedName("total")
                         val total: Int? = 0
                     )
+
                     @Serializable
                     data class Fixtures(
                         @SerializedName("draws")
@@ -499,6 +502,7 @@ data class FixturePredictions(
                             @SerializedName("total")
                             val total: Int? = 0
                         )
+
                         @Serializable
                         data class Loses(
                             @SerializedName("away")
@@ -508,6 +512,7 @@ data class FixturePredictions(
                             @SerializedName("total")
                             val total: Int? = 0
                         )
+
                         @Serializable
                         data class Played(
                             @SerializedName("away")
@@ -517,6 +522,7 @@ data class FixturePredictions(
                             @SerializedName("total")
                             val total: Int? = 0
                         )
+
                         @Serializable
                         data class Wins(
                             @SerializedName("away")
@@ -527,6 +533,7 @@ data class FixturePredictions(
                             val total: Int? = 0
                         )
                     }
+
                     @Serializable
                     data class Goals(
                         @SerializedName("against")
@@ -576,6 +583,7 @@ data class FixturePredictions(
                                 @SerializedName("91-105")
                                 val x91105: X015? = X015(),
                             )
+
                             @Serializable
                             data class Total(
                                 @SerializedName("away")
@@ -627,6 +635,7 @@ data class FixturePredictions(
                                 @SerializedName("91-105")
                                 val x91105: X015? = X015()
                             )
+
                             @Serializable
                             data class Total(
                                 @SerializedName("away")
@@ -677,6 +686,7 @@ data class UnderOver(
     @SerializedName("4.5")
     val _45: UnderOverItem? = UnderOverItem()
 )
+
 @Serializable
 data class UnderOverItem(
     @SerializedName("over")

@@ -136,7 +136,10 @@ fun TableScreen(
 
         when (fixtureTableResult) {
             is Result.Error -> {
-                TableError(onRetry = onRefresh, throwable = (fixtureTableResult as Result.Error).exception)
+                TableError(
+                    onRetry = onRefresh,
+                    throwable = (fixtureTableResult as Result.Error).exception
+                )
             }
 
             is Result.Success -> {
@@ -163,7 +166,7 @@ fun TableScreen(
 }
 
 @Composable
-private fun TableError(throwable: Throwable?= Exception(),onRetry:()-> Unit ) {
+private fun TableError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.match),
         item = stringResource(R.string.table),
@@ -677,7 +680,6 @@ fun StandingType(modifier: Modifier = Modifier, onOptionSelected: (Int) -> Unit)
     }
 
 }
-
 
 
 @Preview

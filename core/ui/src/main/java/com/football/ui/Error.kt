@@ -47,7 +47,7 @@ fun Error(
     errorType: ErrorType = ErrorType.COMMON,
     message: String? = null,
     throwable: Throwable? = Exception(),
-    onRetry: () -> Unit={}
+    onRetry: () -> Unit = {}
 ) {
 
     when (throwable) {
@@ -109,7 +109,7 @@ fun ItemError(
     type: String? = null,
     item: String = "",
     throwable: Throwable? = Exception(),
-    onRetry:()-> Unit={}
+    onRetry: () -> Unit = {}
 
 ) {
     when (throwable) {
@@ -117,40 +117,40 @@ fun ItemError(
             NoInternetError(onRetry = onRetry)
         }
 
-    else->{
-        Column(modifier) {
-            Image(
-                painterResource(id = R.drawable.ic_venue_icon),
-                contentDescription = "Error",
-                modifier = Modifier
-                    .size(100.dp)
-                    .align(Alignment.CenterHorizontally),
-                colorFilter = ColorFilter.tint(Color.Gray)
+        else -> {
+            Column(modifier) {
+                Image(
+                    painterResource(id = R.drawable.ic_venue_icon),
+                    contentDescription = "Error",
+                    modifier = Modifier
+                        .size(100.dp)
+                        .align(Alignment.CenterHorizontally),
+                    colorFilter = ColorFilter.tint(Color.Gray)
 
-            )
-            val annotatedString = buildAnnotatedString {
-                append(
-                    HtmlCompat.fromHtml(
-                        stringResource(
-                            R.string.no_item_available_for_this_item,
-                            item.toStringOrEmpty()
-                        ), HtmlCompat.FROM_HTML_MODE_LEGACY
-                    )
                 )
-                    .append("\n ${stringResource(R.string.for_this, type.toStringOrEmpty())}")
+                val annotatedString = buildAnnotatedString {
+                    append(
+                        HtmlCompat.fromHtml(
+                            stringResource(
+                                R.string.no_item_available_for_this_item,
+                                item.toStringOrEmpty()
+                            ), HtmlCompat.FROM_HTML_MODE_LEGACY
+                        )
+                    )
+                        .append("\n ${stringResource(R.string.for_this, type.toStringOrEmpty())}")
 
+                }
+
+                Text(
+                    text = annotatedString,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(fontWeight = FontWeight.Light),
+                    color = Color.Gray
+
+                )
             }
-
-            Text(
-                text = annotatedString,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                textAlign = TextAlign.Center,
-                style = TextStyle(fontWeight = FontWeight.Light),
-                color = Color.Gray
-
-            )
         }
-    }
     }
 }
 
@@ -158,7 +158,7 @@ fun ItemError(
 @DevicePreviews
 fun NoInternetError(
     modifier: Modifier = Modifier,
-    onRetry: () -> Unit={}
+    onRetry: () -> Unit = {}
 ) {
 
     Column(modifier) {
@@ -174,7 +174,9 @@ fun NoInternetError(
         Space()
         Text(
             text = stringResource(R.string.whoops),
-            modifier = Modifier.width(250.dp).align(Alignment.CenterHorizontally),
+            modifier = Modifier
+                .width(250.dp)
+                .align(Alignment.CenterHorizontally),
             textAlign = TextAlign.Center,
             style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp),
             color = Color.Gray
@@ -184,14 +186,16 @@ fun NoInternetError(
 
         Text(
             text = stringResource(R.string.no_internet_message),
-            modifier = Modifier.width(250.dp).align(Alignment.CenterHorizontally),
+            modifier = Modifier
+                .width(250.dp)
+                .align(Alignment.CenterHorizontally),
             textAlign = TextAlign.Center,
             style = TextStyle(fontWeight = FontWeight.Light),
             color = Color.Gray
 
         )
         MinSpace()
-        SplitHubButton(modifier = Modifier.align(Alignment.CenterHorizontally),content = {
+        SplitHubButton(modifier = Modifier.align(Alignment.CenterHorizontally), content = {
             Text(stringResource(R.string.try_again))
         }, onClick = onRetry)
     }

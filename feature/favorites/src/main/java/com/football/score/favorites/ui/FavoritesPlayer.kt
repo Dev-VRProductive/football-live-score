@@ -88,20 +88,21 @@ private fun FollowingPlayerItem(
 
     ) {
     player.apply {
-        Column(Modifier
-            .fillMaxWidth()
-            .debounceClick {
-                onPlayerClick.invoke(
-                    PlayerNav(
-                        id.toStringOrEmpty(),
-                        teamId = "",
-                        teamName = "",
-                        name = name.toStringOrEmpty(),
-                        logo = photo.toStringOrEmpty()
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .debounceClick {
+                    onPlayerClick.invoke(
+                        PlayerNav(
+                            id.toStringOrEmpty(),
+                            teamId = "",
+                            teamName = "",
+                            name = name.toStringOrEmpty(),
+                            logo = photo.toStringOrEmpty()
+                        )
                     )
-                )
-            }
-            .padding(start = 10.dp, end = 10.dp)) {
+                }
+                .padding(start = 10.dp, end = 10.dp)) {
 
             Row {
                 Box(Modifier.size(60.dp)) {
@@ -139,16 +140,22 @@ private fun FollowingPlayerItem(
 
                 }
                 Spacer(modifier = Modifier.size(15.dp))
-                Column(Modifier
-                    .weight(0.8f)
-                    .align(Alignment.CenterVertically)) {
-                    Text(text = name.toStringOrEmpty(), style = TextStyle(
-                        fontSize = 18.sp, fontWeight = FontWeight.Bold
-                    ))
+                Column(
+                    Modifier
+                        .weight(0.8f)
+                        .align(Alignment.CenterVertically)
+                ) {
+                    Text(
+                        text = name.toStringOrEmpty(), style = TextStyle(
+                            fontSize = 18.sp, fontWeight = FontWeight.Bold
+                        )
+                    )
                     age?.let {
-                        Text(text = "$age yrs",  style = TextStyle(
-                            fontSize = 16.sp, fontWeight = FontWeight.Medium
-                        ))
+                        Text(
+                            text = "$age yrs", style = TextStyle(
+                                fontSize = 16.sp, fontWeight = FontWeight.Medium
+                            )
+                        )
                     }
                 }
                 FavBtn(

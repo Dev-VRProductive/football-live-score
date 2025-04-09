@@ -12,7 +12,7 @@ data class FixtureH2H(
 
     @Serializable
     data class TopHeader(
-        var header:Header?=Header(),
+        var header: Header? = Header(),
     )
 
     @Serializable
@@ -23,6 +23,7 @@ data class FixtureH2H(
         var totalDraws: Int = 0,
         var totalMatches: Int = 0
     )
+
     @Serializable
     data class Response(
         @SerializedName("fixture") val fixture: Fixture?,

@@ -7,19 +7,19 @@ import kotlinx.serialization.Serializable
 data class LeagueResponse(
     val leagueFixtures: List<Fixtures.Response>? = listOf(),
     val league: League?,
-):ListItem
+) : ListItem
 
 @Serializable
 data class LeagueDateResponse(
     val leagueFixtures: List<Fixtures.Response>? = listOf(),
     val date: String?,
-):ListItem
+) : ListItem
 
 @Serializable
 data class FixturesByCountryResponse(
     val leagueFixtures: List<Fixtures.Response>? = listOf(),
     val league: League?,
-):ListItem
+) : ListItem
 
 
 

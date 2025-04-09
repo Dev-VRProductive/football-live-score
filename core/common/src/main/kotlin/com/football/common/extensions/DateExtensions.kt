@@ -10,19 +10,21 @@ import java.util.Date
 import java.util.Locale
 
 fun LocalDate.formatDate(pattern: String): String = try {
-     val formatter = DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH) // Customize the format pattern
-     this.format(formatter)
- } catch (e: Exception) {
-     ""
- }
+    val formatter =
+        DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH) // Customize the format pattern
+    this.format(formatter)
+} catch (e: Exception) {
+    ""
+}
 
 fun Long.formatTimeStamp(): String = try {
     val formatter = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
-    val date = Date(this*1000)
+    val date = Date(this * 1000)
     formatter.format(date)
 } catch (e: Exception) {
     ""
 }
+
 fun Long.isTimestampToday(): Boolean {
     // Convert the timestamp to a LocalDate
     val timestampDate = Instant.ofEpochSecond(this)
@@ -40,13 +42,14 @@ fun String.toDayDateFormatYear(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val localDateTime = LocalDateTime.parse(this, formatter)
     // Format to different patterns
-    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd, yyyy",Locale.ENGLISH))
+    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd, yyyy", Locale.ENGLISH))
 } catch (e: Exception) {
     ""
 }
+
 fun Long.toDayDateTimeFormatYear(): String = try {
     val formatter = SimpleDateFormat("EEE, MMM dd, yyyy, hh:mm a", Locale.ENGLISH)
-    val date = Date(this*1000)
+    val date = Date(this * 1000)
     formatter.format(date)
 } catch (e: Exception) {
     ""
@@ -55,14 +58,15 @@ fun Long.toDayDateTimeFormatYear(): String = try {
 fun String.toDateFormat(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val localDateTime = LocalDateTime.parse(this, formatter)
-    localDateTime.format(DateTimeFormatter.ofPattern("dd-MMM-yyyy",Locale.ENGLISH))
+    localDateTime.format(DateTimeFormatter.ofPattern("dd-MMM-yyyy", Locale.ENGLISH))
 } catch (e: Exception) {
     ""
 }
+
 fun String.toDayDateFormat(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val localDateTime = LocalDateTime.parse(this, formatter)
-    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd",Locale.ENGLISH))
+    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd", Locale.ENGLISH))
 } catch (e: Exception) {
     ""
 }
@@ -78,7 +82,7 @@ fun String.toTimeFormat(): String = try {
 fun String.toCustomDateFormat(): String = try {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     val date = LocalDate.parse(this, formatter)
-    date.format(DateTimeFormatter.ofPattern("dd MMM yyyy",Locale.ENGLISH))
+    date.format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH))
 } catch (e: Exception) {
     ""
 }

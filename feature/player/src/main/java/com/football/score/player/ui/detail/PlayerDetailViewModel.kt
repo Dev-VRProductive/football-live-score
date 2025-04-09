@@ -39,7 +39,8 @@ class PlayerDetailViewModel @Inject constructor(
     private var _isFollowing: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isPlayerFollowing: Flow<Boolean> get() = _isFollowing
 
-    private val _profileState = MutableStateFlow<Result<PlayerStatistics.Response?>>(Result.Loading())
+    private val _profileState =
+        MutableStateFlow<Result<PlayerStatistics.Response?>>(Result.Loading())
     val profileState: Flow<Result<PlayerStatistics.Response?>> get() = _profileState
 
     val playerId = savedStateHandle.toRoute<PlayerDetailRoute>().playerId
@@ -73,7 +74,12 @@ class PlayerDetailViewModel @Inject constructor(
     fun loadProfileStats(playerId: String, season: Int) {
         try {
             viewModelScope.launch(Dispatchers.IO) {
-                playerUseCase.getPlayerStatistics(hashMapOf(Param.ID to playerId.toIntOrNull(), Param.SEASON to season))
+                playerUseCase.getPlayerStatistics(
+                    hashMapOf(
+                        Param.ID to playerId.toIntOrNull(),
+                        Param.SEASON to season
+                    )
+                )
                     .collectLatest {
                         when (it) {
                             is Result.Error -> {
@@ -84,9 +90,10 @@ class PlayerDetailViewModel @Inject constructor(
                             }
 
                             is Result.Success -> {
-                                if (it.data.response?.isNotEmpty() == true){
-                                    it.data.response?.firstOrNull().let { it1 -> _profileState.emit(Result.Success(it1)) }
-                                }else{
+                                if (it.data.response?.isNotEmpty() == true) {
+                                    it.data.response?.firstOrNull()
+                                        .let { it1 -> _profileState.emit(Result.Success(it1)) }
+                                } else {
                                     _profileState.emit(Result.Error(Exception()))
                                 }
                             }

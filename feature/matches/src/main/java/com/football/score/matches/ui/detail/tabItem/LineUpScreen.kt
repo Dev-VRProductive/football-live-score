@@ -143,7 +143,7 @@ fun LineUpScreen(
 }
 
 @Composable
-private fun LineupError(throwable: Throwable?= Exception(), onRetry:()-> Unit) {
+private fun LineupError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.match),
         item = stringResource(R.string.lineup),

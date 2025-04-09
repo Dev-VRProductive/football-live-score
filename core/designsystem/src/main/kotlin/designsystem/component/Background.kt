@@ -1,5 +1,3 @@
-
-
 package designsystem.component
 
 import android.content.res.Configuration

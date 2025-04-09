@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class FixtureLineup(
     @SerializedName("response")
-    val response: List<Response>  = listOf(),
+    val response: List<Response> = listOf(),
 ) {
     @Serializable
     data class Response(
@@ -31,6 +31,7 @@ data class FixtureLineup(
             @SerializedName("photo")
             val photo: String?
         )
+
         @Serializable
         data class StartXI(
             @SerializedName("player")
@@ -50,6 +51,7 @@ data class FixtureLineup(
                 val pos: String?
             )
         }
+
         @Serializable
         data class Substitute(
             @SerializedName("player")
@@ -97,6 +99,7 @@ data class FixtureLineup(
                     @SerializedName("primary")
                     val primary: String?
                 )
+
                 @Serializable
                 data class Player(
                     @SerializedName("border")

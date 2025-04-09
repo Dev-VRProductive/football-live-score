@@ -1,5 +1,3 @@
-
-
 package designsystem.component
 
 import androidx.compose.foundation.BorderStroke
@@ -131,12 +129,14 @@ fun SplitOutlinedButton(
         content = content,
     )
 }
+
 @Composable
 fun SplitOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     text: @Composable () -> Unit,
-    leadingIcon: @Composable (() -> Unit)? = null,) {
+    leadingIcon: @Composable (() -> Unit)? = null,
+) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier,

@@ -5,10 +5,10 @@ import org.gradle.kotlin.dsl.dependencies
 
 class AndroidTimberPlugin : Plugin<Project> {
     override fun apply(project: Project) {
-      with(project){
-          dependencies {
-              add("implementation", libs.findLibrary("timber").get())
-          }
-      }
+        with(project) {
+            dependencies {
+                add("implementation", libs.findLibrary("timber").get())
+            }
+        }
     }
 }

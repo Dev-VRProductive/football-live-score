@@ -11,7 +11,7 @@ data class Player(
     @SerializedName("type") val type: String? = "",
     @SerializedName("number") var number: Int? = null,
     @SerializedName("pos") val pos: String? = "",
-    @SerializedName("position") val position: String ?=null,
+    @SerializedName("position") val position: String? = null,
     @SerializedName("age")
     val age: Int? = 0,
     @SerializedName("birth")

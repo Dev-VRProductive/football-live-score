@@ -23,7 +23,6 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.time.ZoneId
 import javax.inject.Inject
-import kotlin.collections.set
 
 @HiltViewModel
 class MatchViewModel @Inject constructor(

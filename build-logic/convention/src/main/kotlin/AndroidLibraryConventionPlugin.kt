@@ -1,5 +1,3 @@
-
-
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.android.build.gradle.LibraryExtension
 import com.football.convention.configureFlavors
@@ -20,7 +18,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 apply("com.android.library")
                 apply("org.jetbrains.kotlin.android")
                 apply("football.timber")
-               // apply("football.lint")
+                // apply("football.lint")
             }
 
             extensions.configure<LibraryExtension> {

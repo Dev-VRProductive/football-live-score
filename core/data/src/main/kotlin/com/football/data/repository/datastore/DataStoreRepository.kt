@@ -5,8 +5,8 @@ import com.football.data.util.InAppUpdateConfig
 import kotlinx.coroutines.flow.Flow
 
 interface DataStoreRepository {
-    suspend fun getString(key:String):Flow<String>
-    suspend fun setValue(key:String, value:Any)
+    suspend fun getString(key: String): Flow<String>
+    suspend fun setValue(key: String, value: Any)
     suspend fun onBoardingCompleted()
     fun isBoardingCompleted(): Flow<Boolean>
     fun isDataSync(): Flow<Boolean>

@@ -8,10 +8,12 @@ import java.io.IOException
 sealed class Result<out R> {
     @Serializable
     data class Success<out T>(val data: T) : Result<T>()
+
     @Serializable
-    data class Loading<out T>(val type:String="") : Result<T>()
+    data class Loading<out T>(val type: String = "") : Result<T>()
     data class Error(val exception: Throwable) : Result<Nothing>()
 }
+
 class NoInternetException : IOException("No Internet Connection")
 
 fun <T> Result<T>.successOr(fallback: T): T {

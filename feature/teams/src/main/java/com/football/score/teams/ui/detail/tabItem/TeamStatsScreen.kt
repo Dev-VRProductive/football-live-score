@@ -153,9 +153,11 @@ fun TeamStatList(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when (teamStatsResult) {
                 is Result.Error -> {
-                    TeamsStatsError(throwable = (teamStatsResult as Result.Error).exception, onRetry = {
+                    TeamsStatsError(
+                        throwable = (teamStatsResult as Result.Error).exception,
+                        onRetry = {
 
-                    })
+                        })
                 }
 
                 is Result.Loading -> {
@@ -188,7 +190,7 @@ fun TeamStatList(
 }
 
 @Composable
-private fun TeamsStatsError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun TeamsStatsError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.team),
         item = stringResource(R.string.stats),
@@ -678,7 +680,6 @@ fun SelectLeagueItem(
         )
     }
 }
-
 
 
 @Composable

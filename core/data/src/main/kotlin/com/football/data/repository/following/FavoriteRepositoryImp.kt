@@ -7,7 +7,8 @@ import com.football.score.database.model.Team
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: FootKickDatabase):FavoriteRepository {
+class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: FootKickDatabase) :
+    FavoriteRepository {
     override suspend fun addLeagueToFavorite(league: League) {
         footKickDatabase.leagueDao().insertLeague(league)
     }
@@ -37,7 +38,7 @@ class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: Fo
         footKickDatabase.teamDao().deleteTeam(teams)
     }
 
-    override suspend fun isTeamFavorite(teamId: String):Flow<Team?> {
+    override suspend fun isTeamFavorite(teamId: String): Flow<Team?> {
         return footKickDatabase.teamDao().getTeamById(teamId)
     }
 

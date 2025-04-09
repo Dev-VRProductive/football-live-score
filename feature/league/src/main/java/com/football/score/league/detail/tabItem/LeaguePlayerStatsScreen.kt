@@ -83,19 +83,21 @@ fun LeaguePlayerStatsScreen(
                                     SmallSpace()
                                     item.value?.forEach { leaguePlayerStats ->
 
-                                        Row(modifier = Modifier.padding(4.dp).clickable{
-                                            leaguePlayerStats.player?.apply {
-                                                onPlayerClick.invoke(
-                                                    PlayerNav(
-                                                        id.toStringOrEmpty(),
-                                                        teamId = "",
-                                                        teamName = "",
-                                                        name = name.toStringOrEmpty(),
-                                                        logo = photo.toStringOrEmpty()
+                                        Row(modifier = Modifier
+                                            .padding(4.dp)
+                                            .clickable {
+                                                leaguePlayerStats.player?.apply {
+                                                    onPlayerClick.invoke(
+                                                        PlayerNav(
+                                                            id.toStringOrEmpty(),
+                                                            teamId = "",
+                                                            teamName = "",
+                                                            name = name.toStringOrEmpty(),
+                                                            logo = photo.toStringOrEmpty()
+                                                        )
                                                     )
-                                                )
-                                            }
-                                        }) {
+                                                }
+                                            }) {
                                             SmallRoundIcon(
                                                 url = leaguePlayerStats.player?.photo.toStringOrEmpty(),
                                                 modifier = Modifier

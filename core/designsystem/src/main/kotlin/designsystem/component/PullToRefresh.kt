@@ -34,8 +34,8 @@ fun CommonPullToRefresh(
         ) {
             content()
 
-            }
         }
+    }
 
 
 }

@@ -1,4 +1,5 @@
 package designsystem.theme
+
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.VisibleForTesting
@@ -177,10 +178,10 @@ fun FootballTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     androidTheme: Boolean = false,
     disableDynamicTheming: Boolean = true,
-    language: String="pt-rBR",
+    language: String = "pt-rBR",
     content: @Composable () -> Unit,
 
-) {
+    ) {
     // Color scheme
     val colorScheme = when {
         androidTheme -> if (darkTheme) DarkAndroidColorScheme else LightAndroidColorScheme

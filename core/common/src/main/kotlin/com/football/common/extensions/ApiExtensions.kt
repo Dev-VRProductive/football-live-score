@@ -18,12 +18,15 @@ fun <T : Any> Flow<Result<T>>.execute(
     }
         .flowOn(Dispatchers.IO)
         .catch {
-            Timber.d("FlowError: ${it.localizedMessage.toStringOrEmpty()}" )
+            Timber.d("FlowError: ${it.localizedMessage.toStringOrEmpty()}")
             emit(Result.Error(it))
 
         }
 
-fun <T : Any> callApiEveryMinute(canCall: Boolean = true,apiCall: suspend () -> Result<T>): Flow<Result<T>> {
+fun <T : Any> callApiEveryMinute(
+    canCall: Boolean = true,
+    apiCall: suspend () -> Result<T>
+): Flow<Result<T>> {
     return flow {
         while (canCall) {
             try {

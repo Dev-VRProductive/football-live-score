@@ -11,7 +11,8 @@ import timber.log.Timber
 class SyncInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         Timber.d("AppStartup: SyncInitializer Initialized")
-        val workRequest = OneTimeWorkRequestBuilder<SyncDataWorker>().addTag("SyncDataWorker").build()
+        val workRequest =
+            OneTimeWorkRequestBuilder<SyncDataWorker>().addTag("SyncDataWorker").build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             "SyncDataWorker", ExistingWorkPolicy.REPLACE, workRequest
         )

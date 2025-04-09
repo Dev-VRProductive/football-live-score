@@ -42,7 +42,8 @@ class LeagueUseCase @Inject constructor(
         }
     }.execute()
 
-    suspend fun getSuggestedCountries()= dataStoreRepository.getString(PreferencesKeys.SUGGESTED_COUNTRY)
+    suspend fun getSuggestedCountries() =
+        dataStoreRepository.getString(PreferencesKeys.SUGGESTED_COUNTRY)
 
     suspend fun getLeaguesAdUnit() = leagueRepository.getListingUnit()
 
@@ -121,7 +122,7 @@ class LeagueUseCase @Inject constructor(
         if (coverage?.players == true) {
             tabs.add(LeagueSeasonItem.PLAYERS)
         }
-        if (coverage?.fixtures?.statisticsPlayers==true){
+        if (coverage?.fixtures?.statisticsPlayers == true) {
             tabs.add(LeagueSeasonItem.PLAYERS_STATS)
         }
 
@@ -150,7 +151,7 @@ class LeagueUseCase @Inject constructor(
     suspend fun getDetailAdUnit() = leagueRepository.getDetailAdUnit()
     private suspend fun FlowCollector<Result.Success<Leagues>>.mapLeagueData(hashMap: HashMap<String, Any>) {
         val response = leagueRepository.getLeagueById(hashMap)
-        if (response is Result.Success){
+        if (response is Result.Success) {
 
             response.data.response?.firstOrNull()?.apply {
                 seasons?.map {

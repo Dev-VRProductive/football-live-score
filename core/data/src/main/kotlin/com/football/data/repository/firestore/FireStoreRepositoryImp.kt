@@ -34,8 +34,8 @@ class FireStoreRepositoryImp @Inject constructor(
                 db.collection(USERS)
                     .document(getAndroidId(context).toStringOrEmpty())
                     .set(user)
-                    .addOnSuccessListener { Timber.d( "$TAG DocumentSnapshot added with ID: ${it}") }
-                    .addOnFailureListener { e -> Timber.d( "$TAG Error adding document $e") }
+                    .addOnSuccessListener { Timber.d("$TAG DocumentSnapshot added with ID: ${it}") }
+                    .addOnFailureListener { e -> Timber.d("$TAG Error adding document $e") }
             }
         }
     }
@@ -54,7 +54,7 @@ class FireStoreRepositoryImp @Inject constructor(
             "code" to team.code
         )
         dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            if (it!=null && it) {
+            if (it != null && it) {
                 db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
                     .collection(FAVORITES).document(FireStoreFields.TEAMS)
                     .collection(ITEMS).document(team.id.toStringOrEmpty())
@@ -99,20 +99,22 @@ class FireStoreRepositoryImp @Inject constructor(
             "logo" to league.logo,
             "type" to league.type
         )
-        Timber.d("TAG addFavLeague:", )
+        Timber.d("TAG addFavLeague:")
 
         dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            Timber.d(" $TAG addFavLeague: $it", )
+            Timber.d(" $TAG addFavLeague: $it")
             if (it) {
                 db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
                     .collection(FAVORITES).document(FireStoreFields.LEAGUES)
                     .collection(ITEMS).document(league.id.toStringOrEmpty())
                     .set(itemMap)
-                    .addOnSuccessListener { onSuccess(true)
-                        Timber.d( "$TAG addFavLeague: onSuccess:", )
+                    .addOnSuccessListener {
+                        onSuccess(true)
+                        Timber.d("$TAG addFavLeague: onSuccess:")
                     }
-                    .addOnFailureListener { e -> onSuccess(false)
-                        Timber.d("$TAG addFavLeague: onFailure: ${e.localizedMessage}", )
+                    .addOnFailureListener { e ->
+                        onSuccess(false)
+                        Timber.d("$TAG addFavLeague: onFailure: ${e.localizedMessage}")
 
                     }
             }

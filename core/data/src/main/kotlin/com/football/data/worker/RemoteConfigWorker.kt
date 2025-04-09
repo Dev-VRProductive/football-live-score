@@ -44,7 +44,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     @Assisted private val appContext: Context,
     @Assisted private val workerParams: WorkerParameters,
 ) : CoroutineWorker(appContext, workerParams) {
-    private val TAG : String= RemoteConfigWorker::class.java.simpleName
+    private val TAG: String = RemoteConfigWorker::class.java.simpleName
     private val myEntryPoint by lazy {
         EntryPointAccessors.fromApplication(
             appContext,
@@ -147,7 +147,10 @@ class RemoteConfigWorker @AssistedInject constructor(
     private suspend fun inAppUpdateSetup() {
         val inAppUpdate = Firebase.remoteConfig.getString(IN_APP_UPDATE_SETUP)
         val inAppUpdateObj = Gson().fromJson(inAppUpdate, InAppUpdate::class.java)
-        Timber.d(TAG, "ForceUpdateVersionCode-> ${inAppUpdateObj.forceUpdateVersionCode.toStringOrEmpty()} ")
+        Timber.d(
+            TAG,
+            "ForceUpdateVersionCode-> ${inAppUpdateObj.forceUpdateVersionCode.toStringOrEmpty()} "
+        )
         Timber.d(TAG, "EnableInAppUpdate-> ${inAppUpdateObj.enableInAppUpdate.toStringOrEmpty()} ")
         Timber.d(TAG, "InAppUpdateType-> ${inAppUpdateObj.updateType.toStringOrEmpty()} ")
 

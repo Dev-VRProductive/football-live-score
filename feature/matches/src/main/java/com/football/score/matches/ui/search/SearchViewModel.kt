@@ -91,7 +91,7 @@ class SearchViewModel @Inject constructor(
 
     fun searchTeam(team: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (searchType!= SearchType.Leagues.name){
+            if (searchType != SearchType.Leagues.name) {
 
                 analyticsHelper.logEvent(
                     AnalyticsEvent(
@@ -137,7 +137,7 @@ class SearchViewModel @Inject constructor(
 
     fun searchPlayer(player: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (searchType!= SearchType.Players.name){
+            if (searchType != SearchType.Players.name) {
 
                 analyticsHelper.logEvent(
                     AnalyticsEvent(
@@ -197,7 +197,7 @@ class SearchViewModel @Inject constructor(
         )
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (searchType!= SearchType.Matches.name){
+            if (searchType != SearchType.Matches.name) {
 
                 analyticsHelper.logEvent(
                     AnalyticsEvent(

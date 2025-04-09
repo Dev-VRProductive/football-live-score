@@ -67,7 +67,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
     @OptIn(ExperimentalSerializationApi::class)
     override suspend fun getFixtures(map: HashMap<String, Any>): Fixtures =
         withContext(ioDispatcher) {
-             if (map.contains("league")) {
+            if (map.contains("league")) {
                 assets.open(LEAGUE_FIXTURES).use(networkJson::decodeFromStream)
             } else {
                 assets.open(FIXTURES_JSON).use(networkJson::decodeFromStream)
@@ -89,9 +89,9 @@ class DemoNiaNetworkDataSource @Inject constructor(
     @OptIn(ExperimentalSerializationApi::class)
     override suspend fun getLeagues(map: HashMap<String, Any>): Result<Leagues> =
         withContext(ioDispatcher) {
-            if (map.contains("team")){
+            if (map.contains("team")) {
                 assets.open(TEAM_LEAGUES).use(networkJson::decodeFromStream)
-            }else{
+            } else {
                 assets.open(LEAGUES).use(networkJson::decodeFromStream)
             }
         }
@@ -157,7 +157,7 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getPredictions(fixture: String): FixturePredictions=
+    override suspend fun getPredictions(fixture: String): FixturePredictions =
         withContext(ioDispatcher) {
             assets.open(PREDICTIONS).use(networkJson::decodeFromStream)
         }

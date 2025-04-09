@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 val Configuration.isSystemInDarkTheme
     get() = (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
 fun ComponentActivity.isSystemInDarkTheme() = callbackFlow {
     channel.trySend(resources.configuration.isSystemInDarkTheme)
 

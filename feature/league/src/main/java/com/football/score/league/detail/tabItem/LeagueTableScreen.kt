@@ -58,7 +58,7 @@ fun LeagueTableScreen(
         }
     }
     @Composable
-    fun LeagueTableError(throwable: Throwable?= Exception(),onRetry:()-> Unit) {
+    fun LeagueTableError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
         ItemError(
             type = stringResource(R.string.league),
             item = stringResource(R.string.table),
@@ -73,15 +73,18 @@ fun LeagueTableScreen(
     ) {
         when (standingsResult) {
             is Result.Error -> {
-                LeagueTableError(throwable = (standingsResult as Result.Error).exception, onRetry = onRefresh)
+                LeagueTableError(
+                    throwable = (standingsResult as Result.Error).exception,
+                    onRetry = onRefresh
+                )
             }
 
             is Result.Success -> {
                 val standing = (standingsResult as Result.Success).data.response
-                if (standing?.isNotEmpty() == true){
+                if (standing?.isNotEmpty() == true) {
                     TableListing(standing = standing, onTeamClick = onTeamClick)
-                }else{
-                    LeagueTableError( onRetry = onRefresh)
+                } else {
+                    LeagueTableError(onRetry = onRefresh)
                 }
             }
 

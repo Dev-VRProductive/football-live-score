@@ -13,8 +13,8 @@ data class Player(
     @SerializedName("number") val number: Int? = null,
     @SerializedName("photo") val photo: String? = "",
     @SerializedName("position") val position: String? = "",
-    @SerializedName("synced") val synced: Boolean=false
-){
-    constructor() : this(0, 0,"", 0,"","", false)
+    @SerializedName("synced") val synced: Boolean = false
+) {
+    constructor() : this(0, 0, "", 0, "", "", false)
 
 }

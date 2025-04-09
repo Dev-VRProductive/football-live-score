@@ -16,10 +16,10 @@ import com.football.common.R
 import designsystem.icon.NiaIcons
 
 @Composable
-fun BackItem(onBack:()-> Unit) {
-    Row (Modifier.clickable{
+fun BackItem(onBack: () -> Unit) {
+    Row(Modifier.clickable {
         onBack.invoke()
-    }, verticalAlignment = Alignment.CenterVertically){
+    }, verticalAlignment = Alignment.CenterVertically) {
         MinSpace()
         Icon(
             imageVector = NiaIcons.ArrowBack,

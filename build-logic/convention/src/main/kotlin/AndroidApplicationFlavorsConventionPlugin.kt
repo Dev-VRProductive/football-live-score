@@ -1,5 +1,3 @@
-
-
 import com.android.build.api.dsl.ApplicationExtension
 import com.football.convention.configureFlavors
 import org.gradle.api.Plugin

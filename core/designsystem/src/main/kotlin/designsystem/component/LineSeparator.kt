@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LineSeparator() {
 
-    Box(modifier = Modifier.fillMaxSize().height(0.5.dp).background(Color.LightGray))
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .height(0.5.dp)
+        .background(Color.LightGray))
 
 }

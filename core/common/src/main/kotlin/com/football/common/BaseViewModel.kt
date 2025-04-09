@@ -25,9 +25,10 @@ open class BaseViewModel<O> : ViewModel() {
     suspend fun emitData(resource: Result<*>) {
         _emitter.emit(resource)
     }
+
     //Added for safer side
-    fun clear(){
-        viewModelScope.cancel("Cancel ongoing request" )
+    fun clear() {
+        viewModelScope.cancel("Cancel ongoing request")
     }
 
 

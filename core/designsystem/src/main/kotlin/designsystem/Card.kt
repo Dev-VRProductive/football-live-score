@@ -24,9 +24,10 @@ fun F11Card(
         border = BorderStroke(1.dp, Color(0x1AFFFFFF)),
     )
 }
+
 @Composable
 fun F11Card(
-    modifier: Modifier,shape:Shape, content: @Composable ColumnScope.() -> Unit
+    modifier: Modifier, shape: Shape, content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = modifier,
@@ -52,6 +53,7 @@ fun F11Card(
         onClick = onClick
     )
 }
+
 @Composable
 fun F11Card(
     modifier: Modifier = Modifier,

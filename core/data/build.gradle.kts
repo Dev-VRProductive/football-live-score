@@ -1,11 +1,9 @@
-
 plugins {
     alias(libs.plugins.football.library)
     alias(libs.plugins.football.library.jacoco)
     alias(libs.plugins.football.hilt)
     id("kotlinx-serialization")
     alias(libs.plugins.football.room)
-
 
 
 }

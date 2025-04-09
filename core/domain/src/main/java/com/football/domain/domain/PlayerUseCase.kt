@@ -25,8 +25,8 @@ import javax.inject.Inject
 class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepository) {
 
     fun getPlayerSeason(player: String) = flow {
-         mapPlayerSeason(player)
-     }.execute()
+        mapPlayerSeason(player)
+    }.execute()
 
 
     private suspend fun FlowCollector<Result.Success<PlayerSeasons>>.mapPlayerSeason(player: String) {
@@ -49,7 +49,6 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
     }.execute()
 
 
-
     fun getLeaguePlayerStatistics(hashMap: HashMap<String, Any?>) = flow {
         mapLeaguePlayerStatistics(hashMap)
     }.execute()
@@ -64,59 +63,120 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         ).flow
     }
 
-    private suspend fun FlowCollector<Result.Success<HashMap<Int, List<TopPlayerStats>?>>>.mapLeaguePlayerStatistics(hashMap: HashMap<String, Any?>) {
+    private suspend fun FlowCollector<Result.Success<HashMap<Int, List<TopPlayerStats>?>>>.mapLeaguePlayerStatistics(
+        hashMap: HashMap<String, Any?>
+    ) {
         val response = playerRepository.getPlayerStatistics(hashMap)
         var playerStats = hashMapOf<Int, List<TopPlayerStats>?>()
 
-        PlayerStats.entries.forEach { statType->
+        PlayerStats.entries.forEach { statType ->
             playerStats[statType.displayItem] = response.response?.map {
-                when(statType){
+                when (statType) {
                     PlayerStats.TOP_SCORES -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.goals?.total)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.goals?.total
+                        )
 
                     }
+
                     PlayerStats.ASSISTS -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.goals?.assists)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.goals?.assists
+                        )
 
                     }
+
                     PlayerStats.GOAL_ASSISTS -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.goals?.assists)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.goals?.assists
+                        )
 
                     }
+
                     PlayerStats.TOP_SAVES -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.goals?.saves)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.goals?.saves
+                        )
 
                     }
+
                     PlayerStats.TOP_PASSES -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.passes?.total)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.passes?.total
+                        )
 
                     }
+
                     PlayerStats.ACCURATE_PASSES -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.passes?.accuracy)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.passes?.accuracy
+                        )
 
                     }
+
                     PlayerStats.FOUL_COMMITED -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.fouls?.committed)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.fouls?.committed
+                        )
 
                     }
+
                     PlayerStats.TOP_TACKLES -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.tackles?.total)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.tackles?.total
+                        )
 
                     }
-                    PlayerStats.TOP_DRIBBLES_SUCCESS ->{
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.dribbles?.success)
+
+                    PlayerStats.TOP_DRIBBLES_SUCCESS -> {
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.dribbles?.success
+                        )
 
                     }
+
                     PlayerStats.TOP_DUELS_WON -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.duels?.total)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.duels?.total
+                        )
 
                     }
+
                     PlayerStats.RED_CARDS -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.cards?.red)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.cards?.red
+                        )
 
                     }
+
                     PlayerStats.YELLOW_CARDS -> {
-                        TopPlayerStats(player = it?.player, team = it?.statistics?.firstOrNull()?.team, itemCount = it?.statistics?.firstOrNull()?.cards?.yellow)
+                        TopPlayerStats(
+                            player = it?.player,
+                            team = it?.statistics?.firstOrNull()?.team,
+                            itemCount = it?.statistics?.firstOrNull()?.cards?.yellow
+                        )
 
                     }
                 }
@@ -124,7 +184,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         }
         playerStats.keys.forEach { key ->
             playerStats[key] = playerStats[key]
-                ?.filter { it.itemCount != null}  // Remove null or zero itemCount
+                ?.filter { it.itemCount != null }  // Remove null or zero itemCount
                 ?.sortedByDescending { it.itemCount ?: 0 }  // Sort in descending order
                 ?.take(5)  // Take top 5
         }
@@ -155,6 +215,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         val response = playerRepository.getPlayerSquad(hashMap)
         emit(Result.Success(response))
     }
+
     fun getSuggestedPlayers() = flow {
         mapSuggestedPlayers()
     }.execute()
@@ -168,7 +229,7 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         }
     }
 
-    suspend fun getListingAdUnit()= playerRepository.getDetailAdUnit()
+    suspend fun getListingAdUnit() = playerRepository.getDetailAdUnit()
 
 
     class PlayerStatisticsPagingSource(

@@ -92,8 +92,9 @@ fun DynamicTabRow(
                 color = Color.White,
             )
         },
-        modifier = Modifier.height(38.dp)
-        .fillMaxWidth()
+        modifier = Modifier
+            .height(38.dp)
+            .fillMaxWidth()
     ) {
         tabs.forEachIndexed { index, title ->
             DynamicTab(
@@ -123,8 +124,11 @@ fun DynamicTab(
                     Text(
                         text = text,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), // Reduce padding
-                         style = TextStyle(
+                        modifier = Modifier.padding(
+                            horizontal = 4.dp,
+                            vertical = 2.dp
+                        ), // Reduce padding
+                        style = TextStyle(
                             color = Color.White,
                             fontWeight = FontWeight.Bold
                         )
@@ -248,7 +252,6 @@ fun TransparentTabRow(
         tabs = tabs,
     )
 }
-
 
 
 @Composable

@@ -75,7 +75,7 @@ fun NiaApp(
     networkMonitor: NetworkMonitor,
     mainNavController: NavHostController,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
-    niaAppViewModel: NiaAppViewModel= hiltViewModel()
+    niaAppViewModel: NiaAppViewModel = hiltViewModel()
 ) {
     val navController = rememberNavController()
 

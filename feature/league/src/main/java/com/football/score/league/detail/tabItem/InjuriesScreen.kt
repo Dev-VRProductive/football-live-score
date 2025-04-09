@@ -110,7 +110,7 @@ fun InjuriesScreen(
 }
 
 @Composable
-private fun InjuriesError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun InjuriesError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.league),
         item = stringResource(R.string.injuries),

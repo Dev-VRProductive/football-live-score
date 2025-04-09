@@ -24,7 +24,8 @@ class FavoriteUseCase @Inject constructor(
     private val favoriteRepository: FavoriteRepository,
     private val dataStoreRepository: DataStoreRepository,
     private val fireStoreRepository: FireStoreRepository,
-    @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher, ) {
+    @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
+) {
 
 
     suspend fun addLeagueToFavorite(league: League) = withContext(ioDispatcher) {
@@ -46,7 +47,10 @@ class FavoriteUseCase @Inject constructor(
     suspend fun removeLeagueToFavorite(league: League) = withContext(ioDispatcher) {
         favoriteRepository.removeLeagueToFavorite(league.toLeague(true)) // Remove from local DB
 
-        fireStoreRepository.removeFavorite(league.id.toStringOrEmpty(), FireStoreFields.LEAGUES) { success ->
+        fireStoreRepository.removeFavorite(
+            league.id.toStringOrEmpty(),
+            FireStoreFields.LEAGUES
+        ) { success ->
             if (success) {
 
             }
@@ -74,7 +78,10 @@ class FavoriteUseCase @Inject constructor(
     suspend fun removePlayerToFavorite(player: Player) = withContext(ioDispatcher) {
         favoriteRepository.removePlayerToFavorite(player.toPlayer(true)) // Remove from local DB
 
-        fireStoreRepository.removeFavorite(player.id.toStringOrEmpty(), FireStoreFields.PLAYERS) { success ->
+        fireStoreRepository.removeFavorite(
+            player.id.toStringOrEmpty(),
+            FireStoreFields.PLAYERS
+        ) { success ->
             if (success) {
 
             }
@@ -100,7 +107,10 @@ class FavoriteUseCase @Inject constructor(
     suspend fun removeTeamToFollowing(team: Team) = withContext(ioDispatcher) {
         favoriteRepository.removeTeamToFavorite(team.toTeams(true)) // Remove from local DB
 
-        fireStoreRepository.removeFavorite(team.id.toStringOrEmpty(), FireStoreFields.TEAMS) { success ->
+        fireStoreRepository.removeFavorite(
+            team.id.toStringOrEmpty(),
+            FireStoreFields.TEAMS
+        ) { success ->
             if (success) {
             }
         }

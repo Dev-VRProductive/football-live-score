@@ -8,7 +8,7 @@ import androidx.work.WorkManager
 class WorkManagerInitializer : Initializer<WorkManager> {
     override fun create(context: Context): WorkManager {
         WorkManager.initialize(context, Configuration.Builder().build())
-        return WorkManager.getInstance(context) 
+        return WorkManager.getInstance(context)
     }
 
     override fun dependencies(): List<Class<out Initializer<*>>> {

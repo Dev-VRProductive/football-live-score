@@ -20,9 +20,7 @@ fun AdmobBanner(modifier: Modifier = Modifier, isDebug: Boolean = false, adUnit:
     val lifecycleOwner = LocalLifecycleOwner.current
     AndroidView(
         modifier = modifier
-            .fillMaxWidth()
-            // Use exact banner height
-        ,
+            .fillMaxWidth(),
         factory = { context ->
             // on below line specifying ad view.
             AdView(context).apply {

@@ -157,7 +157,7 @@ fun TeamTableListing(
 }
 
 @Composable
-private fun SquadError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun SquadError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.team),
         item = stringResource(R.string.table),

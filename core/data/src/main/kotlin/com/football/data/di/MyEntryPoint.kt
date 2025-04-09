@@ -13,6 +13,6 @@ import dagger.hilt.components.SingletonComponent
 interface MyEntryPoint {
     fun provideDataStore(): DataStoreRepository
     fun provideFireStore(): FireStoreRepository
-    fun provideDataBase():FootKickDatabase
+    fun provideDataBase(): FootKickDatabase
     fun favoriteRepository(): FavoriteRepository
 }

@@ -1,5 +1,3 @@
-
-
 package com.football.ui
 
 import androidx.compose.ui.tooling.preview.Preview

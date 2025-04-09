@@ -19,7 +19,7 @@ object PreferencesKeys {
     const val ENABLE_IN_APP_UPDATE = "ENABLE_IN_APP_UPDATE"
     const val IN_APP_UPDATE_TYPE = "IN_APP_UPDATE_TYPE"
     val inAppUpdateType = stringPreferencesKey(IN_APP_UPDATE_TYPE)
-    val enableInAppUpdate= booleanPreferencesKey(ENABLE_IN_APP_UPDATE)
+    val enableInAppUpdate = booleanPreferencesKey(ENABLE_IN_APP_UPDATE)
     val forceAppVersionCode = longPreferencesKey(FORCE_APP_VERSION_CODE)
 
     //

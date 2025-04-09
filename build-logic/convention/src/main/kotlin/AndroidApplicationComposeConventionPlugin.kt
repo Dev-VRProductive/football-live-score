@@ -1,5 +1,3 @@
-
-
 import com.android.build.api.dsl.ApplicationExtension
 import com.football.convention.configureAndroidCompose
 import org.gradle.api.Plugin

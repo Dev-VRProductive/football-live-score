@@ -95,7 +95,10 @@ fun PredictionScreen(
 
         when (fixturePredictionsResult) {
             is Result.Error -> {
-                PredictionsError((fixturePredictionsResult as Result.Error).exception, onRetry = onRefresh)
+                PredictionsError(
+                    (fixturePredictionsResult as Result.Error).exception,
+                    onRetry = onRefresh
+                )
             }
 
             is Result.Success -> {
@@ -120,9 +123,8 @@ fun PredictionScreen(
 }
 
 
-
 @Composable
-private fun PredictionsError(throwable: Throwable?= Exception(), onRetry:()-> Unit) {
+private fun PredictionsError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.match),
         item = stringResource(R.string.predictions),
@@ -352,7 +354,7 @@ fun Last5Matches(
         F11Card(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp,end= 16.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         ) {
             Column(
                 modifier = Modifier

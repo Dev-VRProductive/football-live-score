@@ -16,7 +16,11 @@ import com.google.android.gms.ads.AdView
 
 @Composable
 @SuppressLint("UnsafeThread")
-fun AdmobAdaptiveInline(modifier: Modifier = Modifier, isDebug: Boolean = true, adUnit: String? = "") {
+fun AdmobAdaptiveInline(
+    modifier: Modifier = Modifier,
+    isDebug: Boolean = true,
+    adUnit: String? = ""
+) {
     val context = LocalContext.current
 
     val adSize = getAdSize(context)

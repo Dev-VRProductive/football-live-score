@@ -23,7 +23,7 @@ fun SplitHyperLinkText(
     text: String,
     link: String,
     centerAlign: Boolean = false,
-    onClick:()->Unit?
+    onClick: () -> Unit?
 ) {
 
     val annotatedString = buildAnnotatedString {
@@ -39,7 +39,8 @@ fun SplitHyperLinkText(
 
     ClickableText(
         style = TextStyle(
-            textAlign = if (centerAlign) TextAlign.Center else TextAlign.Left, color = MaterialTheme.colorScheme.onSurface
+            textAlign = if (centerAlign) TextAlign.Center else TextAlign.Left,
+            color = MaterialTheme.colorScheme.onSurface
         ),
         modifier = modifier,
         text = annotatedString,
@@ -52,7 +53,7 @@ fun SplitHyperLinkText(
 
 @Preview
 @Composable
-fun Header(modifier: Modifier=Modifier, title: String="Activity") {
+fun Header(modifier: Modifier = Modifier, title: String = "Activity") {
     Text(
         text = title,
         modifier.padding(20.dp),
@@ -61,9 +62,10 @@ fun Header(modifier: Modifier=Modifier, title: String="Activity") {
     )
 
 }
+
 @Preview
 @Composable
-fun Account(modifier: Modifier=Modifier, title: String="Activity") {
+fun Account(modifier: Modifier = Modifier, title: String = "Activity") {
     Text(
         text = title,
         modifier.padding(20.dp),

@@ -18,16 +18,24 @@ class MatchRepositoryImp @Inject constructor(
     MatchRepository {
 
     override suspend fun getFixtures(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixtures(hashMap) else networkApi.getFixtures(hashMap)
+        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixtures(hashMap) else networkApi.getFixtures(
+            hashMap
+        )
 
     override suspend fun getFixtureDetail(hashMap: HashMap<String, Any>): FixtureDetail =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixtureDetail(hashMap) else networkApi.getFixtureDetail(hashMap)
+        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixtureDetail(hashMap) else networkApi.getFixtureDetail(
+            hashMap
+        )
 
     override suspend fun getPredictions(id: String) =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getPredictions(id) else networkApi.getPredictions(id)
+        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getPredictions(id) else networkApi.getPredictions(
+            id
+        )
 
     override suspend fun getHeadToHead(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixturesHeadtoHead(hashMap) else networkApi.getFixturesHeadtoHead(hashMap)
+        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixturesHeadtoHead(hashMap) else networkApi.getFixturesHeadtoHead(
+            hashMap
+        )
 
     override suspend fun getH2hUnit(): Flow<AdUnit?> {
         return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.H2H_LISTING_AD_UNIT)

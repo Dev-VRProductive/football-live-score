@@ -90,12 +90,12 @@ fun LeagueDetailScreen(
     val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
     val isFollowing by viewModel.isLeagueFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
-    var adUnit by remember {mutableStateOf("") }
+    var adUnit by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.getDetailAdUnit().collectLatest {
-            if (it!=null){
-                adUnit= it.adUnit.toStringOrEmpty()
+            if (it != null) {
+                adUnit = it.adUnit.toStringOrEmpty()
             }
         }
     }
@@ -111,7 +111,13 @@ fun LeagueDetailScreen(
         /*** 🔹 Top App Bar ***/
         FootballTopAppBar(
             color = Color(teamColor),
-            title = { LeagueYearDropdown(selectedYear, seasons, onYearSelected = viewModel::updateSelectedYear) },
+            title = {
+                LeagueYearDropdown(
+                    selectedYear,
+                    seasons,
+                    onYearSelected = viewModel::updateSelectedYear
+                )
+            },
             navigationIcon = {
                 onBack?.let { BackItem(it) }
             },
@@ -167,7 +173,6 @@ fun LeagueDetailScreen(
         }
 
 
-
     }
 }
 
@@ -191,7 +196,7 @@ fun LeagueYearDropdown(
                     color = Color.White,
                     fontSize = 16.sp,
 
-                )
+                    )
                 Spacer(modifier = Modifier.size(4.dp))
                 Image(
                     imageVector = Icons.Outlined.KeyboardArrowDown,
@@ -305,7 +310,7 @@ fun LeagueHeader(
             }
         }
 
-        if (tabs.isNotEmpty() && leagueItem!=null){
+        if (tabs.isNotEmpty() && leagueItem != null) {
             /*** 🔹 Tabs & Content ***/
 
             leagueItem?.let {
@@ -321,9 +326,13 @@ fun LeagueHeader(
                 }
 
                 if (tabs.isNotEmpty()) {
-                    val items= tabs.map { stringResource(it.res) }
+                    val items = tabs.map { stringResource(it.res) }
                     Column(modifier = Modifier.fillMaxWidth()) {
-                        DynamicTabRow(containerColor = Color(dominantColor),tabs = items, selectedIndex = tabIndex) {
+                        DynamicTabRow(
+                            containerColor = Color(dominantColor),
+                            tabs = items,
+                            selectedIndex = tabIndex
+                        ) {
                             tabIndex = it
                         }
 
@@ -337,7 +346,10 @@ fun LeagueHeader(
                                 LeagueSeasonItem.FIXTURES -> LeagueMatchesScreen(onFixtureClick = onFixtureClick)
                                 LeagueSeasonItem.TABLE -> LeagueTableScreen(onTeamClick = onTeamClick)
                                 LeagueSeasonItem.PLAYERS -> LeaguePlayersScreen(onPlayerClick = onPlayerClick)
-                                LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen(onPlayerClick= onPlayerClick)
+                                LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen(
+                                    onPlayerClick = onPlayerClick
+                                )
+
                                 LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
                                 LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
                                 LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
@@ -350,7 +362,7 @@ fun LeagueHeader(
                     }
                 }
             }
-        }else{
+        } else {
             ShimmerLoading(
                 modifier = Modifier
                     .size(Dp.Infinity, 100.dp)

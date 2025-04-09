@@ -96,8 +96,8 @@ fun TeamDetailScreen(
             }
         }
     }
-    Column (modifier = Modifier.fillMaxSize()){
-        Column (modifier.weight(1f)){
+    Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier.weight(1f)) {
             FootballTopAppBar(
                 title = {
                 },
@@ -151,7 +151,7 @@ fun TeamDetailScreen(
                 dominantColor = teamColor.value
             )
         }
-        if (adUnit.isNotEmpty()){
+        if (adUnit.isNotEmpty()) {
             AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
         }
 

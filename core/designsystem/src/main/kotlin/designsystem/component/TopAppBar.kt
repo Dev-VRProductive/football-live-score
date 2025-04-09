@@ -112,7 +112,7 @@ fun NiaTopAppBar(
 fun FootballTopAppBar(
     title: @Composable () -> Unit = {},
     navigationIcon: @Composable () -> Unit = {},
-    color: Color=MaterialTheme.colorScheme.primaryContainer,
+    color: Color = MaterialTheme.colorScheme.primaryContainer,
     actions: @Composable RowScope.() -> Unit = {},
     modifier: Modifier = Modifier,
     colors: TopAppBarColors = TopAppBarColors(
@@ -267,7 +267,6 @@ private fun NiaTopAppBarPreview() {
         actionIconContentDescription = "Action icon",
     )
 }
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)

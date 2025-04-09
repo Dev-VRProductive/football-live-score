@@ -1,4 +1,5 @@
 package com.football.data.repository.league
+
 import com.football.datastore.keys.PreferencesKeys
 import com.football.model.Injuries
 import com.football.network.BuildConfig
@@ -23,7 +24,6 @@ class LeagueRepositoryImp @Inject constructor(
         if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getLeagueById(hashMap) else api.getLeagues(
             hashMap
         )
-
 
 
     override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =

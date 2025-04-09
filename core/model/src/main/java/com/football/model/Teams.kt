@@ -8,14 +8,14 @@ import kotlinx.serialization.Serializable
 data class Teams(
     @SerializedName("response")
     val response: List<Response> = listOf(),
-    var timeStamp:Long =0
+    var timeStamp: Long = 0
 ) {
     @Serializable
     data class Response(
         @SerializedName("team")
-        val team: Team?=null,
+        val team: Team? = null,
         @SerializedName("venue")
-        val venue: Venue?=null
+        val venue: Venue? = null
     ) : ListItem {
 
         @Serializable

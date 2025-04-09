@@ -11,15 +11,15 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun OutlineItem(
-  modifier: Modifier = Modifier,
-  content: @Composable () -> Unit
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
 ) {
-  Surface(
-    modifier = modifier
-      .padding(horizontal = 10.dp, vertical = 4.dp),
-    shape = RoundedCornerShape(8.dp), // Set desired corner radius here
-    border = BorderStroke(width = 1.dp, color = Color.LightGray) // Outline border
-  ) {
-    content()
-  }
+    Surface(
+        modifier = modifier
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(8.dp), // Set desired corner radius here
+        border = BorderStroke(width = 1.dp, color = Color.LightGray) // Outline border
+    ) {
+        content()
+    }
 }

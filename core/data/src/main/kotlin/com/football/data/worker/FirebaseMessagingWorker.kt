@@ -25,11 +25,12 @@ class FirebaseMessagingWorker @AssistedInject constructor(
             MyEntryPoint::class.java
         )
     }
+
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            val result=  FirebaseMessaging.getInstance().token.await()
+            val result = FirebaseMessaging.getInstance().token.await()
             Timber.d("FCMTOKEN: $result")
-            myEntryPoint.provideFireStore().addFCMToken( fcmToken = result)
+            myEntryPoint.provideFireStore().addFCMToken(fcmToken = result)
             Result.success()
         } catch (e: Exception) {
             Timber.d("RemoteConfigWorker Unexpected error: ${e.message}")

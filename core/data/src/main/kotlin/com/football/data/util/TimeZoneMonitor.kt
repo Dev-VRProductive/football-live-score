@@ -1,4 +1,3 @@
-
 package com.football.data.util
 
 import android.content.BroadcastReceiver

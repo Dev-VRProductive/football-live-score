@@ -8,7 +8,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NiaAppViewModel @Inject constructor(
-    private val analyticsHelper: AnalyticsHelper) :
+    private val analyticsHelper: AnalyticsHelper
+) :
     ViewModel() {
 
     fun logEventForCalenderAction() {

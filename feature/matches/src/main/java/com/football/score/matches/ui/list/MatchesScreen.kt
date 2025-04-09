@@ -126,7 +126,7 @@ fun MatchesScreen(
         delay(1000) // 1 second delay
         showPermissionRequest = true
     }
-    if (showPermissionRequest){
+    if (showPermissionRequest) {
         NotificationPermissionRequest {
             Timber.d("Permission Notification permission granted!")
         }
@@ -169,14 +169,14 @@ fun MatchesScreen(
         ) { index ->
             key(tabs[index].second) {
                 val isToday = Utils.isTodayDate(tabs[index].second)
-                if (isToday){
+                if (isToday) {
                     TodayMatchListing(
                         date = tabs[index],
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         matchViewModel = matchViewModel
                     )
-                }else{
+                } else {
                     MatchListing(
                         date = tabs[index],
                         onFixtureClick = onFixtureClick,
@@ -202,7 +202,7 @@ fun MatchListing(
     val coroutineScope = rememberCoroutineScope()
 
     // ✅ Trigger recomposition when `date.second` changes
-    LaunchedEffect(date.second, ) {
+    LaunchedEffect(date.second) {
         matchViewModel.getMatches(date.second, false).collectLatest { result ->
             fixtures = result
         }
@@ -226,6 +226,7 @@ fun MatchListing(
                 exception = (fixtures as Result.Error).exception,
                 onRetry = onRefresh
             )
+
             is Result.Success -> {
                 val schedule = (fixtures as Result.Success).data
                 if (schedule.isNotEmpty()) {
@@ -239,6 +240,7 @@ fun MatchListing(
                     MatchError(liveMatch = false, onRetry = onRefresh)
                 }
             }
+
             is Result.Loading -> {
                 ShimmerLoading(
                     modifier = Modifier
@@ -252,6 +254,7 @@ fun MatchListing(
 
 
 }
+
 @Composable
 fun TodayMatchListing(
     date: Pair<String, String>,
@@ -274,11 +277,12 @@ fun TodayMatchListing(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchViewModel.getMatchesWithPullToRefresh(date.second, liveMatch).collectLatest { result ->
-                fixtures = result
-                delay(200)
-                isRefreshing = false
-            }
+            matchViewModel.getMatchesWithPullToRefresh(date.second, liveMatch)
+                .collectLatest { result ->
+                    fixtures = result
+                    delay(200)
+                    isRefreshing = false
+                }
         }
     }
 
@@ -289,6 +293,7 @@ fun TodayMatchListing(
                 exception = (fixtures as Result.Error).exception,
                 onRetry = onRefresh
             )
+
             is Result.Success -> {
                 val schedule = (fixtures as Result.Success).data
                 if (schedule.isNotEmpty()) {
@@ -302,6 +307,7 @@ fun TodayMatchListing(
                     MatchError(liveMatch = liveMatch, onRetry = onRefresh)
                 }
             }
+
             is Result.Loading -> {
                 ShimmerLoading(
                     modifier = Modifier
@@ -391,7 +397,7 @@ fun FixtureItems(
             items(fixtures) { fixture ->
                 when (fixture) {
                     is AdItem -> {
-                        if (adUnit.isNotEmpty()){
+                        if (adUnit.isNotEmpty()) {
                             AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
                         }
                     }
@@ -409,7 +415,7 @@ fun FixtureItems(
                     }
 
                     is SignIn -> {
-                       // SignInItem()
+                        // SignInItem()
                     }
 
                     is Fixtures.Response -> {

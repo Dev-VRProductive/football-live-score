@@ -79,9 +79,11 @@ fun CollapsingToolbar(
         color = MaterialTheme.colorScheme.primary,
         modifier = modifier
     ) {
-        Box (modifier = Modifier
-            .background(MaterialTheme.colorScheme.surface)
-            .fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.surface)
+                .fillMaxSize()
+        ) {
             //#region Background Image
             Box(
                 modifier = Modifier
@@ -97,114 +99,114 @@ fun CollapsingToolbar(
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(horizontal = ContentPadding)
-                    .fillMaxSize()
-                ,  verticalAlignment = Alignment.CenterVertically,
+                    .fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
 
-                CollapsingToolbarLayout (progress = progress) {
+                CollapsingToolbarLayout(progress = progress) {
                     //#region Logo Images
-                  /*  Row(
-                        verticalAlignment = Alignment.CenterVertically, modifier = Modifier
-                            .align(Alignment.Center)
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                            .wrapContentHeight()
-                    ) {
+                    /*  Row(
+                          verticalAlignment = Alignment.CenterVertically, modifier = Modifier
+                              .align(Alignment.Center)
+                              .fillMaxWidth()
+                              .background(MaterialTheme.colorScheme.surface)
+                              .wrapContentHeight()
+                      ) {
 
-                        Column(
-                            Modifier
-                                .weight(0.5f)
-                                .padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)
-                        ) {
-                            AsyncImage(
-                                model = fixture.teams?.away?.logo.toStringOrEmpty(),
-                                contentDescription = "Away",
-                                modifier = Modifier
-                                    .size(35.dp)
-                                    .align(Alignment.CenterHorizontally)
-                                    .clickable {
-                                        onFlagClick?.invoke(fixture.teams?.away?.id.toStringOrEmpty())
-                                    }
-                            )
-                            Spacer(modifier = Modifier.size(5.dp))
-                            Text(
-                                text = fixture?.teams?.away?.name.toStringOrEmpty(),
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                                textAlign = TextAlign.Center
-                            )
-                        }
-
-
-                        Spacer(modifier = Modifier.size(15.dp))
-                        Column(
-                            modifier = Modifier.weight(0.5f)
-                        ) {
-                            if (fixture.fixture?.status?.short.toStringOrEmpty() == "NS") {
-                                Text(
-                                    text = fixture.fixture?.timestamp?.formatTimeStamp()
-                                        .toStringOrEmpty(),
-                                    color = Color.LightGray,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Text(
-                                    text = fixture.fixture?.status?.long.toStringOrEmpty(),
-                                    color = Color.LightGray,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    fontSize = 14.sp
-                                )
-                            } else if (fixture.goals != null && fixture.goals?.home != null && fixture.goals?.away != null) {
-                                Text(
-                                    text = "${fixture.goals?.home.toStringOrEmpty()} - ${fixture.goals?.away.toStringOrEmpty()}",
-                                    color = Color.White, textAlign = TextAlign.Center,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .align(Alignment.CenterHorizontally),
-                                    fontSize = 28.sp,
-                                )
-                                Spacer(modifier = Modifier.size(20.dp))
-                                Text(
-                                    text = fixture.fixture?.status?.long.toStringOrEmpty(),
-                                    color = Color.White,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 10.dp),
-                                    fontSize = 14.sp
-                                )
-                            } else {
-                                Text(
-                                    text = fixture.fixture?.status?.long.toStringOrEmpty(),
-                                    color = Color.LightGray,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-
-                        }
-                        Spacer(modifier = Modifier.size(15.dp))
-                        Column(modifier = (Modifier.weight(0.5f))) {
-                            AsyncImage(
-                                model = fixture.teams?.home?.logo.toStringOrEmpty(),
-                                contentDescription = "Away",
-                                modifier = Modifier
-                                    .size(35.dp)
-                                    .align(Alignment.CenterHorizontally)
-                                    .clickable {
-                                        onFlagClick?.invoke(fixture.teams?.home?.id.toStringOrEmpty())
-                                    }
-                            )
-                            Spacer(modifier = Modifier.size(5.dp))
-                            Text(
-                                text = fixture.teams?.home?.name.toStringOrEmpty(),
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                          Column(
+                              Modifier
+                                  .weight(0.5f)
+                                  .padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)
+                          ) {
+                              AsyncImage(
+                                  model = fixture.teams?.away?.logo.toStringOrEmpty(),
+                                  contentDescription = "Away",
+                                  modifier = Modifier
+                                      .size(35.dp)
+                                      .align(Alignment.CenterHorizontally)
+                                      .clickable {
+                                          onFlagClick?.invoke(fixture.teams?.away?.id.toStringOrEmpty())
+                                      }
+                              )
+                              Spacer(modifier = Modifier.size(5.dp))
+                              Text(
+                                  text = fixture?.teams?.away?.name.toStringOrEmpty(),
+                                  modifier = Modifier.align(Alignment.CenterHorizontally),
+                                  textAlign = TextAlign.Center
+                              )
+                          }
 
 
-                    }*/
+                          Spacer(modifier = Modifier.size(15.dp))
+                          Column(
+                              modifier = Modifier.weight(0.5f)
+                          ) {
+                              if (fixture.fixture?.status?.short.toStringOrEmpty() == "NS") {
+                                  Text(
+                                      text = fixture.fixture?.timestamp?.formatTimeStamp()
+                                          .toStringOrEmpty(),
+                                      color = Color.LightGray,
+                                      textAlign = TextAlign.Center,
+                                      modifier = Modifier.fillMaxWidth()
+                                  )
+                                  Text(
+                                      text = fixture.fixture?.status?.long.toStringOrEmpty(),
+                                      color = Color.LightGray,
+                                      textAlign = TextAlign.Center,
+                                      modifier = Modifier.fillMaxWidth(),
+                                      fontSize = 14.sp
+                                  )
+                              } else if (fixture.goals != null && fixture.goals?.home != null && fixture.goals?.away != null) {
+                                  Text(
+                                      text = "${fixture.goals?.home.toStringOrEmpty()} - ${fixture.goals?.away.toStringOrEmpty()}",
+                                      color = Color.White, textAlign = TextAlign.Center,
+                                      modifier = Modifier
+                                          .fillMaxWidth()
+                                          .align(Alignment.CenterHorizontally),
+                                      fontSize = 28.sp,
+                                  )
+                                  Spacer(modifier = Modifier.size(20.dp))
+                                  Text(
+                                      text = fixture.fixture?.status?.long.toStringOrEmpty(),
+                                      color = Color.White,
+                                      textAlign = TextAlign.Center,
+                                      modifier = Modifier
+                                          .fillMaxWidth()
+                                          .padding(bottom = 10.dp),
+                                      fontSize = 14.sp
+                                  )
+                              } else {
+                                  Text(
+                                      text = fixture.fixture?.status?.long.toStringOrEmpty(),
+                                      color = Color.LightGray,
+                                      textAlign = TextAlign.Center,
+                                      modifier = Modifier.fillMaxWidth()
+                                  )
+                              }
+
+                          }
+                          Spacer(modifier = Modifier.size(15.dp))
+                          Column(modifier = (Modifier.weight(0.5f))) {
+                              AsyncImage(
+                                  model = fixture.teams?.home?.logo.toStringOrEmpty(),
+                                  contentDescription = "Away",
+                                  modifier = Modifier
+                                      .size(35.dp)
+                                      .align(Alignment.CenterHorizontally)
+                                      .clickable {
+                                          onFlagClick?.invoke(fixture.teams?.home?.id.toStringOrEmpty())
+                                      }
+                              )
+                              Spacer(modifier = Modifier.size(5.dp))
+                              Text(
+                                  text = fixture.teams?.home?.name.toStringOrEmpty(),
+                                  modifier = Modifier.align(Alignment.CenterHorizontally),
+                                  textAlign = TextAlign.Center
+                              )
+                          }
+
+
+                      }*/
                     Image(
                         painter = painterResource(id = R.drawable.ic_venue_icon),
                         contentDescription = "Venue",

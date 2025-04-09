@@ -100,7 +100,7 @@ fun TeamSquadScreen(
 }
 
 @Composable
-private fun SquadError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun SquadError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.team),
         item = stringResource(R.string.squad),
@@ -134,7 +134,11 @@ private fun PositionIcon(position: String) {
 
 @Composable
 fun SquadTypeIcon(modifier: Modifier = Modifier, @DrawableRes drawableInt: Int) {
-    Icon(painter = painterResource(drawableInt), contentDescription = null, modifier = Modifier.size(25.dp))
+    Icon(
+        painter = painterResource(drawableInt),
+        contentDescription = null,
+        modifier = Modifier.size(25.dp)
+    )
 }
 
 @Composable
@@ -160,7 +164,7 @@ fun TeamSquadList(
             if (players?.isNotEmpty() == true) {
                 // Section Header
                 item {
-                    Row (verticalAlignment = Alignment.CenterVertically){
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         PositionIcon(position)
                         MinSpace()
                         Text(

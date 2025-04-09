@@ -1,5 +1,3 @@
-
-
 package designsystem.component
 
 import androidx.compose.foundation.layout.size
@@ -75,7 +73,7 @@ fun NiaFilterChip(
             selected = true
         ),
         colors = FilterChipDefaults.filterChipColors(
-            labelColor = if (selected)Color.White else MaterialTheme.colorScheme.onBackground,
+            labelColor = if (selected) Color.White else MaterialTheme.colorScheme.onBackground,
             iconColor = if (selected) Color.White else MaterialTheme.colorScheme.onBackground,
             disabledContainerColor = if (selected) {
                 MaterialTheme.colorScheme.onBackground.copy(
@@ -96,6 +94,7 @@ fun NiaFilterChip(
         ),
     )
 }
+
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun NiaChip(
@@ -141,6 +140,7 @@ fun NiaChip(
         ),
     )
 }
+
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun LeagueChip(
@@ -199,12 +199,16 @@ fun ChipPreview() {
         }
     }
 }
+
 @ThemePreviews
 @Composable
 fun SimpleChipPreview() {
     FootballTheme {
         NiaBackground(modifier = Modifier.size(80.dp, 20.dp)) {
-            LeagueChip(modifier = Modifier.wrapContentWidth(),selected = true, onSelectedChange = {}) {
+            LeagueChip(
+                modifier = Modifier.wrapContentWidth(),
+                selected = true,
+                onSelectedChange = {}) {
                 Text("Chip", textAlign = TextAlign.Center)
             }
         }

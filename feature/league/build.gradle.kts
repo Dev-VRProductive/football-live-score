@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.football.feature)
     alias(libs.plugins.football.library.compose)
     alias(libs.plugins.football.library.jacoco)
-    
+
 
 }
 
@@ -22,7 +22,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:matches"))
     implementation(project(":core:ads"))
-    implementation (libs.androidx.paging.runtime )   // Core Paging library
-    implementation (libs.androidx.paging.compose)  // Compose integration
+    implementation(libs.androidx.paging.runtime)   // Core Paging library
+    implementation(libs.androidx.paging.compose)  // Compose integration
 
 }

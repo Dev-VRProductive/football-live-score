@@ -21,16 +21,24 @@ class PlayerRepositoryImp @Inject constructor(
     PlayerRepository {
 
     override suspend fun getPlayerSeason(player: String) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersSeason(player) else api.getPlayersSeason(player)
+        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersSeason(player) else api.getPlayersSeason(
+            player
+        )
 
     override suspend fun getPlayersProfile(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersProfile(hashMap) else api.getPlayersProfile(hashMap)
+        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayersProfile(hashMap) else api.getPlayersProfile(
+            hashMap
+        )
 
     override suspend fun getPlayerStatistics(hashMap: HashMap<String, Any?>) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerStatistics(hashMap) else api.getPlayerStatistics(hashMap)
+        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerStatistics(hashMap) else api.getPlayerStatistics(
+            hashMap
+        )
 
     override suspend fun getPlayerTransfers(hashMap: HashMap<String, Any>): Transfers =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getTransfers(hashMap) else api.getTransfers(hashMap)
+        if (BuildConfig.FLAVOR == "demo") demoApi.getTransfers(hashMap) else api.getTransfers(
+            hashMap
+        )
 
     override suspend fun getFixtures(hashMap: HashMap<String, Any>) =
         if (BuildConfig.FLAVOR == "demo") demoApi.getFixtures(hashMap) else api.getFixtures(hashMap)
@@ -45,7 +53,9 @@ class PlayerRepositoryImp @Inject constructor(
     }
 
     override suspend fun getPlayerSquad(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerSquads(hashMap) else api.getPlayerSquads(hashMap)
+        if (BuildConfig.FLAVOR == "demo") demoApi.getPlayerSquads(hashMap) else api.getPlayerSquads(
+            hashMap
+        )
 
     override suspend fun getAllPlayers(hashMap: HashMap<String, Any>): AllPlayers =
         if (BuildConfig.FLAVOR == "demo") demoApi.getAllPlayer(hashMap) else api.getAllPlayer(

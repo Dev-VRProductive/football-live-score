@@ -93,10 +93,11 @@ fun LeagueMatchesScreen(
         }
     }
 }
+
 @Composable
-private fun MatchError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun MatchError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
-        type =stringResource(R.string.league),
+        type = stringResource(R.string.league),
         item = stringResource(R.string.match),
         onRetry = onRetry,
         throwable = throwable

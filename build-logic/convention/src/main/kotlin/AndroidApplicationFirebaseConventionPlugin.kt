@@ -1,5 +1,3 @@
-
-
 import com.android.build.api.dsl.ApplicationExtension
 import com.football.convention.libs
 import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension

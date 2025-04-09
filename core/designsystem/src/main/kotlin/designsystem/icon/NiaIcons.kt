@@ -1,5 +1,3 @@
-
-
 package designsystem.icon
 
 import androidx.compose.material.icons.Icons
@@ -67,16 +65,16 @@ object NiaIcons {
     val Matches = Icons.Rounded.ViewDay
     val Activity = Icons.Rounded.Photo
     val Account = Icons.Rounded.AccountCircle
-    val Calender= Icons.Rounded.CalendarMonth
-    val GroupIcon= Icons.Rounded.Groups
+    val Calender = Icons.Rounded.CalendarMonth
+    val GroupIcon = Icons.Rounded.Groups
     val Camera = Icons.Rounded.CameraAlt
-    val Notes= Icons.Outlined.NoteAlt
-    val Theme= Icons.Outlined.DesignServices
+    val Notes = Icons.Outlined.NoteAlt
+    val Theme = Icons.Outlined.DesignServices
     val Delete = Icons.Default.Delete
     val Edit = Icons.Default.Edit
-    val DropDown= Icons.Default.ArrowDropDown
-    val Drag= Icons.Default.DragHandle
-    val ArrowRightAlt= Icons.Rounded.ArrowRightAlt
-    val Time= Icons.Outlined.AccessTime
+    val DropDown = Icons.Default.ArrowDropDown
+    val Drag = Icons.Default.DragHandle
+    val ArrowRightAlt = Icons.Rounded.ArrowRightAlt
+    val Time = Icons.Outlined.AccessTime
 
 }

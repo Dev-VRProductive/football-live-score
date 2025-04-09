@@ -16,7 +16,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
-class FirebaseMessage: FirebaseMessagingService() {
+class FirebaseMessage : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         sendNotification(message)
@@ -25,6 +25,7 @@ class FirebaseMessage: FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         super.onNewToken(token)
     }
+
     private fun sendNotification(message: RemoteMessage) {
         try {
             val title = message.notification?.title ?: "Football Update"
@@ -32,7 +33,7 @@ class FirebaseMessage: FirebaseMessagingService() {
             val teamId = message.data["teamId"] // Example: Passing teamId
             val type = message.data["type"]
             val subscribe = message.data["subscribe"]
-            val notificationChannel= getNotificationType(subscribe.toStringOrEmpty())
+            val notificationChannel = getNotificationType(subscribe.toStringOrEmpty())
             val intent = Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
                 addCategory(Intent.CATEGORY_LAUNCHER)
@@ -44,17 +45,22 @@ class FirebaseMessage: FirebaseMessagingService() {
                 this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
             )
 
-            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager =
+                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channel = NotificationChannel(type, notificationChannel, NotificationManager.IMPORTANCE_HIGH)
+                val channel = NotificationChannel(
+                    type,
+                    notificationChannel,
+                    NotificationManager.IMPORTANCE_HIGH
+                )
                 notificationManager.createNotificationChannel(channel)
             }
             val largeIcon = getLargeIcon(type.toStringOrEmpty())
 
             val notification = NotificationCompat.Builder(this, type.toStringOrEmpty())
                 .setSmallIcon(com.football.common.R.drawable.ic_app_header)
-                .setColor(ContextCompat.getColor(this,R.color.splash_color))
+                .setColor(ContextCompat.getColor(this, R.color.splash_color))
                 // Use a small icon for status bar
                 .setLargeIcon(largeIcon) // Set the large icon
                 .setContentTitle(title)
@@ -70,6 +76,7 @@ class FirebaseMessage: FirebaseMessagingService() {
             e.recordException()
         }
     }
+
     private fun getLargeIcon(type: String): Bitmap {
         val drawableId = when (type.lowercase()) { // Normalize to lowercase
             "goal" -> com.football.common.R.drawable.goal
@@ -104,9 +111,14 @@ class FirebaseMessage: FirebaseMessagingService() {
 
     // Convert VectorDrawable to Bitmap
     private fun getBitmapFromVectorDrawable(context: Context, drawableId: Int): Bitmap {
-        val drawable = ResourcesCompat.getDrawable(context.resources, drawableId,null) ?: return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val drawable = ResourcesCompat.getDrawable(context.resources, drawableId, null)
+            ?: return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
 
-        val bitmap = Bitmap.createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight, Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(
+            drawable.intrinsicWidth,
+            drawable.intrinsicHeight,
+            Bitmap.Config.ARGB_8888
+        )
         val canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, canvas.width, canvas.height)
         drawable.draw(canvas)

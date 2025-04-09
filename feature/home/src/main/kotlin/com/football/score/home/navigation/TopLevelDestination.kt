@@ -52,8 +52,8 @@ enum class TopLevelDestination(
     SETTINGS(
         selectedIcon = Icons.Default.Settings,
         unselectedIcon = Icons.TwoTone.Settings,
-        iconTextId =  R.string.settings,
-        titleTextId =  R.string.settings,
+        iconTextId = R.string.settings,
+        titleTextId = R.string.settings,
         baseRoute = SettingRoute::class
 
     ),

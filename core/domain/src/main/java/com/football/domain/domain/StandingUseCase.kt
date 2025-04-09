@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class StandingUseCase @Inject constructor(private val standingRepository: StandingRepository) {
-     fun getStandings(hashMap: HashMap<String, Any>) = flow {
-         mapStandings(hashMap)
-     }.execute()
+    fun getStandings(hashMap: HashMap<String, Any>) = flow {
+        mapStandings(hashMap)
+    }.execute()
 
     private suspend fun FlowCollector<Result.Success<Standings>>.mapStandings(hashMap: HashMap<String, Any>) {
         val response = standingRepository.getStandings(hashMap)

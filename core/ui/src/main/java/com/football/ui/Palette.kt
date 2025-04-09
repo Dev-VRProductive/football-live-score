@@ -15,6 +15,7 @@ fun getDominantColor(
     val palette = Palette.from(safeBitmap).generate()
     color.invoke(palette.getMutedColor(defaultColor).toLong())
 }
+
 fun getSafeBitmap(bitmap: Bitmap): Bitmap {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && bitmap.config == Bitmap.Config.HARDWARE) {
         bitmap.copy(Bitmap.Config.ARGB_8888, true)

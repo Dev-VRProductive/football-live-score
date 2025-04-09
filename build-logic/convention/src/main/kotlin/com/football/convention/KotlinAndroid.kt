@@ -1,5 +1,3 @@
-
-
 package com.football.convention
 
 import com.android.build.api.dsl.CommonExtension
@@ -16,7 +14,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
  * Configure base Kotlin with Android options
  */
 internal fun Project.configureKotlinAndroid(
-    commonExtension: CommonExtension<*, *, *, *, *,*>,
+    commonExtension: CommonExtension<*, *, *, *, *, *>,
 ) {
     commonExtension.apply {
         compileSdk = 35
@@ -31,7 +29,7 @@ internal fun Project.configureKotlinAndroid(
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
             isCoreLibraryDesugaringEnabled = true
-            encoding= "UTF-8"
+            encoding = "UTF-8"
 
         }
     }

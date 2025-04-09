@@ -27,8 +27,8 @@ plugins {
 
 android {
     namespace = "com.football.common"
-    defaultConfig{
-        resourceConfigurations += listOf("en", "pl","pt-rBR")
+    defaultConfig {
+        resourceConfigurations += listOf("en", "pl", "pt-rBR")
     }
     lint {
         baseline = file("lint-baseline.xml")
@@ -45,9 +45,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewModelCompose)
     implementation(libs.androidx.navigation.compose)
     api(libs.androidx.compose.material.iconsExtended)
-    implementation(libs.kotlinx.serialization.json )
+    implementation(libs.kotlinx.serialization.json)
     implementation(platform(libs.firebase.bom))
-    implementation (libs.converter.gson)
+    implementation(libs.converter.gson)
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
     implementation(libs.firebase.crashlytics)

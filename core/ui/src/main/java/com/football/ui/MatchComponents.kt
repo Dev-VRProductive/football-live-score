@@ -23,7 +23,7 @@ import designsystem.component.SmallSpace
 @Composable
 fun ShortStatus(modifier: Modifier = Modifier, title: String) {
     if (title.lowercase() == "live") {
-        Row (verticalAlignment = Alignment.CenterVertically){
+        Row(verticalAlignment = Alignment.CenterVertically) {
             SmallSpace()
             LiveStatus(Modifier.size(10.dp))
         }

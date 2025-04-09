@@ -24,7 +24,7 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-        androidResources.localeFilters += listOf("en", "pl","pt-rBR")
+        androidResources.localeFilters += listOf("en", "pl", "pt-rBR")
 
     }
     lint {
@@ -38,7 +38,7 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile =file("keystore/format11.jks")
+            storeFile = file("keystore/format11.jks")
             storePassword = "maRANCoNEtherAterSkAB"
             keyAlias = "format11alias"
             keyPassword = "#3.ce+L0!LPj<~i<P:U3b"
@@ -48,7 +48,10 @@ android {
         release {
             isDebuggable = false
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("release")
 
         }

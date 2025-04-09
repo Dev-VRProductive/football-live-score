@@ -97,7 +97,9 @@ internal fun LeagueScreen(
 
 
     Column {
-        Row (Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer)){
+        Row(Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.primaryContainer)) {
             MinSpace()
             LeagueChip(
                 modifier = Modifier
@@ -233,7 +235,7 @@ fun LeaguesItems(
                 }
 
                 is AdItem -> {
-                    if (adUnit.isNotEmpty()){
+                    if (adUnit.isNotEmpty()) {
                         AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
                     }
                 }
@@ -241,7 +243,6 @@ fun LeaguesItems(
         }
     }
 }
-
 
 
 @Composable
@@ -440,6 +441,7 @@ private fun FollowingLeagueItem(
     }
 
 }
+
 @Composable
 fun LeagueItem(
     modifier: Modifier = Modifier,

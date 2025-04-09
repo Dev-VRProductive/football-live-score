@@ -111,7 +111,10 @@ fun H2HScreen(
 
         when (fixtureH2HResult) {
             is Result.Error -> {
-                H2HError(throwable = (fixtureH2HResult as Result.Error).exception, onRetry = onRefresh)
+                H2HError(
+                    throwable = (fixtureH2HResult as Result.Error).exception,
+                    onRetry = onRefresh
+                )
             }
 
             is Result.Success -> {
@@ -138,7 +141,7 @@ fun H2HScreen(
 }
 
 @Composable
-private fun H2HError(throwable: Throwable?= Exception(),onRetry:()-> Unit) {
+private fun H2HError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.match), item = stringResource(R.string.h2h),
         onRetry = onRetry,
@@ -155,9 +158,11 @@ fun H2HListScreen(
 ) {
     val isClickable = remember { mutableStateOf(true) } // Shared state for all items
 
-    LazyColumn(Modifier
-        .fillMaxSize()
-        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
+    LazyColumn(
+        Modifier
+            .fillMaxSize()
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+    ) {
 
         item {
             header.header?.let { TopH2HHeaderItem(it) }
@@ -176,7 +181,10 @@ fun H2HListScreen(
 }
 
 @Composable
-fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetailViewModel= hiltViewModel()) {
+fun TopH2HHeaderItem(
+    header: FixtureH2H.Header,
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
+) {
     val homeString = stringResource(R.string.home)
     var selectedOption by remember { mutableStateOf(homeString) }
 
@@ -193,13 +201,13 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetail
         stringResource(id = R.string.home),
         stringResource(id = R.string.away),
     )
-    var adUnit by remember {mutableStateOf("") }
+    var adUnit by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         matchDetailViewModel.getH2HAdUnit().collectLatest {
-           if (it!=null){
-               adUnit= it.adUnit.toStringOrEmpty()
-           }
+            if (it != null) {
+                adUnit = it.adUnit.toStringOrEmpty()
+            }
         }
     }
     Column {
@@ -335,7 +343,7 @@ fun TopH2HHeaderItem(header: FixtureH2H.Header,matchDetailViewModel: MatchDetail
 
             }
         }
-        if (adUnit.isNotEmpty()){
+        if (adUnit.isNotEmpty()) {
             AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
         }
 

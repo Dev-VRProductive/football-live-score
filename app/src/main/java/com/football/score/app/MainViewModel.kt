@@ -58,6 +58,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
             dataStoreRepository.saveInstallTime()
         }
     }
+
     sealed interface MainActivityUiState {
 
         data object Loading : MainActivityUiState

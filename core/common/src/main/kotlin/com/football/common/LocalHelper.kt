@@ -7,9 +7,9 @@ import java.util.Locale
 
 object LocaleHelper {
     fun setLocale(context: Context, language: String): Context? {
-        val locale = if (language == "pt-rBR"){
-            Locale("pt","BR")
-        }else{
+        val locale = if (language == "pt-rBR") {
+            Locale("pt", "BR")
+        } else {
             Locale(language)
         }
 

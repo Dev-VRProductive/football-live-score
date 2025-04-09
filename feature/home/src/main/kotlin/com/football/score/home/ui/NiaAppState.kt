@@ -136,7 +136,8 @@ class NiaAppState(
         }
 
     }
-    fun popupBackStack(topLevelDestination: TopLevelDestination){
+
+    fun popupBackStack(topLevelDestination: TopLevelDestination) {
         navController.popBackStack(
             topLevelDestination.baseRoute.qualifiedName ?: "",
             inclusive = false

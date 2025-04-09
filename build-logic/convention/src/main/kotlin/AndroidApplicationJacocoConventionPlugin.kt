@@ -1,5 +1,3 @@
-
-
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.football.convention.configureJacoco
 import org.gradle.api.Plugin

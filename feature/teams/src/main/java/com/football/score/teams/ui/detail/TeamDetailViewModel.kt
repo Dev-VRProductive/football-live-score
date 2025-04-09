@@ -155,17 +155,19 @@ class TeamDetailViewModel @Inject constructor(
     fun getTeamTransfers(teamId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             teamUseCase.getTeamTransfers(hashMapOf(Param.TEAM to teamId)).collectLatest {
-                when(it){
+                when (it) {
                     is Result.Error -> {
                         _teamTransfers.emit(Result.Error(it.exception))
                         _teamPlayers.emit(Result.Error(it.exception))
                     }
+
                     is Result.Loading -> {
                         _teamTransfers.emit(Result.Loading())
                         _teamPlayers.emit(Result.Loading())
 
                     }
-                    is Result.Success->{
+
+                    is Result.Success -> {
                         _teamTransfers.emit(Result.Success(it.data.first))
                         _teamPlayers.emit(Result.Success(it.data.second))
                     }
@@ -224,6 +226,7 @@ class TeamDetailViewModel @Inject constructor(
         favoriteUseCase.removeTeamToFollowing(team)
         _isFollowing.emit(false)
     }
+
     suspend fun getDetailAdUnit() = teamUseCase.getDetailAdUnit()
 
 

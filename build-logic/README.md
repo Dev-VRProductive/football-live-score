@@ -33,6 +33,7 @@ Current list of convention plugins:
   [`football.library`](convention/src/main/kotlin/AndroidLibraryConventionPlugin.kt),
   [`football.test`](convention/src/main/kotlin/AndroidTestConventionPlugin.kt):
   Configures common Android and Kotlin options.
-- [`football.application.compose`](convention/src/main/kotlin/AndroidApplicationComposeConventionPlugin.kt),
+- [
+  `football.application.compose`](convention/src/main/kotlin/AndroidApplicationComposeConventionPlugin.kt),
   [`football.library.compose`](convention/src/main/kotlin/AndroidLibraryComposeConventionPlugin.kt):
   Configures Jetpack Compose options

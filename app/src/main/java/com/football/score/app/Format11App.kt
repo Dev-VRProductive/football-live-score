@@ -27,7 +27,7 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @HiltAndroidApp
-class Format11App : Application(), Configuration.Provider{
+class Format11App : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -44,7 +44,7 @@ class Format11App : Application(), Configuration.Provider{
         val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {
             dataStoreRepository.getAppLanguage().collectLatest {
-                myLang=it
+                myLang = it
             }
         }
         FirebaseApp.initializeApp(this)
@@ -77,12 +77,13 @@ class Format11App : Application(), Configuration.Provider{
     private fun isDebuggable(): Boolean {
         return 0 != applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE
     }
+
     private fun setStrictModePolicy() {
-       /* if (isDebuggable()) {
-            StrictMode.setThreadPolicy(
-                Builder().detectAll().penaltyLog().penaltyDeath().build(),
-            )
-        }*/
+        /* if (isDebuggable()) {
+             StrictMode.setThreadPolicy(
+                 Builder().detectAll().penaltyLog().penaltyDeath().build(),
+             )
+         }*/
     }
 
     override fun attachBaseContext(base: Context) {
@@ -99,6 +100,7 @@ class Format11App : Application(), Configuration.Provider{
     companion object {
         var myLang = LocaleHelper.getSupportedLanguage()
     }
+
     class ReleaseTree : Timber.Tree() {
         override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
             // Don't log anything in release mode

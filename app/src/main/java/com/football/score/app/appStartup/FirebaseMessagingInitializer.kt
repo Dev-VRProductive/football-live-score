@@ -9,7 +9,7 @@ import com.football.data.worker.FirebaseMessagingWorker
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 
-class FirebaseMessagingInitializer: Initializer<Unit> {
+class FirebaseMessagingInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         Timber.d("AppStartup: FirebaseMessagingInitializer Initialized")
         val workRequest = PeriodicWorkRequestBuilder<FirebaseMessagingWorker>(

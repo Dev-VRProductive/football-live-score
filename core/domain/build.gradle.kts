@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.football.library)
     alias(libs.plugins.football.library.jacoco)
     id("com.google.devtools.ksp")
-    
+
 
 }
 
@@ -19,8 +19,8 @@ dependencies {
     api(project(":core:model"))
     api(project(":core:datastore"))
     implementation(libs.retrofit.core)
-    implementation (libs.androidx.paging.runtime )   // Core Paging library
-    implementation (libs.androidx.paging.compose)
+    implementation(libs.androidx.paging.runtime)   // Core Paging library
+    implementation(libs.androidx.paging.compose)
     api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.gson)

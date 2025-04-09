@@ -396,7 +396,7 @@ private fun EventItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = fixtureEvent.player?.name?:fixtureEvent.team?.name.toStringOrEmpty(),
+                    text = fixtureEvent.player?.name ?: fixtureEvent.team?.name.toStringOrEmpty(),
                     modifier = Modifier.weight(1f),
                     fontSize = 12.sp,
                     textAlign = TextAlign.End,
@@ -414,7 +414,7 @@ private fun EventItem(
             }
         } else {
             Text(
-                text =fixtureEvent.player?.name?:fixtureEvent.team?.name.toStringOrEmpty(),
+                text = fixtureEvent.player?.name ?: fixtureEvent.team?.name.toStringOrEmpty(),
                 modifier = Modifier
                     .wrapContentWidth()
                     .align(Alignment.CenterHorizontally),
@@ -425,7 +425,7 @@ private fun EventItem(
         }
         Row(Modifier.align(Alignment.CenterHorizontally)) {
 
-        Text(
+            Text(
                 text = fixtureEvent.type.handleTitle(),
                 fontSize = 12.sp,
                 modifier = Modifier

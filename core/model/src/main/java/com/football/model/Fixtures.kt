@@ -22,7 +22,7 @@ data class Fixtures(
         val score: Score?,
         @SerializedName("teams")
         val teams: Teams?
-    ): ListItem {
+    ) : ListItem {
 
         @Serializable
         data class Fixture(
@@ -87,7 +87,7 @@ data class Fixtures(
             @SerializedName("halftime")
             val halftime: Extratime?,
             @SerializedName("penalty")
-            val penalty: Extratime?=null
+            val penalty: Extratime? = null
         ) {
 
             @Serializable
@@ -104,9 +104,9 @@ data class Fixtures(
         @Serializable
         data class Teams(
             @SerializedName("away")
-            val away: Away?=null,
+            val away: Away? = null,
             @SerializedName("home")
-            val home: Away?=null
+            val home: Away? = null
         ) {
 
             @Serializable
@@ -125,22 +125,23 @@ data class Fixtures(
         }
     }
 }
+
 @Serializable
 data class League(
     @SerializedName("country")
-    val country: String? ="",
+    val country: String? = "",
     @SerializedName("flag")
-    val flag: String?="",
+    val flag: String? = "",
     @SerializedName("id")
-    val id: Int?=1,
+    val id: Int? = 1,
     @SerializedName("logo")
-    val logo: String?="",
+    val logo: String? = "",
     @SerializedName("name")
-    val name: String?="",
+    val name: String? = "",
     @SerializedName("round")
-    val round: String?="",
+    val round: String? = "",
     @SerializedName("season")
-    val season: Int?=-1,
+    val season: Int? = -1,
     @SerializedName("type")
-    val type:String?="",
+    val type: String? = "",
 )

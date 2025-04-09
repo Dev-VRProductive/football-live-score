@@ -23,15 +23,15 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 @Composable
-fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:String) {
+fun TimerWithFutureTimestamp(modifier: Modifier, futureTimestamp: Long, timeZone: String) {
     // Get the current system time
-    var remainingTime by remember { mutableStateOf(getTimeDifference(futureTimestamp,timeZone)) }
+    var remainingTime by remember { mutableStateOf(getTimeDifference(futureTimestamp, timeZone)) }
 
     // Timer that updates every second
     LaunchedEffect(Unit) {
         // Keep updating the remaining time every second
         while (remainingTime != "") {
-            remainingTime = getTimeDifference(futureTimestamp,timeZone)
+            remainingTime = getTimeDifference(futureTimestamp, timeZone)
             kotlinx.coroutines.delay(1000)  // Update every second
         }
     }
@@ -62,7 +62,7 @@ fun TimerWithFutureTimestamp(modifier: Modifier,futureTimestamp: Long,timeZone:S
     }
 }
 
-fun getTimeDifference(futureTimestamp: Long,timeZone:String): String {
+fun getTimeDifference(futureTimestamp: Long, timeZone: String): String {
     val futureInstant = Instant.ofEpochSecond(futureTimestamp)
     val currentTimeZone = ZoneId.systemDefault()
     val currentInstant = ZonedDateTime.now(currentTimeZone).toInstant()
@@ -70,7 +70,7 @@ fun getTimeDifference(futureTimestamp: Long,timeZone:String): String {
     val eventZoneId = ZoneId.of(timeZone)
     val eventTime = futureInstant.atZone(eventZoneId)
 
-    val duration = Duration.between(currentInstant,eventTime.toInstant())
+    val duration = Duration.between(currentInstant, eventTime.toInstant())
 
     if (duration.isNegative) {
         return ""

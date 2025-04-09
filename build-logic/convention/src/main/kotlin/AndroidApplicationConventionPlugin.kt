@@ -15,7 +15,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 apply("org.jetbrains.kotlin.android")
                 apply("football.timber")
                 //apply("football.lint")
-               // apply("com.dropbox.dependency-guard")
+                // apply("com.dropbox.dependency-guard")
 
             }
 

@@ -18,7 +18,7 @@ object MobileAdsInitialization {
         scope.launch {
             try {
                 MobileAds.initialize(context) {
-                    Log.i("MobileAds ","sdk initialized")
+                    Log.i("MobileAds ", "sdk initialized")
                     MobileAds.setAppMuted(true)
                 }
                 /*val testDeviceIds: List<String> = mutableListOf("E488693A3620310A76684E47619D6179")

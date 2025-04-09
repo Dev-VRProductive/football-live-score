@@ -1,5 +1,3 @@
-
-
 package designsystem.theme
 
 import androidx.compose.runtime.Immutable

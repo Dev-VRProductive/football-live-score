@@ -9,7 +9,6 @@ import androidx.navigation.compose.rememberNavController
 import com.football.common.extensions.navigateToWebPage
 import com.football.common.extensions.onBack
 import com.football.common.navigators.HOME
-import com.football.common.navigators.WELCOME
 import com.football.data.util.NetworkMonitor
 import com.football.score.home.ui.NiaApp
 import com.football.score.more.navigation.webScreen
@@ -33,7 +32,12 @@ fun MainNiaNavHost(
     ) {
 
         composable(HOME) {
-            NiaApp(isDarkMode = isDarkMode, windowSizeClass, networkMonitor, mainNavController = navController)
+            NiaApp(
+                isDarkMode = isDarkMode,
+                windowSizeClass,
+                networkMonitor,
+                mainNavController = navController
+            )
         }
         onBoardingScreen(navController::navigateToHome)
         onWelcomeScreen(navController::navigateToOnboarding, navController::navigateToWebPage)

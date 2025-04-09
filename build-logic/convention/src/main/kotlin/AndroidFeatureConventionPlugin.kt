@@ -1,5 +1,3 @@
-
-
 import com.android.build.gradle.LibraryExtension
 import com.football.convention.configureGradleManagedDevices
 import com.football.convention.libs

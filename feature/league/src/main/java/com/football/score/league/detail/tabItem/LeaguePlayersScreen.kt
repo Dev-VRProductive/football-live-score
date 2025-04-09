@@ -133,7 +133,7 @@ fun ShowLoading(modifier: Modifier = Modifier) {
 private fun NoPlayersFound(modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ItemError(
-            type =stringResource(R.string.league),
+            type = stringResource(R.string.league),
             item = stringResource(R.string.players)
         )
 

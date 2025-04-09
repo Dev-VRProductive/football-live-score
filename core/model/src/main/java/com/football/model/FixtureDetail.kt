@@ -30,7 +30,7 @@ data class FixtureDetail(
         val statistics: List<Statistic?>? = listOf(),
         @SerializedName("teams")
         val teams: Teams? = Teams(),
-        var totalGroundRow:Int = 0
+        var totalGroundRow: Int = 0
     ) {
         @Serializable
         data class Event(
@@ -55,8 +55,9 @@ data class FixtureDetail(
                 val id: Int? = 0,
                 @SerializedName("name")
                 val name: String? = "",
-                val photo: String?=null
+                val photo: String? = null
             )
+
             @Serializable
             data class Player(
                 @SerializedName("id")
@@ -65,6 +66,7 @@ data class FixtureDetail(
                 val name: String? = "",
                 var photo: String? = null
             )
+
             @Serializable
             data class Team(
                 @SerializedName("id")
@@ -74,6 +76,7 @@ data class FixtureDetail(
                 @SerializedName("name")
                 val name: String? = ""
             )
+
             @Serializable
             data class Time(
                 @SerializedName("elapsed")
@@ -82,6 +85,7 @@ data class FixtureDetail(
                 val extra: Int? = 0
             )
         }
+
         @Serializable
         data class Fixture(
             @SerializedName("date")
@@ -108,6 +112,7 @@ data class FixtureDetail(
                 @SerializedName("second")
                 val second: Int? = 0
             )
+
             @Serializable
             data class Status(
                 @SerializedName("elapsed")
@@ -119,6 +124,7 @@ data class FixtureDetail(
                 @SerializedName("short")
                 val short: String? = ""
             )
+
             @Serializable
             data class Venue(
                 @SerializedName("city")
@@ -129,6 +135,7 @@ data class FixtureDetail(
                 val name: String? = ""
             )
         }
+
         @Serializable
         data class Goals(
             @SerializedName("away")
@@ -136,6 +143,7 @@ data class FixtureDetail(
             @SerializedName("home")
             val home: Int? = 0
         )
+
         @Serializable
         data class League(
             @SerializedName("country")
@@ -153,6 +161,7 @@ data class FixtureDetail(
             @SerializedName("season")
             val season: Int? = 0
         )
+
         @Serializable
         data class Lineup(
             @SerializedName("coach")
@@ -175,6 +184,7 @@ data class FixtureDetail(
                 @SerializedName("photo")
                 val photo: String? = ""
             )
+
             @Serializable
             data class StartXI(
                 @SerializedName("player")
@@ -192,16 +202,17 @@ data class FixtureDetail(
                     val number: Int? = 0,
                     @SerializedName("pos")
                     val pos: String? = "",
-                    var photo:String?= "",
-                    var rating:String?="",
-                    var injured:Boolean?=false,
-                    var goals:Int?=0,
-                    var defended:Int?=0,
-                    var age:Int?=34,
-                    var country:String?=null,
-                    var isCaptain:Boolean=false
+                    var photo: String? = "",
+                    var rating: String? = "",
+                    var injured: Boolean? = false,
+                    var goals: Int? = 0,
+                    var defended: Int? = 0,
+                    var age: Int? = 34,
+                    var country: String? = null,
+                    var isCaptain: Boolean = false
                 )
             }
+
             @Serializable
             data class Substitute(
                 @SerializedName("player")
@@ -219,10 +230,11 @@ data class FixtureDetail(
                     val number: Int? = 0,
                     @SerializedName("pos")
                     val pos: String? = "",
-                    val photo:String?="",
-                    val team: String?=""
+                    val photo: String? = "",
+                    val team: String? = ""
                 )
             }
+
             @Serializable
             data class Team(
                 @SerializedName("colors")
@@ -254,6 +266,7 @@ data class FixtureDetail(
                 }
             }
         }
+
         @Serializable
         data class MatchPlayer(
             @SerializedName("players")
@@ -301,6 +314,7 @@ data class FixtureDetail(
                         @SerializedName("yellow")
                         val yellow: Int? = 0
                     )
+
                     @Serializable
                     data class Dribbles(
                         @SerializedName("attempts")
@@ -310,6 +324,7 @@ data class FixtureDetail(
                         @SerializedName("success")
                         val success: Int? = 0
                     )
+
                     @Serializable
                     data class Duels(
                         @SerializedName("total")
@@ -317,6 +332,7 @@ data class FixtureDetail(
                         @SerializedName("won")
                         val won: Int? = 0
                     )
+
                     @Serializable
                     data class Fouls(
                         @SerializedName("committed")
@@ -324,6 +340,7 @@ data class FixtureDetail(
                         @SerializedName("drawn")
                         val drawn: Int? = 0
                     )
+
                     @Serializable
                     data class Games(
                         @SerializedName("captain")
@@ -339,6 +356,7 @@ data class FixtureDetail(
                         @SerializedName("substitute")
                         val substitute: Boolean? = false
                     )
+
                     @Serializable
                     data class Goals(
                         @SerializedName("assists")
@@ -350,6 +368,7 @@ data class FixtureDetail(
                         @SerializedName("total")
                         val total: Int? = 0
                     )
+
                     @Serializable
                     data class Passes(
                         @SerializedName("accuracy")
@@ -359,6 +378,7 @@ data class FixtureDetail(
                         @SerializedName("total")
                         val total: Int? = 0
                     )
+
                     @Serializable
                     data class Penalty(
                         @SerializedName("commited")
@@ -372,6 +392,7 @@ data class FixtureDetail(
                         @SerializedName("won")
                         val won: Int? = 0
                     )
+
                     @Serializable
                     data class Shots(
                         @SerializedName("on")
@@ -379,6 +400,7 @@ data class FixtureDetail(
                         @SerializedName("total")
                         val total: Int? = 0
                     )
+
                     @Serializable
                     data class Tackles(
                         @SerializedName("blocks")
@@ -390,6 +412,7 @@ data class FixtureDetail(
                     )
                 }
             }
+
             @Serializable
             data class Team(
                 @SerializedName("id")
@@ -402,6 +425,7 @@ data class FixtureDetail(
                 val update: String? = ""
             )
         }
+
         @Serializable
         data class Score(
             @SerializedName("extratime")
@@ -422,6 +446,7 @@ data class FixtureDetail(
             )
 
         }
+
         @Serializable
         data class Statistic(
             @SerializedName("statistics")
@@ -436,6 +461,7 @@ data class FixtureDetail(
                 @SerializedName("value")
                 val value: String? = ""
             )
+
             @Serializable
             data class Team(
                 @SerializedName("id")
@@ -446,6 +472,7 @@ data class FixtureDetail(
                 val name: String? = ""
             )
         }
+
         @Serializable
         data class Teams(
             @SerializedName("away")

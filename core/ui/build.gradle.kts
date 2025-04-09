@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.football.library)
     alias(libs.plugins.football.library.compose)
     alias(libs.plugins.football.library.jacoco)
-    
+
 
 }
 

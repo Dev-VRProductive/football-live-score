@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -86,12 +85,12 @@ fun MatchDetailScreen(
     LaunchedEffect(viewModel.matchDetail) {
         viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
     }
-    var adUnit by remember {mutableStateOf("") }
+    var adUnit by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.getAdUnit().collectLatest {
-            if (it!=null){
-                adUnit= it.adUnit.toStringOrEmpty()
+            if (it != null) {
+                adUnit = it.adUnit.toStringOrEmpty()
             }
         }
     }
@@ -102,7 +101,9 @@ fun MatchDetailScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         FixtureDetailScreen(
-            modifier = Modifier.weight(1f).fillMaxSize(),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxSize(),
             onFlagClick = onFlagClick,
             onBack = onBack,
             onFixtureClick = onFixtureClick,
@@ -189,9 +190,11 @@ private fun FixturePage(
         }
     }
     Column(Modifier) {
-        val items= tabs.map { stringResource(
-            id = it.res
-        ) }
+        val items = tabs.map {
+            stringResource(
+                id = it.res
+            )
+        }
         DynamicTabRow(tabs = items, selectedIndex = tabIndex) {
             tabIndex = it
         }
@@ -239,18 +242,18 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier) {
             }
         },
         actions = {
-          /*  Row {
-                Icon(
-                    imageVector = Icons.Outlined.Star, modifier = Modifier
-                        .padding(
-                            start = 10.dp, end = 10.dp,
-                        )
-                        .clickable {
+            /*  Row {
+                  Icon(
+                      imageVector = Icons.Outlined.Star, modifier = Modifier
+                          .padding(
+                              start = 10.dp, end = 10.dp,
+                          )
+                          .clickable {
 
-                        }, contentDescription = "", tint = Color.White
+                          }, contentDescription = "", tint = Color.White
 
-                )
-            }*/
+                  )
+              }*/
 
         },
         modifier = modifier.testTag("niaTopAppBar"),
@@ -363,7 +366,10 @@ private fun FixtureHeader(
                             }
                         } else if (this.goals != null && this.goals?.home != null && this.goals?.away != null) {
                             if (this.fixture?.status?.short.toStringOrEmpty() == "LIVE") {
-                                Row (modifier = Modifier.align(Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically){
+                                Row(
+                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     LiveStatus(
                                         modifier = Modifier
                                             .size(4.dp)

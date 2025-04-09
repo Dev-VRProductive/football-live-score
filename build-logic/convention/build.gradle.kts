@@ -1,5 +1,3 @@
-
-
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -89,9 +87,9 @@ gradlePlugin {
             id = "football.room"
             implementationClass = "AndroidRoomConventionPlugin"
         }
-        register("timber"){
-            id="football.timber"
-            implementationClass ="AndroidTimberPlugin"
+        register("timber") {
+            id = "football.timber"
+            implementationClass = "AndroidTimberPlugin"
         }
     }
 }

@@ -44,8 +44,7 @@ fun AppTextField(
         modifier = modifier
             .padding(5.dp)
             .background(Color.Transparent)
-            .border(1.dp, Color.Gray, RoundedCornerShape(16.dp))
-            , label = {
+            .border(1.dp, Color.Gray, RoundedCornerShape(16.dp)), label = {
             Text(text = text, color = MaterialTheme.colorScheme.onSurface)
         },
         colors = OutlinedTextFieldDefaults.colors(

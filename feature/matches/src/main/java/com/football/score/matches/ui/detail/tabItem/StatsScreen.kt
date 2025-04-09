@@ -90,7 +90,10 @@ fun StatsScreen(
 
         when (fixtureStatsResult) {
             is Result.Error -> {
-                StatsError(throwable = (fixtureStatsResult as Result.Error).exception, onRefresh = onRefresh)
+                StatsError(
+                    throwable = (fixtureStatsResult as Result.Error).exception,
+                    onRefresh = onRefresh
+                )
             }
 
             is Result.Success -> {
@@ -114,10 +117,11 @@ fun StatsScreen(
 }
 
 @Composable
-private fun StatsError(throwable: Throwable?= Exception(),onRefresh:()-> Unit) {
+private fun StatsError(throwable: Throwable? = Exception(), onRefresh: () -> Unit) {
     ItemError(
-        type = stringResource(R.string.match), item = stringResource(R.string.stats)
-        , onRetry = onRefresh,
+        type = stringResource(R.string.match),
+        item = stringResource(R.string.stats),
+        onRetry = onRefresh,
         throwable = throwable
     )
 }
@@ -153,7 +157,10 @@ fun StatsListScreen(
                     )
                     Space()
                     statSumkey.map {
-                        if (it.key.equals(MatchStats.BALL_POSSESSION.displayResource) ||it.key.equals(MatchStats.PASSES_PERCENTAGE.displayResource)) {
+                        if (it.key.equals(MatchStats.BALL_POSSESSION.displayResource) || it.key.equals(
+                                MatchStats.PASSES_PERCENTAGE.displayResource
+                            )
+                        ) {
                             Column {
                                 Text(
                                     text = stringResource(it.key),
@@ -175,7 +182,8 @@ fun StatsListScreen(
                                         var percentage =
                                             if (it.value.first > 0) (progressValue.toFloat() / it.value.first) else 0f
 
-                                        val progressValueWith ="${(percentage*100).roundToInt()}%"
+                                        val progressValueWith =
+                                            "${(percentage * 100).roundToInt()}%"
 
                                         if (matchDetailViewModel.getTeam1() == response?.team?.id) {
                                             CustomLinearProgressBar(

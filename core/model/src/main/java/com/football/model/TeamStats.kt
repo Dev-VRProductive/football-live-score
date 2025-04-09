@@ -81,6 +81,7 @@ data class TeamStats(
             @SerializedName("yellow")
             val yellow: Minute? = Minute()
         )
+
         @Serializable
         data class Fixtures(
             @SerializedName("draws")
@@ -92,6 +93,7 @@ data class TeamStats(
             @SerializedName("wins")
             val wins: CleanSheet? = CleanSheet()
         )
+
         @Serializable
         data class Goals(
             @SerializedName("against")
@@ -111,6 +113,7 @@ data class TeamStats(
                 val underOver: UnderOver? = UnderOver()
             )
         }
+
         @Serializable
         data class League(
             @SerializedName("country")
@@ -126,6 +129,7 @@ data class TeamStats(
             @SerializedName("season")
             val season: Int? = 0
         )
+
         @Serializable
         data class Lineup(
             @SerializedName("formation")
@@ -133,6 +137,7 @@ data class TeamStats(
             @SerializedName("played")
             val played: Int? = 0
         )
+
         @Serializable
         data class Penalty(
             @SerializedName("missed")
@@ -161,6 +166,7 @@ data class TeamStats(
         @SerializedName("under")
         val under: Int? = 0
     )
+
     @Serializable
     data class X015(
         @SerializedName("percentage")
@@ -168,6 +174,7 @@ data class TeamStats(
         @SerializedName("total")
         val total: Int? = 0
     )
+
     @Serializable
     data class Minute(
         @SerializedName("0-15")
@@ -201,6 +208,7 @@ data class TeamStats(
         @SerializedName("4.5")
         val underOverItem4: UnderOverItem? = UnderOverItem(),
     )
+
     @Serializable
     data class CleanSheet(
         @SerializedName("away")
@@ -210,6 +218,7 @@ data class TeamStats(
         @SerializedName("total")
         val total: Int? = 0
     )
+
     @Serializable
     data class Average(
         @SerializedName("away")

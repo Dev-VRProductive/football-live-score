@@ -17,6 +17,7 @@ fun NavGraphBuilder.onBoardingScreen(
         OnboardingScreen(onNavigateToHome)
     }
 }
+
 fun NavGraphBuilder.onWelcomeScreen(
     navigateToOnboarding: () -> Unit,
     navigateToTerms: (String, String) -> Unit
@@ -25,7 +26,8 @@ fun NavGraphBuilder.onWelcomeScreen(
         WelcomeScreen(navigateToOnboarding, navigateToTerms)
     }
 }
-fun NavController.navigateToHome() = navigate(HOME){
+
+fun NavController.navigateToHome() = navigate(HOME) {
     popUpTo(ONBOARDING) { inclusive = true }
 
 }

@@ -61,7 +61,8 @@ fun PlayerStatsScreen(
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
-    val profileState = viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
+    val profileState =
+        viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     viewModel.logEvent(AnalyticsEvent.TabName.STATS)
 
     val coroutineScope = rememberCoroutineScope()
@@ -81,16 +82,24 @@ fun PlayerStatsScreen(
         onRefresh,
     ) {
         isRefreshing = false
-        when(profileState.value){
-            is Result.Error ->{
-                PlayerStatsError(onRetry = onRefresh, throwable = (profileState.value as Result.Error).exception)
+        when (profileState.value) {
+            is Result.Error -> {
+                PlayerStatsError(
+                    onRetry = onRefresh,
+                    throwable = (profileState.value as Result.Error).exception
+                )
 
             }
+
             is Result.Loading -> {
                 CircularProgressIndicator()
             }
-            is Result.Success ->{
-                TeamStats(modifier = modifier, (profileState.value as Result.Success<PlayerStatistics.Response?>).data)
+
+            is Result.Success -> {
+                TeamStats(
+                    modifier = modifier,
+                    (profileState.value as Result.Success<PlayerStatistics.Response?>).data
+                )
 
             }
         }
@@ -98,9 +107,9 @@ fun PlayerStatsScreen(
 }
 
 @Composable
-private fun PlayerStatsError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun PlayerStatsError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
-        type =stringResource(R.string.player),
+        type = stringResource(R.string.player),
         item = stringResource(R.string.player_stats),
         throwable = throwable,
         onRetry = onRetry
@@ -122,7 +131,7 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                     .fillMaxWidth()
                     .padding(start = 10.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
             ) {
-                PlayerLeagueOption(playerStatByLeague, isDropMenuItem = false ){
+                PlayerLeagueOption(playerStatByLeague, isDropMenuItem = false) {
                     playerStatsExpand = !playerStatsExpand
                 }
                 DropdownMenu(
@@ -131,26 +140,30 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     response?.statistics?.forEach { item ->
-                        DropdownMenuItem(onClick = {
-                            playerStatsExpand = false
-                        }, modifier = Modifier
-                            .fillMaxWidth().background(MaterialTheme.colorScheme.onPrimary)
-                            , text = {
+                        DropdownMenuItem(
+                            onClick = {
+                                playerStatsExpand = false
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.onPrimary),
+                            text = {
 
-                            PlayerLeagueOption(item){
-                                playerStatsExpand = !playerStatsExpand
-                                playerStatByLeague = item
+                                PlayerLeagueOption(item) {
+                                    playerStatsExpand = !playerStatsExpand
+                                    playerStatByLeague = item
 
-                            }
+                                }
 
-                        })
+                            })
                     }
                 }
             }
         }
         item {
             F11Card(
-                Modifier.padding(10.dp)) {
+                Modifier.padding(10.dp)
+            ) {
 
                 Column {
                     Row(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
@@ -160,7 +173,9 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                                 .padding(5.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(text = playerStatByLeague?.goals?.conceded.toIntOrZero().toString())
+                            Text(
+                                text = playerStatByLeague?.goals?.conceded.toIntOrZero().toString()
+                            )
                             StatHeaderItem(title = stringResource(id = R.string.goal_conceded))
 
                         }
@@ -186,9 +201,8 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
                                     .background(
                                         color = Color(0xFF4CAF50),
                                     )
-                                    .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
-
-                                , color = Color.White
+                                    .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                                color = Color.White
 
                             )
                             MinSpace()
@@ -711,18 +725,21 @@ fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response
     }
 
 
-
 }
 
 @Composable
-fun StatHeaderItem(modifier: Modifier = Modifier, title:String) {
+fun StatHeaderItem(modifier: Modifier = Modifier, title: String) {
     Text(text = title, style = TextStyle(fontWeight = FontWeight.Light, fontSize = 12.sp))
 
 }
 
 @Composable
-private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Statistic?,isDropMenuItem:Boolean=true,onClick:()->Unit) {
-    Row (
+private fun PlayerLeagueOption(
+    playerStatByLeague: PlayerStatistics.Response.Statistic?,
+    isDropMenuItem: Boolean = true,
+    onClick: () -> Unit
+) {
+    Row(
         Modifier
             .fillMaxWidth()
             .padding(10.dp)
@@ -742,10 +759,12 @@ private fun PlayerLeagueOption(playerStatByLeague: PlayerStatistics.Response.Sta
         Text(
             text = playerStatByLeague?.league?.name.toStringOrEmpty().plus(" ")
                 .plus(playerStatByLeague?.league?.season),
-            modifier = Modifier.align(Alignment.CenterVertically).weight(0.7f),
+            modifier = Modifier
+                .align(Alignment.CenterVertically)
+                .weight(0.7f),
             fontSize = 12.sp
         )
-        if (!isDropMenuItem){
+        if (!isDropMenuItem) {
 
             Icon(
                 Icons.Default.KeyboardArrowDown,

@@ -72,7 +72,7 @@ fun PlayerTransferScreen(
     BaseLayout {
         when (transfersResult) {
             is Result.Error -> {
-                TransfersError(throwable = (transfersResult as Result.Error).exception, onRetry ={
+                TransfersError(throwable = (transfersResult as Result.Error).exception, onRetry = {
                     fetchTransfers()
                 })
             }
@@ -101,7 +101,7 @@ fun TeamTransferList(
     transfers: List<Transfers.Response?>?,
     onPlayerClick: (PlayerNav) -> Unit,
 ) {
-    val players_in=stringResource(R.string.players_in)
+    val players_in = stringResource(R.string.players_in)
     var selectedOption by remember { mutableStateOf(players_in) }
 
     val tabs = listOf(
@@ -127,16 +127,16 @@ fun TeamTransferList(
 
     }
 }
+
 @Composable
-private fun TransfersError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun TransfersError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
-        type =stringResource(R.string.player),
+        type = stringResource(R.string.player),
         item = stringResource(R.string.transfers),
         throwable = throwable,
         onRetry = onRetry
     )
 }
-
 
 
 @Composable
@@ -168,10 +168,11 @@ fun TeamPlayerTransferItem(
     ) {
     transfer.transfers?.forEach { transferItem ->
 
-        F11Card (
+        F11Card(
             Modifier
                 .fillMaxWidth()
-                .padding(5.dp)) {
+                .padding(5.dp)
+        ) {
             Column(
                 Modifier
                     .fillMaxWidth()

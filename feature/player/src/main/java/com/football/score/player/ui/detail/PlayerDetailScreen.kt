@@ -121,7 +121,7 @@ fun PlayerDetailScreen(
     }
 
 
-    Column (modifier = Modifier.fillMaxSize()){
+    Column(modifier = Modifier.fillMaxSize()) {
         FootballTopAppBar(
             color = Color(viewModel.colorCode.defaultColor()),
             title = {
@@ -203,7 +203,7 @@ fun PlayerDetailScreen(
                 profile = profileInfo
             )
         }
-        if (adUnit.isNotEmpty()){
+        if (adUnit.isNotEmpty()) {
             AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
         }
 

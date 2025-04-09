@@ -16,8 +16,8 @@ interface TeamRepository {
     suspend fun getMatches(hashMap: HashMap<String, Any>): Fixtures
     suspend fun getTeamStatistics(hashMap: HashMap<String, Any>): TeamStats
     suspend fun getTeamCoachs(teamId: Int): Result<List<TeamCoach>>
-    suspend fun getTeamTransfers(map:HashMap<String, Any>): Transfers
-    suspend fun getSquads(map:HashMap<String, Any>): PlayerSquad
+    suspend fun getTeamTransfers(map: HashMap<String, Any>): Transfers
+    suspend fun getSquads(map: HashMap<String, Any>): PlayerSquad
     suspend fun getSuggestedTeams(): SuggestedTeams
     suspend fun getDetailAdUnit(): Flow<AdUnit?>
 

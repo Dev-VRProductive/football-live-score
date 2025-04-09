@@ -142,7 +142,7 @@ fun TeamTransferList(
 }
 
 @Composable
-private fun TransfersError(throwable: Throwable?= Exception(), onRetry:()->Unit) {
+private fun TransfersError(throwable: Throwable? = Exception(), onRetry: () -> Unit) {
     ItemError(
         type = stringResource(R.string.team),
         item = stringResource(R.string.transfers),
@@ -178,7 +178,7 @@ fun TeamPlayerTransferItem(
     isIN: Boolean,
     onPlayerClick: (PlayerNav) -> Unit,
     viewModel: TeamDetailViewModel = hiltViewModel()
-    ) {
+) {
     var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
 
     transfer.transfers?.forEach { transferItem ->

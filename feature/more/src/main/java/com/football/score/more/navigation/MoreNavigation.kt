@@ -9,10 +9,12 @@ import com.football.score.more.SecureWebViewScreen
 import com.football.score.more.SettingsScreen
 import kotlinx.serialization.Serializable
 
-@Serializable object SettingRoute
+@Serializable
+object SettingRoute
 
 
-fun NavController.navigateToMore(navOptions: NavOptions) = navigate(route = SettingRoute, navOptions)
+fun NavController.navigateToMore(navOptions: NavOptions) =
+    navigate(route = SettingRoute, navOptions)
 
 fun NavGraphBuilder.moreScreen(onWebPage: (String, String) -> Unit) {
     composable<SettingRoute> {

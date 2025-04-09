@@ -14,7 +14,7 @@ class RemoteUrlRepositoryImp @Inject constructor(private val context: androidx.d
 
     override suspend fun getString(key: String): Flow<String> {
         return context.data.map {
-            it[stringPreferencesKey(key)]?: BuildConfig.BACKEND_URL
+            it[stringPreferencesKey(key)] ?: BuildConfig.BACKEND_URL
         }
     }
 
@@ -24,7 +24,6 @@ class RemoteUrlRepositoryImp @Inject constructor(private val context: androidx.d
         }
 
     }
-
 
 
 }

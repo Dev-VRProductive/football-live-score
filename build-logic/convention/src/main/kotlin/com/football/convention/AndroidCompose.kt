@@ -1,5 +1,3 @@
-
-
 package com.football.convention
 
 import com.android.build.api.dsl.CommonExtension
@@ -18,7 +16,7 @@ internal fun Project.configureAndroidCompose(
         buildFeatures {
             compose = true
         }
-        
+
 
         dependencies {
             val bom = libs.findLibrary("androidx-compose-bom").get()
