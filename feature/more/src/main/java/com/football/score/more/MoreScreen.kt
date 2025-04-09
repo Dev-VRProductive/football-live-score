@@ -99,6 +99,7 @@ fun SettingsScreen(
         }
     }
     if (canShowLanguageDialog.value) {
+        settingViewModel.logEventForLanguage()
         LanguageSelectionDialog(
             onConfirmation = {
                 canShowLanguageDialog.value = false
@@ -114,6 +115,7 @@ fun SettingsScreen(
         )
     }
     if (canShowAppThemeDialog.value) {
+        settingViewModel.logEventForTheme()
         AppThemeSelectionDialog(
             onConfirmation = {
                 settingViewModel.saveTheme(it)
@@ -124,7 +126,12 @@ fun SettingsScreen(
         )
     }
     Column {
-        Box(Modifier.fillMaxWidth().height(40.dp).background(MaterialTheme.colorScheme.primaryContainer))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+        )
         Column(
             modifier = Modifier
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
@@ -157,7 +164,7 @@ fun SettingsScreen(
 }
 
 @Composable
-fun ShareFeedback() {
+fun ShareFeedback(settingViewModel: SettingViewModel = hiltViewModel()) {
     val context = LocalContext.current
     Row(
         Modifier
@@ -165,6 +172,7 @@ fun ShareFeedback() {
             .padding(4.dp)
             .clickable {
                 context.openGmailForFeedback()
+                settingViewModel.logEventForShareFeedback()
             }) {
         SmallSpace()
         Icon(
@@ -183,7 +191,7 @@ fun ShareFeedback() {
 }
 
 @Composable
-private fun ShareItem() {
+private fun ShareItem(settingViewModel: SettingViewModel = hiltViewModel()) {
     val context = LocalContext.current
     Row(
         Modifier
@@ -191,6 +199,8 @@ private fun ShareItem() {
             .padding(4.dp)
             .clickable {
                 context.shareApp()
+                settingViewModel.logEventForShareFeedback()
+
             }) {
         SmallSpace()
         Icon(
@@ -370,6 +380,7 @@ private fun TermsOfUseItem(
         Modifier
             .fillMaxWidth()
             .clickable {
+                settingViewModel.logEventForTermsOfUse()
                 if (!webUrl.isNullOrBlank()) {
                     webUrl?.apply {
                         onNavigate.invoke(title, this)
@@ -400,11 +411,12 @@ private fun PrivacyItem(
             webUrl = it
         }
     }
-    val context: Context = LocalContext.current
     Row(
         Modifier
             .fillMaxWidth()
             .clickable {
+                settingViewModel.logEventForPrivacyPolicy()
+
                 if (!webUrl.isNullOrBlank()) {
                     onNavigate.invoke(title, webUrl.toStringOrEmpty())
                 }

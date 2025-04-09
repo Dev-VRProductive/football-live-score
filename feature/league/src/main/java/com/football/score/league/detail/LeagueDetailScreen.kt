@@ -141,8 +141,12 @@ fun LeagueDetailScreen(
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            // League Header takes available space, but doesn't push the ad out
-            Box(modifier = Modifier.weight(1f)) {
+            // LeagueHeader fills the remaining space
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
                 LeagueHeader(
                     onFixtureClick = onFixtureClick,
                     onPlayerClick = onPlayerClick,
@@ -151,15 +155,17 @@ fun LeagueDetailScreen(
                 )
             }
 
-            // AdMob Banner is fixed at the bottom
-            if (adUnit.isNotEmpty()){
+            // AdMobBanner remains fixed at the bottom if adUnit is available
+            if (adUnit.isNotEmpty()) {
                 AdmobBanner(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth(),
                     isDebug = BuildConfig.DEBUG,
                     adUnit = adUnit
                 )
             }
         }
+
 
 
     }

@@ -20,6 +20,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.logEvent
 import com.mixpanel.android.mpmetrics.MixpanelAPI
 import org.json.JSONObject
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -31,6 +32,7 @@ internal class AnalyticsHelperImpl @Inject constructor(
 ) : AnalyticsHelper {
 
     override fun logEvent(event: AnalyticsEvent) {
+        Timber.d("Sending To Analytics: ${event.type} : Properties: ${event.extras}")
         firebaseAnalytics.logEvent(event.type) {
             for (extra in event.extras) {
                 // Truncate parameter keys and values according to firebase maximum length values.

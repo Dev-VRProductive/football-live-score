@@ -64,6 +64,18 @@ class MatchViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _isLive.emit(!_isLive.value)
         }
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.COMMON_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.LIVE
+                    )
+                )
+            )
+        )
+
     }
 
     suspend fun getAdListing() = matchUseCase.getListingAdUnit()
@@ -72,7 +84,7 @@ class MatchViewModel @Inject constructor(
     fun logScreenEvent(date: String) {
         analyticsHelper.logEvent(
             AnalyticsEvent(
-                AnalyticsEvent.Types.SCREEN_VIEW,
+                AnalyticsEvent.Types.SCREEN_TAB,
                 listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "matches|${date}"))
             )
         )

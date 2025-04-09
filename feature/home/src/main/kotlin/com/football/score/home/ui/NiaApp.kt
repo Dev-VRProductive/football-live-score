@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -74,6 +75,7 @@ fun NiaApp(
     networkMonitor: NetworkMonitor,
     mainNavController: NavHostController,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
+    niaAppViewModel: NiaAppViewModel= hiltViewModel()
 ) {
     val navController = rememberNavController()
 
@@ -208,8 +210,10 @@ fun NiaApp(
                         titleTextId = destination.titleTextId,
                         onSearch = {
                             navController.navigateToSearch(it, currentMatch)
+                            niaAppViewModel.logEventForSearchAction()
                         }, onMatchSchedule = {
                             showSheet = true
+                            niaAppViewModel.logEventForCalenderAction()
                         })
                 }
 

@@ -59,8 +59,8 @@ class LeagueViewModel @Inject constructor(
 
         analyticsHelper.logEvent(
             AnalyticsEvent(
-                AnalyticsEvent.Types.SCREEN_VIEW,
-                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "league"))
+                AnalyticsEvent.Types.SCREEN_TAB,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "leagues"))
             )
         )
     }

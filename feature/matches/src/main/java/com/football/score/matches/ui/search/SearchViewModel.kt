@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SEARCH_TYPE
+import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.SearchRoute
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
@@ -30,17 +33,30 @@ class SearchViewModel @Inject constructor(
     private val leagueUseCase: LeagueUseCase,
     private val teamUseCase: TeamUseCase,
     private val playerUseCase: PlayerUseCase,
-    private val matchUseCase: MatchUseCase
+    private val matchUseCase: MatchUseCase,
+    private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
     private var _items = MutableStateFlow<Result<List<ListItem?>>>(Result.Loading())
     val items: Flow<Result<List<ListItem?>>> get() = _items
     private var matchItems: ArrayList<Fixtures.Response?> = arrayListOf()
     private val _selectedDate = MutableStateFlow(savedStateHandle.get<String>("date") ?: "")
     val selectedDate: StateFlow<String> = _selectedDate
+    private var searchType: String = ""
 
     val search = savedStateHandle.toRoute<SearchRoute>()
     fun searchLeague(league: String) {
-        viewModelScope.launch {
+
+        viewModelScope.launch(Dispatchers.IO) {
+            if (searchType != SearchType.Leagues.name) {
+
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        AnalyticsEvent.Types.SEARCH_TYPE,
+                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "leagues"))
+                    )
+                )
+                searchType = SearchType.Leagues.name
+            }
             if (league.isNotEmpty() && league.length > 3) {
                 leagueUseCase.getLeagues(hashMapOf("search" to league)).collectLatest {
 
@@ -74,7 +90,18 @@ class SearchViewModel @Inject constructor(
     }
 
     fun searchTeam(team: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (searchType!= SearchType.Leagues.name){
+
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        AnalyticsEvent.Types.SEARCH_TYPE,
+                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "teams"))
+                    )
+                )
+                searchType = SearchType.Teams.name
+
+            }
             if (team.isNotEmpty() && team.length > 3) {
                 teamUseCase.getTeams(hashMapOf("search" to team)).collectLatest {
                     when (it) {
@@ -109,7 +136,18 @@ class SearchViewModel @Inject constructor(
     }
 
     fun searchPlayer(player: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (searchType!= SearchType.Players.name){
+
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        AnalyticsEvent.Types.SEARCH_TYPE,
+                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "players"))
+                    )
+                )
+                searchType = SearchType.Players.name
+
+            }
             if (player.isNotEmpty() && player.length > 3) {
 
                 playerUseCase.getProfile(hashMapOf("search" to player)).collectLatest {
@@ -159,6 +197,17 @@ class SearchViewModel @Inject constructor(
         )
 
         viewModelScope.launch(Dispatchers.IO) {
+            if (searchType!= SearchType.Matches.name){
+
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        AnalyticsEvent.Types.SEARCH_TYPE,
+                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "matches"))
+                    )
+                )
+                searchType = SearchType.Matches.name
+
+            }
             _items.emit(Result.Loading())
             matchUseCase.getSearchMatches(
                 hashMap
@@ -210,4 +259,10 @@ class SearchViewModel @Inject constructor(
         savedStateHandle["date"] = newDate
     }
 
+    enum class SearchType {
+        Teams,
+        Leagues,
+        Players,
+        Matches
+    }
 }

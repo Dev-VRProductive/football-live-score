@@ -51,7 +51,7 @@ class FavoritesViewModel @Inject constructor(
     init {
         analyticsHelper.logEvent(
             AnalyticsEvent(
-                AnalyticsEvent.Types.SCREEN_VIEW,
+                AnalyticsEvent.Types.SCREEN_TAB,
                 listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "my_favourites"))
             )
         )
