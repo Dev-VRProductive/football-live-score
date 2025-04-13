@@ -205,8 +205,14 @@ fun LeaguesItems(
                 FollowingLeaguesHeader(followingLeagues, onLeagueClick)
             }
         }
-
-        itemsIndexed(leagues) { index, leagues ->
+        itemsIndexed(leagues, key = { index, item ->
+            when (item) {
+                is CountryLeagues -> "country_${item.country?.code}"
+                is Leagues.Response -> "league_${item.league?.id}"
+                is AdItem -> "ad_$index"
+                else -> index
+            }
+        }){  index, leagues ->
             when (leagues) {
                 is CountryLeagues -> {
                     CountryLeagues(

@@ -99,9 +99,11 @@ class MatchViewModel @Inject constructor(
     }
 
     fun getMatches(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> = channelFlow {
-        getCacheMatches(date, isLive)?.let {
-            send(Result.Success(it)) // ✅ Return cached data if available
-            return@channelFlow
+        if (!Utils.isTodayDate(date)){
+            getCacheMatches(date, isLive)?.let {
+                send(Result.Success(it)) // ✅ Return cached data if available
+                return@channelFlow
+            }
         }
 
         val hashMap: HashMap<String, Any> = hashMapOf(
@@ -131,6 +133,17 @@ class MatchViewModel @Inject constructor(
         return matchUseCase.getFixtures(
             hashMap
         )
+    }
+
+    fun logEventForEnableNotifications() {
+        viewModelScope.launch(Dispatchers.IO) {
+            analyticsHelper.logEvent(
+                AnalyticsEvent(
+                    AnalyticsEvent.Types.ENABLE_NOTIFICATIONS,
+                    listOf()
+                )
+            )
+        }
     }
 
 

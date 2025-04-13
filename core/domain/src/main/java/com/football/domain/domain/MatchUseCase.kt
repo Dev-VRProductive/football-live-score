@@ -1,6 +1,5 @@
 package com.football.domain.domain
 
-import android.content.Context
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -44,10 +43,7 @@ import kotlinx.coroutines.flow.transform
 import timber.log.Timber
 import javax.inject.Inject
 
-class MatchUseCase @Inject constructor(
-    private val matchRepository: MatchRepository,
-    private val context: Context
-) {
+class MatchUseCase @Inject constructor(private val matchRepository: MatchRepository) {
 
 
     private var team1Id: Int = 0
@@ -101,6 +97,7 @@ class MatchUseCase @Inject constructor(
 
 
     fun getFixtures(hashMap: HashMap<String, Any>) = getHomeMatches(hashMap)
+    fun getLeagueFixtures(hashMap: HashMap<String, Any>) = getLeaguesMatches(hashMap)
 
 
     fun getMatches(hashMap: HashMap<String, Any>): Flow<PagingData<ListItem>> {
@@ -121,7 +118,7 @@ class MatchUseCase @Inject constructor(
         if (match?.fixture?.status?.short?.shouldShowEventsTab() == true) {
             tabs.add(MatchItem.EVENTS)
         }
-        if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true && match.lineups.isNullOrEmpty() == false && !match.lineups?.get(
+        if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true && !match.lineups.isNullOrEmpty() && !match.lineups?.get(
                 0
             )?.formation.isNullOrBlank()
         ) {
@@ -138,6 +135,7 @@ class MatchUseCase @Inject constructor(
 
     fun getHomeMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> = channelFlow {
         try {
+            send(Result.Loading())
             val listItems = mutableListOf<ListItem>()
             val fixtures = matchRepository.getFixtures(hashMap).response
 
@@ -190,6 +188,68 @@ class MatchUseCase @Inject constructor(
         Timber.e(it)
         emit(Result.Error(it))
     }
+
+    fun getLeaguesMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> =
+        channelFlow {
+            try {
+                val listItems = mutableListOf<ListItem>()
+                val fixtures = matchRepository.getFixtures(hashMap).response.sortedByDescending {
+                    it.fixture?.timestamp ?: 0
+                }
+
+
+                if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(
+                        Param.SEASON
+                    )
+                ) {
+                    team1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
+                    listItems.addAll(fixtures)
+                } else if (hashMap.contains(Param.LEAGUE)) {
+                    fixtures.groupBy { it.fixture?.date?.toDateFormat() }
+                        .forEach { (date, leagueFixtures) ->
+                            listItems.add(
+                                LeagueDateResponse(
+                                    date = date,
+                                    leagueFixtures = leagueFixtures
+                                )
+                            )
+                        }
+                    listItems.addAll(fixtures)
+                } else {
+                    fixtures.groupBy { it.league }
+                        .forEach { (league, leagueFixtures) ->
+                            listItems.add(
+                                LeagueResponse(
+                                    league = league,
+                                    leagueFixtures = leagueFixtures
+                                )
+                            )
+                        }
+                }
+
+                if (listItems.size > 6 && !isSingleMatch(hashMap)) {
+                    listItems.add(4, HideAll(-1))
+                }
+
+                matchRepository.getListingAdUnit()
+                    .transform { adUnit ->
+                        adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
+                            if (listItems.size > position) {
+                                listItems.add(position, AdItem(-1))
+                            }
+                        }
+                        emit(Result.Success(listItems)) // Emit the final list
+                    }
+                    .collect { send(it) }
+
+            } catch (e: Exception) {
+                Timber.e(e)
+                send(Result.Error(e))
+            }
+        }.flowOn(Dispatchers.IO).catch {
+            Timber.e(it)
+            emit(Result.Error(it))
+        }
 
 
     fun getSearchMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> =
@@ -259,15 +319,23 @@ class MatchUseCase @Inject constructor(
 
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ListItem> {
             return try {
-                val page = params.key ?: 2024
+                val page = params.key ?: 2025
                 hashMap[Param.SEASON] = page
 
                 val response = playerRepository.getFixtures(hashMap)
+                val updatedList =
+                    response.response.sortedByDescending { it.fixture?.timestamp ?: 0L }
+                Timber.tag("FixturesLoad")
+                    .d("Fetched ${response.response.size} items, Reversed List: ${updatedList.size}")
+                updatedList.forEach {
+                    Timber.tag("FixturesLoad").d(" match: ${it.fixture}")
+                }
+
 
                 LoadResult.Page(
-                    data = response.response as List<ListItem>,
-                    prevKey = if (page == 2024) null else page - 1,
-                    nextKey = if (response.response?.size == 0) null else page - 1
+                    data = updatedList as List<ListItem>,
+                    prevKey = if (page == 2025) null else page - 1,
+                    nextKey = if (updatedList?.size == 0) null else page - 1
                 )
             } catch (e: Exception) {
                 LoadResult.Error(e)
@@ -451,7 +519,7 @@ class MatchUseCase @Inject constructor(
             totalHomeWins = totalHomeWins,
             totalDraws = totalHomeDraw
         )
-        response.response = response.response.reversed()
+        response.response = response.response.sortedByDescending { it.fixture?.timestamp?:0 }
         emit(Result.Success(response))
     }
 

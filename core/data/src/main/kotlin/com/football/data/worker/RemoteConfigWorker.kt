@@ -13,6 +13,7 @@ import com.football.data.di.MyEntryPoint
 import com.football.datastore.keys.PreferencesKeys.API_FOOTBALL_API_KEY
 import com.football.datastore.keys.PreferencesKeys.BASE_URL
 import com.football.datastore.keys.PreferencesKeys.ENABLE_IN_APP_UPDATE
+import com.football.datastore.keys.PreferencesKeys.FLEXIBLE_APP_VERSION_CODE
 import com.football.datastore.keys.PreferencesKeys.FORCE_APP_VERSION_CODE
 import com.football.datastore.keys.PreferencesKeys.IN_APP_UPDATE_TYPE
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_LEAGUE_SELECTION
@@ -157,6 +158,12 @@ class RemoteConfigWorker @AssistedInject constructor(
         inAppUpdateObj.forceUpdateVersionCode?.let {
             myEntryPoint.provideDataStore().setValue(
                 FORCE_APP_VERSION_CODE,
+                it
+            )
+        }
+        inAppUpdateObj.flexibleUpdateVersionCode?.let {
+            myEntryPoint.provideDataStore().setValue(
+                FLEXIBLE_APP_VERSION_CODE,
                 it
             )
         }

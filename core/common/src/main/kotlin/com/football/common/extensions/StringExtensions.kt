@@ -52,6 +52,13 @@ fun liveMatches(): String {
     return "1H-HT-2H-ET-P-BT-SUSP-INT-LIVE"
 }
 
+fun liveMatchesShortTags(): List<String> {
+    return listOf("1H", "HT", "2H", "ET", "P", "BT", "SUSP", "INT", "LIVE")
+}
+
+fun String.canShowElapsedTime(): Boolean{
+    return this in liveMatchesShortTags()
+}
 fun String.shouldShowPredictionsTab(): Boolean {
     return this == "NS" || this in listOf("1H", "HT", "2H", "ET", "P")
 }

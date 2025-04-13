@@ -1,7 +1,8 @@
 package com.football.data.util
 
 data class InAppUpdateConfig(
-    val targetVersion: Long,
+    val targetFlexibleVersion: Long,
+    val targetForcedVersion: Long,
     val updateType: String,
     val inAppUpdateEnable: Boolean
 )

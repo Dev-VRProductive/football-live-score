@@ -95,7 +95,7 @@ class LeagueDetailViewModel @Inject constructor(
         standingUseCase.getStandings(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
     fun getMatches(leagueId: String, season: String) =
-        matchesUseCase.getFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
+        matchesUseCase.getLeagueFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
 
     fun getLeaguePlayers(
         leagueId: Int?,

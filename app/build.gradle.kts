@@ -17,14 +17,14 @@ android {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 12
-        versionName = "1.1.1"
+        versionCode = 13
+        versionName = "1.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
-        androidResources.localeFilters += listOf("en", "pl", "pt-rBR")
+        androidResources.localeFilters += listOf("en", "pl", "pt-rBR","es")
 
     }
     lint {

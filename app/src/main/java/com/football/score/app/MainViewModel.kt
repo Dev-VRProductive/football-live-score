@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.football.common.AppTheme
 import com.football.data.repository.datastore.DataStoreRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -44,6 +46,8 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
     private val _hasUsedFor7Days = MutableStateFlow(false)
     val hasUsedFor7Days: StateFlow<Boolean> = _hasUsedFor7Days
 
+    private val _appUpdateComplete = MutableStateFlow(false)
+    val appUpdateComplete: StateFlow<Boolean> = _appUpdateComplete
     init {
         viewModelScope.launch {
             dataStoreRepository.hasUserUsedFor7Days()
@@ -54,8 +58,18 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
     }
 
     fun saveInstallTime() {
+        viewModelScope.launch(Dispatchers.IO) {
+           dataStoreRepository.isAppInstalledSaved().collectLatest {
+               if (!it){
+                   dataStoreRepository.saveInstallTime()
+               }
+           }
+        }
+    }
+
+    fun showAppUpdateCompleted(){
         viewModelScope.launch {
-            dataStoreRepository.saveInstallTime()
+            _appUpdateComplete.emit(true)
         }
     }
 

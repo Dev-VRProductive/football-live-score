@@ -28,7 +28,7 @@ plugins {
 android {
     namespace = "com.football.common"
     defaultConfig {
-        resourceConfigurations += listOf("en", "pl", "pt-rBR")
+        resourceConfigurations += listOf("en", "pl", "pt-rBR","es")
     }
     lint {
         baseline = file("lint-baseline.xml")

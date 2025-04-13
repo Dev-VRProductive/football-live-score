@@ -90,6 +90,12 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
         }
     }
 
+    override suspend fun isAppInstalledSaved(): Flow<Boolean> {
+        return context.data.map {
+            it[PreferencesKeys.appInstallTimeSaved] == true
+        }
+    }
+
 
     override fun getAppLanguage(): Flow<String> {
         return context.data.map {
@@ -119,8 +125,10 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
                 inAppUpdateEnable = it[PreferencesKeys.enableInAppUpdate] == true, // Boolean check
                 updateType = it[PreferencesKeys.inAppUpdateType]
                     ?: "", // Fallback to empty string if null
-                targetVersion = it[PreferencesKeys.forceAppVersionCode]
-                    ?: 0L // Fallback to 0L if null
+                targetForcedVersion = it[PreferencesKeys.forceAppVersionCode]
+                    ?: 0L // Fallback to 0L if null,
+                , targetFlexibleVersion = it[PreferencesKeys.flexibleAppVersionCode]
+                    ?: 0L
             )
         }
     }
@@ -134,10 +142,10 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
 
     override fun hasUserUsedFor7Days(): Flow<Boolean> {
         return getAppInstallTimeStamp().map { installTime ->
-            if (installTime == null) return@map false
+            if (installTime<=0) return@map false
             val currentTime = System.currentTimeMillis()
             val daysSinceInstall = TimeUnit.MILLISECONDS.toDays(currentTime - installTime)
-            daysSinceInstall >= 7 // ✅ Returns true if 7 days have passed
+            daysSinceInstall >= 2 // ✅ Returns true if 7 days have passed
         }
     }
 

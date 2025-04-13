@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="matches">Partidos</string>
+    <string name="following">Favorito</string>
+    <string name="my_favorite">Mis Favoritos</string>
+    <string name="leagues">Ligas</string>
+    <string name="lineup">Alineación</string>
+    <string name="table">Tabla</string>
+    <string name="stats">Estadísticas</string>
+    <string name="h2h">H2H</string>
+    <string name="rounds">Rondas</string>
+    <string name="events">Eventos</string>
+    <string name="coach">Entrenador</string>
+    <string name="starting_xi">Titulares</string>
+    <string name="substitutes">Suplentes</string>
+    <string name="overview">Resumen</string>
+    <string name="transfers">Fichajes</string>
+    <string name="squad">Plantilla</string>
+    <string name="keepers">Porteros</string>
+    <string name="defenders">Defensores</string>
+    <string name="midfielders">Centrocampistas</string>
+    <string name="forwards">Delanteros</string>
+    <string name="profile">Perfil</string>
+    <string name="career">Carrera</string>
+    <string name="players_in">Jugadores Entrantes</string>
+    <string name="players_out">Jugadores Salientes</string>
+    <string name="from">Desde</string>
+    <string name="to">Hasta</string>
+    <string name="season">Temporada</string>
+    <string name="league">Liga</string>
+    <string name="standings">Clasificación</string>
+    <string name="predictions">Predicciones</string>
+    <string name="players">Jugadores</string>
+    <string name="top_assists">Máximas Asistencias</string>
+    <string name="top_scores">Máximos Goleadores</string>
+    <string name="top_cads">Más Tarjetas</string>
+    <string name="top_yellow_cards">Más Amarillas</string>
+    <string name="top_red_cards">Más Rojas</string>
+    <string name="injuries">Lesiones</string>
+    <string name="odds">Probabilidades</string>
+    <string name="search">Buscar</string>
+    <string name="games_played">Partidos Jugados</string>
+    <string name="wins">Victorias</string>
+    <string name="draws">Empates</string>
+    <string name="loss">Derrotas</string>
+    <string name="home">Local</string>
+    <string name="away">Visitante</string>
+    <string name="all">Todos</string>
+    <string name="goals">Goles</string>
+    <string name="goals_for">Goles a Favor</string>
+    <string name="goals_against">Goles en Contra</string>
+    <string name="goals_average">Promedio de Goles</string>
+    <string name="matches_played">Partidos Jugados</string>
+    <string name="started">Titular</string>
+    <string name="substitute">Sustituto</string>
+    <string name="minutes_played">Minutos Jugados</string>
+    <string name="saves">Paradas</string>
+    <string name="saves_made">Paradas Realizadas</string>
+    <string name="saves_caught">Paradas Atrapadas</string>
+    <string name="saves_shots_inside_box">Paradas Dentro del Área</string>
+    <string name="saves_from_penalty">Paradas de Penalti</string>
+    <string name="distribution">Distribución</string>
+    <string name="total_passes">Pases Totales</string>
+    <string name="pass_accuracy">Precisión de Pases</string>
+    <string name="successful_distribution">Distribución Exitosa</string>
+    <string name="unsuccessful_distribution">Distribución Fallida</string>
+    <string name="discipline">Disciplina</string>
+    <string name="yellow_cards">Tarjetas Amarillas</string>
+    <string name="red_cards">Tarjetas Rojas</string>
+    <string name="short_form">Corto</string>
+    <string name="full_form">Completo</string>
+    <string name="form">Forma</string>
+    <string name="overall">General</string>
+    <string name="last_home_matches">Últimos partidos como local</string>
+    <string name="last_away_matches">Últimos partidos como visitante</string>
+    <string name="last_n_matches">Últimos %s partidos</string>
+    <string name="bench">Banquillo</string>
+    <string name="no_commentary_found">Sin comentarios disponibles</string>
+    <string name="no_predictions_found">Sin predicciones disponibles</string>
+    <string name="no_stats_found">Sin estadísticas disponibles</string>
+    <string name="no_table_found">Sin tabla disponible</string>
+    <string name="no_lineup_found">Sin alineación disponible</string>
+    <string name="no_h2h_found">Sin H2H disponible</string>
+    <string name="no_injury_found">Sin lesiones disponibles</string>
+    <string name="no_matches_found">Sin partidos disponibles</string>
+    <string name="no_team_found">Equipo no disponible</string>
+    <string name="something_went_wrong">Sin resultados.</string>
+    <string name="no_players_found">Sin jugadores disponibles</string>
+    <string name="no_squad_found">Sin plantilla disponible</string>
+    <string name="no_transfer_found">Sin fichajes disponibles</string>
+    <string name="hide_all">Ocultar todo</string>
+    <string name="expand_all">Expandir todo</string>
+    <string name="teams">Equipos</string>
+    <string name="nothing_fav">No hay favoritos</string>
+    <string name="cancel">Cancelar</string>
+    <string name="no_result_found_for">No se encontraron resultados para "%s"</string>
+    <string name="live">En Vivo</string>
+    <string name="signin">Iniciar sesión</string>
+    <string name="keep_your_info_safe">Podemos mantener tus favoritos y configuraciones seguros, ¿iniciar sesión ahora?</string>
+    <string name="not_now">Ahora no</string>
+    <string name="filter">Filtrar:</string>
+    <string name="we_can_keep_your_settings_safe">Podemos guardar tus ajustes para sincronizarlos entre dispositivos o recuperarlos si cambias de móvil</string>
+    <string name="app_plus">FGoalz+</string>
+    <string name="remove_ads_exclusive">Elimina anuncios y obtén beneficios exclusivos</string>
+    <string name="settings">Configuración</string>
+    <string name="who_will_win">¿Quién ganará?</string>
+    <string name="height">Altura</string>
+    <string name="country">País</string>
+    <string name="shirt">Camiseta</string>
+    <string name="weight">Peso</string>
+    <string name="birth_place">Lugar de nacimiento</string>
+    <string name="saved_penalties">Penales atajados</string>
+    <string name="position">Posición</string>
+    <string name="primary">Primario</string>
+    <string name="free_transfer">Transferencia libre</string>
+    <string name="fee_amount">Costo %s</string>
+    <string name="assists">Asistencias</string>
+    <string name="rating">Valoración</string>
+    <string name="points">Puntos</string>
+    <string name="age">Edad</string>
+    <string name="season_stats">Estadísticas de temporada</string>
+    <string name="team">Equipo</string>
+    <string name="goal_conceded">Goles concedidos</string>
+    <string name="favorite_league">Liga Favorita</string>
+    <string name="favourite_team">Equipo Favorito</string>
+    <string name="favourite_player">Jugador Favorito</string>
+    <string name="choose_your_team">Elige tu %s favorito para no perder actualizaciones en tiempo real</string>
+    <string name="next">Siguiente</string>
+    <string name="suggested">Sugerido</string>
+    <string name="promotion">Ascenso</string>
+    <string name="relegation">Descenso</string>
+    <string name="trophies">Trofeos</string>
+    <string name="language">Cambiar idioma</string>
+    <string name="english">Inglés</string>
+    <string name="polish">Polaco</string>
+    <string name="portuguese">Portugués</string>
+    <string name="theme">Tema</string>
+    <string name="player_stats">Estadísticas del jugador</string>
+    <string name="match">Partido</string>
+    <string name="no_item_available_for_this_item">No se encontraron datos para "<b>%s</b>"</string>
+    <string name="for_this">para este %s</string>
+    <string name="player">Jugador</string>
+    <string name="fx_winner_predictor">F11 Predictor de Ganadores</string>
+    <string name="goal_predictions">Predicciones de Goles</string>
+    <string name="advice">Consejo</string>
+    <string name="home_goals">Local: <b>%s</b></string>
+    <string name="away_goals">Visitante: <b>%s</b></string>
+    <string name="change_your_theme">Cambia tu tema</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="terms_of_use">Términos de uso</string>
+    <string name="system_default">Predeterminado del sistema</string>
+    <string name="dark_theme">Oscuro</string>
+    <string name="light_theme">Claro</string>
+    <string name="back">Atrás</string>
+    <string name="no_live_matches_found">No hay partidos en vivo disponibles</string>
+    <string name="top_lineups">Mejores Alineaciones</string>
+    <string name="formation">Formación</string>
+    <string name="cleansheet">Portería a cero</string>
+    <string name="match_stats">Estadísticas del partido</string>
+    <string name="cards">Tarjetas</string>
+    <string name="top_stats">Estadísticas Top</string>
+    <string name="confirm">Confirmar</string>
+    <string name="dismiss">Cerrar</string>
+    <string name="share">Compartir</string>
+    <string name="share_description">¡Comparte esta app para resultados deportivos en tiempo real!</string>
+    <string name="send_us_feedback">Envíanos tus comentarios</string>
+    <string name="send_us_feedback_desc">¿Tienes sugerencias o problemas? ¡Nos encantaría saber de ti!</string>
+    <string name="top_scorer">Máximo Goleador</string>
+    <string name="goal_assists">Goles + Asistencias</string>
+    <string name="top_saves">Mejores paradas</string>
+    <string name="top_passes">Más pases</string>
+    <string name="accurate_passes">Pases precisos</string>
+    <string name="foul_committed">Faltas cometidas</string>
+    <string name="top_tackles">Más entradas</string>
+    <string name="top_dribbles_success">Más regates exitosos</string>
+    <string name="top_duels_won">Más duelos ganados</string>
+    <string name="today">Hoy</string>
+    <string name="yesterday">Ayer</string>
+    <string name="ongoing">En curso</string>
+    <string name="tomorrow">Mañana</string>
+    <string name="ball_possession">Posesión</string>
+    <string name="expected_goals_xg">Goles esperados (xG)</string>
+    <string name="shots_on_goal">Tiros a puerta</string>
+    <string name="shots_off_goal">Tiros fuera</string>
+    <string name="total_shots">Total de tiros</string>
+    <string name="blocked_shots">Tiros bloqueados</string>
+    <string name="shots_inside">Tiros dentro del área</string>
+    <string name="shots_outside">Tiros fuera del área</string>
+    <string name="fouls">Faltas</string>
+    <string name="corner_kicks">Tiros de esquina</string>
+    <string name="offsides">Fueras de juego</string>
+    <string name="goalkeeper_saves">Paradas del portero</string>
+    <string name="passes_accurate">Pases precisos</string>
+    <string name="passes">Pases %</string>
+    <string name="goal_prevented">Goles evitados</string>
+    <string name="try_again">Inténtalo de nuevo</string>
+    <string name="whoops">¡Ups!</string>
+    <string name="no_internet_message">No se encontró conexión a Internet. Verifica\n tu conexión o vuelve a intentarlo.</string>
+    <string name="share_message">
+        ⚽ ¿Amas el fútbol? ¡Format11 es imprescindible! 🔥\n
+        Obtén resultados en vivo, actualizaciones, estadísticas y más, ¡todo en un solo lugar! 📲⚡ \n\n
+        ¡Descarga Format11 ahora y mantente al tanto del juego! 🏆⚽👇 \n
+        👉 https://play.google.com/store/apps/details?id=com.football.score.app
+    </string>
+    <string name="continue_text">Continuar</string>
+    <string name="you_are_almost_there">Ya casi estás</string>
+    <string name="skip">Omitir</string>
+    <string name="share_app_subject">¡Mira Format11: Tu Compañero de Resultados en Vivo de Fútbol!</string>
+    <string name="feedback_email_body">
+        Hola, Format&#49;&#49;\n
+        \n
+        Me gustaría compartir mis comentarios con ustedes:\n
+        \n
+        [Escribe tus comentarios aquí]\n
+        \n
+        ---\n
+        Por favor, mantén la siguiente información para mejorar la experiencia y el servicio.\n
+        \n
+        📱 Versión de la App: %1$s\n
+        📲 Modelo del dispositivo: %2$s\n
+        ⚙️ Versión Android: %3$s\n
+        📦 Nombre del paquete: %4$s\n
+        ---\n
+        \n
+        ¡Gracias!
+    </string>
+    <string name="app_version">Versión de la App</string>
+    <string name="let_go">¡Vamos allá!</string>
+    <string name="your_ultimate_football_companion">Tu Compañero Definitivo de Fútbol</string>
+    <string name="search_leagues">Buscar ligas</string>
+    <string name="search_teams">Buscar equipos (mín. 3 caracteres)</string>
+    <string name="search_players">Buscar jugadores (mín. 3 caracteres)</string>
+    <string name="search_matches">Buscar liga, equipos en el partido</string>
+    <string name="status_tbd">Hora por Definir</string>
+    <string name="status_ns">No Iniciado</string>
+    <string name="status_1h">Primer Tiempo</string>
+    <string name="status_ht">Descanso</string>
+    <string name="status_2h">Segundo Tiempo</string>
+    <string name="status_et">Tiempo Extra</string>
+    <string name="status_bt">Pausa</string>
+    <string name="status_p">Penales en Curso</string>
+    <string name="status_susp">Partido Suspendido</string>
+    <string name="status_int">Partido Interrumpido</string>
+    <string name="status_ft">Finalizado</string>
+    <string name="status_aet">Después del Tiempo Extra</string>
+    <string name="status_pen">Después de Penales</string>
+    <string name="status_pst">Partido Aplazado</string>
+    <string name="status_canc">Partido Cancelado</string>
+    <string name="status_abd">Partido Abandonado</string>
+    <string name="status_awd">Victoria Otorgada</string>
+    <string name="status_wo">Victoria por W.O.</string>
+    <string name="status_live">En Vivo</string>
+    <string name="spanish">Español</string>
+    <string name="rate_us">Califícanos</string>
+    <string name="rate_us_desc">¿Tienes sugerencias o un problema? ¡Nos encanta saber de ti!</string>
+
+</resources>

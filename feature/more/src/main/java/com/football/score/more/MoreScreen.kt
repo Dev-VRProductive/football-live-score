@@ -4,8 +4,10 @@ import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,12 +17,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DatasetLinked
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Feedback
+import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,12 +50,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
 import com.football.common.extensions.openGmailForFeedback
+import com.football.common.extensions.openPlayStoreRating
 import com.football.common.extensions.shareApp
 import com.football.common.extensions.toStringOrEmpty
 import designsystem.F11Card
@@ -79,8 +87,9 @@ fun SettingsScreen(
     )
     val languages = listOf(
         "en" to stringResource(id = R.string.english),
-        "pl" to stringResource(id = R.string.polish),
-        "pt-rBR" to stringResource(id = R.string.portuguese)
+        "es" to stringResource(id = R.string.spanish),
+        "pt-rBR" to stringResource(id = R.string.portuguese),
+        "pl" to stringResource(id = R.string.polish)
     )
 
 
@@ -148,6 +157,8 @@ fun SettingsScreen(
                     SpacerItem()
                     ShareFeedback()
                     SpacerItem()
+                    RateUs()
+                    SpacerItem()
                     PrivacyItem(onWebPage)
                     SpacerItem()
                     TermsOfUseItem(onWebPage)
@@ -158,6 +169,33 @@ fun SettingsScreen(
             }
 
 
+        }
+    }
+}
+
+@Composable
+fun RateUs(settingViewModel: SettingViewModel = hiltViewModel()) {
+    val context = LocalContext.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(4.dp)
+            .clickable {
+                context.openPlayStoreRating()
+                settingViewModel.logEventForRating()
+            }) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Outlined.RateReview,
+            contentDescription = "",
+            modifier = Modifier.align(
+                Alignment.CenterVertically
+            )
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.rate_us))
+            Text(text = stringResource(R.string.rate_us_desc), style = moreDescStyle())
         }
     }
 }
@@ -198,7 +236,7 @@ private fun ShareItem(settingViewModel: SettingViewModel = hiltViewModel()) {
             .padding(4.dp)
             .clickable {
                 context.shareApp()
-                settingViewModel.logEventForShareFeedback()
+                settingViewModel.logEventForShareApp()
 
             }) {
         SmallSpace()
@@ -223,9 +261,11 @@ fun LanguageSelectionDialog(
     var selectedOption by remember { mutableStateOf(selectedOption) }
     val languages = listOf(
         "en" to stringResource(id = R.string.english),
+        "es" to stringResource(id = R.string.spanish),
+        "pt-rBR" to stringResource(id = R.string.portuguese),
         "pl" to stringResource(id = R.string.polish),
-        "pt-rBR" to stringResource(id = R.string.portuguese)
-    )
+
+        )
 
     AlertDialog(
         onDismissRequest = dismissDialog, onConfirmation = {
@@ -301,12 +341,13 @@ fun LangChipGroup(
     modifier: Modifier = Modifier
 ) {
     var selectedOptionByUser by remember { mutableStateOf("") }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight(align = Alignment.CenterVertically)
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        options.forEachIndexed { index, option ->
+        itemsIndexed(options) { index, option ->
             NiaChip(
                 selected = selectedOption == option.second || option.second == selectedOptionByUser,
                 onSelectedChange = {
@@ -314,13 +355,16 @@ fun LangChipGroup(
                     selectedOptionByUser = option.second
                 },
             ) {
-                Text(text = option.second)
-            }
-            if (index < options.size - 1) { // Add spacer only before all but the last chip
-                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = option.second,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth() // Ensures text fills the available space inside the chip
+                )
             }
         }
     }
+
+
 }
 
 

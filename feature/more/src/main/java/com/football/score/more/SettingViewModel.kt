@@ -60,6 +60,34 @@ class SettingViewModel @Inject constructor(
         )
     }
 
+    fun logEventForShareApp() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.MORE_INTERACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.SHARE_APP
+                    )
+                )
+            )
+        )
+    }
+
+    fun logEventForRating() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.MORE_INTERACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.RATING_REVIEW
+                    )
+                )
+            )
+        )
+    }
+
     fun logEventForPrivacyPolicy() {
         analyticsHelper.logEvent(
             AnalyticsEvent(

@@ -16,6 +16,7 @@ import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.TeamUseCase
 import com.football.model.Fixtures
+import com.football.model.Leagues
 import com.football.model.ListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,8 @@ class SearchViewModel @Inject constructor(
     private var searchType: String = ""
 
     val search = savedStateHandle.toRoute<SearchRoute>()
+
+    private var cachedLeagues: Pair<List<ListItem>, List<ListItem>>? = null
     fun searchLeague(league: String) {
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -57,33 +60,38 @@ class SearchViewModel @Inject constructor(
                 )
                 searchType = SearchType.Leagues.name
             }
-            if (league.isNotEmpty() && league.length > 3) {
-                leagueUseCase.getLeagues(hashMapOf("search" to league)).collectLatest {
-
-                    when (it) {
-                        is Result.Error -> {
-                            _items.emit(Result.Error(it.exception))
-                        }
-
-                        is Result.Loading -> {
-                            _items.emit(Result.Loading())
-
-                        }
-
-                        is Result.Success -> {
-                            it.data.response?.let { it1 ->
-                                _items.emit(Result.Success(it1))
-
-                            }
-                        }
-                    }
-
-
+            if (cachedLeagues != null) {
+                cachedLeagues?.second?.filter {
+                    it is Leagues.Response && (it.league?.name?.contains(
+                        league,
+                        true
+                    ) == true || it.country?.name?.contains(
+                        league,
+                        true
+                    ) == true)
+                }?.let {
+                    _items.value = Result.Success(it)
                 }
-            } else {
-                _items.emit(Result.Success(emptyList()))
+            }else{
+                leagueUseCase.getLeaguesData().collectLatest { result ->
+                    if (result is Result.Success) {
+                        cachedLeagues = result.data
+                        cachedLeagues?.second?.filter {
+                            it is Leagues.Response && (it.league?.name?.contains(
+                                league,
+                                true
+                            ) == true || it.country?.name?.contains(
+                                league,
+                                true
+                            ) == true)
+                        }?.let {
+                            _items.value = Result.Success(it)
+                        }
 
+                    }
+                }
             }
+
 
         }
 

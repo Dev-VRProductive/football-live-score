@@ -16,11 +16,13 @@ object PreferencesKeys {
 
     //
     const val FORCE_APP_VERSION_CODE = "FORCE_APP_VERSION_CODE"
+    const val FLEXIBLE_APP_VERSION_CODE = "FLEXIBLE_APP_VERSION_CODE"
     const val ENABLE_IN_APP_UPDATE = "ENABLE_IN_APP_UPDATE"
     const val IN_APP_UPDATE_TYPE = "IN_APP_UPDATE_TYPE"
     val inAppUpdateType = stringPreferencesKey(IN_APP_UPDATE_TYPE)
     val enableInAppUpdate = booleanPreferencesKey(ENABLE_IN_APP_UPDATE)
     val forceAppVersionCode = longPreferencesKey(FORCE_APP_VERSION_CODE)
+    val flexibleAppVersionCode = longPreferencesKey(FLEXIBLE_APP_VERSION_CODE)
 
     //
     val syncWithFirestore = booleanPreferencesKey(SYNC_WITH_FIRESTORE)
@@ -38,5 +40,7 @@ object PreferencesKeys {
     val LANGUAGE = stringPreferencesKey("language")
     val APP_THEME = stringPreferencesKey("app_theme")
     val appInstallTimeStamp = longPreferencesKey("app_install_time_stamp")
+
+    val appInstallTimeSaved = booleanPreferencesKey("app_install_time_saved")
 
 }

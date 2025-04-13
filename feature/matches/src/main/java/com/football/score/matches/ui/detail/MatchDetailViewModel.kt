@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel
@@ -47,7 +48,8 @@ class MatchDetailViewModel @Inject constructor(
             pollingJob = viewModelScope.launch {
                 matchUseCase.getFixtureDetail(
                     hashMapOf(
-                        Param.ID to fixtureId
+                        Param.ID to fixtureId,
+                        Param.TIMEZONE to ZoneId.systemDefault()
                     )
                 ).collectLatest {
                     when (it) {
@@ -111,7 +113,11 @@ class MatchDetailViewModel @Inject constructor(
         matchUseCase.getMatchStatSum(stats)
 
     fun getHead2Head(h2h: String) =
-        matchUseCase.getHead2Head(hashMapOf(Param.H2H to h2h))
+        matchUseCase.getHead2Head(
+            hashMapOf(
+                Param.H2H to h2h, Param.TIMEZONE to ZoneId.systemDefault()
+            )
+        )
 
     fun getPredictions(fixtureId: String) = matchUseCase.getPredictions(fixtureId)
 

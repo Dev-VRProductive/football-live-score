@@ -74,7 +74,7 @@ fun String.toDayDateFormat(): String = try {
 fun String.toTimeFormat(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val localDateTime = LocalDateTime.parse(this, formatter)
-    localDateTime.format(DateTimeFormatter.ofPattern("hh:mm\na"))
+    localDateTime.format(DateTimeFormatter.ofPattern("hh:mm a"))
 } catch (e: Exception) {
     ""
 }

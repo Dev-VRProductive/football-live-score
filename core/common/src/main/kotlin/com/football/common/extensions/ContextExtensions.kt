@@ -1,5 +1,6 @@
 package com.football.common.extensions
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -102,5 +103,50 @@ fun Context.openGmailForFeedback() {
         // Handle exceptions (e.g., if no email app is installed)
         Toast.makeText(this, "No email app found", Toast.LENGTH_SHORT).show()
         e.printStackTrace()
+    }
+}
+fun Context.openPlayStoreRating() {
+    val packageName = this.packageName
+    try {
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            "market://details?id=$packageName".toUri()
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY)
+            addFlags(Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+        }
+        this.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            "https://play.google.com/store/apps/details?id=$packageName".toUri()
+        )
+        this.startActivity(intent)
+    }
+}
+
+fun Context.getLocalizedFixtureStatus( shortStatus: String): String {
+    return when (shortStatus.lowercase()) {
+        "tbd" -> getString(R.string.status_tbd)
+        "ns" -> getString(R.string.status_ns)
+        "1h" -> getString(R.string.status_1h)
+        "ht" -> getString(R.string.status_ht)
+        "2h" -> getString(R.string.status_2h)
+        "et" -> getString(R.string.status_et)
+        "bt" -> getString(R.string.status_bt)
+        "p" -> getString(R.string.status_p)
+        "susp" -> getString(R.string.status_susp)
+        "int" -> getString(R.string.status_int)
+        "ft" -> getString(R.string.status_ft)
+        "aet" -> getString(R.string.status_aet)
+        "pen" -> getString(R.string.status_pen)
+        "pst" -> getString(R.string.status_pst)
+        "canc" -> getString(R.string.status_canc)
+        "abd" -> getString(R.string.status_abd)
+        "awd" -> getString(R.string.status_awd)
+        "wo" -> getString(R.string.status_wo)
+        "live" -> getString(R.string.status_live)
+        else -> shortStatus // fallback to raw if no match
     }
 }
