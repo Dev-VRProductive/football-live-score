@@ -326,7 +326,7 @@ class MatchUseCase @Inject constructor(
                 LoadResult.Page(
                     data = updatedList as List<ListItem>,
                     prevKey = if (page == year) null else page - 1,
-                    nextKey = if (!updatedList.isNotEmpty() && page != year) null else page - 1
+                    nextKey = if (!updatedList.isNotEmpty() && page != year && page<2020) null else page - 1
                 )
             } catch (e: Exception) {
                 LoadResult.Error(e)

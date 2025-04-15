@@ -74,9 +74,6 @@ fun TeamMatchesScreen(
 
                 is LoadState.NotLoading -> {
                     showEmptyView = false
-                    items(20) {
-                        Loading()
-                    }
                 }
             }
         }
