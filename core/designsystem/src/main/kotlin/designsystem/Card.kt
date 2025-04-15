@@ -70,6 +70,3 @@ fun F11Card(
         shape = shape
     )
 }
-
-internal val CardLightColor = Color(0xFFFFFFFF)
-internal val CardDarkColor = Color(0x5CD9D9D9)

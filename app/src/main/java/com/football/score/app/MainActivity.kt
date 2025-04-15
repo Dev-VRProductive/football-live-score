@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -47,8 +46,10 @@ import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.extensions.recordException
 import com.football.common.navigators.HOME
+import com.football.common.navigators.WELCOME
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
+import com.football.model.AppSetting
 import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.home.navigation.MainNiaNavHost
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
@@ -110,6 +111,7 @@ class MainActivity : ComponentActivity() {
             inAppReview?.apply {
                 val flow = manager.launchReviewFlow(this@MainActivity, this)
                 flow.addOnCompleteListener { _ ->
+                    mainViewModel.inAppReviewShown()
                     // The flow has finished. The API does not indicate whether the user
                     // reviewed or not, or even whether the review dialog was shown. Thus, no
                     // matter the result, we continue our app flow.
@@ -269,8 +271,8 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                //startDestination = if (isOnboardingDone) HOME else WELCOME,
-                                startDestination = HOME
+                                startDestination = if (isOnboardingDone) HOME else WELCOME,
+                                //startDestination = HOME
                             )
                         }
                     }

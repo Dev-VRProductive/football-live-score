@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.LineAxis
 import androidx.compose.material.icons.filled.Moving
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PersonalInjury
-import androidx.compose.material.icons.filled.ReadMore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material.icons.filled.SportsFootball
@@ -203,7 +202,6 @@ fun NoInternetError(
 
 enum class ErrorType(val icon: ImageVector, val message: Int) {
     COMMENTARY(Icons.Default.ChatBubbleOutline, R.string.no_commentary_found),
-    PREDICTION(Icons.Default.ReadMore, R.string.no_predictions_found),
     STATS(Icons.Default.AccountTree, R.string.no_stats_found),
     TABLES(Icons.Default.TableChart, R.string.no_table_found),
     LINEUP(Icons.Default.LineAxis, R.string.no_lineup_found),

@@ -16,4 +16,5 @@ interface MatchRepository {
     suspend fun getH2hUnit(): Flow<AdUnit?>
     suspend fun getListingAdUnit(): Flow<AdUnit?>
     suspend fun getDetailAdUnit(): Flow<AdUnit?>
+    suspend fun getHomeAdUnit(): Flow<AdUnit?>
 }

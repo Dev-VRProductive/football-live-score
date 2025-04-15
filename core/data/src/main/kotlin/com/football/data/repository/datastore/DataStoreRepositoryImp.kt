@@ -8,8 +8,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.extensions.toStringOrEmpty
-import com.football.data.util.AppConfiguration
-import com.football.data.util.InAppUpdateConfig
+import com.football.model.AppConfiguration
+import com.football.model.InAppUpdateConfig
 import com.football.datastore.keys.PreferencesKeys
 import com.football.datastore.keys.PreferencesKeys.isOnboardingDone
 import com.football.datastore.keys.PreferencesKeys.syncWithFirestore
@@ -87,6 +87,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
     override suspend fun saveInstallTime() {
         context.edit {
             it[PreferencesKeys.appInstallTimeStamp] = System.currentTimeMillis()
+            it[PreferencesKeys.appInstallTimeSaved] = true
         }
     }
 
@@ -142,10 +143,39 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
 
     override fun hasUserUsedFor7Days(): Flow<Boolean> {
         return getAppInstallTimeStamp().map { installTime ->
-            if (installTime<=0) return@map false
-            val currentTime = System.currentTimeMillis()
-            val daysSinceInstall = TimeUnit.MILLISECONDS.toDays(currentTime - installTime)
-            daysSinceInstall >= 2 // ✅ Returns true if 7 days have passed
+            if (installTime <= 0L) {
+                false
+            } else {
+                val currentTime = System.currentTimeMillis()
+                val daysSinceInstall = TimeUnit.MILLISECONDS.toDays(currentTime - installTime)
+                daysSinceInstall >= 7
+            }
+        }
+    }
+
+
+    override suspend fun isInAppReviewShown(): Flow<Boolean> {
+        return context.data.map {
+            it[PreferencesKeys.inAppReviewShown] ?: false
+        }
+    }
+
+    override suspend fun isNotificationEventTriggered(): Flow<Boolean> {
+        return context.data.map {
+            it[PreferencesKeys.notificationEventTriggered] ?: false
+        }
+    }
+
+    override suspend fun notificationEventTriggered() {
+
+        context.edit {
+            it[PreferencesKeys.notificationEventTriggered] = true
+        }
+    }
+
+    override suspend fun inAppReviewShown() {
+        context.edit {
+            it[PreferencesKeys.inAppReviewShown] = true
         }
     }
 

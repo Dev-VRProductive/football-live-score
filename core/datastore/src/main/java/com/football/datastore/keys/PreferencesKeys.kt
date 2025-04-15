@@ -30,6 +30,8 @@ object PreferencesKeys {
     const val LEAGUES_LISTING_AD_UNIT = "LEAGUES_LISTING_AD_UNIT"
     const val MATCH_LISTING_AD_UNIT = "MATCH_LISTING_AD_UNIT"
     const val MATCH_DETAIL_AD_UNIT = "MATCH_DETAIL_AD_UNIT"
+
+    const val HOME_AD_UNIT = "HOME_AD_UNIT"
     const val LEAGUE_DETAIL_AD_UNIT = "LEAGUE_DETAIL_AD_UNIT"
     const val TEAM_DETAIL_AD_UNIT = "TEAM_DETAIL_AD_UNIT"
     const val PLAYER_DETAIL_AD_UNIT = "PLAYER_DETAIL_AD_UNIT"
@@ -42,5 +44,9 @@ object PreferencesKeys {
     val appInstallTimeStamp = longPreferencesKey("app_install_time_stamp")
 
     val appInstallTimeSaved = booleanPreferencesKey("app_install_time_saved")
+
+    val inAppReviewShown = booleanPreferencesKey("in_app_review_shown")
+
+    val notificationEventTriggered = booleanPreferencesKey("notification_event_triggered")
 
 }

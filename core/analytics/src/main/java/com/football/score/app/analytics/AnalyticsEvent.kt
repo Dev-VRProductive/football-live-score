@@ -40,7 +40,7 @@ data class AnalyticsEvent(
             const val ERROR_REPORT = "f11_error_report"
             const val MORE_INTERACTION = "f11_more_interaction"
             const val COMMON_ACTION = "f11_common_action"
-            const val ENABLE_NOTIFICATIONS="f11_enable_notifications"
+            const val ENABLE_NOTIFICATIONS = "f11_enable_notifications"
         }
     }
 
@@ -63,6 +63,7 @@ data class AnalyticsEvent(
             const val SEARCH_TYPE = "type"
             const val FAV_TYPE = "type"
             const val ACTION = "action"
+            const val FAV_ITEMS = "favourite_items"
             const val THEME = "theme"
             const val LANGUAGE = "language"
         }
@@ -81,6 +82,7 @@ data class AnalyticsEvent(
             const val THEME = "open_change_theme"
             const val MATCH_CALENDAR = "open_match_calendar"
             const val SEARCH_ITEM = "open_search"
+            const val SKIP_ONBOARDING = "skip_onboarding"
             const val LIVE = "match_live"
         }
     }

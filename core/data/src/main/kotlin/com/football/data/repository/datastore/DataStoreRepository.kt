@@ -1,7 +1,7 @@
 package com.football.data.repository.datastore
 
-import com.football.data.util.AppConfiguration
-import com.football.data.util.InAppUpdateConfig
+import com.football.model.AppConfiguration
+import com.football.model.InAppUpdateConfig
 import kotlinx.coroutines.flow.Flow
 
 interface DataStoreRepository {
@@ -22,4 +22,8 @@ interface DataStoreRepository {
     suspend fun isAppInstalledSaved(): Flow<Boolean>
     fun getAppInstallTimeStamp(): Flow<Long>
     fun hasUserUsedFor7Days(): Flow<Boolean>
+    suspend fun isInAppReviewShown(): Flow<Boolean>
+    suspend fun isNotificationEventTriggered(): Flow<Boolean>
+    suspend fun notificationEventTriggered()
+    suspend fun inAppReviewShown()
 }

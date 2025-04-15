@@ -2,7 +2,6 @@ package com.football.data.repository.league
 
 import com.football.datastore.keys.PreferencesKeys
 import com.football.model.Injuries
-import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
@@ -16,18 +15,18 @@ class LeagueRepositoryImp @Inject constructor(
     private val footKickDatabase: FootKickDatabase
 ) : LeagueRepository {
     override suspend fun getLeagues(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getLeagues(hashMap) else api.getLeagues(
+        api.getLeagues(
             hashMap
         )
 
     override suspend fun getLeagueById(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getLeagueById(hashMap) else api.getLeagues(
+        api.getLeagues(
             hashMap
         )
 
 
     override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =
-        if (BuildConfig.FLAVOR == "demo") retrofitNiaNetworkApi.getInjuries(hashMap) else api.getInjuries(
+        api.getInjuries(
             hashMap
         )
 

@@ -46,14 +46,25 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
     private val _hasUsedFor7Days = MutableStateFlow(false)
     val hasUsedFor7Days: StateFlow<Boolean> = _hasUsedFor7Days
 
+    suspend fun isInAppReviewShown() = dataStoreRepository.isInAppReviewShown()
+
+     fun inAppReviewShown(){
+         viewModelScope.launch(Dispatchers.IO){
+             dataStoreRepository.inAppReviewShown()
+         }
+     }
     private val _appUpdateComplete = MutableStateFlow(false)
     val appUpdateComplete: StateFlow<Boolean> = _appUpdateComplete
     init {
         viewModelScope.launch {
-            dataStoreRepository.hasUserUsedFor7Days()
-                .collect { isEligible ->
-                    _hasUsedFor7Days.value = isEligible
+            isInAppReviewShown().collectLatest {
+                if (!it){
+                    dataStoreRepository.hasUserUsedFor7Days()
+                        .collect { isEligible ->
+                            _hasUsedFor7Days.value = isEligible
+                        }
                 }
+            }
         }
     }
 
@@ -66,6 +77,8 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
            }
         }
     }
+
+
 
     fun showAppUpdateCompleted(){
         viewModelScope.launch {

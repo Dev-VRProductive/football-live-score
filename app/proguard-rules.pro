@@ -45,5 +45,6 @@
 -keepattributes *Annotation*
 -keep class com.google.firebase.crashlytics.** { *; }
 -dontwarn com.google.firebase.crashlytics.**
+-keep class com.football.common.extensions.**
 
-
+-keep class com.football.score.**.navigation.** { *; }

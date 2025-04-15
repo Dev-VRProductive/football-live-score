@@ -247,16 +247,19 @@ class SearchViewModel @Inject constructor(
     }
 
     fun searchInMatch(query: String) {
-        val items = matchItems.filter { item ->
-            val leagueName = item?.league?.name.orEmpty() // Ensure non-null string
-            val homeTeam = item?.teams?.home?.name.orEmpty()
-            val awayTeam = item?.teams?.away?.name.orEmpty()
+        val normalizedQuery = query.trim().lowercase()
 
-            leagueName.contains(query, ignoreCase = true) ||
-                    homeTeam.contains(query, ignoreCase = true) ||
-                    awayTeam.contains(query, ignoreCase = true)
+        val items = matchItems.filterNotNull().filter { item ->
+            val leagueName = item.league?.name.orEmpty().lowercase()
+            val homeTeam = item.teams?.home?.name.orEmpty().lowercase()
+            val awayTeam = item.teams?.away?.name.orEmpty().lowercase()
+            val country = item.league?.country.orEmpty().lowercase()
+
+            leagueName.contains(normalizedQuery) ||
+                    homeTeam.contains(normalizedQuery) ||
+                    awayTeam.contains(normalizedQuery) ||
+                    country.contains(normalizedQuery)
         }
-
         viewModelScope.launch {
             _items.emit(Result.Success(items))
         }

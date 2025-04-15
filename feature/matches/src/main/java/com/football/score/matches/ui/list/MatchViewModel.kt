@@ -26,7 +26,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MatchViewModel @Inject constructor(
-    private val matchUseCase: MatchUseCase, private val analyticsHelper: AnalyticsHelper
+    private val matchUseCase: MatchUseCase,
+    private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
 
     private var _isLive: MutableStateFlow<Boolean> = MutableStateFlow(false)
@@ -99,7 +100,7 @@ class MatchViewModel @Inject constructor(
     }
 
     fun getMatches(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> = channelFlow {
-        if (!Utils.isTodayDate(date)){
+        if (!Utils.isTodayDate(date)) {
             getCacheMatches(date, isLive)?.let {
                 send(Result.Success(it)) // ✅ Return cached data if available
                 return@channelFlow
@@ -136,13 +137,19 @@ class MatchViewModel @Inject constructor(
     }
 
     fun logEventForEnableNotifications() {
+
         viewModelScope.launch(Dispatchers.IO) {
-            analyticsHelper.logEvent(
-                AnalyticsEvent(
-                    AnalyticsEvent.Types.ENABLE_NOTIFICATIONS,
-                    listOf()
-                )
-            )
+            matchUseCase.isNotificationEventTriggered().collectLatest {
+                if (!it){
+                    analyticsHelper.logEvent(
+                        AnalyticsEvent(
+                            AnalyticsEvent.Types.ENABLE_NOTIFICATIONS,
+                            listOf()
+                        )
+                    )
+                    matchUseCase.notificationEventTriggered()
+                }
+            }
         }
     }
 
