@@ -2,6 +2,8 @@ package com.football.score.home.ui.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
@@ -21,12 +23,14 @@ import com.football.model.Team
 import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -37,6 +41,7 @@ class OnboardingViewModel @Inject constructor(
     private val teamUseCase: TeamUseCase,
     private val playerUseCase: PlayerUseCase,
     private val coreUseCase: CoreUseCase,
+    private val analyticsHelper: AnalyticsHelper,
     @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -225,5 +230,36 @@ class OnboardingViewModel @Inject constructor(
 
     fun onboardingCompleted() = viewModelScope.launch {
         followingUseCase.onBoardingCompleted()
+    }
+
+    fun logEventForSkipForOnboarding() {
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val totalFavTeams = (followingUseCase.getAllTeams().firstOrNull() ?: emptyList()).size
+            val totalFavLeagues = (followingUseCase.getAllLeagues().firstOrNull() ?: emptyList()).size
+            val totalFavPlayers = (followingUseCase.getAllTeams().firstOrNull() ?: emptyList()).size
+
+            val selectedFavs = mutableListOf<String>().apply {
+                if (totalFavLeagues > 0) add("leagues")
+                if (totalFavPlayers > 0) add("players")
+                if (totalFavTeams > 0) add("teams")
+            }
+            val favItems = selectedFavs.joinToString(", ")
+
+            analyticsHelper.logEvent(
+                AnalyticsEvent(
+                    AnalyticsEvent.Types.COMMON_ACTION,
+                    listOf(
+                        AnalyticsEvent.Param(
+                            key = AnalyticsEvent.ParamKeys.ACTION,
+                            AnalyticsEvent.Action.SKIP_ONBOARDING
+                        ), AnalyticsEvent.Param(
+                            key = AnalyticsEvent.ParamKeys.FAV_ITEMS,
+                            favItems
+                        )
+                    )
+                )
+            )
+        }
     }
 }

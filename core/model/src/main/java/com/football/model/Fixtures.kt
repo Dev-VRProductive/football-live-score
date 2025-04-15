@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Fixtures(
     @SerializedName("response")
-    val response: ArrayList<Response> = arrayListOf(),
+    var response: ArrayList<Response> = arrayListOf(),
 ) {
 
     @Serializable

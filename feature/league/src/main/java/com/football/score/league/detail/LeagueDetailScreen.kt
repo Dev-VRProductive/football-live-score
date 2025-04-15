@@ -38,7 +38,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,7 +66,7 @@ import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
 import com.football.ui.FavUnFavBtn
-import com.football.ui.getDominantColor
+import com.football.ui.getLeagueColor
 import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
@@ -86,8 +86,7 @@ fun LeagueDetailScreen(
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     val teamColor by viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
-    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
-    val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
+
     val isFollowing by viewModel.isLeagueFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
     var adUnit by remember { mutableStateOf("") }
@@ -112,11 +111,7 @@ fun LeagueDetailScreen(
         FootballTopAppBar(
             color = Color(teamColor),
             title = {
-                LeagueYearDropdown(
-                    selectedYear,
-                    seasons,
-                    onYearSelected = viewModel::updateSelectedYear
-                )
+
             },
             navigationIcon = {
                 onBack?.let { BackItem(it) }
@@ -188,15 +183,16 @@ fun LeagueYearDropdown(
     var leagueExpand by remember { mutableStateOf(false) }
 
     selectedYear?.let {
-        Box(Modifier.padding(start = 8.dp)) {
+        Box(Modifier.padding(top = 2.dp)) {
             Row(modifier = Modifier.clickable { leagueExpand = !leagueExpand }) {
                 Text(
                     it.toString(),
                     modifier = Modifier.align(Alignment.Top),
                     color = Color.White,
                     fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
 
-                    )
+                )
                 Spacer(modifier = Modifier.size(4.dp))
                 Image(
                     imageVector = Icons.Outlined.KeyboardArrowDown,
@@ -210,7 +206,7 @@ fun LeagueYearDropdown(
             DropdownMenu(
                 expanded = leagueExpand,
                 onDismissRequest = { leagueExpand = false },
-                modifier = Modifier.width(200.dp)
+                modifier = Modifier.width(100.dp)
             ) {
                 seasons?.forEach { year ->
                     DropdownMenuItem(
@@ -240,7 +236,7 @@ fun LeagueHeader(
     val tabs = remember { mutableStateListOf<LeagueSeasonItem>() }
     val selectedYear by leagueDetailViewModel.selectedYear.collectAsStateWithLifecycle(null)
     val leagueItem by leagueDetailViewModel.leagueItem.collectAsStateWithLifecycle(null)
-
+    val seasons by leagueDetailViewModel.seasons.collectAsStateWithLifecycle(null)
     // Update tabs when the selected year changes
     LaunchedEffect(selectedYear) {
         leagueDetailViewModel.getLeagueTabs()?.let {
@@ -277,7 +273,7 @@ fun LeagueHeader(
                 ?.bitmap
 
             bitmap?.let {
-                getDominantColor(it) { color ->
+                getLeagueColor(it) { color ->
                     leagueDetailViewModel.updateTabColor(color)
                 }
             }
@@ -297,21 +293,18 @@ fun LeagueHeader(
                     text = leagueDetailViewModel.name.toStringOrEmpty(),
                     textAlign = TextAlign.Center,
                     fontSize = 18.sp,
-                    color = Color.White
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
                 )
-                leagueItem?.league?.country?.let { country ->
-                    Text(
-                        text = country,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(2.dp),
-                        style = TextStyle(fontSize = 14.sp, color = Color.White)
-                    )
-                }
+                LeagueYearDropdown(
+                    selectedYear,
+                    seasons,
+                    onYearSelected = leagueDetailViewModel::updateSelectedYear
+                )
             }
         }
 
         if (tabs.isNotEmpty() && leagueItem != null) {
-            /*** 🔹 Tabs & Content ***/
 
             leagueItem?.let {
                 var tabIndex by remember { mutableIntStateOf(0) }

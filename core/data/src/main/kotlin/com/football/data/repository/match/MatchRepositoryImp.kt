@@ -2,7 +2,6 @@ package com.football.data.repository.match
 
 import com.football.datastore.keys.PreferencesKeys
 import com.football.model.FixtureDetail
-import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
@@ -18,22 +17,22 @@ class MatchRepositoryImp @Inject constructor(
     MatchRepository {
 
     override suspend fun getFixtures(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixtures(hashMap) else networkApi.getFixtures(
+        networkApi.getFixtures(
             hashMap
         )
 
     override suspend fun getFixtureDetail(hashMap: HashMap<String, Any>): FixtureDetail =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixtureDetail(hashMap) else networkApi.getFixtureDetail(
+        networkApi.getFixtureDetail(
             hashMap
         )
 
     override suspend fun getPredictions(id: String) =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getPredictions(id) else networkApi.getPredictions(
+        networkApi.getPredictions(
             id
         )
 
     override suspend fun getHeadToHead(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoNiaNetworkDataSource.getFixturesHeadtoHead(hashMap) else networkApi.getFixturesHeadtoHead(
+        networkApi.getFixturesHeadtoHead(
             hashMap
         )
 
@@ -47,5 +46,9 @@ class MatchRepositoryImp @Inject constructor(
 
     override suspend fun getDetailAdUnit(): Flow<AdUnit?> {
         return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.MATCH_DETAIL_AD_UNIT)
+    }
+
+    override suspend fun getHomeAdUnit(): Flow<AdUnit?> {
+        return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.HOME_AD_UNIT)
     }
 }

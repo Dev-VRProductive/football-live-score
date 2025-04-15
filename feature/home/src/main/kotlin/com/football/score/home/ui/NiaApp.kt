@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -27,10 +28,12 @@ import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -57,10 +60,13 @@ import androidx.navigation.compose.rememberNavController
 import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
+import com.football.network.BuildConfig
+import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.reflect.KClass
 
 
@@ -88,16 +94,24 @@ fun NiaApp(
     val currentDestination = appState.currentDestination
 
     val snackbarHostState = remember { SnackbarHostState() }
-    var lastClickTime by remember { mutableLongStateOf(0L) }
+    var lastClickTime by rememberSaveable { mutableStateOf(0L) }
 
     var showSheet by remember { mutableStateOf(false) }
     var matchDateChange by remember { mutableStateOf("") }
     var currentMatch by remember { mutableStateOf("") }
+    var adUnit by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        niaAppViewModel.getHomeAdUnit().collectLatest {
+            if (it != null) {
+                adUnit = it.adUnit.toStringOrEmpty()
+            }
+        }
+    }
     NiaNavigationSuiteScaffold(
         navigationSuiteItems = {
             appState.topLevelDestinations.forEach { destination ->
-                val selected = currentDestination
-                    .isRouteInHierarchy(destination.baseRoute)
+                val selected = currentDestination.isRouteInHierarchy(destination.baseRoute)
 
                 item(
                     selected = selected,
@@ -113,8 +127,7 @@ fun NiaApp(
                         lastClickTime = currentTime
                     },
                     icon = {
-                        val iconColor =
-                            if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                        val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
                         if (destination.unselectedIcon is ImageVector) {
 
 
@@ -136,8 +149,7 @@ fun NiaApp(
                     },
                     selectedIcon = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            val iconColor =
-                                if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                            val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
                             HorizontalDivider(
                                 thickness = 3.dp,
                                 modifier = Modifier
@@ -163,8 +175,7 @@ fun NiaApp(
                     },
                     label = {
 
-                        val iconColor =
-                            if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                        val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
                         Text(
                             stringResource(destination.iconTextId),
                             color = iconColor,
@@ -172,9 +183,7 @@ fun NiaApp(
                             maxLines = 1
                         )
                     },
-                    modifier =
-                        Modifier
-                            .testTag("NiaNavItem"),
+                    modifier = Modifier.testTag("NiaNavItem"),
                 )
             }
         },
@@ -206,15 +215,13 @@ fun NiaApp(
 
                 if (destination != null) {
                     shouldShowTopAppBar = true
-                    MyTopAppBarWithNavigation(
-                        titleTextId = destination.titleTextId,
-                        onSearch = {
-                            navController.navigateToSearch(it, currentMatch)
-                            niaAppViewModel.logEventForSearchAction()
-                        }, onMatchSchedule = {
-                            showSheet = true
-                            niaAppViewModel.logEventForCalenderAction()
-                        })
+                    MyTopAppBarWithNavigation(titleTextId = destination.titleTextId, onSearch = {
+                        navController.navigateToSearch(it, currentMatch)
+                        niaAppViewModel.logEventForSearchAction()
+                    }, onMatchSchedule = {
+                        showSheet = true
+                        niaAppViewModel.logEventForCalenderAction()
+                    })
                 }
 
                 Box(
@@ -228,29 +235,45 @@ fun NiaApp(
                     ),
                 ) {
                     if (showSheet) {
-                        DatePickerBottomSheet(
-                            onDismiss = {
-                                showSheet = false
-                            },
-                            matchDate = {
-                                matchDateChange = it.toStringOrEmpty()
-                            })
+                        DatePickerBottomSheet(onDismiss = {
+                            showSheet = false
+                        }, matchDate = {
+                            matchDateChange = it.toStringOrEmpty()
+                        })
                     }
-                    NiaNavHost(
-                        appState = appState,
-                        mainNavHostController = mainNavController,
-                        onShowSnackbar = { message, action ->
-                            snackbarHostState.showSnackbar(
-                                message = message,
-                                actionLabel = action,
-                                duration = Short,
-                            ) == ActionPerformed
-                        },
-                        matchDateChange = matchDateChange,
-                        currentMatchDate = {
-                            currentMatch = it
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.TopCenter
+                        ) {
+
+                            NiaNavHost(
+                                appState = appState,
+                                mainNavHostController = mainNavController,
+                                onShowSnackbar = { message, action ->
+                                    snackbarHostState.showSnackbar(
+                                        message = message,
+                                        actionLabel = action,
+                                        duration = Short,
+                                    ) == ActionPerformed
+                                },
+                                matchDateChange = matchDateChange,
+                                currentMatchDate = {
+                                    currentMatch = it
+                                })
                         }
-                    )
+                        if (destination != null && adUnit.isNotEmpty()) {
+                            AdmobBanner(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    ,
+                                isDebug = BuildConfig.DEBUG,
+                                adUnit = adUnit
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -260,27 +283,25 @@ fun NiaApp(
 }
 
 
-private fun Modifier.notificationDot(): Modifier =
-    composed {
-        val tertiaryColor = MaterialTheme.colorScheme.tertiary
-        drawWithContent {
-            drawContent()
-            drawCircle(
-                tertiaryColor,
-                radius = 5.dp.toPx(),
-                // This is based on the dimensions of the NavigationBar's "indicator pill";
-                // however, its parameters are private, so we must depend on them implicitly
-                // (NavigationBarTokens.ActiveIndicatorWidth = 64.dp)
-                center = center + Offset(
-                    64.dp.toPx() * .45f,
-                    32.dp.toPx() * -.45f - 6.dp.toPx(),
-                ),
-            )
-        }
+private fun Modifier.notificationDot(): Modifier = composed {
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    drawWithContent {
+        drawContent()
+        drawCircle(
+            tertiaryColor,
+            radius = 5.dp.toPx(),
+            // This is based on the dimensions of the NavigationBar's "indicator pill";
+            // however, its parameters are private, so we must depend on them implicitly
+            // (NavigationBarTokens.ActiveIndicatorWidth = 64.dp)
+            center = center + Offset(
+                64.dp.toPx() * .45f,
+                32.dp.toPx() * -.45f - 6.dp.toPx(),
+            ),
+        )
     }
+}
 
-private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) =
-    this?.hierarchy?.any {
-        it.hasRoute(route)
-    } == true
+private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) = this?.hierarchy?.any {
+    it.hasRoute(route)
+} == true
 

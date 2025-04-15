@@ -33,6 +33,7 @@ object LocaleHelper {
         return when {
             language == "en" -> "en"
             language == "pl" -> "pl"
+            language == "es" -> "es"
             language == "pt" && country == "BR" -> "pt-rBR"
             else -> "en"  // Default to English
         }

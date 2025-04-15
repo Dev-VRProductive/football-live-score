@@ -35,11 +35,12 @@ data class AnalyticsEvent(
         companion object {
             const val SCREEN_VIEW = "f11_screen_view" // (extras: SCREEN_NAME)
             const val SCREEN_TAB = "f11_tab" // (extras: SCREEN_NAME)
-            const val SEARCH_TYPE = "f11_search" // (extras: SCREEN_NAME)
+            const val SEARCH_TYPE = "f11_use_search" // (extras: SCREEN_NAME)
             const val FAV_ACTION = "f11_favorite"
             const val ERROR_REPORT = "f11_error_report"
             const val MORE_INTERACTION = "f11_more_interaction"
             const val COMMON_ACTION = "f11_common_action"
+            const val ENABLE_NOTIFICATIONS = "f11_enable_notifications"
         }
     }
 
@@ -62,6 +63,7 @@ data class AnalyticsEvent(
             const val SEARCH_TYPE = "type"
             const val FAV_TYPE = "type"
             const val ACTION = "action"
+            const val FAV_ITEMS = "favourite_items"
             const val THEME = "theme"
             const val LANGUAGE = "language"
         }
@@ -71,14 +73,16 @@ data class AnalyticsEvent(
         companion object {
             const val CHANGE_THEME = "change_theme"
             const val SELECT_LANGUAGE = "select_language"
-            const val RATE_APP = "rate_app"
             const val SHARE_FEEDBACK = "share_feedback"
+            const val SHARE_APP = "share_app"
+            const val RATING_REVIEW = "rating_review"
             const val PRIVACY_POLICY = "open_privacy_policy"
             const val TERMS_OF_USE = "open_terms_of_use"
             const val LANGUAGE = "open_language"
             const val THEME = "open_change_theme"
             const val MATCH_CALENDAR = "open_match_calendar"
             const val SEARCH_ITEM = "open_search"
+            const val SKIP_ONBOARDING = "skip_onboarding"
             const val LIVE = "match_live"
         }
     }

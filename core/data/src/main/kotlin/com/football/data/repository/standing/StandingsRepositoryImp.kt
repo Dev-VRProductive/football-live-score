@@ -1,6 +1,5 @@
 package com.football.data.repository.standing
 
-import com.football.network.BuildConfig
 import com.football.network.demo.DemoNiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import javax.inject.Inject
@@ -11,7 +10,7 @@ class StandingsRepositoryImp @Inject constructor(
 ) :
     StandingRepository {
     override suspend fun getStandings(hashMap: HashMap<String, Any>) =
-        if (BuildConfig.FLAVOR == "demo") demoApi.getStandings(hashMap) else api.getStandings(
+        api.getStandings(
             hashMap
         )
 }

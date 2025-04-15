@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarDuration.Short
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -27,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -43,13 +46,17 @@ import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.extensions.recordException
 import com.football.common.navigators.HOME
+import com.football.common.navigators.WELCOME
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
+import com.football.model.AppSetting
 import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.home.navigation.MainNiaNavHost
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewInfo
@@ -104,6 +111,7 @@ class MainActivity : ComponentActivity() {
             inAppReview?.apply {
                 val flow = manager.launchReviewFlow(this@MainActivity, this)
                 flow.addOnCompleteListener { _ ->
+                    mainViewModel.inAppReviewShown()
                     // The flow has finished. The API does not indicate whether the user
                     // reviewed or not, or even whether the review dialog was shown. Thus, no
                     // matter the result, we continue our app flow.
@@ -151,11 +159,12 @@ class MainActivity : ComponentActivity() {
                                 } else {
                                     @Suppress("DEPRECATION") packageInfo.versionCode.toLong()
                                 }
-                            Timber.d("InAppUpdate: ${targetVersion}")
 
-                            if (inAppUpdateEnable && currentVersion < targetVersion) {
-                                Timber.d("InAppUpdate: Starting UpdateFlow")
-                                startUpdateFlow(updateType)
+                            if (inAppUpdateEnable) {
+                                if ((updateType == "IMMEDIATE" && currentVersion < targetForcedVersion) || (updateType == "FLEXIBLE" && currentVersion < targetFlexibleVersion)) {
+                                    Timber.d("InAppUpdate: Starting UpdateFlow")
+                                    startUpdateFlow(updateType)
+                                }
                             }
                         } catch (e: Exception) {
                             // Log or report exception properly
@@ -210,8 +219,11 @@ class MainActivity : ComponentActivity() {
                 mainViewModel.saveInstallTime() // ✅ Ensure install time is saved once
             }
             if (hasUsedFor7Days) {
-                //  appReview()
+                appReview()
             }
+            val inAppUpdateCompleted by mainViewModel.appUpdateComplete.collectAsState()
+            val scope = rememberCoroutineScope()
+
             CompositionLocalProvider(
                 LocalAnalyticsHelper provides analyticsHelper,
             ) {
@@ -231,7 +243,23 @@ class MainActivity : ComponentActivity() {
                             contentColor = MaterialTheme.colorScheme.onBackground,
                             contentWindowInsets = WindowInsets(0, 0, 0, 0),
                         ) { padding0 ->
+                            LaunchedEffect(inAppUpdateCompleted) {
+                                if (inAppUpdateCompleted) {
+                                    scope.launch {
+                                        val result = snackbarHostState.showSnackbar(
+                                            message = "App updated successfully",
+                                            actionLabel = "Restart",
+                                            duration = SnackbarDuration.Indefinite // Non-dismissable
+                                        )
 
+                                        if (result == SnackbarResult.ActionPerformed) {
+                                            // 🔁 User clicked on "Restart" action
+                                            // Handle your restart logic here
+                                            appUpdateManager.completeUpdate()
+                                        }
+                                    }
+                                }
+                            }
                             MainNiaNavHost(
                                 isDarkMode = themeSettings.isDarkTheme,
                                 networkMonitor = networkMonitor,
@@ -243,8 +271,8 @@ class MainActivity : ComponentActivity() {
                                         duration = Short,
                                     ) == ActionPerformed
                                 },
-                                //startDestination = if (isOnboardingDone) HOME else WELCOME,
-                                startDestination = HOME
+                                startDestination = if (isOnboardingDone) HOME else WELCOME,
+                                //startDestination = HOME
                             )
                         }
                     }
@@ -292,6 +320,8 @@ class MainActivity : ComponentActivity() {
         try {
             Timber.d("InAppUpdate: startUpdateFlow")
             appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
+                Timber.d("InAppUpdate: ${appUpdateInfo.updateAvailability()}")
+
                 if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
                     Timber.d("InAppUpdate: UPDATE_AVAILABLE")
                     Timber.d("InAppUpdate: $updateType")
@@ -300,6 +330,21 @@ class MainActivity : ComponentActivity() {
                         "IMMEDIATE" -> AppUpdateType.IMMEDIATE
                         else -> AppUpdateType.FLEXIBLE
                     }
+                    val listener = InstallStateUpdatedListener { state ->
+                        // (Optional) Provide a download progress bar.
+                        if (state.installStatus() == InstallStatus.DOWNLOADING) {
+                            val bytesDownloaded = state.bytesDownloaded()
+                            val totalBytesToDownload = state.totalBytesToDownload()
+                            // Show update progress bar.
+                        }
+                        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+                            // After the update is downloaded, show a notification
+                            // and request user confirmation to restart the app.
+                            mainViewModel.showAppUpdateCompleted()
+                        }
+                        // Log state or install the update.
+                    }
+                    appUpdateManager.registerListener(listener)
 
                     appUpdateManager.startUpdateFlowForResult(
                         // Pass the intent that is returned by 'getAppUpdateInfo()'.
@@ -312,6 +357,11 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+            appUpdateInfoTask.addOnFailureListener {
+                Timber.d("InAppUpdate: Failure: ${it.localizedMessage}")
+            }
+
+
         } catch (e: Exception) {
             e.printStackTrace()
         }

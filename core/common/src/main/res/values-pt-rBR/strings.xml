@@ -73,7 +73,7 @@
     <string name="overall">Geral</string>
     <string name="last_home_matches">Últimos jogos em casa</string>
     <string name="last_away_matches">Últimos jogos fora de casa</string>
-    <string name="last_n_matches">Últimos 5 jogos</string>
+    <string name="last_n_matches">Últimos %s jogos</string>
     <string name="bench">Banco</string>
     <string name="no_commentary_found">Nenhum comentário disponível</string>
     <string name="no_predictions_found">Nenhuma previsão disponível</string>
@@ -130,7 +130,7 @@
     <string name="promotion">Promoção</string>
     <string name="relegation">Rebaixamento</string>
     <string name="trophies">Troféus</string>
-    <string name="language">Selecione o idioma da interface</string>
+    <string name="language">Alterar idioma</string>
     <string name="english">English</string>
     <string name="polish">Polonês</string>
     <string name="portuguese">Português</string>
@@ -228,9 +228,31 @@
     <string name="app_version">Versão do aplicativo</string>
     <string name="let_go">Let\'s go</string>
     <string name="your_ultimate_football_companion">Seu companheiro de futebol definitivo</string>
-    <string name="search_leagues">Pesquisar ligas (mín. 3 caracteres)</string>
+    <string name="search_leagues">Pesquisar ligas</string>
     <string name="search_teams">Pesquisar times (mín. 3 caracteres)</string>
     <string name="search_players">Pesquisar jogadores (mín. 3 caracteres)</string>
     <string name="search_matches">Pesquisar liga, times na partida</string>
+    <string name="status_tbd">Horário a ser definido</string>
+    <string name="status_ns">Não iniciado</string>
+    <string name="status_1h">Primeiro tempo</string>
+    <string name="status_ht">Intervalo</string>
+    <string name="status_2h">Segundo tempo</string>
+    <string name="status_et">Prorrogação</string>
+    <string name="status_bt">Intervalo da prorrogação</string>
+    <string name="status_p">Disputa de pênaltis em andamento</string>
+    <string name="status_susp">Partida suspensa</string>
+    <string name="status_int">Partida interrompida</string>
+    <string name="status_ft">Partida encerrada</string>
+    <string name="status_aet">Encerrado após prorrogação</string>
+    <string name="status_pen">Encerrado após pênaltis</string>
+    <string name="status_pst">Partida adiada</string>
+    <string name="status_canc">Partida cancelada</string>
+    <string name="status_abd">Partida abandonada</string>
+    <string name="status_awd">Derrota técnica</string>
+    <string name="status_wo">W.O. (vitória por ausência)</string>
+    <string name="status_live">Em andamento</string>
+    <string name="spanish">Espanhol</string>
+    <string name="rate_us">Avalie-nos</string>
+    <string name="rate_us_desc">Tem sugestões ou encontrou um problema? Adoramos ouvir você!</string>
 
 </resources>

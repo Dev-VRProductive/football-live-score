@@ -166,6 +166,7 @@ fun OnboardingScreen(
                 SplitOutlinedButton(
                     onClick = {
                         onboardingViewModel.onboardingCompleted()
+                        onboardingViewModel.logEventForSkipForOnboarding()
                         onNavigateToHome.invoke()
                     },
                     modifier = Modifier

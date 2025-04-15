@@ -4,6 +4,8 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
+import androidx.navigation.toRoute
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.SearchRoute
 import com.football.model.Fixtures
@@ -45,17 +47,24 @@ fun NavGraphBuilder.matchDetailScreen(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit
 ) {
-    composable<MatchDetailRoute> { backStackEntry ->
+    composable<MatchDetailRoute>(
+        deepLinks = listOf(
+            navDeepLink {
+                uriPattern =
+                    "format11://fixture?matchId={matchId}&teamId1={teamId1}&teamId2={teamId2}&team1Name={team1Name}&team2Name={team2Name}&team1Logo={team1Logo}&team2Logo={team2Logo}"
+            }
+        )
+    ) { backStackEntry ->
+        backStackEntry.toRoute<MatchDetailRoute>()  // From kotlinx.navigation
         MatchDetailScreen(
             onBack = onBack,
             onFlagClick = onFlagClick,
             onPlayerClick = onPlayerClick,
             onFixtureClick = onFixtureClick,
-            onTeam = onTeam
+            onTeam = onTeam,
+            // You can pass `args` to the screen if needed
         )
-
     }
-
 }
 
 

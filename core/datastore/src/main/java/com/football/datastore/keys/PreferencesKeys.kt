@@ -16,11 +16,13 @@ object PreferencesKeys {
 
     //
     const val FORCE_APP_VERSION_CODE = "FORCE_APP_VERSION_CODE"
+    const val FLEXIBLE_APP_VERSION_CODE = "FLEXIBLE_APP_VERSION_CODE"
     const val ENABLE_IN_APP_UPDATE = "ENABLE_IN_APP_UPDATE"
     const val IN_APP_UPDATE_TYPE = "IN_APP_UPDATE_TYPE"
     val inAppUpdateType = stringPreferencesKey(IN_APP_UPDATE_TYPE)
     val enableInAppUpdate = booleanPreferencesKey(ENABLE_IN_APP_UPDATE)
     val forceAppVersionCode = longPreferencesKey(FORCE_APP_VERSION_CODE)
+    val flexibleAppVersionCode = longPreferencesKey(FLEXIBLE_APP_VERSION_CODE)
 
     //
     val syncWithFirestore = booleanPreferencesKey(SYNC_WITH_FIRESTORE)
@@ -28,6 +30,8 @@ object PreferencesKeys {
     const val LEAGUES_LISTING_AD_UNIT = "LEAGUES_LISTING_AD_UNIT"
     const val MATCH_LISTING_AD_UNIT = "MATCH_LISTING_AD_UNIT"
     const val MATCH_DETAIL_AD_UNIT = "MATCH_DETAIL_AD_UNIT"
+
+    const val HOME_AD_UNIT = "HOME_AD_UNIT"
     const val LEAGUE_DETAIL_AD_UNIT = "LEAGUE_DETAIL_AD_UNIT"
     const val TEAM_DETAIL_AD_UNIT = "TEAM_DETAIL_AD_UNIT"
     const val PLAYER_DETAIL_AD_UNIT = "PLAYER_DETAIL_AD_UNIT"
@@ -38,5 +42,11 @@ object PreferencesKeys {
     val LANGUAGE = stringPreferencesKey("language")
     val APP_THEME = stringPreferencesKey("app_theme")
     val appInstallTimeStamp = longPreferencesKey("app_install_time_stamp")
+
+    val appInstallTimeSaved = booleanPreferencesKey("app_install_time_saved")
+
+    val inAppReviewShown = booleanPreferencesKey("in_app_review_shown")
+
+    val notificationEventTriggered = booleanPreferencesKey("notification_event_triggered")
 
 }

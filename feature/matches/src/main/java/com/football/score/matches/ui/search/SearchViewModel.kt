@@ -16,6 +16,7 @@ import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.TeamUseCase
 import com.football.model.Fixtures
+import com.football.model.Leagues
 import com.football.model.ListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +45,8 @@ class SearchViewModel @Inject constructor(
     private var searchType: String = ""
 
     val search = savedStateHandle.toRoute<SearchRoute>()
+
+    private var cachedLeagues: Pair<List<ListItem>, List<ListItem>>? = null
     fun searchLeague(league: String) {
 
         viewModelScope.launch(Dispatchers.IO) {
@@ -57,33 +60,38 @@ class SearchViewModel @Inject constructor(
                 )
                 searchType = SearchType.Leagues.name
             }
-            if (league.isNotEmpty() && league.length > 3) {
-                leagueUseCase.getLeagues(hashMapOf("search" to league)).collectLatest {
-
-                    when (it) {
-                        is Result.Error -> {
-                            _items.emit(Result.Error(it.exception))
-                        }
-
-                        is Result.Loading -> {
-                            _items.emit(Result.Loading())
-
-                        }
-
-                        is Result.Success -> {
-                            it.data.response?.let { it1 ->
-                                _items.emit(Result.Success(it1))
-
-                            }
-                        }
-                    }
-
-
+            if (cachedLeagues != null) {
+                cachedLeagues?.second?.filter {
+                    it is Leagues.Response && (it.league?.name?.contains(
+                        league,
+                        true
+                    ) == true || it.country?.name?.contains(
+                        league,
+                        true
+                    ) == true)
+                }?.let {
+                    _items.value = Result.Success(it)
                 }
-            } else {
-                _items.emit(Result.Success(emptyList()))
+            }else{
+                leagueUseCase.getLeaguesData().collectLatest { result ->
+                    if (result is Result.Success) {
+                        cachedLeagues = result.data
+                        cachedLeagues?.second?.filter {
+                            it is Leagues.Response && (it.league?.name?.contains(
+                                league,
+                                true
+                            ) == true || it.country?.name?.contains(
+                                league,
+                                true
+                            ) == true)
+                        }?.let {
+                            _items.value = Result.Success(it)
+                        }
 
+                    }
+                }
             }
+
 
         }
 
@@ -239,16 +247,19 @@ class SearchViewModel @Inject constructor(
     }
 
     fun searchInMatch(query: String) {
-        val items = matchItems.filter { item ->
-            val leagueName = item?.league?.name.orEmpty() // Ensure non-null string
-            val homeTeam = item?.teams?.home?.name.orEmpty()
-            val awayTeam = item?.teams?.away?.name.orEmpty()
+        val normalizedQuery = query.trim().lowercase()
 
-            leagueName.contains(query, ignoreCase = true) ||
-                    homeTeam.contains(query, ignoreCase = true) ||
-                    awayTeam.contains(query, ignoreCase = true)
+        val items = matchItems.filterNotNull().filter { item ->
+            val leagueName = item.league?.name.orEmpty().lowercase()
+            val homeTeam = item.teams?.home?.name.orEmpty().lowercase()
+            val awayTeam = item.teams?.away?.name.orEmpty().lowercase()
+            val country = item.league?.country.orEmpty().lowercase()
+
+            leagueName.contains(normalizedQuery) ||
+                    homeTeam.contains(normalizedQuery) ||
+                    awayTeam.contains(normalizedQuery) ||
+                    country.contains(normalizedQuery)
         }
-
         viewModelScope.launch {
             _items.emit(Result.Success(items))
         }

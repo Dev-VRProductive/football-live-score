@@ -1,3 +1,3 @@
-package com.football.score.app
+package com.football.model
 
 data class AppSetting(val language: String, val isDarkTheme: Boolean)

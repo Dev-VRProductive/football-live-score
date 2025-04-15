@@ -48,36 +48,38 @@ class SyncDataWorker @AssistedInject constructor(
             Timber.d("$TAG doWork: ${getAndroidId(appContext).toStringOrEmpty()}")
             myEntryPoint.provideDataStore().isDataSync().collectLatest { isSyncDone ->
                 if (!isSyncDone) {
-
-                    val teamJob = async {
-                        addingFavoritesTeams { e ->
-                            Timber.d(
-
-                                "$TAG addingFavoritesTeams: ${e.localizedMessage}"
-                            )
+                    myEntryPoint.provideDataStore().isDataSyncWithFireStore().collectLatest {
+                        if (it) {
+                            val teamJob = async {
+                                addingFavoritesTeams { e ->
+                                    Timber.d(
+                                        "$TAG addingFavoritesTeams: ${e.localizedMessage}"
+                                    )
+                                }
+                            }
+                            val leagueJob = async {
+                                addingFavoritesLeagues { e ->
+                                    Timber.d(
+                                        "$TAG addingFavoritesLeagues: ${e.localizedMessage}"
+                                    )
+                                }
+                            }
+                            val playerJob = async {
+                                addingFavoritesPlayers { e ->
+                                    Timber.d("addingFavoritesPlayers: ${e.localizedMessage}")
+                                }
+                            }
+                            val generalJob = async {
+                                addGeneralTopic()
+                            }
+                            // Wait for all jobs to finish
+                            teamJob.await()
+                            leagueJob.await()
+                            playerJob.await()
+                            generalJob.await()
+                            myEntryPoint.provideDataStore().onSyncCompleted()
                         }
                     }
-                    val leagueJob = async {
-                        addingFavoritesLeagues { e ->
-                            Timber.d(
-                                "$TAG addingFavoritesLeagues: ${e.localizedMessage}"
-                            )
-                        }
-                    }
-                    val playerJob = async {
-                        addingFavoritesPlayers { e ->
-                            Timber.d("addingFavoritesPlayers: ${e.localizedMessage}")
-                        }
-                    }
-                    val generalJob = async {
-                        addGeneralTopic()
-                    }
-                    // Wait for all jobs to finish
-                    teamJob.await()
-                    leagueJob.await()
-                    playerJob.await()
-                    generalJob.await()
-                    myEntryPoint.provideDataStore().onSyncCompleted()
                 }
             }
             Result.success()

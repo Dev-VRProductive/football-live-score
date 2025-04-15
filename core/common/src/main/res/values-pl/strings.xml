@@ -73,7 +73,7 @@
     <string name="overall">Ogólnie</string>
     <string name="last_home_matches">Ostatnie mecze u siebie</string>
     <string name="last_away_matches">Ostatnie mecze na wyjeździe</string>
-    <string name="last_n_matches">Ostatnie 5 meczów</string>
+    <string name="last_n_matches">Ostatnie %s meczów</string>
     <string name="bench">Ławka</string>
     <string name="no_commentary_found">Brak dostępnych komentarzy</string>
     <string name="no_predictions_found">Brak dostępnych prognoz</string>
@@ -130,7 +130,7 @@
     <string name="promotion">Awans</string>
     <string name="relegation">Spadek</string>
     <string name="trophies">Trofea</string>
-    <string name="language">Wybierz język interfejsu</string>
+    <string name="language">Zmień język</string>
     <string name="english">English</string>
     <string name="polish">Polski</string>
     <string name="portuguese">Portugalski</string>
@@ -229,9 +229,31 @@
     <string name="app_version">Wersja aplikacji</string>
     <string name="let_go">Let\'s go</string>
     <string name="your_ultimate_football_companion">Twój ostateczny towarzysz piłkarski</string>
-    <string name="search_leagues">Wyszukaj ligi (min. 3 znaki)</string>
+    <string name="search_leagues">Wyszukaj ligi </string>
     <string name="search_teams">Wyszukaj drużyny (min. 3 znaki)</string>
     <string name="search_players">Wyszukaj zawodników (min. 3 znaki)</string>
     <string name="search_matches">Wyszukaj ligę, drużyny w meczu</string>
+    <string name="status_tbd">Czas do ustalenia</string>
+    <string name="status_ns">Nie rozpoczęty</string>
+    <string name="status_1h">Pierwsza połowa</string>
+    <string name="status_ht">Przerwa</string>
+    <string name="status_2h">Druga połowa</string>
+    <string name="status_et">Dogrywka</string>
+    <string name="status_bt">Przerwa w dogrywce</string>
+    <string name="status_p">Rzuty karne w toku</string>
+    <string name="status_susp">Mecz zawieszony</string>
+    <string name="status_int">Mecz przerwany</string>
+    <string name="status_ft">Mecz zakończony</string>
+    <string name="status_aet">Zakończony po dogrywce</string>
+    <string name="status_pen">Zakończony po rzutach karnych</string>
+    <string name="status_pst">Mecz przełożony</string>
+    <string name="status_canc">Mecz odwołany</string>
+    <string name="status_abd">Mecz porzucony</string>
+    <string name="status_awd">Porażka techniczna</string>
+    <string name="status_wo">Walkower</string>
+    <string name="status_live">W trakcie</string>
+    <string name="spanish">Hiszpański</string>
+    <string name="rate_us">Oceń nas</string>
+    <string name="rate_us_desc">Masz sugestie lub problem? Uwielbiamy słuchać naszych użytkowników!</string>
 
 </resources>

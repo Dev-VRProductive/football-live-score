@@ -54,7 +54,7 @@ internal class ConnectivityManagerNetworkMonitor @Inject constructor(
                 }
             }
 
-            trace("NetworkMonitor.registerNetworkCallback") {
+            androidx.compose.ui.util.trace("NetworkMonitor.registerNetworkCallback") {
                 val request = Builder()
                     .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
                     .build()

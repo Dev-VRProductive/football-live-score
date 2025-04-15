@@ -187,6 +187,54 @@ fun LeagueChip(
     )
 }
 
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+fun LiveChip(
+    selected: Boolean,
+    onSelectedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    label: @Composable () -> Unit,
+    leadingIcon: @Composable () -> Unit,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = { onSelectedChange(!selected) },
+        label = {
+            ProvideTextStyle(value = MaterialTheme.typography.labelSmall) {
+                label()
+            }
+        },
+        leadingIcon= {
+            leadingIcon()
+        },
+        modifier = modifier,
+        enabled = enabled,
+        shape = CircleShape,
+        border = FilterChipDefaults.filterChipBorder(
+            borderColor = MaterialTheme.colorScheme.primary, // Unselected border color
+            selectedBorderColor = Color.Transparent, // White when selected
+            disabledBorderColor = MaterialTheme.colorScheme.primary,
+            disabledSelectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
+            selectedBorderWidth = NiaChipDefaults.ChipBorderWidth,
+            enabled = true,
+            selected = selected
+        ),
+        colors = FilterChipDefaults.filterChipColors(
+            labelColor = MaterialTheme.colorScheme.primary, // Unselected text color
+            selectedLabelColor = Color.White, // White when selected
+            iconColor = MaterialTheme.colorScheme.primary, // Unselected icon color
+            selectedLeadingIconColor = Color(0xFFFF3322), // White when selected
+            disabledContainerColor = Color.White,
+            disabledLabelColor = Color.White,
+            disabledLeadingIconColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
+            selectedContainerColor = Color(0xFFFF3322),
+            disabledSelectedContainerColor= Color.White,
+            containerColor = Color.White, // 🔥 This sets unselected chip background to white
+        ),
+    )
+}
+
 
 @ThemePreviews
 @Composable

@@ -58,6 +58,7 @@ import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 @Composable
 fun PredictionScreen(
@@ -229,13 +230,13 @@ private fun WinnerPredictions(
                     verticalArrangement = Arrangement.Center
                 ) {
                     SmallTeamIcon(
-                        url = fixtureEventsResult?.teams?.away?.logo.toStringOrEmpty(),
+                        url = fixtureEventsResult?.teams?.home?.logo.toStringOrEmpty(),
                         contentDescription = null,
                         modifier = Modifier.size(55.dp)
                     )
                     SmallSpace()
                     Text(
-                        text = predictions.percent?.away.toStringOrEmpty(),
+                        text = predictions.percent?.home.toStringOrEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
 
@@ -265,13 +266,13 @@ private fun WinnerPredictions(
                     verticalArrangement = Arrangement.Center
                 ) {
                     SmallTeamIcon(
-                        url = fixtureEventsResult?.teams?.home?.logo.toStringOrEmpty(),
+                        url = fixtureEventsResult?.teams?.away?.logo.toStringOrEmpty(),
                         contentDescription = null,
                         modifier = Modifier.size(55.dp)
                     )
                     SmallSpace()
                     Text(
-                        text = predictions.percent?.home.toStringOrEmpty(),
+                        text = predictions.percent?.away.toStringOrEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
 
@@ -361,13 +362,16 @@ fun Last5Matches(
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
+                val forms = predictions.teams?.home?.league?.form?.toCharArray()
+                val totalMatches =  forms?.take(5)?.size
                 Row {
                     Icon(
                         painter = painterResource(R.drawable.ic_matches),
                         contentDescription = null
                     )
+                    Timber.e("LastMatches: ${totalMatches}")
                     SmallSpace()
-                    Text(text = stringResource(id = R.string.last_n_matches))
+                    Text(text = stringResource(id = R.string.last_n_matches,totalMatches.toStringOrEmpty()))
                 }
                 SmallSpace()
                 Row {
@@ -380,9 +384,9 @@ fun Last5Matches(
                     Text(
                         text = predictions.teams?.home?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.weight(0.6f)
+                        modifier = Modifier.weight(0.5f)
                     )
-                    Row(modifier = Modifier.weight(0.3f), horizontalArrangement = Arrangement.End) {
+                    Row(modifier = Modifier.weight(0.4f), horizontalArrangement = Arrangement.End) {
                         val forms = predictions.teams?.home?.league?.form?.toCharArray()
                         forms?.take(5)?.forEach {
                             Last5MatchItem(it)
@@ -400,10 +404,10 @@ fun Last5Matches(
                     Text(
                         text = predictions.teams?.away?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.weight(0.6f)
+                        modifier = Modifier.weight(0.5f)
 
                     )
-                    Row(modifier = Modifier.weight(0.3f), horizontalArrangement = Arrangement.End) {
+                    Row(modifier = Modifier.weight(0.4f), horizontalArrangement = Arrangement.End) {
                         val forms = predictions.teams?.away?.league?.form?.toCharArray()
                         forms?.take(5)?.forEach {
                             Last5MatchItem(it)

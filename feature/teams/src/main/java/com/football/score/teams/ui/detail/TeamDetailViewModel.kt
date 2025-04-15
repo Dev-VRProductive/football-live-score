@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel
@@ -141,7 +142,7 @@ class TeamDetailViewModel @Inject constructor(
     }
 
     fun getMatches(teamId: String): Flow<PagingData<ListItem>> =
-        matchUseCase.getMatches(hashMapOf(Param.TEAM to teamId)).cachedIn(viewModelScope)
+        matchUseCase.getMatches(hashMapOf(Param.TEAM to teamId,Param.TIMEZONE to ZoneId.systemDefault() )).cachedIn(viewModelScope)
 
     fun getTeamStats(teamId: String, league: Int, season: Int) = teamUseCase.getTeamStats(
         hashMapOf(

@@ -1,4 +1,4 @@
-package com.football.data.util
+package com.football.model
 
 data class AppConfiguration(
     val language: String,

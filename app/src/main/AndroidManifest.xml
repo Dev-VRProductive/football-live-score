@@ -22,7 +22,12 @@
         <meta-data
             android:name="com.mixpanel.android.MPConfig.FlushOnBackground"
             android:value="false" />
-
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+            android:value="true"/>
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION"
+            android:value="true"/>
         <activity
             android:name=".MainActivity"
             android:configChanges="uiMode"
@@ -42,6 +47,14 @@
                     android:host="www.format11.com"
                     android:pathPrefix="/score/"
                     android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="format11" />
             </intent-filter>
         </activity>
 

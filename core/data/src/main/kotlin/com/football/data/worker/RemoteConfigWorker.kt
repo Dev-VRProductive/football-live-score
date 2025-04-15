@@ -13,6 +13,7 @@ import com.football.data.di.MyEntryPoint
 import com.football.datastore.keys.PreferencesKeys.API_FOOTBALL_API_KEY
 import com.football.datastore.keys.PreferencesKeys.BASE_URL
 import com.football.datastore.keys.PreferencesKeys.ENABLE_IN_APP_UPDATE
+import com.football.datastore.keys.PreferencesKeys.FLEXIBLE_APP_VERSION_CODE
 import com.football.datastore.keys.PreferencesKeys.FORCE_APP_VERSION_CODE
 import com.football.datastore.keys.PreferencesKeys.IN_APP_UPDATE_TYPE
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_LEAGUE_SELECTION
@@ -47,8 +48,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     private val TAG: String = RemoteConfigWorker::class.java.simpleName
     private val myEntryPoint by lazy {
         EntryPointAccessors.fromApplication(
-            appContext,
-            MyEntryPoint::class.java
+            appContext, MyEntryPoint::class.java
         )
     }
     val cacheExpiration = 24 * 60 * 60L  // 24 hours in seconds
@@ -81,34 +81,30 @@ class RemoteConfigWorker @AssistedInject constructor(
         val onboardingObj = Gson().fromJson(onboarding, Onboarding::class.java)
         if (onboardingObj.leagueMinimumSelection != null) {
             myEntryPoint.provideDataStore().setValue(
-                MINIMUM_LEAGUE_SELECTION,
-                onboardingObj.leagueMinimumSelection?.toLong() ?: 0L
+                MINIMUM_LEAGUE_SELECTION, onboardingObj.leagueMinimumSelection?.toLong() ?: 0L
             )
         }
         if (onboardingObj.teamMinimumSelection != null) {
             myEntryPoint.provideDataStore().setValue(
-                MINIMUM_TEAM_SELECTION,
-                onboardingObj.teamMinimumSelection?.toLong() ?: 0L
+                MINIMUM_TEAM_SELECTION, onboardingObj.teamMinimumSelection?.toLong() ?: 0L
             )
 
         }
         if (onboardingObj.playerMinimumSelection != null) {
             myEntryPoint.provideDataStore().setValue(
-                MINIMUM_PLAYER_SELECTION,
-                onboardingObj.playerMinimumSelection?.toLong() ?: 0L
+                MINIMUM_PLAYER_SELECTION, onboardingObj.playerMinimumSelection?.toLong() ?: 0L
             )
         }
         if (onboardingObj.suggestedLeagueCountries != null) {
             myEntryPoint.provideDataStore().setValue(
-                SUGGESTED_COUNTRY,
-                onboardingObj.suggestedLeagueCountries.toStringOrEmpty()
+                SUGGESTED_COUNTRY, onboardingObj.suggestedLeagueCountries.toStringOrEmpty()
             )
         }
     }
 
     private suspend fun coreItemSetup() {
         Firebase.remoteConfig.apply {
-            Timber.d(TAG, "SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ")
+            Timber.tag(TAG).d("SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ")
             myEntryPoint.provideDataStore()
                 .setValue(API_FOOTBALL_API_KEY, getString(API_FOOTBALL_API_KEY))
             myEntryPoint.provideDataStore()
@@ -119,11 +115,11 @@ class RemoteConfigWorker @AssistedInject constructor(
 
     private suspend fun secondUrlSetup() {
         val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
-        Timber.d(TAG, "SecondaryUrls -> ${secondaryUrls} ")
+        Timber.tag(TAG).d("SecondaryUrls -> ${secondaryUrls} ")
 
         val secondaryUrlsObj = Gson().fromJson(secondaryUrls, SecondaryUrls::class.java)
         secondaryUrlsObj.forEach {
-            Timber.d(TAG, "SecondaryUrls -> ${it.key.toStringOrEmpty()} ")
+            Timber.tag(TAG).d("SecondaryUrls -> ${it.key.toStringOrEmpty()} ")
             myEntryPoint.provideDataStore()
                 .setValue(it.key.toStringOrEmpty(), it.url.toStringOrEmpty())
         }
@@ -132,8 +128,12 @@ class RemoteConfigWorker @AssistedInject constructor(
     private suspend fun adUnitSetup() {
         val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
         val adUnitsObj = Gson().fromJson(adUnits, AdUnits::class.java)
+        Timber.tag(TAG).d("AdUnits-> ${adUnitsObj}")
+
         adUnitsObj.forEach {
-            Timber.d(TAG, "AdUnits-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
+            Timber.tag(TAG)
+                .d("AdUnits-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
+
             myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
                 AdUnit(
                     adUnit = it.adUnit.toStringOrEmpty(),
@@ -147,17 +147,23 @@ class RemoteConfigWorker @AssistedInject constructor(
     private suspend fun inAppUpdateSetup() {
         val inAppUpdate = Firebase.remoteConfig.getString(IN_APP_UPDATE_SETUP)
         val inAppUpdateObj = Gson().fromJson(inAppUpdate, InAppUpdate::class.java)
-        Timber.d(
-            TAG,
+        Timber.tag(
+            TAG
+        ).d(
             "ForceUpdateVersionCode-> ${inAppUpdateObj.forceUpdateVersionCode.toStringOrEmpty()} "
         )
-        Timber.d(TAG, "EnableInAppUpdate-> ${inAppUpdateObj.enableInAppUpdate.toStringOrEmpty()} ")
-        Timber.d(TAG, "InAppUpdateType-> ${inAppUpdateObj.updateType.toStringOrEmpty()} ")
+        Timber.tag(TAG)
+            .d("EnableInAppUpdate-> ${inAppUpdateObj.enableInAppUpdate.toStringOrEmpty()} ")
+        Timber.tag(TAG).d("InAppUpdateType-> ${inAppUpdateObj.updateType.toStringOrEmpty()} ")
 
         inAppUpdateObj.forceUpdateVersionCode?.let {
             myEntryPoint.provideDataStore().setValue(
-                FORCE_APP_VERSION_CODE,
-                it
+                FORCE_APP_VERSION_CODE, it
+            )
+        }
+        inAppUpdateObj.flexibleUpdateVersionCode?.let {
+            myEntryPoint.provideDataStore().setValue(
+                FLEXIBLE_APP_VERSION_CODE, it
             )
         }
 

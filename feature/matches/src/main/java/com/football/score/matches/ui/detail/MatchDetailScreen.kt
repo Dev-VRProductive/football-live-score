@@ -28,6 +28,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -39,7 +40,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.R
+import com.football.common.extensions.canShowElapsedTime
 import com.football.common.extensions.formatTimeStamp
+import com.football.common.extensions.getLocalizedFixtureStatus
 import com.football.common.extensions.isTimestampToday
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toStringOrHypen
@@ -329,6 +332,7 @@ private fun FixtureHeader(
                     ), maxLines = 2
                 )
             }
+            val context= LocalContext.current
 
             MinSpace()
             Column(
@@ -356,7 +360,7 @@ private fun FixtureHeader(
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     Text(
-                                        text = this.fixture?.status?.long.toStringOrEmpty(),
+                                        text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
                                         color = Color.White, // Text color
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.fillMaxWidth(),
@@ -394,8 +398,20 @@ private fun FixtureHeader(
                                 style = TextStyle(fontSize = 32.sp)
                             )
                             MinSpace()
+                            if (this.fixture?.status?.short?.canShowElapsedTime() == true && this.fixture?.status?.elapsed!=null){
+                                Text(
+                                    text = "${this.fixture?.status?.elapsed}'",
+                                    color = Color.White,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .align(Alignment.CenterHorizontally),
+                                    style = TextStyle(fontSize = 14.sp)
+                                )
+                                MinSpace()
+                            }
                             Text(
-                                text = this.fixture?.status?.long.toStringOrEmpty(),
+                                text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
                                 color = Color.White,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth(),
@@ -404,7 +420,7 @@ private fun FixtureHeader(
                             )
                         } else {
                             Text(
-                                text = this.fixture?.status?.long.toStringOrEmpty(),
+                                text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
                                 textAlign = TextAlign.Center,
                                 color = Color.White, // Text color
                                 modifier = Modifier.fillMaxWidth()

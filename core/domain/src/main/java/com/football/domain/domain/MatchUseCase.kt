@@ -1,6 +1,5 @@
 package com.football.domain.domain
 
-import android.content.Context
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -18,6 +17,8 @@ import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.Param
+import com.football.data.repository.datastore.DataStoreRepository
+import com.football.data.repository.following.FavoriteRepository
 import com.football.data.repository.match.MatchRepository
 import com.football.data.util.MatchItem
 import com.football.data.util.sumIfExist
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -46,7 +48,8 @@ import javax.inject.Inject
 
 class MatchUseCase @Inject constructor(
     private val matchRepository: MatchRepository,
-    private val context: Context
+    private val favoriteRepository: FavoriteRepository,
+    private val dataStoreRepository: DataStoreRepository
 ) {
 
 
@@ -101,6 +104,7 @@ class MatchUseCase @Inject constructor(
 
 
     fun getFixtures(hashMap: HashMap<String, Any>) = getHomeMatches(hashMap)
+    fun getLeagueFixtures(hashMap: HashMap<String, Any>) = getLeaguesMatches(hashMap)
 
 
     fun getMatches(hashMap: HashMap<String, Any>): Flow<PagingData<ListItem>> {
@@ -121,7 +125,7 @@ class MatchUseCase @Inject constructor(
         if (match?.fixture?.status?.short?.shouldShowEventsTab() == true) {
             tabs.add(MatchItem.EVENTS)
         }
-        if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true && match.lineups.isNullOrEmpty() == false && !match.lineups?.get(
+        if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true && !match.lineups.isNullOrEmpty() && !match.lineups?.get(
                 0
             )?.formation.isNullOrBlank()
         ) {
@@ -138,6 +142,9 @@ class MatchUseCase @Inject constructor(
 
     fun getHomeMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> = channelFlow {
         try {
+            send(Result.Loading())
+
+
             val listItems = mutableListOf<ListItem>()
             val fixtures = matchRepository.getFixtures(hashMap).response
 
@@ -156,7 +163,23 @@ class MatchUseCase @Inject constructor(
                     }
                 listItems.addAll(fixtures)
             } else {
+                val favouriteLeaguesList =
+                    favoriteRepository.getAllLeagues().firstOrNull() ?: emptyList()
+                val favouriteTeamList =
+                    favoriteRepository.getAllTeams().firstOrNull() ?: emptyList()
+                val favouriteLeagueIds = favouriteLeaguesList.map { it.id }.toSet()
+                val favouriteTeamIds = favouriteTeamList.map { it.id }.toSet()
                 fixtures.groupBy { it.league }
+                    .toList()
+                    .sortedWith(compareByDescending { (league, leagueFixtures) ->
+                        val isFavouriteLeague = league?.id in favouriteLeagueIds
+                        val hasFavouriteTeam = leagueFixtures.any { fixture ->
+                            fixture.teams?.home?.id in favouriteTeamIds || fixture.teams?.away?.id in favouriteTeamIds
+                        }
+
+                        // Compose a priority: e.g., favorite league = 2, favorite team = 1
+                        (if (hasFavouriteTeam) 2 else 0) + (if (isFavouriteLeague) 1 else 0)
+                    })
                     .forEach { (league, leagueFixtures) ->
                         listItems.add(
                             LeagueResponse(
@@ -191,44 +214,77 @@ class MatchUseCase @Inject constructor(
         emit(Result.Error(it))
     }
 
+    fun getLeaguesMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> =
+        channelFlow {
+            try {
+                val listItems = mutableListOf<ListItem>()
+                val fixtures = matchRepository.getFixtures(hashMap).response.sortedByDescending {
+                    it.fixture?.timestamp ?: 0
+                }
+
+
+                if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(
+                        Param.SEASON
+                    )
+                ) {
+                    team1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
+                    listItems.addAll(fixtures)
+                } else if (hashMap.contains(Param.LEAGUE)) {
+                    fixtures.groupBy { it.fixture?.date?.toDateFormat() }
+                        .forEach { (date, leagueFixtures) ->
+                            listItems.add(
+                                LeagueDateResponse(
+                                    date = date,
+                                    leagueFixtures = leagueFixtures
+                                )
+                            )
+                        }
+                    listItems.addAll(fixtures)
+                } else {
+                    fixtures.groupBy { it.league }
+                        .forEach { (league, leagueFixtures) ->
+                            listItems.add(
+                                LeagueResponse(
+                                    league = league,
+                                    leagueFixtures = leagueFixtures
+                                )
+                            )
+                        }
+                }
+
+                if (listItems.size > 6 && !isSingleMatch(hashMap)) {
+                    listItems.add(4, HideAll(-1))
+                }
+
+                matchRepository.getListingAdUnit()
+                    .transform { adUnit ->
+                        adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
+                            if (listItems.size > position) {
+                                listItems.add(position, AdItem(-1))
+                            }
+                        }
+                        emit(Result.Success(listItems)) // Emit the final list
+                    }
+                    .collect { send(it) }
+
+            } catch (e: Exception) {
+                Timber.e(e)
+                send(Result.Error(e))
+            }
+        }.flowOn(Dispatchers.IO).catch {
+            Timber.e(it)
+            emit(Result.Error(it))
+        }
+
 
     fun getSearchMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> =
         channelFlow {
             try {
                 val listItems = arrayListOf<ListItem>()
                 matchRepository.getFixtures(hashMap).response.apply {
-//                if (!isSingleMatch(hashMap)) {
-//                    listItems.add(SignIn())
-//                    // listItems.add(Filter())
-//                }
                     listItems.addAll(this)
+                    send(Result.Success(listItems))
                 }
-
-                if (listItems.size > 6) {
-                    if (!isSingleMatch(hashMap)) {
-                        listItems.add(4, HideAll(-1))
-                    }
-
-                }
-                matchRepository.getListingAdUnit().flatMapConcat { adUnit ->  // Use flatMapConcat
-                    Timber.d("getHomeMatches: ${adUnit.toStringOrEmpty()}")
-
-                    if (adUnit != null) {
-                        val items = adUnit.secondaryValue
-                        if (items?.isNotEmpty() == true) {
-                            val positions = items.stringToIntArraySafe()
-                            positions.forEach { position ->
-                                if (listItems.size > position) {
-                                    listItems.add(position, AdItem(-1))
-                                }
-                            }
-                        }
-                    }
-                    flowOf(Result.Success(listItems)) // Emit the Result<List<ListItem>>
-                }.collect { // Collect the flow from flatMapConcat
-                    send(it)
-                }
-
 
             } catch (e: Exception) {
                 Timber.e(e)
@@ -258,16 +314,19 @@ class MatchUseCase @Inject constructor(
     ) : PagingSource<Int, ListItem>() {
 
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ListItem> {
+            val year = 2026
             return try {
-                val page = params.key ?: 2024
+                val page = params.key ?: year
                 hashMap[Param.SEASON] = page
 
                 val response = playerRepository.getFixtures(hashMap)
+                val updatedList =
+                    response.response.sortedByDescending { it.fixture?.timestamp ?: 0L }
 
                 LoadResult.Page(
-                    data = response.response as List<ListItem>,
-                    prevKey = if (page == 2024) null else page - 1,
-                    nextKey = if (response.response?.size == 0) null else page - 1
+                    data = updatedList as List<ListItem>,
+                    prevKey = if (page == year) null else page - 1,
+                    nextKey = if (!updatedList.isNotEmpty() && page != year) null else page - 1
                 )
             } catch (e: Exception) {
                 LoadResult.Error(e)
@@ -451,7 +510,7 @@ class MatchUseCase @Inject constructor(
             totalHomeWins = totalHomeWins,
             totalDraws = totalHomeDraw
         )
-        response.response = response.response.reversed()
+        response.response = response.response.sortedByDescending { it.fixture?.timestamp ?: 0 }
         emit(Result.Success(response))
     }
 
@@ -471,6 +530,9 @@ class MatchUseCase @Inject constructor(
         mapFixturePredictions(fixtureId)
     }.execute()
 
+
+    suspend fun isNotificationEventTriggered() = dataStoreRepository.isNotificationEventTriggered()
+    suspend fun notificationEventTriggered() = dataStoreRepository.notificationEventTriggered()
     private suspend fun FlowCollector<Result.Success<FixturePredictions>>.mapFixturePredictions(
         fixtureId: String
     ) {
