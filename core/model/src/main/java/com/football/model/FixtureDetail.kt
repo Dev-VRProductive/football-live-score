@@ -13,7 +13,7 @@ data class FixtureDetail(
     @Serializable
     data class Response(
         @SerializedName("events")
-        val events: List<Event?>? = listOf(),
+        var events: List<Event?>? = listOf(),
         @SerializedName("fixture")
         val fixture: Fixture? = Fixture(),
         @SerializedName("goals")

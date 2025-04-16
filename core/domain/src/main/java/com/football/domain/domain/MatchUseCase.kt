@@ -374,6 +374,7 @@ class MatchUseCase @Inject constructor(
                 }
 
             }
+            this.events= this.events?.reversed()
             this.totalGroundRow = totalRows
             emit(Result.Success(this))
         }
@@ -416,6 +417,7 @@ class MatchUseCase @Inject constructor(
                 }
 
             }
+            this.events= this.events?.reversed()
             this.totalGroundRow = totalRows
         }
 

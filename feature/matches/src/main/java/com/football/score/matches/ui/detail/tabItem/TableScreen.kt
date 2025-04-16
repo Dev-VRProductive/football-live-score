@@ -535,7 +535,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                             modifier = Modifier
                                 .padding(5.dp)
                                 .align(Alignment.CenterEnd),
-                            stringResource(id = R.string.last_n_matches)
+                            stringResource(id = R.string.last_n_matches,"5")
                         )
 
                     }
