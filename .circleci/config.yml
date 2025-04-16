@@ -65,7 +65,7 @@ jobs:
             - gradle-dependencies-
       - run:
           name: Build project
-          command: ./gradlew clean assembleProdRelease
+          command: ./gradlew clean assembleProdRelease --no-daemon
       - save_cache:
           paths:
             - ~/.gradle
