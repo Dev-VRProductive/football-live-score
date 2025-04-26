@@ -1,5 +1,6 @@
 package com.football.score.home.navigation
 
+import android.net.Uri
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ fun MainNiaNavHost(
     windowSizeClass: WindowSizeClass,
     networkMonitor: NetworkMonitor,
     startDestination: String = WELCOME,
+    deeplinkUri: Uri? = null, // <-- add this
 ) {
     val navController = rememberNavController()
 
@@ -37,7 +39,8 @@ fun MainNiaNavHost(
                 isDarkMode = isDarkMode,
                 windowSizeClass,
                 networkMonitor,
-                mainNavController = navController
+                mainNavController = navController,
+                deeplink = deeplinkUri
             )
         }
         onBoardingScreen(navController::navigateToHome)

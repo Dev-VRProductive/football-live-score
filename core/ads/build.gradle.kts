@@ -17,7 +17,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(libs.play.services.ads)
     implementation(libs.androidx.startup.runtime)
-
+    implementation(libs.unity.ads)
     implementation(project(":core:common"))
     // implementation(libs.audience.network.sdk)
 

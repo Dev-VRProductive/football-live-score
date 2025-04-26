@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.football.common.Utils.logNonFatalException
 import com.google.android.gms.ads.MobileAds
+import com.unity3d.ads.UnityAds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -25,6 +26,19 @@ object MobileAdsInitialization {
                 val configuration =
                     RequestConfiguration.Builder().setTestDeviceIds(testDeviceIds).build()
                 MobileAds.setRequestConfiguration(configuration)*/
+            } catch (e: Exception) {
+                logNonFatalException(e)
+            }
+        }
+    }
+
+    @JvmStatic
+    fun initializeUnityAds(context: Context) {
+        val scope = CoroutineScope(Dispatchers.IO + Job())
+        scope.launch {
+            try {
+                UnityAds.initialize(context, "5841025", false)
+
             } catch (e: Exception) {
                 logNonFatalException(e)
             }

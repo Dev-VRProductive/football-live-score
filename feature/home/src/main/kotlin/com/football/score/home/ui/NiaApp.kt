@@ -1,5 +1,7 @@
 package com.football.score.home.ui
 
+import android.app.Activity
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,6 +65,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.BannerAdWithFallback
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
@@ -81,7 +85,8 @@ fun NiaApp(
     networkMonitor: NetworkMonitor,
     mainNavController: NavHostController,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
-    niaAppViewModel: NiaAppViewModel = hiltViewModel()
+    niaAppViewModel: NiaAppViewModel = hiltViewModel(),
+    deeplink: Uri?=null
 ) {
     val navController = rememberNavController()
 
@@ -262,15 +267,17 @@ fun NiaApp(
                                 matchDateChange = matchDateChange,
                                 currentMatchDate = {
                                     currentMatch = it
-                                })
+                                }, uri = deeplink)
                         }
                         if (destination != null && adUnit.isNotEmpty()) {
-                            AdmobBanner(
+                            val context= LocalContext.current
+                            BannerAdWithFallback(
+                                activity = context as Activity,
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    ,
+                                    .fillMaxWidth(),
+                                unityAdUnitId = "Banner_Android",
                                 isDebug = BuildConfig.DEBUG,
-                                adUnit = adUnit
+                                admobAdUnitId= adUnit
                             )
                         }
                     }

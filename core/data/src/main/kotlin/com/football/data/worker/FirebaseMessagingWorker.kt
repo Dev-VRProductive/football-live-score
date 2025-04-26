@@ -29,7 +29,7 @@ class FirebaseMessagingWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             val result = FirebaseMessaging.getInstance().token.await()
-            Timber.d("FCMTOKEN: $result")
+            Timber.e("FCMTOKEN: $result")
             myEntryPoint.provideFireStore().addFCMToken(fcmToken = result)
             Result.success()
         } catch (e: Exception) {

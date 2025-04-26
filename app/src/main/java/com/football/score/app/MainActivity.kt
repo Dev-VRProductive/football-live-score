@@ -1,8 +1,11 @@
 package com.football.score.app
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -74,6 +77,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
+import androidx.core.net.toUri
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -98,9 +102,9 @@ class MainActivity : ComponentActivity() {
 
     private val appUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
 
-    private val UPDATE_REQUEST_CODE = 12221
+    private var isOnboardingDone: Boolean?=null
+    private val deepLinkUri = mutableStateOf<Uri?>(null)
 
-    private var isOnboardingDone = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.setLocale(newBase, Format11App.myLang))
@@ -123,11 +127,28 @@ class MainActivity : ComponentActivity() {
 
     }
 
+    override fun onNewIntent(intent: Intent) {
+        handleDeepLink(intent) // If activity already running
+        super.onNewIntent(intent)
 
+    }
+
+    private fun handleDeepLink(intent: Intent) {
+        val deepLink = intent.extras?.getString("deeplink") // from FCM data payload
+        if (!deepLink.isNullOrEmpty()) {
+            // Now route this to your NavController or handle manually
+            Timber.d("DeepLink:  Handling: $deepLink")
+            // If using Jetpack Compose Navigation
+            deepLinkUri.value = deepLink.toUri()
+            // Send it to your Navigation graph if you support deep links
+        }
+    }
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class, ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        handleDeepLink(intent)
+
         var themeSettings by mutableStateOf(
             AppSetting(
                 isDarkTheme = resources.configuration.isSystemInDarkTheme,
@@ -260,20 +281,23 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             }
-                            MainNiaNavHost(
-                                isDarkMode = themeSettings.isDarkTheme,
-                                networkMonitor = networkMonitor,
-                                windowSizeClass = calculateWindowSizeClass(this@MainActivity),
-                                onShowSnackbar = { message, action ->
-                                    snackbarHostState.showSnackbar(
-                                        message = message,
-                                        actionLabel = action,
-                                        duration = Short,
-                                    ) == ActionPerformed
-                                },
-                                startDestination = if (isOnboardingDone) HOME else WELCOME,
-                                //startDestination = HOME
-                            )
+                            if (isOnboardingDone!=null){
+                                MainNiaNavHost(
+                                    isDarkMode = themeSettings.isDarkTheme,
+                                    networkMonitor = networkMonitor,
+                                    windowSizeClass = calculateWindowSizeClass(this@MainActivity),
+                                    onShowSnackbar = { message, action ->
+                                        snackbarHostState.showSnackbar(
+                                            message = message,
+                                            actionLabel = action,
+                                            duration = Short,
+                                        ) == ActionPerformed
+                                    },
+                                    startDestination = if (isOnboardingDone==true) HOME else WELCOME,
+                                    deeplinkUri = deepLinkUri.value
+                                    //startDestination = HOME
+                                )
+                            }
                         }
                     }
 

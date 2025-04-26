@@ -90,7 +90,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
 
         data object Loading : MainActivityUiState
 
-        data class Success(val language: String, val theme: String, val onBoardingDone: Boolean) :
+        data class Success(val language: String, val theme: String, val onBoardingDone: Boolean?) :
             MainActivityUiState {
             override val shouldDisableDynamicTheming = true
 
@@ -102,7 +102,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
             override val appTheme: String
                 get() = theme
 
-            override val isOnboardingDone: Boolean
+            override val isOnboardingDone: Boolean?
                 get() = onBoardingDone
 
             override fun appTheme(appTheme: String): String {
@@ -132,7 +132,7 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
 
         val appLanguage: String get() = ""
         val appTheme: String get() = ""
-        val isOnboardingDone: Boolean get() = false
+        val isOnboardingDone: Boolean? get() = null
 
         /**
          * Returns `true` if dark theme should be used.

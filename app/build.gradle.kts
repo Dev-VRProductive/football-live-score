@@ -18,7 +18,7 @@ android {
     defaultConfig {
         applicationId = "com.football.score.app"
         versionCode = 14
-        versionName = "1.2.1"
+        versionName = "1.2.1-snapshot"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.integrity)
     implementation(libs.timber)
     prodImplementation(libs.mixpanel.android)
+    implementation(libs.unity.ads)
 
 }
 
