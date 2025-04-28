@@ -1,8 +1,16 @@
 package com.football.score.app
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.UTM_CAMPAIGN
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.UTM_MEDIUM
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.UTM_SOURCE
+import com.football.analytics.AnalyticsHelper
 import com.football.common.AppTheme
+import com.football.common.extensions.recordException
+import com.football.common.extensions.toStringOrEmpty
 import com.football.data.repository.datastore.DataStoreRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +24,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class MainViewModel @Inject constructor(private val dataStoreRepository: DataStoreRepository) :
+class MainViewModel @Inject constructor(private val dataStoreRepository: DataStoreRepository,private val analyticsHelper: AnalyticsHelper) :
     ViewModel() {
     fun isDarkMode(bool: Boolean, string: String): Boolean {
         return when (string) {
@@ -83,6 +91,29 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
     fun showAppUpdateCompleted(){
         viewModelScope.launch {
             _appUpdateComplete.emit(true)
+        }
+    }
+
+    fun logEventForReferral(referrerUrl: String) {
+
+        try {
+            val uri = Uri.parse("https://format11.com?$referrerUrl")
+            val source = uri.getQueryParameter("utm_source")
+            val medium = uri.getQueryParameter("utm_medium")
+            val campaign = uri.getQueryParameter("utm_campaign")
+
+            analyticsHelper.logEvent(
+                AnalyticsEvent(
+                    AnalyticsEvent.Types.F11_REFERRAL,
+                    listOf(
+                        AnalyticsEvent.Param(key = UTM_SOURCE, source.toStringOrEmpty()),
+                        AnalyticsEvent.Param(key = UTM_CAMPAIGN, campaign.toStringOrEmpty()),
+                        AnalyticsEvent.Param(key = UTM_MEDIUM, medium.toStringOrEmpty()),
+                    )
+                )
+            )
+        } catch (e: Exception) {
+            e.recordException()
         }
     }
 

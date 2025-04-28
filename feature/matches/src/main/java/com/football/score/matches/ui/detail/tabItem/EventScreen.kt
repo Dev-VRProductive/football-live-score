@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -64,6 +66,12 @@ import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import androidx.core.graphics.toColorInt
+import com.football.data.drawable.handleEventTitle
+import com.football.data.drawable.isGoal
+import designsystem.F11Card
+import designsystem.component.FootLottieAnimation
+import designsystem.component.SmallSpace
 
 @Composable
 fun EventScreen(
@@ -145,16 +153,11 @@ fun FixtureEventList(
 
     lineUps?.let {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            item {
-                Spacer(Modifier.height(40.dp))
-            }
-
             itemsIndexed(lineUps) { index, event ->
 
                 if (event != null) {
-                    FixtureEventItem(
+                    FixtureNewEventItem(
                         fixtureEvent = event,
-                        isLastItem = index.plus(1) == lineUps.size,
                         onPlayerClick = onPlayerClick
                     )
                 }
@@ -167,93 +170,197 @@ fun FixtureEventList(
 
 
 @Composable
-fun FixtureEventItem(
+fun FixtureNewEventItem(
     modifier: Modifier = Modifier,
     fixtureEvent: FixtureDetail.Response.Event,
-    isLastItem: Boolean = false,
-    onPlayerClick: (PlayerNav) -> Unit,
-    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
+    onPlayerClick: (PlayerNav) -> Unit
 ) {
-    Box(
-        modifier = Modifier
+    F11Card(
+        modifier = modifier
             .fillMaxWidth()
-            .height(IntrinsicSize.Min)
+            .padding(8.dp)
     ) {
-        if (!isLastItem) {
-            VerticalDivider(/*
-                                color = if (isSystemInDarkTheme()) Color.White else greyColor,
-                */
-                thickness = 1.dp,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .width(1.dp)
-                    .align(Alignment.Center)
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-
-            if (fixtureEvent.team?.id == matchDetailViewModel.getTeam1()) {
-
-                EventItem(
-                    fixtureEvent, onPlayerClick,
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(0.5f),
-
-                    )
-                Spacer(modifier = Modifier.weight(0.5f))
-
-            } else {
-
-                Spacer(modifier = Modifier.weight(0.5f))
-                EventItem(
-                    fixtureEvent,
-                    onPlayerClick,
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(0.5f)
-                        .padding(start = 20.dp)
-                )
-            }
-
-        }
-        val text = buildString {
-            append(fixtureEvent.time?.elapsed?.toStringOrEmpty().plus("'"))
-            if (fixtureEvent.time?.extra != null) {
-                append(" + ${fixtureEvent.time?.extra}'")
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .background(Color.White, shape = CircleShape)
-                .border(
-                    BorderStroke(
-                        1.dp, if (isSystemInDarkTheme()) Color.White else greyColor
-                    ), // Border width and color
-                    shape = CircleShape // Circular border
-                )
-                .sizeIn(minWidth = 20.dp, minHeight = 20.dp), contentAlignment = Alignment.Center
+        Column(
+            Modifier
+                .padding(5.dp)
+                .fillMaxWidth()
         ) {
-            Text(
-                text,
-                fontSize = 14.sp,
-                color = greenColor,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 2.dp)
 
-            )
+            // Header Row (Team logo + Event type title + Time)
+            Box(
+                Modifier
+                    .padding(start = 5.dp, end = 5.dp)
+                    .fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FootPlayerImage(
+                        url = fixtureEvent.team?.logo.toStringOrEmpty(),
+                        modifier = Modifier.size(25.dp)
+                    )
+                    SmallSpace()
+                    Text(
+                        text = stringResource(fixtureEvent.type.handleEventTitle()).uppercase(),
+                        style = TextStyle(fontWeight = FontWeight.ExtraLight, fontSize = 10.sp)
+                    )
+
+                }
+
+                val elapsedTime = buildString {
+                    append(fixtureEvent.time?.elapsed?.toStringOrEmpty().plus("'"))
+                    fixtureEvent.time?.extra?.let { append(" + ${it}'") }
+                }
+
+                Text(
+                    text = elapsedTime,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 5.dp),
+                    style = TextStyle(fontWeight = FontWeight.Light, fontSize = 16.sp)
+                )
+            }
+
+            MinSpace()
+            HorizontalDivider(thickness = 1.dp)
+            MinSpace()
+
+            // Event content
+            when (fixtureEvent.type) {
+                EventType.SUBSTITUTION.eventType -> {
+                    EventPlayerRow(
+                        fixtureEvent.player,
+                        type = fixtureEvent.type,
+                        isAssist = false,
+                        onPlayerClick
+                    )
+                    EventPlayerRow(
+                        fixtureEvent.assist,
+                        type = fixtureEvent.type,
+                        isAssist = true,
+                        onPlayerClick
+                    )
+
+                }
+
+                else -> {
+                    EventPlayerRow(
+                        fixtureEvent.player,
+                        type = fixtureEvent.type,
+                        isAssist = false,
+                        onPlayerClick
+                    )
+                }
+            }
         }
-
-
     }
 }
 
-val greenColor = Color(android.graphics.Color.parseColor("#1DB954"))
-val redColor = Color(android.graphics.Color.parseColor("#FF3322"))
-val greyColor = Color(android.graphics.Color.parseColor("#4FC2B754"))
-val headerColor = Color(android.graphics.Color.parseColor("#4F00004F"))
+
+@Composable
+private fun EventPlayerRow(
+    playerInfo: FixtureDetail.Response.Event.PlayerInfo?,
+    type: String?,
+    isAssist: Boolean = false,
+    onPlayerClick: (PlayerNav) -> Unit,
+) {
+    if (playerInfo == null) return
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                playerInfo.id?.let {
+                    onPlayerClick(
+                        PlayerNav(
+                            id = it.toStringOrEmpty(),
+                            teamId = "",
+                            teamName = "",
+                            name = playerInfo.name.toStringOrEmpty(),
+                            logo = playerInfo.photo.toStringOrEmpty()
+                        )
+                    )
+                }
+            },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(45.dp)
+                .padding(start = 10.dp, end = 10.dp)
+                .align(Alignment.CenterVertically),
+            contentAlignment = Alignment.Center
+        ) {
+            if (type == EventType.SUBSTITUTION.eventType) {
+                Text(
+                    text = if (isAssist) "OUT" else "IN",
+                    modifier = Modifier.align(Alignment.Center),
+                    fontSize = 11.sp,
+                    style = TextStyle(
+                        fontWeight = FontWeight.Bold,
+                        color = if (isAssist) redColor else greenColor
+                    )
+                )
+            } else {
+                if (type.toStringOrEmpty().isGoal()) {
+                    Image(
+                        painter = painterResource(id = R.drawable.goal_event),
+                        modifier = Modifier
+                            .size(18.dp)
+                            .align(Alignment.BottomCenter),
+                        contentDescription = "EventType"
+                    )
+                    FootLottieAnimation(
+                        modifier = Modifier
+                            .size(18.dp)
+                            .offset(x = 7.dp, y = (-13).dp),
+                        animation = R.raw.goal
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = type.handleEvent()),
+                        modifier = Modifier
+                            .size(25.dp)
+                            .align(Alignment.Center),
+                        contentDescription = "EventType"
+                    )
+                }
+            }
+        }
+        Text(
+            text = playerInfo.name.toStringOrEmpty(),
+            modifier = Modifier.weight(.7f),
+            fontSize = 16.sp,
+            textAlign = TextAlign.Start,
+            style = TextStyle(fontWeight = FontWeight.ExtraLight)
+        )
+
+        FootPlayerImage(
+            url = playerInfo.photo.toStringOrEmpty(),
+            modifier = Modifier
+                .size(50.dp)
+                .padding(5.dp)
+                .clip(CircleShape)
+                .then(
+                    if (type == EventType.SUBSTITUTION.eventType) {
+                        Modifier.border(
+                            width = 1.dp,
+                            color = if (isAssist) redColor else greenColor,
+                            shape = CircleShape
+                        )
+                    } else Modifier
+                )
+        )
+    }
+}
+
+val greenColor = Color("#1DB954".toColorInt())
+val redColor = Color("#FF3322".toColorInt())
+val greyColor = Color("#0000001A".toColorInt())
+val headerColor = Color("#0000001A".toColorInt())
 
 @Composable
 private fun EventItem(

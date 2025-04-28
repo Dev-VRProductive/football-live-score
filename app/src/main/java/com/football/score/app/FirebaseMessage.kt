@@ -32,23 +32,30 @@ class FirebaseMessage : FirebaseMessagingService() {
 
     private fun sendNotification(message: RemoteMessage) {
         try {
-            val title = message.data["title"] ?: "Football Update"
-            val body = message.data["body"] ?: "New event occurred!"
+            val title = message.data["title"] ?: message.notification?.title
+            val body = message.data["body"] ?: message.notification?.body
             val type = message.data["type"]
             val subscribe = message.data["subscribe"]
             val deeplink = message.data["deeplink"]
             val timeStamp = message.data["timestamp"]
+            val subText = message.data["subText"]
+            val groupKey = message.data["groupKey"] ?: "default_match_id"
             val data = message.data
             Timber.d("🚀 FCM Notification Received")
             Timber.d("📩 Title: $title")
             Timber.d("📝 Body: $body")
             Timber.d("📦 Data Payload: $data")
             Timber.d("🔗 Deeplink: $deeplink")
+            Timber.d("🔗 Type: $type")
             val notificationChannel = getNotificationType(subscribe.toStringOrEmpty())
+
+            val largeIcon =
+                getLargwIcon(subscribe.toStringOrEmpty(), title.toStringOrEmpty().lowercase())
+
             val intent = Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
                 addCategory(Intent.CATEGORY_LAUNCHER)
-                putExtra("deeplink",deeplink)
+                putExtra("deeplink", deeplink)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
 
@@ -61,31 +68,26 @@ class FirebaseMessage : FirebaseMessagingService() {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
-                    type,
-                    notificationChannel,
-                    NotificationManager.IMPORTANCE_HIGH
+                    type, notificationChannel, NotificationManager.IMPORTANCE_HIGH
                 )
                 notificationManager.createNotificationChannel(channel)
             }
-            val largeIcon = getLargeIcon(type.toStringOrEmpty())
 
-            val bodyContent=
-            if (type?.lowercase()=="schedule"){
+            val bodyContent = if (type?.lowercase() == "schedule") {
                 timeStamp?.toLongOrNull()?.toKickoffMessage()
-            }else{
-                "New event occurred!"
+            } else {
+                body
             }
+
             val notification = NotificationCompat.Builder(this, type.toStringOrEmpty())
                 .setSmallIcon(R.drawable.ic_app_notifications)
                 .setColor(ContextCompat.getColor(this, R.color.splash_color))
                 // Use a small icon for status bar
                 .setLargeIcon(largeIcon) // Set the large icon
-                .setContentTitle(title)
-                .setContentText(bodyContent)
+                .setContentTitle(title).setContentText(bodyContent).setSubText(subText)
+                .setGroup(groupKey)
                 .setPriority(NotificationCompat.PRIORITY_HIGH) // Large icon in expanded view
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .build()
+                .setContentIntent(pendingIntent).setAutoCancel(true).build()
             val notificationId = System.currentTimeMillis().toInt()
 
 
@@ -95,16 +97,23 @@ class FirebaseMessage : FirebaseMessagingService() {
         }
     }
 
-    private fun getLargeIcon(type: String): Bitmap {
+    private fun getLargwIcon(type: String, title: String): Bitmap {
         val drawableId = when (type.lowercase()) { // Normalize to lowercase
-            "goal" -> R.drawable.goal
-            "substitution" -> R.drawable.ic_transfer
+            "substitution", "subst" -> R.drawable.ic_notification_transfer
             "red_card" -> R.drawable.baseline_red_card
             "yellow_card" -> R.drawable.baseline_yellow_card
-            "penalty" -> R.drawable.goal
-            "own_goal" -> R.drawable.goal
-            "var" -> R.drawable.goal
+            "var", "own_goal", "penalty", "goal", "normal_goal" -> R.drawable.ic_notification_goal
             "schedule" -> R.drawable.baseline_calendar_month_24
+            "card" -> {
+                if (title.contains("yellow")) {
+                    R.drawable.baseline_yellow_card
+                } else if (title.contains("red")) {
+                    R.drawable.baseline_red_card
+                } else {
+                    R.drawable.ic_app_header_primary
+                }
+            }
+
             else -> R.drawable.ic_app_header_primary // Default icon
         }
 
@@ -129,8 +138,11 @@ class FirebaseMessage : FirebaseMessagingService() {
 
     // Convert VectorDrawable to Bitmap
     private fun getBitmapFromVectorDrawable(context: Context, drawableId: Int): Bitmap {
-        val drawable = ResourcesCompat.getDrawable(context.resources, drawableId, null)
-            ?: return createBitmap(1, 1)
+        val drawable =
+            ResourcesCompat.getDrawable(context.resources, drawableId, null) ?: return createBitmap(
+                1,
+                1
+            )
 
         val bitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
         val canvas = Canvas(bitmap)

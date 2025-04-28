@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.timber)
     prodImplementation(libs.mixpanel.android)
     implementation(libs.unity.ads)
+    implementation(libs.installreferrer)
 
 }
 

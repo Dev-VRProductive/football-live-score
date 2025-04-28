@@ -239,7 +239,7 @@ fun LineUpListScreen(
                         .background(greenColor)
                         .padding(8.dp)
                         .fillMaxWidth(),
-                    style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                 )
                 Row(horizontalArrangement = Arrangement.Center) {
                     lineUps?.forEachIndexed { index, response ->
@@ -288,7 +288,7 @@ fun LineUpListScreen(
                         .padding(8.dp)
                         .fillMaxWidth(),
                     color = Color.White,
-                    style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                 )
                 Row(horizontalArrangement = Arrangement.Center) {
                     lineUps?.forEachIndexed { index, response ->

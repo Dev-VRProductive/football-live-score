@@ -22,12 +22,9 @@ dependencies {
     api(libs.androidx.compose.ui.tooling.preview)
     api(libs.androidx.compose.ui.util)
     api(libs.androidx.compose.material3.navigationSuite)
-
     debugApi(libs.androidx.compose.ui.tooling)
-
     implementation(libs.coil.kt.compose)
     implementation(libs.androidx.compose.material3)
-
     testImplementation(libs.androidx.compose.ui.test)
     testImplementation(libs.accompanist.testharness)
     testImplementation(libs.hilt.android.testing)
@@ -36,5 +33,5 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test)
     implementation(libs.coil.kt.svg)
     implementation(libs.accompanist.permissions)
-
+    implementation(libs.lottie.compose)
 }

@@ -253,5 +253,10 @@
     <string name="spanish">Español</string>
     <string name="rate_us">Califícanos</string>
     <string name="rate_us_desc">¿Tienes sugerencias o un problema? ¡Nos encanta saber de ti!</string>
+    <string name="goal">Gol</string>
+    <string name="substitution">Sustitución</string>
+    <string name="red_card">Tarjeta roja</string>
+    <string name="yellow_card">Tarjeta amarilla</string>
+    <string name="var">Gol anulado</string>
 
 </resources>

@@ -78,6 +78,8 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import androidx.core.net.toUri
+import com.android.installreferrer.api.InstallReferrerClient
+import com.android.installreferrer.api.InstallReferrerStateListener
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -155,7 +157,7 @@ class MainActivity : ComponentActivity() {
                 language = "en",
             ),
         )
-
+        trackReferralEvents()
         lifecycleScope.launch {
             mainViewModel.inAppUpdateConfig.collectLatest {
                 it?.let { appUpdateConfig ->
@@ -307,6 +309,38 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun trackReferralEvents() {
+        try {
+            val referrerClient = InstallReferrerClient.newBuilder(this).build()
+            referrerClient.startConnection(object : InstallReferrerStateListener {
+                override fun onInstallReferrerSetupFinished(responseCode: Int) {
+                    when (responseCode) {
+                        InstallReferrerClient.InstallReferrerResponse.OK -> {
+                            val response = referrerClient.installReferrer
+                            val referrerUrl = response.installReferrer
+
+                            // Now send to Firebase
+                            logInstallReferrerToFirebase(referrerUrl)
+                        }
+                        else -> {
+                            // Failed to get referrer
+                        }
+                    }
+                }
+
+                override fun onInstallReferrerServiceDisconnected() {
+                    // Handle if needed
+                }
+            })
+        } catch (e: Exception) {
+            e.recordException()
+        }
+    }
+
+    private fun logInstallReferrerToFirebase(referrerUrl: String) {
+
+        mainViewModel.logEventForReferral(referrerUrl)
+    }
     override fun onResume() {
         super.onResume()
         lazyStats.get().isTrackingEnabled = true

@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import androidx.core.graphics.toColorInt
 
 
 @Composable
@@ -126,7 +127,7 @@ private fun StatsError(throwable: Throwable? = Exception(), onRefresh: () -> Uni
     )
 }
 
-val statColor = Color(android.graphics.Color.parseColor("#D82617"))
+val statColor = Color("#D82617".toColorInt())
 
 @Composable
 fun StatsListScreen(

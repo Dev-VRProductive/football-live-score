@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Format11</string>
+    <string name="app_name" translatable="false">Format11 Live Scores</string>
+    <string name="app_short_name" translatable="false">Format11</string>
     <string name="matches">Matches</string>
     <string name="following">Favorite</string>
     <string name="my_favorite">My Favorites</string>
@@ -255,4 +256,9 @@
     <string name="spanish">Spanish</string>
     <string name="rate_us">Rate us</string>
     <string name="rate_us_desc">Have suggestions or an issue? We love to hear from you!</string>
+    <string name="goal">Goal</string>
+    <string name="substitution">Substitution</string>
+    <string name="red_card">Red Card</string>
+    <string name="yellow_card">Yellow Card</string>
+    <string name="var">Goal cancelled</string>
 </resources>
