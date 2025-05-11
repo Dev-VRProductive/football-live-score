@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Format11 Live Scores</string>
-    <string name="app_short_name" translatable="false">Format11</string>
+    <string name="app_name" translatable="false">Format</string>
     <string name="matches">Matches</string>
     <string name="following">Favorite</string>
     <string name="my_favorite">My Favorites</string>
@@ -199,16 +198,16 @@
     <string name="try_again">Try Again</string>
     <string name="whoops">Whoops!!</string>
     <string name="share_message">
-        ⚽ Love football? Format11 is a must-have! 🔥\n
+        ⚽ Love football? Format is a must-have! 🔥\n
         Get live scores, match updates, stats, and more in one place! 📲⚡ \n\n
 
-        Download Format11 now and stay ahead of the game! 🏆⚽👇\n
+        Download Format now and stay ahead of the game! 🏆⚽👇\n
         👉 https://play.google.com/store/apps/details?id=com.football.score.app
     </string>
     <string name="continue_text">Continue</string>
     <string name="you_are_almost_there">You\'re almost there</string>
     <string name="skip">Skip</string>
-    <string name="share_app_subject">Check out Format11: Your Ultimate Football Live Score Companion!</string>
+    <string name="share_app_subject">Check out Format: Your Ultimate Football Live Score Companion!</string>
     <string name="feedback_email_body">
     Hi, Format&#49;&#49;\n
     \n
@@ -261,4 +260,13 @@
     <string name="red_card">Red Card</string>
     <string name="yellow_card">Yellow Card</string>
     <string name="var">Goal cancelled</string>
+    <string name="native_ad_header">Advertisement</string>
+    <string name="ads_know_more">Know More</string>
+    <string name="ads_install_now">Install Now</string>
+    <string name="pin_app_widget_message">Widget pinned. Go to homescreen.</string>
+    <string name="choose_widget_size">Choose the size for your widget:</string>
+    <string name="apply">Apply</string>
+    <string name="small_widget">Small Widget</string>
+    <string name="Big_widget">Big Widget</string>
+    <string name="tap_for_more_information">Tap here for more information</string>
 </resources>

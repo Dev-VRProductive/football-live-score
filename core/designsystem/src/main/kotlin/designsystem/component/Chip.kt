@@ -162,16 +162,16 @@ fun LeagueChip(
         enabled = enabled,
         shape = CircleShape,
         border = FilterChipDefaults.filterChipBorder(
-            borderColor = MaterialTheme.colorScheme.primary, // Unselected border color
-            selectedBorderColor = MaterialTheme.colorScheme.primary, // White when selected
-            disabledBorderColor = MaterialTheme.colorScheme.primary,
+            borderColor = Color.White, // Unselected border color
+            selectedBorderColor = Color.White, // White when selected
+            disabledBorderColor = Color.White,
             disabledSelectedBorderColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
             selectedBorderWidth = NiaChipDefaults.ChipBorderWidth,
             enabled = true,
             selected = true
         ),
         colors = FilterChipDefaults.filterChipColors(
-            labelColor = MaterialTheme.colorScheme.primary, // Unselected text color
+            labelColor = Color.White, // Unselected text color
             selectedLabelColor = Color.Black, // White when selected
             iconColor = MaterialTheme.colorScheme.primary, // Unselected icon color
             selectedLeadingIconColor = Color.White, // White when selected

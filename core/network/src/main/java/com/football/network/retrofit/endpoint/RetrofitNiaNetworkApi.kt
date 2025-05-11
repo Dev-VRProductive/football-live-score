@@ -48,6 +48,9 @@ interface RetrofitNiaNetworkApi {
     @GET(value = "fixtures")
     suspend fun getFixtureDetail(@QueryMap map: HashMap<String, Any>): FixtureDetail
 
+    @GET(value = "app-widgets")
+    suspend fun getWidgetScore(@QueryMap map: HashMap<String, Any>): FixtureDetail
+
     @GET(value = "fixtures/headtohead")
     suspend fun getFixturesHeadtoHead(@QueryMap map: HashMap<String, Any>): FixtureH2H
 
@@ -169,6 +172,9 @@ class RetrofitNiaNetwork @Inject constructor(
     override suspend fun getFixtures(map: HashMap<String, Any>) = getNetworkApi().getFixtures(map)
     override suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail =
         getNetworkApi().getFixtureDetail(map)
+
+    override suspend fun getWidgetScore(map: HashMap<String, Any>): FixtureDetail =
+        getNetworkApi().getWidgetScore(map)
 
 
     override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =

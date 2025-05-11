@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright (C) 13/5/2016 format11.com
+  ~ All rights reserved.
+  ~
+  ~ http://www.format11.com
+  ~ @author: kiran.kumar
+  -->
+
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/black_06" />
+        </shape>
+    </item>
+
+</layer-list>

@@ -1,11 +1,19 @@
 package com.football.score.home.navigation
 
+import android.app.Activity
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.football.common.extensions.LeagueDetailRoute
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.navigateToLeagueDetail
@@ -16,6 +24,7 @@ import com.football.common.extensions.navigateToTeamDetail
 import com.football.common.extensions.navigateToWebPage
 import com.football.common.extensions.onBack
 import com.football.common.extensions.toStringOrEmpty
+import com.football.score.app.ads.manager.InterstitialAdManager
 import com.football.score.favorites.navigation.favoriteScreen
 import com.football.score.home.ui.NiaAppState
 import com.football.score.league.navigation.leagueDetailScreen
@@ -71,6 +80,25 @@ fun NiaNavHost(
                     )
                 )
             }
+        }
+    }
+    val context = LocalContext.current
+    val activity = context as? Activity
+    var navigatedCounter by remember { mutableIntStateOf(0) }
+    // Track the current route.
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    //Effect to show interstitial ad
+    val currentActivity by rememberUpdatedState(newValue = activity)
+    LaunchedEffect(currentRoute) {
+        currentActivity?.let { activity ->
+            if (navigatedCounter != 0) {
+                InterstitialAdManager.showAdIfReady(activity) {
+                    // onAdClosedOrSkipped
+                }
+            }
+            navigatedCounter += 1
         }
     }
     NavHost(

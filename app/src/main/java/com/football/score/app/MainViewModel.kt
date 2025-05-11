@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.Action.Companion.APP_WIDGET_SELECTED
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.PIN_MATCH
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.UTM_CAMPAIGN
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.UTM_MEDIUM
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.UTM_SOURCE
@@ -115,6 +117,19 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
         } catch (e: Exception) {
             e.recordException()
         }
+    }
+
+    fun logEventForAppWidgetSelected(widgetType: String, matchId: String) {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.COMMON_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(key = APP_WIDGET_SELECTED, widgetType),
+                    AnalyticsEvent.Param(key = PIN_MATCH, matchId),
+                )
+            )
+        )
+
     }
 
     sealed interface MainActivityUiState {

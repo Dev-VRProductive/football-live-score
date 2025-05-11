@@ -78,6 +78,7 @@ android {
 }
 dependencies {
     implementation(project(":feature:home"))
+    implementation(project(":feature:matches"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:network"))
@@ -114,6 +115,7 @@ dependencies {
     prodImplementation(libs.mixpanel.android)
     implementation(libs.unity.ads)
     implementation(libs.installreferrer)
+    implementation(libs.androidx.glance.appwidget)
 
 }
 

@@ -1,6 +1,5 @@
 package com.football.score.home.ui
 
-import android.app.Activity
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -10,14 +9,11 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,7 +28,6 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,7 +41,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -65,7 +59,6 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobBanner
-import com.football.score.app.ads.ui.BannerAdWithFallback
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
@@ -155,13 +148,6 @@ fun NiaApp(
                     selectedIcon = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
-                            HorizontalDivider(
-                                thickness = 3.dp,
-                                modifier = Modifier
-                                    .width(40.dp)
-                                    .offset(y = (-12).dp),
-                                color = iconColor
-                            )
                             if (destination.selectedIcon is ImageVector) {
                                 Icon(
                                     imageVector = destination.selectedIcon,
@@ -270,14 +256,11 @@ fun NiaApp(
                                 }, uri = deeplink)
                         }
                         if (destination != null && adUnit.isNotEmpty()) {
-                            val context= LocalContext.current
-                            BannerAdWithFallback(
-                                activity = context as Activity,
+                            AdmobBanner(
                                 modifier = Modifier
                                     .fillMaxWidth(),
-                                unityAdUnitId = "Banner_Android",
                                 isDebug = BuildConfig.DEBUG,
-                                admobAdUnitId= adUnit
+                                adUnit= adUnit
                             )
                         }
                     }

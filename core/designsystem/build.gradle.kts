@@ -34,4 +34,8 @@ dependencies {
     implementation(libs.coil.kt.svg)
     implementation(libs.accompanist.permissions)
     implementation(libs.lottie.compose)
+    // For AppWidgets support
+    implementation(libs.androidx.glance.appwidget)
+// For interop APIs with Material 3
+    implementation(libs.androidx.glance.material3)
 }

@@ -1,5 +1,7 @@
 package designsystem.component
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
 import androidx.compose.foundation.Image
@@ -16,10 +18,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
+import coil.request.SuccessResult
 import coil.size.Size
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -61,6 +66,21 @@ fun FootImage(
     )
 }
 
+suspend fun loadBitmapFromUrl(url: String,context: Context): Bitmap? {
+    val imageLoader = ImageLoader(context) // context is the ApplicationContext or Activity context
+
+    val request = ImageRequest.Builder(context)
+        .data(url)
+        .build()
+
+    val result = imageLoader.execute(request)
+
+    return if (result is SuccessResult) {
+        result.drawable.toBitmap() // Converts the drawable to a Bitmap
+    } else {
+        null
+    }
+}
 @Composable
 fun FootPlayerImage(
     modifier: Modifier = Modifier,

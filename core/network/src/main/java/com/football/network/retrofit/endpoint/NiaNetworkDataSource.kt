@@ -24,6 +24,7 @@ import com.football.model.Venue
 interface NiaNetworkDataSource {
     suspend fun getFixtures(map: HashMap<String, Any>): Fixtures
     suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail
+    suspend fun getWidgetScore(map: HashMap<String, Any>): FixtureDetail
     suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H
 
 

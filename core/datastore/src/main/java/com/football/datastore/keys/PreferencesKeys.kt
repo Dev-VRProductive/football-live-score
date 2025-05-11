@@ -48,5 +48,7 @@ object PreferencesKeys {
     val inAppReviewShown = booleanPreferencesKey("in_app_review_shown")
 
     val notificationEventTriggered = booleanPreferencesKey("notification_event_triggered")
+    val MATCH_ID = stringPreferencesKey("app_widget_match_id")
+    val WIDGET_TYPE = stringPreferencesKey("app_widget_type")
 
 }

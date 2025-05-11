@@ -1,9 +1,13 @@
 package com.football.score.app
 
-import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -14,8 +18,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -39,21 +45,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.metrics.performance.JankStats
+import com.android.installreferrer.api.InstallReferrerClient
+import com.android.installreferrer.api.InstallReferrerStateListener
 import com.football.analytics.AnalyticsHelper
 import com.football.analytics.LocalAnalyticsHelper
 import com.football.common.LocaleHelper
 import com.football.common.extensions.recordException
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.navigators.HOME
 import com.football.common.navigators.WELCOME
+import com.football.data.AppWidgetKeys
+import com.football.data.AppWidgetKeys.APP_WIDGET_TYPE
+import com.football.data.AppWidgetKeys.MATCH_ID
+import com.football.data.AppWidgetKeys.WIDGET_MESSAGE_ACTION
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneMonitor
 import com.football.model.AppSetting
+import com.football.network.BuildConfig
+import com.football.score.app.ads.manager.InterstitialAdManager
 import com.football.score.app.ui.isSystemInDarkTheme
+import com.football.score.app.widget.reciever.ScoreSmallWidgetReceiver
+import com.football.score.app.widget.reciever.ScoreWidgetReceiver
 import com.football.score.home.navigation.MainNiaNavHost
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
@@ -77,9 +96,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
-import androidx.core.net.toUri
-import com.android.installreferrer.api.InstallReferrerClient
-import com.android.installreferrer.api.InstallReferrerStateListener
+
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -104,7 +121,7 @@ class MainActivity : ComponentActivity() {
 
     private val appUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
 
-    private var isOnboardingDone: Boolean?=null
+    private var isOnboardingDone: Boolean? = null
     private val deepLinkUri = mutableStateOf<Uri?>(null)
 
 
@@ -145,19 +162,24 @@ class MainActivity : ComponentActivity() {
             // Send it to your Navigation graph if you support deep links
         }
     }
+
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class, ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         handleDeepLink(intent)
-
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        trackReferralEvents()
+        InterstitialAdManager.loadAd(this, BuildConfig.DEBUG)
         var themeSettings by mutableStateOf(
             AppSetting(
                 isDarkTheme = resources.configuration.isSystemInDarkTheme,
                 language = "en",
             ),
         )
-        trackReferralEvents()
+
+
+
         lifecycleScope.launch {
             mainViewModel.inAppUpdateConfig.collectLatest {
                 it?.let { appUpdateConfig ->
@@ -264,7 +286,7 @@ class MainActivity : ComponentActivity() {
                             snackbarHost = { SnackbarHost(snackbarHostState) },
                             containerColor = Color.Transparent,
                             contentColor = MaterialTheme.colorScheme.onBackground,
-                            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                            contentWindowInsets = WindowInsets.systemBars
                         ) { padding0 ->
                             LaunchedEffect(inAppUpdateCompleted) {
                                 if (inAppUpdateCompleted) {
@@ -283,7 +305,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             }
-                            if (isOnboardingDone!=null){
+                            if (isOnboardingDone != null) {
                                 MainNiaNavHost(
                                     isDarkMode = themeSettings.isDarkTheme,
                                     networkMonitor = networkMonitor,
@@ -295,7 +317,7 @@ class MainActivity : ComponentActivity() {
                                             duration = Short,
                                         ) == ActionPerformed
                                     },
-                                    startDestination = if (isOnboardingDone==true) HOME else WELCOME,
+                                    startDestination = if (isOnboardingDone == true) HOME else WELCOME,
                                     deeplinkUri = deepLinkUri.value
                                     //startDestination = HOME
                                 )
@@ -322,6 +344,7 @@ class MainActivity : ComponentActivity() {
                             // Now send to Firebase
                             logInstallReferrerToFirebase(referrerUrl)
                         }
+
                         else -> {
                             // Failed to get referrer
                         }
@@ -341,14 +364,19 @@ class MainActivity : ComponentActivity() {
 
         mainViewModel.logEventForReferral(referrerUrl)
     }
+
     override fun onResume() {
         super.onResume()
         lazyStats.get().isTrackingEnabled = true
+        val filter = IntentFilter(WIDGET_MESSAGE_ACTION)
+        registerReceiver(widgetMessageReceiver, filter)
     }
 
     override fun onPause() {
         super.onPause()
         lazyStats.get().isTrackingEnabled = false
+        unregisterReceiver(widgetMessageReceiver)
+
     }
 
     private fun appReview() {
@@ -439,6 +467,63 @@ class MainActivity : ComponentActivity() {
                 // Handle failure or cancellation
             }
         }
+
+    fun requestPinWidget(matchId: String,widgetType: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val appWidgetManager = AppWidgetManager.getInstance(this)
+
+            val widgetProvider =  if (widgetType=="small"){
+                ComponentName(this, ScoreSmallWidgetReceiver::class.java)
+            }else{
+                ComponentName(this, ScoreWidgetReceiver::class.java)
+            }
+
+            if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                // You can send the matchId back to the app when pinning is done
+                val successIntent =if (widgetType=="small"){
+                Intent(this, ScoreSmallWidgetReceiver::class.java).apply {
+                        action = AppWidgetKeys.PIN_WIDGET_REQUESTED_ACTION
+                        putExtra(MATCH_ID, matchId)
+                        putExtra(APP_WIDGET_TYPE, widgetType)
+                    }
+                }else{
+                    Intent(this, ScoreWidgetReceiver::class.java).apply {
+                        action = AppWidgetKeys.PIN_WIDGET_REQUESTED_ACTION
+                        putExtra(MATCH_ID, matchId)
+                        putExtra(APP_WIDGET_TYPE, widgetType)
+                    }
+                }
+
+                val successCallback = PendingIntent.getBroadcast(
+                    this, 0, successIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                )
+
+                try {
+                    val extras = Bundle() // Can be empty, or hold UI hints
+                    appWidgetManager.requestPinAppWidget(widgetProvider, extras, successCallback)
+                    mainViewModel.logEventForAppWidgetSelected(widgetType,matchId)
+                } catch (e: Exception) {
+                    e.recordException()
+                }
+            }
+        }
+    }
+
+    private val widgetMessageReceiver = object : BroadcastReceiver() {
+        @RequiresApi(Build.VERSION_CODES.O)
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == WIDGET_MESSAGE_ACTION) {
+                val source = intent.getStringExtra("source")
+                if (source == "widget") {
+                    // Handle event from widget module
+                    val matchId = intent.getStringExtra(MATCH_ID).toStringOrEmpty()
+                    val widgetType = intent.getStringExtra(APP_WIDGET_TYPE).toStringOrEmpty()
+                    requestPinWidget(matchId,widgetType)
+                }
+            }
+        }
+    }
 }
 
 

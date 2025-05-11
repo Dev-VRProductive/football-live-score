@@ -10,6 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 
 @Composable
 fun CustomLinearProgressBar(
@@ -24,7 +25,7 @@ fun CustomLinearProgressBar(
                 shape = RoundedCornerShape(10.dp),
             )
             .background(
-                color = Color(android.graphics.Color.parseColor("#D9D9D95C"))
+                color = Color("#5CD9D9D9".toColorInt())
             )
             .drawBehind {
                 // Draw background

@@ -1,23 +1,17 @@
 package com.football.score.matches.ui.detail.tabItem
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -46,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
@@ -53,25 +46,24 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.drawable.EventType
 import com.football.data.drawable.handleEvent
+import com.football.data.drawable.handleEventTitle
 import com.football.data.drawable.handleTitle
+import com.football.data.drawable.isGoal
 import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
+import designsystem.component.FootLottieAnimation
 import designsystem.component.FootPlayerImage
 import designsystem.component.MinSpace
+import designsystem.component.SmallSpace
 import designsystem.component.Space
 import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import androidx.core.graphics.toColorInt
-import com.football.data.drawable.handleEventTitle
-import com.football.data.drawable.isGoal
-import designsystem.F11Card
-import designsystem.component.FootLottieAnimation
-import designsystem.component.SmallSpace
 
 @Composable
 fun EventScreen(
@@ -331,7 +323,7 @@ private fun EventPlayerRow(
             }
         }
         Text(
-            text = playerInfo.name.toStringOrEmpty(),
+            text = playerInfo.name?:"Unknown Player",
             modifier = Modifier.weight(.7f),
             fontSize = 16.sp,
             textAlign = TextAlign.Start,
@@ -512,7 +504,7 @@ private fun EventItem(
                 )
                 Text(" - ")
                 Text(
-                    text = fixtureEvent.assist?.name.toStringOrEmpty(),
+                    text = fixtureEvent.assist?.name?:"Unknown Player",
                     modifier = Modifier.weight(1f),
                     fontSize = 12.sp,
                     textAlign = TextAlign.Start,

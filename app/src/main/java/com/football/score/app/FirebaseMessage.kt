@@ -6,19 +6,23 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
+import com.football.common.R
 import com.football.common.extensions.recordException
+import com.football.common.extensions.toKickoffMessage
 import com.football.common.extensions.toStringOrEmpty
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import androidx.core.graphics.createBitmap
-import com.football.common.R
-import com.football.common.extensions.toKickoffMessage
 import timber.log.Timber
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 
 class FirebaseMessage : FirebaseMessagingService() {
 
@@ -39,6 +43,7 @@ class FirebaseMessage : FirebaseMessagingService() {
             val deeplink = message.data["deeplink"]
             val timeStamp = message.data["timestamp"]
             val subText = message.data["subText"]
+            val largeImage = message.data["largeImage"]
             val groupKey = message.data["groupKey"] ?: "default_match_id"
             val data = message.data
             Timber.d("🚀 FCM Notification Received")
@@ -50,7 +55,15 @@ class FirebaseMessage : FirebaseMessagingService() {
             val notificationChannel = getNotificationType(subscribe.toStringOrEmpty())
 
             val largeIcon =
-                getLargwIcon(subscribe.toStringOrEmpty(), title.toStringOrEmpty().lowercase())
+                if (largeImage.isNullOrEmpty()) {
+                    getLargwIcon(subscribe.toStringOrEmpty(), title.toStringOrEmpty().lowercase())
+                } else {
+                    getBitmapFromUrl(largeImage) ?: getLargwIcon(
+                        subscribe.toStringOrEmpty(),
+                        title.toStringOrEmpty().lowercase()
+                    )
+
+                }
 
             val intent = Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
@@ -80,7 +93,7 @@ class FirebaseMessage : FirebaseMessagingService() {
             }
 
             val notification = NotificationCompat.Builder(this, type.toStringOrEmpty())
-                .setSmallIcon(R.drawable.ic_app_notifications)
+                .setSmallIcon(R.drawable.ic_app_header)
                 .setColor(ContextCompat.getColor(this, R.color.splash_color))
                 // Use a small icon for status bar
                 .setLargeIcon(largeIcon) // Set the large icon
@@ -110,16 +123,29 @@ class FirebaseMessage : FirebaseMessagingService() {
                 } else if (title.contains("red")) {
                     R.drawable.baseline_red_card
                 } else {
-                    R.drawable.ic_app_header_primary
+                    R.drawable.ic_app_header
                 }
             }
 
-            else -> R.drawable.ic_app_header_primary // Default icon
+            else -> R.drawable.ic_app_header // Default icon
         }
 
         return getBitmapFromVectorDrawable(this, drawableId)
     }
 
+    fun getBitmapFromUrl(imageUrl: String): Bitmap? {
+        return try {
+            val url = URL(imageUrl)
+            val connection = url.openConnection() as HttpURLConnection
+            connection.doInput = true
+            connection.connect()
+            val input = connection.inputStream
+            BitmapFactory.decodeStream(input)
+        } catch (e: IOException) {
+            e.recordException()
+            null
+        }
+    }
 
     private fun getNotificationType(type: String): String {
         return when (type) {

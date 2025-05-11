@@ -459,10 +459,6 @@ fun PredictionLeagueStats(
                         text = predictions.league?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.titleSmall
                     )
-                    Text(
-                        text = stringResource(id = R.string.position),
-                        style = MaterialTheme.typography.titleSmall
-                    )
                 }
             }
             MinSpace()

@@ -197,16 +197,16 @@
     <string name="try_again">Tente novamente</string>
     <string name="no_internet_message">Nenhuma conexão com a Internet foi encontrada. Verifique \n sua conexão ou tente novamente.</string>
     <string name="share_message">
-        ⚽ Ama futebol? O Format11 é indispensável! 🔥\n
+        ⚽ Ama futebol? O Format é indispensável! 🔥\n
         Obtenha pontuações ao vivo, atualizações de jogos, estatísticas e muito mais em um só lugar! 📲⚡\n\n
 
-        Baixe o Format11 agora e fique à frente do jogo! 🏆⚽👇\n
+        Baixe o Format agora e fique à frente do jogo! 🏆⚽👇\n
         👉 https://play.google.com/store/apps/details?id=com.football.score.app
     </string>
     <string name="continue_text">Continuar</string>
     <string name="you_are_almost_there">Você está quase lá</string>
     <string name="skip">Pular</string>
-    <string name="share_app_subject">Confira o Format11: Seu melhor companheiro para placares ao vivo!</string>
+    <string name="share_app_subject">Confira o Format: Seu melhor companheiro para placares ao vivo!</string>
     <string name="feedback_email_body">
     Olá, Format&#49;&#49;\n
     \n
@@ -259,5 +259,13 @@
     <string name="red_card">Cartão vermelho</string>
     <string name="yellow_card">Cartão amarelo</string>
     <string name="var">Gol anulado</string>
-
+    <string name="native_ad_header">Publicidade</string>
+    <string name="ads_know_more">Saiba mais</string>
+    <string name="ads_install_now">Instalar agora</string>
+    <string name="pin_app_widget_message">Widget fixado. Vá para a tela inicial.</string>
+    <string name="choose_widget_size">Escolha o tamanho do seu widget:</string>
+    <string name="apply">Aplicar</string>
+    <string name="small_widget">Widget pequeno</string>
+    <string name="Big_widget">Widget grande</string>
+    <string name="tap_for_more_information">Toque aqui para mais informações</string>
 </resources>

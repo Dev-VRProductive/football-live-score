@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="view_hl_margin">8dp</dimen>
+    <dimen name="view_hl_margin_12">12dp</dimen>
+    <dimen name="view_hl_margin_2">2dp</dimen>
+    <dimen name="view_hl_margin_18">18dp</dimen>
+    <dimen name="home_match_carousel_height_watch">312dp</dimen>
+    <dimen name="home_match_carousel_banner_ad_media_height_watch">246dp</dimen>
+    <dimen name="home_match_carousel_banner_ad_media_height">100dp</dimen>
+
+</resources>

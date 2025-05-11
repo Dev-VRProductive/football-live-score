@@ -65,7 +65,6 @@ import com.football.ui.TableItem
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
-import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.TableLoading
@@ -227,7 +226,7 @@ fun TableListing(
                         Column {
                             F11Card(
                                 modifier = Modifier
-                                    .fillMaxWidth(),
+                                    .fillMaxWidth().padding(bottom = 4.dp),
                                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
 
                                 ) {
@@ -257,7 +256,7 @@ fun TableListing(
 
                     F11Card(
                         modifier = Modifier
-                            .fillMaxWidth(),
+                            .fillMaxWidth().padding(bottom = 4.dp),
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
 
                         ) {
@@ -287,7 +286,7 @@ fun TableListing(
 
 
         }
-
+/*
         item {
             Row(Modifier.padding(5.dp)) {
                 "up".toTableStatus()?.apply {
@@ -313,7 +312,7 @@ fun TableListing(
                 MinSpace()
                 Text(stringResource(R.string.relegation))
             }
-        }
+        }*/
 
 
     }

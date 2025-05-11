@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 fun CommonPullToRefresh(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
+    isEnabled: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -23,14 +25,20 @@ fun CommonPullToRefresh(
         coroutineScope.launch { onRefresh() }
     }
 
+    var state= rememberPullToRefreshState()
     PullToRefreshBox(
-        state = rememberPullToRefreshState(),
+        state = state,
         isRefreshing = isRefreshing,
         onRefresh = refreshAction,
+
     ) {
         Box(
             Modifier
-                .fillMaxSize(), contentAlignment = Alignment.Center
+                .fillMaxSize().pullToRefresh(
+                    enabled = isEnabled, isRefreshing = isRefreshing,
+                    state = state,
+                    onRefresh = refreshAction,
+                ), contentAlignment = Alignment.Center
         ) {
             content()
 
