@@ -170,7 +170,6 @@ class MainActivity : ComponentActivity() {
         handleDeepLink(intent)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         trackReferralEvents()
-        InterstitialAdManager.loadAd(this, BuildConfig.DEBUG)
         var themeSettings by mutableStateOf(
             AppSetting(
                 isDarkTheme = resources.configuration.isSystemInDarkTheme,
@@ -258,6 +257,19 @@ class MainActivity : ComponentActivity() {
 
         setContent {
 
+            LaunchedEffect(Unit) {
+                mainViewModel.getInterstitialAdUnit().collectLatest {
+                    if (it != null) {
+                        InterstitialAdManager.loadAd(
+                            this@MainActivity,
+                            BuildConfig.DEBUG,
+                            it.adUnit
+                        )
+
+                    }
+                }
+            }
+
             val snackbarHostState = remember { SnackbarHostState() }
             val hasUsedFor7Days by mainViewModel.hasUsedFor7Days.collectAsState()
             LaunchedEffect(Unit) {
@@ -338,27 +350,35 @@ class MainActivity : ComponentActivity() {
                 override fun onInstallReferrerSetupFinished(responseCode: Int) {
                     when (responseCode) {
                         InstallReferrerClient.InstallReferrerResponse.OK -> {
-                            val response = referrerClient.installReferrer
-                            val referrerUrl = response.installReferrer
+                            try {
+                                val response = referrerClient.installReferrer
+                                val referrerUrl = response.installReferrer
 
-                            // Now send to Firebase
-                            logInstallReferrerToFirebase(referrerUrl)
+                                // Now send to Firebase
+                                logInstallReferrerToFirebase(referrerUrl)
+                            } catch (e: Exception) {
+                                e.recordException() // capture internal errors
+                            } finally {
+                                referrerClient.endConnection()
+                            }
                         }
 
                         else -> {
-                            // Failed to get referrer
+                            Timber.tag("Referrer").e("Failed with response code: $responseCode")
+                            referrerClient.endConnection()
                         }
                     }
                 }
 
                 override fun onInstallReferrerServiceDisconnected() {
-                    // Handle if needed
+                    Timber.tag("Referrer").e("Service disconnected")
                 }
             })
         } catch (e: Exception) {
-            e.recordException()
+            e.recordException() // catch setup-level exceptions
         }
     }
+
 
     private fun logInstallReferrerToFirebase(referrerUrl: String) {
 

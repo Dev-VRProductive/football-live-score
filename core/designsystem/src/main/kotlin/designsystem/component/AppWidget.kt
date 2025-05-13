@@ -15,13 +15,10 @@ import androidx.glance.GlanceComposable
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
-import androidx.glance.action.Action
-import androidx.glance.action.clickable
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
-import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
@@ -29,7 +26,6 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
-import androidx.glance.layout.width
 import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -43,30 +39,21 @@ import com.football.model.FixtureDetail
 import timber.log.Timber
 
 val greenColor = Color(0xFF1DB954)
-
+val textColor = ColorProvider(Color.White)
+val yellowColor = ColorProvider(Color.Yellow)
 @Composable
 @GlanceComposable
 fun MatchWidgetContent(
     data: FixtureDetail.Response,
-    action: Action,
     context: Context
 ) {
-    val textColor = ColorProvider(Color.White)
-    val yellowColor = ColorProvider(Color.Yellow)
+
     val logoSize = 45.dp
 
     Box(
-        modifier = GlanceModifier.fillMaxSize().clickable(action)
+        modifier = GlanceModifier.fillMaxSize()
 
     ) {
-        // Background Images
-        Box(contentAlignment = Alignment.Center, modifier = GlanceModifier.fillMaxSize()) {
-            Image(
-                provider = ImageProvider(R.drawable.app_widget_bg),
-                contentDescription = "Top Goal Keeper Area",
-                contentScale = ContentScale.FillBounds
-            )
-        }
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -207,17 +194,13 @@ fun MatchWidgetContent(
 @GlanceComposable
 fun MatchMiniWidgetContent(
     data: FixtureDetail.Response,
-    action: Action,
-    context: Context
 ) {
     val textColor = ColorProvider(Color.White)
     val yellowColor = ColorProvider(Color.Yellow)
     val logoSize = 25.dp
 
     Box(
-        modifier = GlanceModifier.fillMaxSize().clickable(
-            onClick = action
-        )
+        modifier = GlanceModifier.fillMaxSize()
 
     ) {
         // Background Images
@@ -313,6 +296,7 @@ fun MatchMiniWidgetContent(
 
     }
 }
+
 
 @Composable
 @GlanceComposable

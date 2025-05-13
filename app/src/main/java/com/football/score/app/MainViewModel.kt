@@ -14,8 +14,12 @@ import com.football.common.AppTheme
 import com.football.common.extensions.recordException
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.repository.datastore.DataStoreRepository
+import com.football.datastore.keys.PreferencesKeys
+import com.football.score.database.FootKickDatabase
+import com.football.score.database.model.AdUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +30,11 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class MainViewModel @Inject constructor(private val dataStoreRepository: DataStoreRepository,private val analyticsHelper: AnalyticsHelper) :
+class MainViewModel @Inject constructor(
+    private val dataStoreRepository: DataStoreRepository,
+    private val analyticsHelper: AnalyticsHelper,
+    private val footKickDatabase: FootKickDatabase
+) :
     ViewModel() {
     fun isDarkMode(bool: Boolean, string: String): Boolean {
         return when (string) {
@@ -57,18 +65,23 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
     val hasUsedFor7Days: StateFlow<Boolean> = _hasUsedFor7Days
 
     suspend fun isInAppReviewShown() = dataStoreRepository.isInAppReviewShown()
+    suspend fun getInterstitialAdUnit(): Flow<AdUnit?> {
+        return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.INTERSTITIAL_AD_UNIT)
+    }
 
-     fun inAppReviewShown(){
-         viewModelScope.launch(Dispatchers.IO){
-             dataStoreRepository.inAppReviewShown()
-         }
-     }
+    fun inAppReviewShown() {
+        viewModelScope.launch(Dispatchers.IO) {
+            dataStoreRepository.inAppReviewShown()
+        }
+    }
+
     private val _appUpdateComplete = MutableStateFlow(false)
     val appUpdateComplete: StateFlow<Boolean> = _appUpdateComplete
+
     init {
         viewModelScope.launch {
             isInAppReviewShown().collectLatest {
-                if (!it){
+                if (!it) {
                     dataStoreRepository.hasUserUsedFor7Days()
                         .collect { isEligible ->
                             _hasUsedFor7Days.value = isEligible
@@ -80,17 +93,16 @@ class MainViewModel @Inject constructor(private val dataStoreRepository: DataSto
 
     fun saveInstallTime() {
         viewModelScope.launch(Dispatchers.IO) {
-           dataStoreRepository.isAppInstalledSaved().collectLatest {
-               if (!it){
-                   dataStoreRepository.saveInstallTime()
-               }
-           }
+            dataStoreRepository.isAppInstalledSaved().collectLatest {
+                if (!it) {
+                    dataStoreRepository.saveInstallTime()
+                }
+            }
         }
     }
 
 
-
-    fun showAppUpdateCompleted(){
+    fun showAppUpdateCompleted() {
         viewModelScope.launch {
             _appUpdateComplete.emit(true)
         }

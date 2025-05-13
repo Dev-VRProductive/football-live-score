@@ -31,7 +31,7 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
     @Binds
-    internal abstract fun bindMatchRepository(
+    abstract fun bindMatchRepository(
         matchRepositoryImp: MatchRepositoryImp
     ): MatchRepository
 
@@ -46,7 +46,7 @@ abstract class DataModule {
     ): TeamRepository
 
     @Binds
-    internal abstract fun bindFavoriteRepository(
+    abstract fun bindFavoriteRepository(
         followingRepositoryImp: FavoriteRepositoryImp
     ): FavoriteRepository
 
@@ -72,7 +72,7 @@ abstract class DataModule {
     ): NetworkMonitor
 
     @Binds
-    internal abstract fun bindDataStoreRepository(
+    abstract fun bindDataStoreRepository(
         dataStoreRepositoryImp: DataStoreRepositoryImp
     ): DataStoreRepository
 
@@ -80,7 +80,7 @@ abstract class DataModule {
     internal abstract fun binds(impl: TimeZoneBroadcastMonitor): TimeZoneMonitor
 
     @Binds
-    internal abstract fun firestoreRepository(
+    abstract fun firestoreRepository(
         fireStoreRepositoryImp: FireStoreRepositoryImp
     ): FireStoreRepository
 

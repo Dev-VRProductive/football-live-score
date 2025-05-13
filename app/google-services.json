@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "734356692831-eo776gugrv7cquscjoav4jkjjicc7pls.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.football.score.app",
+            "certificate_hash": "a2e9d67ecda28e286e1c250ccba588d644283519"
+          }
+        },
+        {
           "client_id": "734356692831-i4enalg6sqarpjshl27or4qaaq4i2ohv.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -40,7 +48,8 @@
             }
           ]
         }
-      }
+      },
+      "admob_app_id": "ca-app-pub-1480118359142929~2226422677"
     },
     {
       "client_info": {

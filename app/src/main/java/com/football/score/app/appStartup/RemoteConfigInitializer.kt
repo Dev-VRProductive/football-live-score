@@ -7,6 +7,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.WorkManagerInitializer
 import com.football.common.extensions.recordException
 import com.football.data.worker.RemoteConfigWorker
 import timber.log.Timber
@@ -52,6 +53,6 @@ class RemoteConfigInitializer : Initializer<Unit> {
     }
 
     override fun dependencies(): List<Class<out Initializer<*>>> {
-        return listOf(WorkManagerInitializer::class.java)
+        return listOf(WorkManagerInitializer::class.java, FirebaseInitializer::class.java)
     }
 }

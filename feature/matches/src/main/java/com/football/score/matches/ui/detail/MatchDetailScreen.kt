@@ -333,7 +333,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier, match
                 }
 
                 is Result.Success -> {
-                    canShowPinWidget = it.data.fixture?.status?.short?.canShowElapsedTime()?:false
+                     canShowPinWidget = it.data.fixture?.status?.short?.canShowElapsedTime()?:false
 
                 }
             }
@@ -416,7 +416,9 @@ fun WidgetSizeOptionsWidget(
             modifier = Modifier.padding(bottom = 16.dp)
         )
         Row(
-            modifier = Modifier.fillMaxWidth().clickable { selectedSize = "small" },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { selectedSize = "small" },
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(
@@ -437,7 +439,9 @@ fun WidgetSizeOptionsWidget(
 
         }
         Row(
-            modifier = Modifier.fillMaxWidth().clickable { selectedSize = "medium" },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { selectedSize = "medium" },
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioButton(

@@ -8,6 +8,9 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.football.common.extensions.recordException
 import com.football.data.AppWidgetKeys
 import com.football.data.AppWidgetKeys.APP_WIDGET_TYPE
@@ -23,31 +26,31 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 object AlarmHelper {
+
+    /**
+     * Schedule a one-time exact alarm for the widget.
+     * Will only trigger if match is not completed.
+     */
     fun scheduleExactAlarm(context: Context, matchId: String, size: String, isMatchCompleted: Boolean) {
-        // If the match is completed, do not schedule the alarm
         if (isMatchCompleted) {
-            Timber.d("Match $matchId is completed. Stopping alarm scheduling.")
+            Timber.d("Match $matchId is completed. Skipping alarm scheduling.")
             return
         }
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = if (size=="small"){
-            Intent(context, ScoreSmallWidgetReceiver::class.java).apply {
-                action = AppWidgetKeys.UNIQUE_WORK_NAME
-                putExtra(MATCH_ID, matchId)
-                putExtra(APP_WIDGET_TYPE, size)
-            }
-        }else{
-            Intent(context, ScoreWidgetReceiver::class.java).apply {
-                action = AppWidgetKeys.UNIQUE_WORK_NAME
-                putExtra(MATCH_ID, matchId)
-                putExtra(APP_WIDGET_TYPE, size)
-            }
+        val intent = if (size == "small") {
+            Intent(context, ScoreSmallWidgetReceiver::class.java)
+        } else {
+            Intent(context, ScoreWidgetReceiver::class.java)
+        }.apply {
+            action = AppWidgetKeys.UNIQUE_WORK_NAME
+            putExtra(MATCH_ID, matchId)
+            putExtra(APP_WIDGET_TYPE, size)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            matchId.hashCode(), // Use matchId hash for unique request code
+            matchId.hashCode(), // Ensures unique request for each match
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -65,36 +68,42 @@ object AlarmHelper {
         }
     }
 
+    /**
+     * Main function to set widget state, trigger a UI update, and schedule next alarm.
+     */
     fun scheduleAndUpdateData(context: Context, matchId: String, size: String, isMatchCompleted: Boolean) {
-        // Get the latest pinned widget GlanceId(s)
-        // This part remains the same as we still want to update the widget one last time with the final score
+        val scope = CoroutineScope(Dispatchers.IO)
 
-        if (size=="small"){
-            CoroutineScope(Dispatchers.IO).launch {
-                GlanceAppWidgetManager(context).getGlanceIds(MatchAppSmallWidget::class.java).firstOrNull()
-                    ?.let { glanceId ->
-                        setMatchIdForWidget(context, glanceId, matchId,size)
-                    }
-            }
-        }else{
-            CoroutineScope(Dispatchers.IO).launch {
-                GlanceAppWidgetManager(context).getGlanceIds(MatchAppWidget::class.java).firstOrNull()
-                    ?.let { glanceId ->
-                        setMatchIdForWidget(context, glanceId, matchId,size)
-                    }
+        val widgetClass =
+            if (size == "small") MatchAppSmallWidget::class.java else MatchAppWidget::class.java
+
+        // Step 1: Update state (match ID and size)
+        scope.launch {
+            GlanceAppWidgetManager(context.applicationContext).getGlanceIds(widgetClass)
+                .firstOrNull()?.let { glanceId ->
+                setMatchIdForWidget(context, glanceId, matchId, size)
             }
         }
-        // Pass the isMatchCompleted flag to scheduleExactAlarm
+
+        // Step 2: Trigger API call via worker (to fetch live data)
+        if (!isMatchCompleted) {
+            Timber.d("Match $matchId is completed. Skipping Api Call.")
+            enqueueMatchWorker(context, matchId, size)
+        }
+
+        // Step 3: Reschedule the next update
         scheduleExactAlarm(context, matchId, size, isMatchCompleted)
     }
 
+    /**
+     * Update the Glance widget state using match ID and widget size.
+     */
     suspend fun setMatchIdForWidget(
         context: Context,
         glanceId: GlanceId,
         matchId: String,
         size: String
     ) {
-        // Store matchId and size in Preferences state tied to the specific widget
         updateAppWidgetState(
             context = context,
             definition = PreferencesGlanceStateDefinition,
@@ -105,39 +114,49 @@ object AlarmHelper {
                 this[PreferencesKeys.WIDGET_TYPE] = size
             }
         }
-        if (size=="small"){
+
+        // Trigger UI refresh
+        if (size == "small") {
             MatchAppSmallWidget().update(context, glanceId)
-        }else{
+        } else {
             MatchAppWidget().update(context, glanceId)
         }
-        // Trigger an update to refresh the widget UI with the new matchId
     }
 
-    // Function to cancel a specific alarm for a match
+    /**
+     * Cancel alarm for a given match (e.g. when user removes widget).
+     */
     fun cancelAlarm(context: Context, matchId: String, size: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = if (size=="small"){
-            Intent(context, ScoreSmallWidgetReceiver::class.java).apply {
-                action = AppWidgetKeys.UNIQUE_WORK_NAME
-                putExtra(MATCH_ID, matchId)
-                putExtra(APP_WIDGET_TYPE, size)
-            }
-        }else{
-            Intent(context, ScoreWidgetReceiver::class.java).apply {
-                action = AppWidgetKeys.UNIQUE_WORK_NAME
-                putExtra(MATCH_ID, matchId)
-                putExtra(APP_WIDGET_TYPE, size)
-            }
+        val intent = if (size == "small") {
+            Intent(context, ScoreSmallWidgetReceiver::class.java)
+        } else {
+            Intent(context, ScoreWidgetReceiver::class.java)
+        }.apply {
+            action = AppWidgetKeys.UNIQUE_WORK_NAME
+            putExtra(MATCH_ID, matchId)
+            putExtra(APP_WIDGET_TYPE, size)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            matchId.hashCode(), // Use the same request code as when scheduling
+            matchId.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         alarmManager.cancel(pendingIntent)
         Timber.d("Cancelled alarm for match $matchId")
+    }
+
+    /**
+     * Enqueue a Worker to fetch data from API and save it to Glance state.
+     */
+    private fun enqueueMatchWorker(context: Context, matchId: String, widgetType: String) {
+        val request = OneTimeWorkRequestBuilder<MatchUpdateWorker>()
+            .setInputData(workDataOf(MATCH_ID to matchId, APP_WIDGET_TYPE to widgetType))
+            .build()
+
+        WorkManager.getInstance(context).enqueue(request)
     }
 }

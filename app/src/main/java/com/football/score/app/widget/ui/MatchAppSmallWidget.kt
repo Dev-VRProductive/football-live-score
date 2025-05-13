@@ -2,30 +2,42 @@ package com.football.score.app.widget.ui
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceComposable
 import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.LocalGlanceId
+import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.provideContent
+import androidx.glance.background
 import androidx.glance.currentState
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.padding
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.football.common.extensions.getDeeplink
 import com.football.common.result.Result
-import com.football.data.Param
+import com.football.datastore.keys.PreferencesKeys.MATCH_DATA
 import com.football.datastore.keys.PreferencesKeys.MATCH_ID
+import com.football.datastore.keys.PreferencesKeys.WIDGET_TYPE
 import com.football.model.FixtureDetail
 import com.football.score.app.MainActivity
 import com.football.score.app.widget.AlarmHelper
-import dagger.hilt.android.EntryPointAccessors
+import com.google.gson.Gson
 import designsystem.component.MatchMiniWidgetContent
-import kotlinx.coroutines.runBlocking
+import designsystem.component.greenColor
 import timber.log.Timber
-import java.time.ZoneId
 
 class MatchAppSmallWidget : GlanceAppWidget() {
 
@@ -45,67 +57,87 @@ class MatchAppSmallWidget : GlanceAppWidget() {
 @Composable
 @GlanceComposable
 fun SmallContent(context1: Context) {
-    val glanceId = LocalGlanceId.current
-    val appWidgetEntryPoint = EntryPointAccessors.fromApplication(
-        context1.applicationContext, MatchAppWidget.AppWidgetEntryPoint::class.java
-    )
+
     val prefs = currentState<Preferences>()
     val matchId = prefs[MATCH_ID] ?: "Unknown"
-    val repository = appWidgetEntryPoint.getRepository()
-    val item = runBlocking {
-        Timber.d("Starting to fetch data...")
-        val hashMap = hashMapOf<String, Any>(
-            Param.ID to matchId, Param.TIMEZONE to ZoneId.systemDefault()
-        )
-        val result = repository.getWidgetDetail(hashMap).response
+    val widgetType = prefs[WIDGET_TYPE] ?: "Unknown"
+    val matchData = prefs[MATCH_DATA] ?: ""
 
-        Timber.d("Data fetching result: $result")
-        if (result?.isNotEmpty() == true) Result.Success(result.first()) else Result.Error(
-            Throwable(
-                "Error getting data"
-            )
-        )
+    var fixtureDetailResult by remember {
+        mutableStateOf<Result<FixtureDetail.Response?>>(Result.Loading())
     }
 
+    if (matchId != "Unknown" && widgetType != "Unknown" && matchData != "") {
+        fixtureDetailResult = try {
+            val data = Gson().fromJson(matchData, FixtureDetail.Response::class.java)
+            if (data != null) {
+                Result.Success(data)
+
+            } else {
+                Result.Error(Exception("No Data Found"))
+            }
+        } catch (e: Exception) {
+            Result.Error(Exception("No Data Found"))
+
+        }
+    }
     GlanceTheme {
-        when (item) {
-            is Result.Error -> {
-                Timber.e("Error getting the fixture ${item.exception}")
-                CantShowContent()
-            }
+        var data by remember { mutableStateOf<FixtureDetail.Response?>(null) }
+        val deeplinkPair = ActionParameters.Key<String>("deeplink")
 
-            is Result.Loading<*> -> {
-                Timber.d("Loading data")
-                LoadingContent()
-            }
+        val deepLink = data?.getDeeplink()
+        val actionParams = actionParametersOf(
+            deeplinkPair to (deepLink ?: "format11://")
+        )
+        val action = actionStartActivity<MainActivity>(parameters = actionParams)
+        WithMiniWidgetBackground(action) {
 
-            is Result.Success<*> -> {
-                if (item.data is FixtureDetail.Response) {
-                    val data = item.data as FixtureDetail.Response?
-                    if (data != null) {
+            when (fixtureDetailResult) {
+                is Result.Error -> {
+                    Timber.e("Error getting the fixture ${(fixtureDetailResult as Result.Error).exception}")
+                    CantShowContent()
+                }
 
-                        if (data.fixture?.status?.short == "FT" || data.fixture?.status?.long == "Match Finished") {
-                            AlarmHelper.cancelAlarm(context1, matchId, "small")
+                is Result.Loading<*> -> {
+                    Timber.d("Loading data")
+                    LoadingContent()
+                }
+
+                is Result.Success<*> -> {
+                    if ((fixtureDetailResult as Result.Success<*>).data is FixtureDetail.Response?) {
+                        data =
+                            (fixtureDetailResult as Result.Success<Any?>).data as FixtureDetail.Response?
+                        data?.apply {
+                            if (fixture?.status?.short == "FT" || fixture?.status?.long == "Match Finished") {
+                                AlarmHelper.cancelAlarm(context1, matchId, widgetType)
+                            }
+                            MatchMiniWidgetContent(
+                                this
+                            )
                         }
-                        // Match is ongoing or not started, continue with regular updates
-                        val DEEPLINK = ActionParameters.Key<String>("deeplink")
-                        MatchMiniWidgetContent(
-                            data, action = actionStartActivity<MainActivity>(
-                                parameters = actionParametersOf(DEEPLINK to data.getDeeplink()),
-                            ),
-                            context1
-                        )
-
-                    } else {
-                        CantShowContent()
                     }
                 }
-            }
 
+            }
         }
     }
 }
 
+@Composable
+fun WithMiniWidgetBackground(action: Action, content: @Composable () -> Unit) {
+    Box(
+        modifier = GlanceModifier
+            .fillMaxSize()
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = GlanceModifier.fillMaxSize().background(greenColor).padding(16.dp)
+                .clickable(action)
+        ) {
+        }
+        content()
+    }
+}
 
 
 
