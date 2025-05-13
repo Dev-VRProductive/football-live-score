@@ -11,7 +11,7 @@ interface FavoriteRepository {
     suspend fun isLeagueFavorite(leagueId: String): Flow<League?>
     suspend fun addPlayerToFavorite(player: Player)
     suspend fun removePlayerToFavorite(player: Player)
-    suspend fun isPlayerFavorite(playerId: String): Flow<Player>
+    suspend fun isPlayerFavorite(playerId: String): Flow<Player?>
     suspend fun addTeamToFavorite(teams: Team)
     suspend fun removeTeamToFavorite(teams: Team)
     suspend fun isTeamFavorite(teamId: String): Flow<Team?>

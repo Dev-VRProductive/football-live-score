@@ -147,8 +147,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) {
-        handleDeepLink(intent) // If activity already running
         super.onNewIntent(intent)
+        handleDeepLink(intent) // If activity already running
 
     }
 
@@ -160,6 +160,10 @@ class MainActivity : ComponentActivity() {
             // If using Jetpack Compose Navigation
             deepLinkUri.value = deepLink.toUri()
             // Send it to your Navigation graph if you support deep links
+        }else{
+            Timber.d("DeepLink:  Handling: ${intent.data}")
+            deepLinkUri.value=intent.data
+
         }
     }
 

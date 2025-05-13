@@ -2,6 +2,7 @@ package com.football.score.teams.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import com.football.common.extensions.TeamDetailRoute
 import com.football.model.Fixtures
 import com.football.model.League
@@ -19,7 +20,13 @@ fun NavGraphBuilder.teamDetailScreen(
     onTeamSearch: (String) -> Unit,
     onTeamClick: (TeamNav) -> Unit
 ) {
-    composable<TeamDetailRoute> { backStackEntry ->
+    composable<TeamDetailRoute>(
+        deepLinks = listOf(
+            navDeepLink {
+                uriPattern =
+                    "format11://team?teamId={teamId}&teamName={teamName}&logo={logo}"
+            }
+        )) { backStackEntry ->
 
         TeamDetailScreen(
             onBack = onBack,

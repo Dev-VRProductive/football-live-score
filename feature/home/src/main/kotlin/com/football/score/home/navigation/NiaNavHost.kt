@@ -2,6 +2,7 @@ package com.football.score.home.navigation
 
 import android.app.Activity
 import android.net.Uri
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +17,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.football.common.extensions.LeagueDetailRoute
 import com.football.common.extensions.MatchDetailRoute
+import com.football.common.extensions.PlayerDetailRoute
+import com.football.common.extensions.TeamDetailRoute
 import com.football.common.extensions.navigateToLeagueDetail
 import com.football.common.extensions.navigateToMatchDetail
 import com.football.common.extensions.navigateToPlayerDetail
@@ -36,6 +39,7 @@ import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
+import kotlin.math.log
 
 @Composable
 fun NiaNavHost(
@@ -49,36 +53,69 @@ fun NiaNavHost(
     val navController = appState.navController
     LaunchedEffect(uri) {
         if (uri != null) {
-            if (uri.query?.contains("matchId") == true) {
-                val matchId = uri.getQueryParameter("matchId").toStringOrEmpty()
-                val teamId1 = uri.getQueryParameter("teamId1").toStringOrEmpty()
-                val teamId2 = uri.getQueryParameter("teamId2").toStringOrEmpty()
-                val team1Name = uri.getQueryParameter("team1Name") ?: ""
-                val team2Name = uri.getQueryParameter("team2Name") ?: ""
-                val team1Logo = uri.getQueryParameter("team1Logo") ?: ""
-                val team2Logo = uri.getQueryParameter("team2Logo") ?: ""
-                navController.navigate(
-                    MatchDetailRoute(
-                        matchId = matchId,
-                        teamId1 = teamId1,
-                        teamId2 = teamId2,
-                        team1Name = team1Name,
-                        team2Name = team2Name,
-                        team1Logo = team1Logo,
-                        team2Logo = team2Logo
+            Log.e( "NiaNavHost: ","Uri : ${uri.host}" )
+            when (uri.host) {
+                "fixture" -> {
+                    val matchId = uri.getQueryParameter("matchId").toStringOrEmpty()
+                    val teamId1 = uri.getQueryParameter("teamId1").toStringOrEmpty()
+                    val teamId2 = uri.getQueryParameter("teamId2").toStringOrEmpty()
+                    val team1Name = uri.getQueryParameter("team1Name") ?: ""
+                    val team2Name = uri.getQueryParameter("team2Name") ?: ""
+                    val team1Logo = uri.getQueryParameter("team1Logo") ?: ""
+                    val team2Logo = uri.getQueryParameter("team2Logo") ?: ""
+                    navController.navigate(
+                        MatchDetailRoute(
+                            matchId = matchId,
+                            teamId1 = teamId1,
+                            teamId2 = teamId2,
+                            team1Name = team1Name,
+                            team2Name = team2Name,
+                            team1Logo = team1Logo,
+                            team2Logo = team2Logo
+                        )
                     )
-                )
-            } else if (uri.query?.contains("leagueId") == true) {
-                val leagueId = uri.getQueryParameter("leagueId").toStringOrEmpty()
-                val name = uri.getQueryParameter("name").toStringOrEmpty()
-                val logo = uri.getQueryParameter("logo").toStringOrEmpty()
-                navController.navigate(
-                    LeagueDetailRoute(
-                        leagueId = leagueId,
-                        name = name,
-                        logo = logo,
+                }
+
+                "league" -> {
+                    val leagueId = uri.getQueryParameter("leagueId").toStringOrEmpty()
+                    val name = uri.getQueryParameter("name").toStringOrEmpty()
+                    val logo = uri.getQueryParameter("logo").toStringOrEmpty()
+                    navController.navigate(
+                        LeagueDetailRoute(
+                            leagueId = leagueId,
+                            name = name,
+                            logo = logo,
+                        )
                     )
-                )
+                }
+
+                "player" -> {
+                    val playerId = uri.getQueryParameter("playerId").toStringOrEmpty()
+                    val teamName = uri.getQueryParameter("teamName").toStringOrEmpty()
+                    val name = uri.getQueryParameter("playerName").toStringOrEmpty()
+                    val logo = uri.getQueryParameter("playerImage").toStringOrEmpty()
+                    navController.navigate(
+                        PlayerDetailRoute(
+                            playerId = playerId,
+                            playerName = name,
+                            playerImage = logo,
+                            teamName = teamName
+                        )
+                    )
+                }
+
+                "team" -> {
+                    val teamId = uri.getQueryParameter("teamId").toStringOrEmpty()
+                    val teamName = uri.getQueryParameter("teamName").toStringOrEmpty()
+                    val logo = uri.getQueryParameter("logo").toStringOrEmpty()
+                    navController.navigate(
+                        TeamDetailRoute(
+                            teamId = teamId,
+                            teamName = teamName,
+                            logo = logo
+                        )
+                    )
+                }
             }
         }
     }

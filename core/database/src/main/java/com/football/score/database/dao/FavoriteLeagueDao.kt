@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface FavoriteLeagueDao {
     @Query("SELECT * FROM following_leagues WHERE id = :leagueId")
-    fun getLeagueById(leagueId: String): Flow<League>
+    fun getLeagueById(leagueId: String): Flow<League?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLeague(expense: League)
