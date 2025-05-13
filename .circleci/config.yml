@@ -12,6 +12,7 @@ workflows:
             branches:
               only:
                 - master
+                - feature/notification_minor_ui_improvements
             tags:
               only: /.*/
       - buildRelease:
@@ -22,6 +23,7 @@ workflows:
             branches:
               only:
                 - master
+                - feature/notification_minor_ui_improvements
             tags:
               only: /.*/
 
