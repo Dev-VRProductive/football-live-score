@@ -200,7 +200,7 @@ private fun ShowWidgetChooseOption(
     context: Context
 ) {
     if (showBottomSheet.value) {
-        scope.launch {
+        LaunchedEffect(Unit) {
             sheetState.show()
         }
         ModalBottomSheet(
@@ -217,14 +217,23 @@ private fun ShowWidgetChooseOption(
                     scope.launch { sheetState.hide() }.invokeOnCompletion {
                         if (!sheetState.isVisible) {
                             matchDetailViewModel.hideBottomSheet()
-                            val intent =
-                                Intent(WIDGET_MESSAGE_ACTION).apply {
-                                    putExtra("source", "widget")
-                                    putExtra(MATCH_ID, matchDetailViewModel.matchDetail.matchId)
-                                    putExtra(APP_WIDGET_TYPE, size)
-                                    setPackage(context.packageName) // Ensures it's only delivered within your app
-                                }
-                            context.sendBroadcast(intent)
+                            /*val activity = context.findActivity()
+                            if (activity != null) {
+                                InterstitialAdManager.showAdImmediately(activity, {
+                                    addWidget(
+                                        matchDetailViewModel.matchDetail.matchId,
+                                        size,
+                                        context
+                                    )
+                                })
+                            } else {
+                                addWidget(matchDetailViewModel.matchDetail.matchId, size, context)
+                            }*/
+                            addWidget(
+                                matchDetailViewModel.matchDetail.matchId,
+                                size,
+                                context
+                            )
                         }
                     }
 
@@ -241,6 +250,17 @@ private fun ShowWidgetChooseOption(
         }
 
     }
+}
+
+fun addWidget(matchId: String, size: String, context: Context) {
+    val intent =
+        Intent(WIDGET_MESSAGE_ACTION).apply {
+            putExtra("source", "widget")
+            putExtra(MATCH_ID, matchId)
+            putExtra(APP_WIDGET_TYPE, size)
+            setPackage(context.packageName) // Ensures it's only delivered within your app
+        }
+    context.sendBroadcast(intent)
 }
 
 @Composable
@@ -296,11 +316,17 @@ private fun FixturePage(
             if (pagerState.currentPage == index) {
                 matchDetailViewModel.matchDetail.matchId.apply {
                     when (tabs[index]) {
-                        MatchItem.EVENTS -> EventScreen(fixtureId = this, onPlayerClick = onPlayerClick)
+                        MatchItem.EVENTS -> EventScreen(
+                            fixtureId = this,
+                            onPlayerClick = onPlayerClick
+                        )
 
 
                         MatchItem.PREDICTIONS -> PredictionScreen(fixtureId = this)
-                        MatchItem.LINEUP -> LineUpScreen(fixtureId = this, onPlayerClick = onPlayerClick)
+                        MatchItem.LINEUP -> LineUpScreen(
+                            fixtureId = this,
+                            onPlayerClick = onPlayerClick
+                        )
 
                         MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
                         MatchItem.STATS -> StatsScreen(fixtureId = this)
@@ -316,7 +342,11 @@ private fun FixturePage(
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier, matchDetailViewModel: MatchDetailViewModel) {
+private fun FixtureDetailAppBar(
+    onBack: (() -> Unit)?,
+    modifier: Modifier,
+    matchDetailViewModel: MatchDetailViewModel
+) {
 
     var canShowPinWidget by remember {
         mutableStateOf(false)
@@ -333,7 +363,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier, match
                 }
 
                 is Result.Success -> {
-                     canShowPinWidget = it.data.fixture?.status?.short?.canShowElapsedTime()?:false
+                    canShowPinWidget = it.data.fixture?.status?.short?.canShowElapsedTime() ?: false
 
                 }
             }
@@ -362,7 +392,7 @@ private fun FixtureDetailAppBar(onBack: (() -> Unit)?, modifier: Modifier, match
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun PinMatchWidgetButton(matchDetailViewModel: MatchDetailViewModel = hiltViewModel()) {
-    val context= LocalContext.current
+    val context = LocalContext.current
 
     Icon(
         Icons.Outlined.Widgets,
@@ -425,7 +455,10 @@ fun WidgetSizeOptionsWidget(
                 onClick = { selectedSize = "small" },
                 selected = selectedSize == "small",
             )
-            Column(modifier = Modifier.fillMaxWidth(),horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 if (fixture != null) {
 
                     MatchMiniWidgetContentPreview(data = fixture!!)
@@ -448,7 +481,10 @@ fun WidgetSizeOptionsWidget(
                 onClick = { selectedSize = "medium" },
                 selected = selectedSize == "medium",
             )
-            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 if (fixture != null) {
 
                     MatchWidgetContentPreview(data = fixture!!)
@@ -635,12 +671,12 @@ private fun FixtureHeader(
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
-                       /* MinSpace()
-                        VenueDisplay(
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            venueName = fixture?.fixture?.venue?.name,
-                            city = fixture?.fixture?.venue?.city,
-                        )*/
+                        /* MinSpace()
+                         VenueDisplay(
+                             modifier = Modifier.align(Alignment.CenterHorizontally),
+                             venueName = fixture?.fixture?.venue?.name,
+                             city = fixture?.fixture?.venue?.city,
+                         )*/
                     }
                 } else {
                     CircularProgressIndicator(

@@ -1,7 +1,9 @@
 package com.football.common.extensions
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -23,6 +25,15 @@ fun Context.opeWebPage(url: String) {
     } catch (e: Exception) {
         FirebaseCrashlytics.getInstance().recordException(e)
     }
+}
+
+fun Context.findActivity(): Activity? {
+    var ctx = this
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    return null
 }
 
 fun Context.shareApp() {

@@ -5,10 +5,10 @@ import androidx.annotation.StringRes
 import com.football.common.R
 
 enum class EventType(val eventType: String, val detail: String, @DrawableRes val drawable: Int,@StringRes val event: Int) {
-    GOAL("Goal", "Normal Goal", drawable= R.drawable.ic_notification_goal, event = R.string.goal),
-    OWN_GOAL("Goal", "Own Goal", drawable=R.drawable.ic_notification_goal, event = R.string.goal),
-    MISSED_PENALTY("Goal", "Missed Penalty",drawable= R.drawable.ic_notification_goal, event = R.string.goal),
-    PENALTY("Goal", "Penalty", drawable=R.drawable.ic_notification_goal, event = R.string.goal),
+    GOAL("Goal", "Normal Goal", drawable= R.drawable.ic_app_header, event = R.string.goal),
+    OWN_GOAL("Goal", "Own Goal", drawable=R.drawable.ic_app_header, event = R.string.goal),
+    MISSED_PENALTY("Goal", "Missed Penalty",drawable= R.drawable.ic_app_header, event = R.string.goal),
+    PENALTY("Goal", "Penalty", drawable=R.drawable.ic_app_header, event = R.string.goal),
     RED_CARD("Card", "Red Card", drawable=R.drawable.baseline_red_card, event = R.string.red_card),
     YELLOW_CARD("Card", "Yellow Card", drawable=R.drawable.baseline_yellow_card, event = R.string.yellow_card),
     SUBSTITUTION("subst", "Subst",drawable=R.drawable.baseline_yellow_card, event = R.string.substitution),
@@ -25,6 +25,7 @@ fun String?.handleEvent(): Int {
         EventType.GOAL.eventType, EventType.OWN_GOAL.eventType, EventType.MISSED_PENALTY.eventType, EventType.PENALTY.eventType -> EventType.GOAL.drawable
         EventType.RED_CARD.eventType -> EventType.RED_CARD.drawable
         EventType.YELLOW_CARD.eventType -> EventType.YELLOW_CARD.drawable
+        EventType.VAR.eventType -> EventType.VAR.drawable
         EventType.SUBSTITUTION.eventType -> EventType.SUBSTITUTION.drawable
         else -> {
             EventType.GOAL.drawable

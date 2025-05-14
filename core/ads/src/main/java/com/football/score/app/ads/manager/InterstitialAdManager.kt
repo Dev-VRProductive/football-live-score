@@ -50,7 +50,15 @@ object InterstitialAdManager {
         } else {
             Timber.tag("InterstitialAdManager").e("Skiped")
 
-            onAdClosedOrSkipped() // just proceed with navigation or action
+            onAdClosedOrSkipped.invoke() // just proceed with navigation or action
+        }
+    }
+    fun showAdImmediately(activity: Activity, onAdClosedOrSkipped: () -> Unit) {
+        Timber.tag("InterstitialAdManager").d("ShowAdIFReady")
+        if ( interstitialAd != null) {
+            showAd(activity, onAdClosedOrSkipped)
+        } else {
+            onAdClosedOrSkipped.invoke() // just proceed with navigation or action
         }
     }
 
@@ -62,15 +70,16 @@ object InterstitialAdManager {
                 interstitialAd = null
                 loadAd(activity, isDebug, adUnit)
                 Timber.tag("InterstitialAdManager").e("Ad Dismissed")
-                onAdClosed()
+                onAdClosed.invoke()
             }
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                 Timber.tag("InterstitialAdManager").e("Ad Full screen error")
 
                 interstitialAd = null
-                onAdClosed()
+                onAdClosed.invoke()
             }
+
         }
         interstitialAd?.show(activity)
     }
