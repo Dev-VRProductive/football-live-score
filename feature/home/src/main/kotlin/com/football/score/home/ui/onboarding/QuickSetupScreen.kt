@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -104,8 +105,9 @@ fun WelcomeScreen(
             ) {
                 // Animated Logo (Zoom In & Out Once)
                 Image(
-                    painter = painterResource(id = R.drawable.ic_app_header_primary),
+                    painter = painterResource(id = R.drawable.ic_app_header),
                     contentDescription = "App Logo",
+                    colorFilter = ColorFilter.tint(Color(0xFF1DB954)),
                     modifier = Modifier
                         .size(150.dp)
                         .graphicsLayer(scaleX = scale, scaleY = scale)

@@ -965,7 +965,7 @@ fun MatchItem(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dp)
+                .padding(top = 4.dp, bottom = 4.dp)
                 .debounceClick(isClickable = isClickable) {
                     onFixtureClick.invoke(fixtureItem)
                 }) {
@@ -1072,14 +1072,14 @@ fun MatchItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .padding(start = 4.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
+                    .padding(start = 2.dp, end = 2.dp, top = 3.dp, bottom = 3.dp)
                     .align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.Start
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(0.35f)
+                        .weight(0.4f)
                 ) {
 
 
@@ -1090,7 +1090,7 @@ fun MatchItem(
 
                         Text(
                             text = teams?.home?.name.toStringOrEmpty(),
-                            modifier = Modifier.weight(0.5f),
+                            modifier = Modifier.weight(0.6f),
                             fontSize = 14.sp,
                             textAlign = TextAlign.End,
                             style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
@@ -1109,7 +1109,7 @@ fun MatchItem(
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .weight(0.4f),
+                        .weight(0.3f),
                     verticalArrangement = Arrangement.spacedBy((-6).dp)
                 ) {
                     if (goals != null && goals?.home != null && goals?.away != null) {
@@ -1181,7 +1181,7 @@ fun MatchItem(
                         fontSize = 10.sp,
                     )
                 }
-                Box(modifier = Modifier.weight(0.35f)) {
+                Box(modifier = Modifier.weight(0.4f)) {
                     Row(
                         Modifier.align(Alignment.CenterStart),
                         horizontalArrangement = Arrangement.End,
@@ -1196,6 +1196,7 @@ fun MatchItem(
                         Text(
                             text = teams?.away?.name.toStringOrEmpty(),
                             fontSize = 14.sp,
+                            modifier = Modifier.weight(0.6f),
                             textAlign = TextAlign.Start,
                             style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
                                 fontWeight = FontWeight.Medium

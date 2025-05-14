@@ -1,12 +1,16 @@
 package designsystem.component
 
+import android.content.Context
+import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
+import androidx.annotation.RawRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -14,11 +18,19 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
+import coil.request.SuccessResult
 import coil.size.Size
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.football.common.R
 
 @Composable
@@ -54,6 +66,21 @@ fun FootImage(
     )
 }
 
+suspend fun loadBitmapFromUrl(url: String,context: Context): Bitmap? {
+    val imageLoader = ImageLoader(context) // context is the ApplicationContext or Activity context
+
+    val request = ImageRequest.Builder(context)
+        .data(url)
+        .build()
+
+    val result = imageLoader.execute(request)
+
+    return if (result is SuccessResult) {
+        result.drawable.toBitmap() // Converts the drawable to a Bitmap
+    } else {
+        null
+    }
+}
 @Composable
 fun FootPlayerImage(
     modifier: Modifier = Modifier,
@@ -71,6 +98,21 @@ fun FootPlayerImage(
     )
 }
 
+@Composable
+fun FootLottieAnimation(modifier: Modifier, @RawRes animation: Int) {
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation)) // your lottie JSON file here
+    val progress by animateLottieCompositionAsState(
+        composition,
+        iterations = LottieConstants.IterateForever // Make the animation repeat indefinitely
+    )
+
+    LottieAnimation(
+        composition = composition,
+        progress = { progress },
+        modifier = modifier
+
+    )
+}
 
 @Composable
 fun NiaImage(

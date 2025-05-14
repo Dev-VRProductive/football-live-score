@@ -41,6 +41,8 @@ data class AnalyticsEvent(
             const val MORE_INTERACTION = "f11_more_interaction"
             const val COMMON_ACTION = "f11_common_action"
             const val ENABLE_NOTIFICATIONS = "f11_enable_notifications"
+            const val F11_REFERRAL = "f11_install_referrer_received"
+
         }
     }
 
@@ -66,6 +68,11 @@ data class AnalyticsEvent(
             const val FAV_ITEMS = "favourite_items"
             const val THEME = "theme"
             const val LANGUAGE = "language"
+            const val UTM_SOURCE = "utm_source"
+            const val UTM_MEDIUM = "utm_medium"
+            const val UTM_CAMPAIGN = "utm_campaign"
+            const val PIN_MATCH= "pin_match"
+
         }
     }
 
@@ -84,6 +91,9 @@ data class AnalyticsEvent(
             const val SEARCH_ITEM = "open_search"
             const val SKIP_ONBOARDING = "skip_onboarding"
             const val LIVE = "match_live"
+            const val APP_WIDGET= " app_widget"
+            const val APP_WIDGET_SELECTED = "app_widget_selected"
+
         }
     }
 

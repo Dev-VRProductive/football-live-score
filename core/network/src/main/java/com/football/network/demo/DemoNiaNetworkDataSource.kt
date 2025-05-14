@@ -80,6 +80,10 @@ class DemoNiaNetworkDataSource @Inject constructor(
             assets.open(FIXTURE_JSON).use(networkJson::decodeFromStream)
         }
 
+    override suspend fun getWidgetScore(map: HashMap<String, Any>): FixtureDetail {
+        TODO("Not yet implemented")
+    }
+
     @OptIn(ExperimentalSerializationApi::class)
     override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =
         withContext(ioDispatcher) {

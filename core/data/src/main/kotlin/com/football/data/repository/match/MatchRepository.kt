@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 interface MatchRepository {
     suspend fun getFixtures(hashMap: HashMap<String, Any>): Fixtures
     suspend fun getFixtureDetail(hashMap: HashMap<String, Any>): FixtureDetail
+    suspend fun getWidgetDetail(hashMap: HashMap<String, Any>): FixtureDetail
     suspend fun getPredictions(id: String): FixturePredictions
     suspend fun getHeadToHead(hashMap: HashMap<String, Any>): FixtureH2H
     suspend fun getH2hUnit(): Flow<AdUnit?>

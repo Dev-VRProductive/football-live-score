@@ -52,20 +52,25 @@ data class FixtureDetail(
             @Serializable
             data class Assist(
                 @SerializedName("id")
-                val id: Int? = 0,
+                override val id: Int? = 0,
                 @SerializedName("name")
-                val name: String? = "",
-                val photo: String? = null
-            )
+                override val name: String? = "",
+                override val photo: String? = null
+            ):PlayerInfo
 
             @Serializable
             data class Player(
                 @SerializedName("id")
-                val id: Int? = 0,
+                override val id: Int? = 0,
                 @SerializedName("name")
-                val name: String? = "",
-                var photo: String? = null
-            )
+                override val name: String? = "",
+                override var photo: String? = null
+            ):PlayerInfo
+            interface PlayerInfo {
+                val id: Int?
+                val name: String?
+                val photo: String?
+            }
 
             @Serializable
             data class Team(

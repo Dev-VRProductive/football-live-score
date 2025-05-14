@@ -42,15 +42,18 @@ class MatchDetailViewModel @Inject constructor(
     private var _tabs: MutableStateFlow<List<MatchItem>> = MutableStateFlow(arrayListOf())
     val tabs: Flow<List<MatchItem>> get() = _tabs
     val matchDetail = savedStateHandle.toRoute<MatchDetailRoute>()
+
+    private var _showAppWidgetBottomSheet: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val showAppWidgetBottomsheet get() = _showAppWidgetBottomSheet
     fun loadMatchDetails(fixtureId: String) {
         // Ensure no duplicate jobs
         if (pollingJob == null || pollingJob?.isActive == false) {
             pollingJob = viewModelScope.launch {
                 matchUseCase.getFixtureDetail(
-                    hashMapOf(
-                        Param.ID to fixtureId,
-                        Param.TIMEZONE to ZoneId.systemDefault()
-                    )
+                        hashMapOf(
+                            Param.ID to fixtureId,
+                            Param.TIMEZONE to ZoneId.systemDefault()
+                        )
                 ).collectLatest {
                     when (it) {
                         is Result.Error -> {
@@ -74,6 +77,29 @@ class MatchDetailViewModel @Inject constructor(
         }
     }
 
+    fun showBottomSheet(){
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.COMMON_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.APP_WIDGET
+                    )
+                )
+            )
+        )
+        viewModelScope.launch {
+            _showAppWidgetBottomSheet.emit(true)
+        }
+    }
+
+    fun hideBottomSheet(){
+        viewModelScope.launch {
+            _showAppWidgetBottomSheet.emit(false)
+        }
+    }
+
     fun logEvent(screenName: String) {
         analyticsHelper.logEvent(
             AnalyticsEvent(
@@ -81,7 +107,7 @@ class MatchDetailViewModel @Inject constructor(
                 listOf(
                     AnalyticsEvent.Param(
                         key = SCREEN_NAME,
-                        "matches|${matchDetail?.matchId}|${screenName.lowercase()}|${matchDetail?.team1Name} VS ${matchDetail?.team2Name}"
+                        "matches|${matchDetail.matchId}|${screenName.lowercase()}|${matchDetail.team1Name} VS ${matchDetail.team2Name}"
                     )
                 )
             )

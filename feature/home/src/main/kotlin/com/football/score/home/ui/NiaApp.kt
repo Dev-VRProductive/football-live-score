@@ -1,5 +1,6 @@
 package com.football.score.home.ui
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,14 +9,11 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,7 +28,6 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -81,7 +78,8 @@ fun NiaApp(
     networkMonitor: NetworkMonitor,
     mainNavController: NavHostController,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
-    niaAppViewModel: NiaAppViewModel = hiltViewModel()
+    niaAppViewModel: NiaAppViewModel = hiltViewModel(),
+    deeplink: Uri?=null
 ) {
     val navController = rememberNavController()
 
@@ -150,13 +148,6 @@ fun NiaApp(
                     selectedIcon = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
-                            HorizontalDivider(
-                                thickness = 3.dp,
-                                modifier = Modifier
-                                    .width(40.dp)
-                                    .offset(y = (-12).dp),
-                                color = iconColor
-                            )
                             if (destination.selectedIcon is ImageVector) {
                                 Icon(
                                     imageVector = destination.selectedIcon,
@@ -262,15 +253,14 @@ fun NiaApp(
                                 matchDateChange = matchDateChange,
                                 currentMatchDate = {
                                     currentMatch = it
-                                })
+                                }, uri = deeplink)
                         }
                         if (destination != null && adUnit.isNotEmpty()) {
                             AdmobBanner(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    ,
+                                    .fillMaxWidth(),
                                 isDebug = BuildConfig.DEBUG,
-                                adUnit = adUnit
+                                adUnit= adUnit
                             )
                         }
                     }

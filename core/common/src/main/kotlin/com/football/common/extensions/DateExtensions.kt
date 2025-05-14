@@ -86,3 +86,16 @@ fun String.toCustomDateFormat(): String = try {
 } catch (e: Exception) {
     ""
 }
+
+fun Long.toKickoffMessage(): String {
+    val instant = Instant.ofEpochSecond(this)
+    val zonedDateTime = instant.atZone(ZoneId.systemDefault())
+
+    val timeFormatter = DateTimeFormatter.ofPattern("hh:mm a")
+    val dateFormatter = DateTimeFormatter.ofPattern("dd MMM")
+
+    val time = zonedDateTime.format(timeFormatter)
+    val date = zonedDateTime.format(dateFormatter)
+
+    return "Kick-off at $time on $date"
+}

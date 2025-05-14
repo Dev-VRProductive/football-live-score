@@ -17,8 +17,8 @@ android {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 14
-        versionName = "1.2.1"
+        versionCode = 15
+        versionName = "1.2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -78,6 +78,7 @@ android {
 }
 dependencies {
     implementation(project(":feature:home"))
+    implementation(project(":feature:matches"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:network"))
@@ -112,6 +113,9 @@ dependencies {
     implementation(libs.integrity)
     implementation(libs.timber)
     prodImplementation(libs.mixpanel.android)
+    implementation(libs.unity.ads)
+    implementation(libs.installreferrer)
+    implementation(libs.androidx.glance.appwidget)
 
 }
 

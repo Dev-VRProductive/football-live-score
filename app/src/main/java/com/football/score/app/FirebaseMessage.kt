@@ -6,15 +6,23 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
+import com.football.common.R
 import com.football.common.extensions.recordException
+import com.football.common.extensions.toKickoffMessage
 import com.football.common.extensions.toStringOrEmpty
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import timber.log.Timber
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 
 class FirebaseMessage : FirebaseMessagingService() {
 
@@ -28,16 +36,39 @@ class FirebaseMessage : FirebaseMessagingService() {
 
     private fun sendNotification(message: RemoteMessage) {
         try {
-            val title = message.notification?.title ?: "Football Update"
-            val body = message.notification?.body ?: "New event occurred!"
-            val teamId = message.data["teamId"] // Example: Passing teamId
+            val title = message.data["title"] ?: message.notification?.title
+            val body = message.data["body"] ?: message.notification?.body
             val type = message.data["type"]
             val subscribe = message.data["subscribe"]
+            val deeplink = message.data["deeplink"]
+            val timeStamp = message.data["timestamp"]
+            val subText = message.data["subText"]
+            val largeImage = message.data["largeImage"]
+            val groupKey = message.data["groupKey"] ?: "default_match_id"
+            val data = message.data
+            Timber.d("🚀 FCM Notification Received")
+            Timber.d("📩 Title: $title")
+            Timber.d("📝 Body: $body")
+            Timber.d("📦 Data Payload: $data")
+            Timber.d("🔗 Deeplink: $deeplink")
+            Timber.d("🔗 Type: $type")
             val notificationChannel = getNotificationType(subscribe.toStringOrEmpty())
+
+            val largeIcon =
+                if (largeImage.isNullOrEmpty()) {
+                    getLargwIcon(subscribe.toStringOrEmpty(), title.toStringOrEmpty().lowercase())
+                } else {
+                    getBitmapFromUrl(largeImage) ?: getLargwIcon(
+                        subscribe.toStringOrEmpty(),
+                        title.toStringOrEmpty().lowercase()
+                    )
+
+                }
+
             val intent = Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
                 addCategory(Intent.CATEGORY_LAUNCHER)
-                putExtra("teamId", teamId) // Pass data to MainActivity
+                putExtra("deeplink", deeplink)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
 
@@ -50,49 +81,71 @@ class FirebaseMessage : FirebaseMessagingService() {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channel = NotificationChannel(
-                    type,
-                    notificationChannel,
-                    NotificationManager.IMPORTANCE_HIGH
+                    type, notificationChannel, NotificationManager.IMPORTANCE_HIGH
                 )
                 notificationManager.createNotificationChannel(channel)
             }
-            val largeIcon = getLargeIcon(type.toStringOrEmpty())
+
+            val bodyContent = if (type?.lowercase() == "schedule") {
+                timeStamp?.toLongOrNull()?.toKickoffMessage()
+            } else {
+                body
+            }
 
             val notification = NotificationCompat.Builder(this, type.toStringOrEmpty())
-                .setSmallIcon(com.football.common.R.drawable.ic_app_header)
+                .setSmallIcon(R.drawable.ic_app_header)
                 .setColor(ContextCompat.getColor(this, R.color.splash_color))
                 // Use a small icon for status bar
                 .setLargeIcon(largeIcon) // Set the large icon
-                .setContentTitle(title)
-                .setContentText(body)
+                .setContentTitle(title).setContentText(bodyContent).setSubText(subText)
+                .setGroup(groupKey)
                 .setPriority(NotificationCompat.PRIORITY_HIGH) // Large icon in expanded view
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true)
-                .build()
+                .setContentIntent(pendingIntent).setAutoCancel(true).build()
+            val notificationId = System.currentTimeMillis().toInt()
 
 
-            notificationManager.notify(0, notification)
+            notificationManager.notify(notificationId, notification)
         } catch (e: Exception) {
             e.recordException()
         }
     }
 
-    private fun getLargeIcon(type: String): Bitmap {
+    private fun getLargwIcon(type: String, title: String): Bitmap {
         val drawableId = when (type.lowercase()) { // Normalize to lowercase
-            "goal" -> com.football.common.R.drawable.goal
-            "substitution" -> com.football.common.R.drawable.ic_transfer
-            "red_card" -> com.football.common.R.drawable.baseline_red_card
-            "yellow_card" -> com.football.common.R.drawable.baseline_yellow_card
-            "penalty" -> com.football.common.R.drawable.goal
-            "own_goal" -> com.football.common.R.drawable.goal
-            "var" -> com.football.common.R.drawable.goal
-            "schedule" -> com.football.common.R.drawable.baseline_calendar_month_24
-            else -> com.football.common.R.drawable.ic_app_header_primary // Default icon
+            "substitution", "subst" -> R.drawable.ic_notification_transfer
+            "red_card" -> R.drawable.baseline_red_card
+            "yellow_card" -> R.drawable.baseline_yellow_card
+            "var", "own_goal", "penalty", "goal", "normal_goal" -> R.drawable.ic_notification_goal
+            "schedule" -> R.drawable.baseline_calendar_month_24
+            "card" -> {
+                if (title.contains("yellow")) {
+                    R.drawable.baseline_yellow_card
+                } else if (title.contains("red")) {
+                    R.drawable.baseline_red_card
+                } else {
+                    R.drawable.ic_app_header
+                }
+            }
+
+            else -> R.drawable.ic_app_header // Default icon
         }
 
         return getBitmapFromVectorDrawable(this, drawableId)
     }
 
+    fun getBitmapFromUrl(imageUrl: String): Bitmap? {
+        return try {
+            val url = URL(imageUrl)
+            val connection = url.openConnection() as HttpURLConnection
+            connection.doInput = true
+            connection.connect()
+            val input = connection.inputStream
+            BitmapFactory.decodeStream(input)
+        } catch (e: IOException) {
+            e.recordException()
+            null
+        }
+    }
 
     private fun getNotificationType(type: String): String {
         return when (type) {
@@ -111,14 +164,13 @@ class FirebaseMessage : FirebaseMessagingService() {
 
     // Convert VectorDrawable to Bitmap
     private fun getBitmapFromVectorDrawable(context: Context, drawableId: Int): Bitmap {
-        val drawable = ResourcesCompat.getDrawable(context.resources, drawableId, null)
-            ?: return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val drawable =
+            ResourcesCompat.getDrawable(context.resources, drawableId, null) ?: return createBitmap(
+                1,
+                1
+            )
 
-        val bitmap = Bitmap.createBitmap(
-            drawable.intrinsicWidth,
-            drawable.intrinsicHeight,
-            Bitmap.Config.ARGB_8888
-        )
+        val bitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
         val canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, canvas.width, canvas.height)
         drawable.draw(canvas)

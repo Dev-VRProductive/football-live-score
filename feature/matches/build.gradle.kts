@@ -22,11 +22,16 @@ dependencies {
     implementation(libs.gson)
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))
+    implementation(project(":core:designsystem"))
     testImplementation(libs.kotlinx.coroutines.test)
     implementation(libs.retrofit.core)
     implementation(libs.coil.kt.svg)
     implementation(libs.google.credentials)
     implementation(libs.google.credentials.auth)
     implementation(libs.identity.googleid)
-
+// For AppWidgets support
+    implementation(libs.androidx.glance.appwidget)
+// For interop APIs with Material 3
+    implementation(libs.androidx.glance.material3)
+    implementation(libs.androidx.localbroadcastmanager)
 }

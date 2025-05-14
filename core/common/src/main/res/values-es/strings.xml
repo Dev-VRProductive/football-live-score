@@ -197,15 +197,15 @@
     <string name="whoops">¡Ups!</string>
     <string name="no_internet_message">No se encontró conexión a Internet. Verifica\n tu conexión o vuelve a intentarlo.</string>
     <string name="share_message">
-        ⚽ ¿Amas el fútbol? ¡Format11 es imprescindible! 🔥\n
+        ⚽ ¿Amas el fútbol? ¡Format es imprescindible! 🔥\n
         Obtén resultados en vivo, actualizaciones, estadísticas y más, ¡todo en un solo lugar! 📲⚡ \n\n
-        ¡Descarga Format11 ahora y mantente al tanto del juego! 🏆⚽👇 \n
+        ¡Descarga Format ahora y mantente al tanto del juego! 🏆⚽👇 \n
         👉 https://play.google.com/store/apps/details?id=com.football.score.app
     </string>
     <string name="continue_text">Continuar</string>
     <string name="you_are_almost_there">Ya casi estás</string>
     <string name="skip">Omitir</string>
-    <string name="share_app_subject">¡Mira Format11: Tu Compañero de Resultados en Vivo de Fútbol!</string>
+    <string name="share_app_subject">¡Mira Format: Tu Compañero de Resultados en Vivo de Fútbol!</string>
     <string name="feedback_email_body">
         Hola, Format&#49;&#49;\n
         \n
@@ -253,5 +253,18 @@
     <string name="spanish">Español</string>
     <string name="rate_us">Califícanos</string>
     <string name="rate_us_desc">¿Tienes sugerencias o un problema? ¡Nos encanta saber de ti!</string>
-
+    <string name="goal">Gol</string>
+    <string name="substitution">Sustitución</string>
+    <string name="red_card">Tarjeta roja</string>
+    <string name="yellow_card">Tarjeta amarilla</string>
+    <string name="var">Gol anulado</string>
+    <string name="native_ad_header">Anuncio</string>
+    <string name="ads_know_more">Saber más</string>
+    <string name="ads_install_now">Instalar ahora</string>
+    <string name="pin_app_widget_message">Widget fijado. Ve a la pantalla de inicio.</string>
+    <string name="choose_widget_size">Elige el tamaño de tu widget:</string>
+    <string name="apply">Aplicar</string>
+    <string name="small_widget">Widget pequeño</string>
+    <string name="Big_widget">Widget grande</string>
+    <string name="tap_for_more_information">Toca aquí para más información</string>
 </resources>

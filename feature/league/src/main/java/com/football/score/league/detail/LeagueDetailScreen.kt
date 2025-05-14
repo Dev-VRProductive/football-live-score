@@ -291,7 +291,7 @@ fun LeagueHeader(
             Column(modifier = Modifier.weight(0.5f)) {
                 Text(
                     text = leagueDetailViewModel.name.toStringOrEmpty(),
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.Start,
                     fontSize = 18.sp,
                     color = Color.White,
                     fontWeight = FontWeight.Bold

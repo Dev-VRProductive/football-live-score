@@ -17,7 +17,7 @@ class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: Fo
         footKickDatabase.leagueDao().deleteLeague(league)
     }
 
-    override suspend fun isLeagueFavorite(leagueId: String): Flow<League> =
+    override suspend fun isLeagueFavorite(leagueId: String): Flow<League?> =
         footKickDatabase.leagueDao().getLeagueById(leagueId)
 
     override suspend fun addPlayerToFavorite(player: Player) {
@@ -28,7 +28,7 @@ class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: Fo
         footKickDatabase.playerDao().deletePlayer(player)
     }
 
-    override suspend fun isPlayerFavorite(playerId: String): Flow<Player> =
+    override suspend fun isPlayerFavorite(playerId: String): Flow<Player?> =
         footKickDatabase.playerDao().getPlayerById(playerId)
 
     override suspend fun addTeamToFavorite(teams: Team) =

@@ -26,6 +26,11 @@ class MatchRepositoryImp @Inject constructor(
             hashMap
         )
 
+    override suspend fun getWidgetDetail(hashMap: HashMap<String, Any>): FixtureDetail =
+        networkApi.getWidgetScore(
+            hashMap
+        )
+
     override suspend fun getPredictions(id: String) =
         networkApi.getPredictions(
             id

@@ -9,6 +9,7 @@ class MobileAdInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         Timber.d("AppStartup: MobileAdInitializer Initialized")
         MobileAdsInitialization.initializeAds(context)
+        MobileAdsInitialization.initializeUnityAds(context)
     }
 
     override fun dependencies(): List<Class<out Initializer<*>>> {

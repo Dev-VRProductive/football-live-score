@@ -32,6 +32,7 @@ object PreferencesKeys {
     const val MATCH_DETAIL_AD_UNIT = "MATCH_DETAIL_AD_UNIT"
 
     const val HOME_AD_UNIT = "HOME_AD_UNIT"
+    const val INTERSTITIAL_AD_UNIT = "INTERSTITIAL_AD_UNIT"
     const val LEAGUE_DETAIL_AD_UNIT = "LEAGUE_DETAIL_AD_UNIT"
     const val TEAM_DETAIL_AD_UNIT = "TEAM_DETAIL_AD_UNIT"
     const val PLAYER_DETAIL_AD_UNIT = "PLAYER_DETAIL_AD_UNIT"
@@ -48,5 +49,8 @@ object PreferencesKeys {
     val inAppReviewShown = booleanPreferencesKey("in_app_review_shown")
 
     val notificationEventTriggered = booleanPreferencesKey("notification_event_triggered")
+    val MATCH_ID = stringPreferencesKey("app_widget_match_id")
+    val WIDGET_TYPE = stringPreferencesKey("app_widget_type")
+    val MATCH_DATA = stringPreferencesKey("app_widget_data")
 
 }

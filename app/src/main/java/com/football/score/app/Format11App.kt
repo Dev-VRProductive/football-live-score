@@ -5,19 +5,11 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
+import androidx.startup.AppInitializer
 import androidx.work.Configuration
-import androidx.work.WorkManager
 import com.football.common.LocaleHelper
-import com.football.common.Utils.logNonFatalException
 import com.football.data.repository.datastore.DataStoreRepository
-import com.google.firebase.BuildConfig
-import com.google.firebase.FirebaseApp
-import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
-import com.google.firebase.appcheck.ktx.appCheck
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
-import com.google.firebase.crashlytics.ktx.crashlytics
-import com.google.firebase.ktx.Firebase
+import com.football.score.app.ads.appStartup.MobileAdInitializer
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,8 +24,6 @@ class Format11App : Application(), Configuration.Provider {
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
-    @Inject
-    lateinit var workManager: WorkManager
 
     @Inject
     lateinit var dataStoreRepository: DataStoreRepository
@@ -47,30 +37,8 @@ class Format11App : Application(), Configuration.Provider {
                 myLang = it
             }
         }
-        FirebaseApp.initializeApp(this)
-        if (com.football.network.BuildConfig.DEBUG) {
-            Log.e("onCreate: ", "Debug")
-            Timber.plant(Timber.DebugTree()) // Logs in debug mode
-        } else {
-            Log.e("onCreate: ", "ReleaseTree")
-            Timber.plant(ReleaseTree()) // No logs in production
-        }
-        Firebase.crashlytics.isCrashlyticsCollectionEnabled = !BuildConfig.DEBUG
+        AppInitializer.getInstance(this).initializeComponent(MobileAdInitializer::class.java)
 
-        try {
-            val appCheck = FirebaseAppCheck.getInstance()
-            if (BuildConfig.DEBUG) {
-                Firebase.appCheck.installAppCheckProviderFactory(
-                    DebugAppCheckProviderFactory.getInstance(),
-                )
-            } else {
-                appCheck.installAppCheckProviderFactory(
-                    PlayIntegrityAppCheckProviderFactory.getInstance()
-                )
-            }
-        } catch (e: Exception) {
-            logNonFatalException(e)
-        }
 
     }
 

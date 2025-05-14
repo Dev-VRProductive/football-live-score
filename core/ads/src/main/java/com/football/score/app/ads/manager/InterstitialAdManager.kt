@@ -1,0 +1,87 @@
+package com.football.score.app.ads.manager
+
+import android.app.Activity
+import android.content.Context
+import com.football.common.extensions.toStringOrEmpty
+import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.FullScreenContentCallback
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import timber.log.Timber
+
+object InterstitialAdManager {
+    private var interstitialAd: InterstitialAd? = null
+    private var displayCounter = 0
+    private const val DISPLAY_THRESHOLD = 7 // show ad every 7 navigations
+    private var adUnit: String? = null
+    private var isDebug = true
+    fun loadAd(context: Context, isDebuggable: Boolean, adUnit: String?) {
+        this.adUnit = adUnit
+        val adRequest = AdRequest.Builder().build()
+        isDebug = isDebuggable
+        InterstitialAd.load(
+            context,
+            if (isDebug) "ca-app-pub-3940256099942544/1033173712" else adUnit.toStringOrEmpty(), // Replace with your real ad unit
+            adRequest,
+            object : InterstitialAdLoadCallback() {
+                override fun onAdLoaded(ad: InterstitialAd) {
+                    interstitialAd = ad
+                    Timber.tag("InterstitialAdManager").e("Ad Loaded")
+
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    interstitialAd = null
+                    Timber.tag("InterstitialAdManager").e("Ad failed to load: $adError")
+                }
+            }
+        )
+    }
+
+    fun showAdIfReady(activity: Activity, onAdClosedOrSkipped: () -> Unit) {
+        Timber.tag("InterstitialAdManager").d("ShowAdIFReady")
+
+        displayCounter++
+        if (displayCounter >= DISPLAY_THRESHOLD && interstitialAd != null) {
+            displayCounter = 0 // reset counter after showing ad
+            showAd(activity, onAdClosedOrSkipped)
+        } else {
+            Timber.tag("InterstitialAdManager").e("Skiped")
+
+            onAdClosedOrSkipped.invoke() // just proceed with navigation or action
+        }
+    }
+    fun showAdImmediately(activity: Activity, onAdClosedOrSkipped: () -> Unit) {
+        Timber.tag("InterstitialAdManager").d("ShowAdIFReady")
+        if ( interstitialAd != null) {
+            showAd(activity, onAdClosedOrSkipped)
+        } else {
+            onAdClosedOrSkipped.invoke() // just proceed with navigation or action
+        }
+    }
+
+    private fun showAd(activity: Activity, onAdClosed: () -> Unit) {
+        Timber.tag("InterstitialAdManager").e("Ad Showing")
+
+        interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                interstitialAd = null
+                loadAd(activity, isDebug, adUnit)
+                Timber.tag("InterstitialAdManager").e("Ad Dismissed")
+                onAdClosed.invoke()
+            }
+
+            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                Timber.tag("InterstitialAdManager").e("Ad Full screen error")
+
+                interstitialAd = null
+                onAdClosed.invoke()
+            }
+
+        }
+        interstitialAd?.show(activity)
+    }
+}
+

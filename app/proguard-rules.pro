@@ -48,3 +48,36 @@
 -keep class com.football.common.extensions.**
 
 -keep class com.football.score.**.navigation.** { *; }
+
+
+-keep class com.google.android.gms.ads.**{*;}
+-keep class com.facebook.android.**{*;}
+-keep public class com.google.ads.* {
+    public *;
+}
+-keep class com.google.android.gms.ads.identifier.AdvertisingIdClient
+-keep class com.google.android.gms.ads.identifier.AdvertisingIdClient{
+     public *;
+}
+-keep class com.google.android.gms.ads.identifier.AdvertisingIdClient$Info{
+     public *;
+}
+-keep public class com.google.android.gms.**
+-dontwarn com.google.android.gms.**
+
+-keep public class com.google.android.gms.common.internal.safeparcel.SafeParcelable {
+    public static final *** NULL;
+}
+-keepnames class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
+
+-keep class androidx.work.Worker { *; }
+-keep class * extends androidx.work.Worker
+-keep class * extends androidx.work.CoroutineWorker
+-keepclassmembers class * extends androidx.work.Worker {
+    public <init>(...);
+}
+-keep class dagger.hilt.** { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keep class **_HiltModules_* { *; }
