@@ -393,7 +393,11 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         lazyStats.get().isTrackingEnabled = true
         val filter = IntentFilter(WIDGET_MESSAGE_ACTION)
-        registerReceiver(widgetMessageReceiver, filter)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(widgetMessageReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(widgetMessageReceiver, filter)
+        }
     }
 
     override fun onPause() {
