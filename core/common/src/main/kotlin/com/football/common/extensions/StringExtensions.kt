@@ -39,7 +39,7 @@ fun <A> A.toJson(): String? {
     return Gson().toJson(this)
 }
 
-fun String?.defaultPersonColor() = this ?: "ffffff"
+fun String?.defaultPersonColor(): String = this?.takeIf { it.isNotBlank() } ?: "ffffff"
 
 fun String.shouldShowEventsTab(): Boolean {
     return this in listOf(

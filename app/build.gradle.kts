@@ -17,8 +17,8 @@ android {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 15
-        versionName = "1.2.2"
+        versionCode = 16
+        versionName = "1.2.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -99,7 +99,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.test.espresso.core)
-    kapt(libs.androidx.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
@@ -116,6 +116,7 @@ dependencies {
     implementation(libs.unity.ads)
     implementation(libs.installreferrer)
     implementation(libs.androidx.glance.appwidget)
-
+    implementation(libs.audience.network.sdk)
+    implementation(libs.androidx.annotation)
 }
 

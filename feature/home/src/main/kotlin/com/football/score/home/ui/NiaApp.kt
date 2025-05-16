@@ -59,6 +59,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.FacebookBannerAd
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
@@ -98,6 +99,7 @@ fun NiaApp(
     var matchDateChange by remember { mutableStateOf("") }
     var currentMatch by remember { mutableStateOf("") }
     var adUnit by remember { mutableStateOf("") }
+    var facebookAdUnit by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         niaAppViewModel.getHomeAdUnit().collectLatest {
@@ -256,12 +258,18 @@ fun NiaApp(
                                 }, uri = deeplink)
                         }
                         if (destination != null && adUnit.isNotEmpty()) {
-                            AdmobBanner(
+
+                           /* AdmobBanner(
                                 modifier = Modifier
                                     .fillMaxWidth(),
                                 isDebug = BuildConfig.DEBUG,
                                 adUnit= adUnit
-                            )
+                            )*/
+                            FacebookBannerAd(adPlacementId = "2456590351518076_2456591008184677",
+                                modifier = Modifier
+                                    .fillMaxWidth(), onAdFailed = {
+
+                                })
                         }
                     }
                 }
@@ -270,25 +278,6 @@ fun NiaApp(
     }
 
 
-}
-
-
-private fun Modifier.notificationDot(): Modifier = composed {
-    val tertiaryColor = MaterialTheme.colorScheme.tertiary
-    drawWithContent {
-        drawContent()
-        drawCircle(
-            tertiaryColor,
-            radius = 5.dp.toPx(),
-            // This is based on the dimensions of the NavigationBar's "indicator pill";
-            // however, its parameters are private, so we must depend on them implicitly
-            // (NavigationBarTokens.ActiveIndicatorWidth = 64.dp)
-            center = center + Offset(
-                64.dp.toPx() * .45f,
-                32.dp.toPx() * -.45f - 6.dp.toPx(),
-            ),
-        )
-    }
 }
 
 private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) = this?.hierarchy?.any {

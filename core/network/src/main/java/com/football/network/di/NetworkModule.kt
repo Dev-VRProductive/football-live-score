@@ -1,7 +1,7 @@
 package com.football.network.di
 
 import android.content.Context
-import androidx.core.os.trace
+import androidx.compose.ui.util.trace
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.util.DebugLogger

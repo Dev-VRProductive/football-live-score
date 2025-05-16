@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -194,6 +195,19 @@ fun MatchesScreen(
     }
 }
 
+@Preview
+@Composable
+fun MatchesScreenPreview() {
+    MatchesScreen(
+        modifier = Modifier,
+        onFixtureClick = {},
+        onLeagueClick = {},
+        matchDate = "2022-10-10",
+        currentMatchDate = {},
+        matchViewModel = hiltViewModel()
+    )
+}
+
 
 @Composable
 fun MatchListing(
@@ -258,6 +272,23 @@ fun MatchListing(
     }
 
 
+}
+
+@Preview
+@Composable
+fun MatchListingPreview() {
+    MatchListing(
+        date = Pair("Today", "2022-10-10"),
+        matchViewModel = hiltViewModel(),
+        onFixtureClick = {},
+        onLeagueClick = {}
+    )
+}
+
+@Preview
+@Composable
+fun MatchErrorPreview() {
+    MatchError(liveMatch = false, onRetry = {})
 }
 
 @Composable
@@ -353,6 +384,20 @@ fun TodayMatchListing(
     }
 
 
+}
+
+@Preview
+@Composable
+fun TodayMatchListingPreview() {
+    TodayMatchListing(
+        date = Pair(
+            first = "Today",
+            second = "2023-10-21"
+        ),
+        matchViewModel = hiltViewModel(),
+        onFixtureClick = {},
+        onLeagueClick = {}
+    )
 }
 
 @Composable
@@ -468,6 +513,26 @@ fun FixtureItems(
     }
 
 
+}
+
+@Preview
+@Composable
+fun FixtureItemsPreview() {
+    FixtureItems(
+        modifier = Modifier,
+        fixtures = listOf(),
+        onFixtureClick = {},
+        teamId = "123",
+        onLeagueClick = {},
+        fixtureType = FixtureType.LISTING,
+        matchViewModel = hiltViewModel()
+    )
+}
+
+@Preview
+@Composable
+fun HideAllPreview() {
+    HideAll(modifier = Modifier, onTap = {}, isHidden = false)
 }
 
 /*@OptIn(ExperimentalMaterial3Api::class)
@@ -699,260 +764,30 @@ fun FixtureItemByLeagues(
     }
 }
 
-/*@Composable
-fun MatchItem(
-    fixtureItem: Fixtures.Response,
-    onFixtureClick: (Fixtures.Response) -> Unit,
-    teamId: String? = null,
-    fixtureType: FixtureType = FixtureType.LISTING,
-    isClickable: MutableState<Boolean>
-) {
-    fixtureItem.apply {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp)
-                .debounceClick(isClickable = isClickable) {
-                    onFixtureClick.invoke(fixtureItem)
-                }) {
-            when (fixtureType) {
-                FixtureType.H2H -> {
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(2.dp)
-                    ) {
-                        Text(
-                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                        )
+@Preview
+@Composable
+fun FixtureItemByLeaguesPreview() {
+    FixtureItemByLeagues(
+        modifier = Modifier,
+        leagueItem = LeagueResponse(
+            leagueFixtures = listOf(
+                Fixtures.Response(
+                    fixture = null,
+                    goals = null,
+                    league = null,
+                    score = null,
+                    teams = null
+                )
+            ),
+            league = League(country = "England", name = "Premier League")
+        ),
+        onFixtureClick = {},
+        onLeagueClick = {},
+        teamId = "123",
+        hideAll = false
+    )
+}
 
-
-                        Row(
-                            Modifier.align(Alignment.CenterEnd),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SmallTeamIcon(
-                                url = league?.logo.toStringOrEmpty(),
-                                modifier = Modifier.size(15.dp)
-                            )
-                            MinSpace()
-                            Text(
-                                text = league?.name.toStringOrEmpty(),
-                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-
-                            )
-                        }
-                    }
-
-                }
-
-                FixtureType.LISTING -> {
-                }
-
-                FixtureType.LEAGUES -> {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp)
-                    ) {
-                        Text(
-                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                        )
-                    }
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-                }
-
-                FixtureType.TEAMS -> {
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp)
-                    ) {
-                        Text(
-                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                        )
-
-                        Text(
-                            text = league?.name.toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-
-                        )
-                    }
-                }
-
-                FixtureType.PLAYERS -> {
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp)
-                    ) {
-                        Text(
-                            text = fixture?.date?.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                        )
-
-                        Text(
-                            text = league?.name.toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-
-                        )
-                    }
-                }
-            }
-
-
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .padding(start = 4.dp, end = 4.dp, top = 3.dp, bottom = 3.dp)
-                    .align(Alignment.CenterHorizontally),
-                horizontalArrangement = Arrangement.Start
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.4f)
-                ) {
-
-
-                    Row(
-                        Modifier.align(Alignment.CenterEnd),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        ShortStatus(
-                            modifier = Modifier.weight(0.1f),
-                            title = fixture?.status?.short.toStringOrEmpty()
-                        )
-
-                        Spacer(modifier = Modifier.size(3.dp))
-                        Text(
-                            text = teams?.home?.name.toStringOrEmpty(),
-                            modifier = Modifier.weight(0.5f),
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.End,
-                            style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
-                                fontWeight = FontWeight.Medium
-                            )
-                        )
-                        Spacer(modifier = Modifier.size(4.dp))
-                        SmallTeamIcon(
-                            url = teams?.home?.logo.toStringOrEmpty(),
-                            contentDescription = "Away",
-                            modifier = Modifier.size(25.dp)
-                        )
-
-                    }
-                }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(0.15f),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-
-                    if (goals != null && goals?.home != null && goals?.away != null) {
-                        val color = if (teamId != null) {
-                            if (goals?.away == goals?.home) {
-                                DrawColor
-                            } else if ((teamId.toIntOrDefault() == teams?.away?.id && (goals?.away
-                                    ?: 0) > (goals?.home
-                                    ?: 0)) || teamId.toIntOrDefault() == teams?.home?.id && (goals?.home
-                                    ?: 0) > (goals?.away ?: 0)
-                            ) {
-                                GreenColor
-                            } else {
-                                RedColor
-                            }
-                        } else {
-                            Color.Transparent
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .background(color, RoundedCornerShape(10.dp))
-                                .padding(
-                                    start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp
-                                )
-                                .align(Alignment.CenterVertically)
-                        ) {
-                            Text(
-                                text = "${goals?.home.toStringOrEmpty()} - ${goals?.away.toStringOrEmpty()}",
-                                textAlign = TextAlign.Center,
-                                fontSize = 16.sp,
-                                style = TextStyle(fontWeight = FontWeight.Medium),
-                                color = if (teamId != null) Color.White else MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    } else {
-
-                        Box {
-                            Text(
-                                text = fixture?.date?.toTimeFormat().toStringOrEmpty(),
-                                modifier = Modifier.align(Alignment.Center),
-                                textAlign = TextAlign.Center,
-
-                                fontSize = 16.sp,
-                                style = TextStyle(
-                                    fontWeight = FontWeight.Medium,
-                                    textDecoration = if (fixture?.status?.short == "PST") {
-                                        TextDecoration.LineThrough
-                                    } else {
-                                        TextDecoration.None
-                                    }
-                                )
-                            )
-
-                        }
-                    }
-                }
-                Box(modifier = Modifier.weight(0.4f)) {
-                    Row(
-                        Modifier.align(Alignment.CenterStart),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SmallTeamIcon(
-                            modifier = Modifier.size(25.dp),
-                            url = teams?.away?.logo.toStringOrEmpty(),
-                            contentDescription = "Home"
-                        )
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Text(
-                            text = teams?.away?.name.toStringOrEmpty(),
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Start,
-                            style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
-                                fontWeight = FontWeight.Medium
-                            )
-
-                        )
-                        Spacer(modifier = Modifier.size(2.dp))
-
-                    }
-                }
-
-
-            }
-
-
-        }
-    }
-}*/
 @Composable
 fun MatchItem(
     fixtureItem: Fixtures.Response,
@@ -1216,4 +1051,26 @@ fun MatchItem(
 }
 
 
-
+@Preview
+@Composable
+fun MatchItemPreview() {
+    MatchItem(
+        fixtureItem = Fixtures.Response(
+            fixture = Fixtures.Response.Fixture(
+                date = "2023-10-21T15:00:00+00:00",
+                id = 1,
+                periods = null,
+                status = null,
+                timestamp = 1666364400,
+                timezone = "UTC",
+                venue = null
+            ),
+            goals = Fixtures.Response.Goals(home = 2, away = 1),
+            league = League(name = "Premier League"),
+            score = null,
+            teams = Fixtures.Response.Teams()
+        ),
+        onFixtureClick = {},
+        isClickable = remember { mutableStateOf(true) }
+    )
+}

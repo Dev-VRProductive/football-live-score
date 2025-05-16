@@ -72,6 +72,7 @@ import designsystem.component.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import androidx.core.graphics.toColorInt
 
 @Composable
 fun LineUpScreen(
@@ -618,7 +619,7 @@ fun PlayerLayout(
                             .size(40.dp)
                             .border(
                                 1.dp,
-                                color = Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.border.defaultPersonColor() else playerColor?.player?.border.defaultPersonColor()}")),
+                                color = Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.border.defaultPersonColor() else playerColor?.player?.border.defaultPersonColor()}".toColorInt()),
                                 shape = CircleShape
                             )
                             .clip(CircleShape)
@@ -656,9 +657,7 @@ fun PlayerLayout(
                         contentDescription = "Shirt",
                         colorFilter = ColorFilter.tint(
                             color = Color(
-                                android.graphics.Color.parseColor(
-                                    "#${playerColor?.player?.primary}"
-                                )
+                                "#${playerColor?.player?.primary}".toColorInt()
                             )
                         )
 
@@ -771,12 +770,12 @@ fun PlayerLayout(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .clip(CircleShape)
-                            .background(Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor() else playerColor?.player?.primary.defaultPersonColor()}")))
+                            .background(Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor() else playerColor?.player?.primary.defaultPersonColor()}".toColorInt()))
                             .padding(4.dp),
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp,
-                            color = Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.number.defaultPersonColor() else playerColor?.player?.number.defaultPersonColor()}"))
+                            color = Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.number.defaultPersonColor() else playerColor?.player?.number.defaultPersonColor()}".toColorInt())
                         )
                     )
 
@@ -788,12 +787,12 @@ fun PlayerLayout(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .clip(CircleShape)
-                            .background(Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor() else playerColor?.player?.primary.defaultPersonColor()}")))
+                            .background(Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor() else playerColor?.player?.primary.defaultPersonColor()}".toColorInt()))
                             .padding(4.dp),
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp,
-                            color = Color(android.graphics.Color.parseColor("#${if (isGoalKeeper) playerColor?.goalkeeper?.number.defaultPersonColor() else playerColor?.player?.number.defaultPersonColor()}"))
+                            color = Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.number.defaultPersonColor() else playerColor?.player?.number.defaultPersonColor()}".toColorInt())
                         )
                     )
                 }
@@ -867,12 +866,12 @@ fun PlayerItem(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .clip(CircleShape)
-                        .background(Color(android.graphics.Color.parseColor("#${playerColor?.player?.number.defaultPersonColor()}")))
+                        .background(Color("#${playerColor?.player?.number.defaultPersonColor()}".toColorInt()))
                         .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        color = Color(android.graphics.Color.parseColor("#${playerColor?.player?.border.defaultPersonColor()}"))
+                        color = Color("#${playerColor?.player?.border.defaultPersonColor()}".toColorInt())
                     ),
                 )
 

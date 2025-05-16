@@ -27,6 +27,7 @@ internal fun Project.configureAndroidCompose(
             // Screenshot Tests on JVM
             add("testImplementation", libs.findLibrary("robolectric").get())
             add("testImplementation", libs.findLibrary("roborazzi").get())
+            add("implementation","androidx.compose.ui:ui:1.6.0")
         }
 
         testOptions {

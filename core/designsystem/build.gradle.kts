@@ -26,7 +26,6 @@ dependencies {
     implementation(libs.coil.kt.compose)
     implementation(libs.androidx.compose.material3)
     testImplementation(libs.androidx.compose.ui.test)
-    testImplementation(libs.accompanist.testharness)
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)

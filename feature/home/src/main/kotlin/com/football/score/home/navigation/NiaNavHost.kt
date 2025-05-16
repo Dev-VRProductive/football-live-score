@@ -24,6 +24,7 @@ import com.football.common.extensions.navigateToMatchDetail
 import com.football.common.extensions.navigateToPlayerDetail
 import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.navigateToTeamDetail
+import com.football.common.extensions.navigateToVideoDetail
 import com.football.common.extensions.navigateToWebPage
 import com.football.common.extensions.onBack
 import com.football.common.extensions.toStringOrEmpty
@@ -39,6 +40,7 @@ import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
+import com.football.score.videos.navigation.videoDetailScreen
 import kotlin.math.log
 
 @Composable
@@ -163,7 +165,8 @@ fun NiaNavHost(
             onPlayerClick = navController::navigateToPlayerDetail,
             onFixtureClick = navController::navigateToMatchDetail
         )
-        moreScreen(onWebPage = mainNavHostController::navigateToWebPage)
+        moreScreen(onWebPage = mainNavHostController::navigateToWebPage,
+            onVideoDetail = mainNavHostController::navigateToVideoDetail)
         matchDetailScreen(
             onBack = navController::onBack,
             onFlagClick = navController::navigateToTeamDetail,

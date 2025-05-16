@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -73,6 +74,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     onWebPage: (String, String) -> Unit,
+    onVideoDetail: (String) ->Unit,
     settingViewModel: SettingViewModel = hiltViewModel()
 ) {
     val canShowLanguageDialog = remember { mutableStateOf(false) }
@@ -148,23 +150,40 @@ fun SettingsScreen(
 
             SmallSpace()
             F11Card(Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
-                    AppThemeItem(canShowAppThemeDialog, currentAppTheme)
-                    SpacerItem()
-                    LanguageItem(canShowLanguageDialog, currentLanguage)
-                    SpacerItem()
-                    ShareItem()
-                    SpacerItem()
-                    ShareFeedback()
-                    SpacerItem()
-                    RateUs()
-                    SpacerItem()
-                    PrivacyItem(onWebPage)
-                    SpacerItem()
-                    TermsOfUseItem(onWebPage)
-                    SpacerItem()
-                    AppVersion()
-                    MinSpace()
+                LazyColumn(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
+                    item {
+                        AppThemeItem(canShowAppThemeDialog, currentAppTheme)
+                        SpacerItem()
+                    }
+                    item {
+                        LanguageItem(canShowLanguageDialog, currentLanguage)
+                        SpacerItem()
+
+                    }
+                    item {
+                        ShareItem()
+                        SpacerItem()
+                    }
+                    item {
+                        ShareFeedback()
+                        SpacerItem()
+                    }
+                    item {
+                        RateUs()
+                        SpacerItem()
+                    }
+                    item {
+                        PrivacyItem(onWebPage)
+                        SpacerItem()
+                    }
+                    item {
+                        TermsOfUseItem(onWebPage)
+                        SpacerItem()
+                    }
+                    item {
+                        AppVersion(onVideoDetail)
+                        MinSpace()
+                    }
                 }
             }
 
@@ -557,13 +576,16 @@ private fun LanguageItem(
 }
 
 @Composable
-private fun AppVersion() {
+private fun AppVersion(onVideoDetail: (String) -> Unit) {
     val context = LocalContext.current
     val appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     Row(
         Modifier
             .fillMaxWidth()
             .padding(4.dp)
+            .clickable{
+                onVideoDetail.invoke("yaNp1QyROwM")
+            }
     ) {
         SmallSpace()
         Image(

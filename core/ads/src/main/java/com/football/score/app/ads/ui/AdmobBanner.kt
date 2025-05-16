@@ -57,6 +57,8 @@ fun AdmobBanner(modifier: Modifier = Modifier, isDebug: Boolean = false, adUnit:
         }
     )
 }
+
+
 @Composable
 fun BannerAdWithFallback(
     activity: Activity,

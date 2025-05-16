@@ -51,7 +51,6 @@
 
 
 -keep class com.google.android.gms.ads.**{*;}
--keep class com.facebook.android.**{*;}
 -keep public class com.google.ads.* {
     public *;
 }
@@ -81,3 +80,12 @@
 -keep class dagger.hilt.** { *; }
 -keep class * extends androidx.work.ListenableWorker { *; }
 -keep class **_HiltModules_* { *; }
+
+-keep class com.facebook.ads.**{ *; }
+-keep interface com.facebook.ads.**{ *; }
+
+-keep class com.facebook.infer.annotation.**{ *; }
+-keep interface com.facebook.infer.annotation.**{ *; }
+
+-dontwarn com.facebook.infer.annotation.**
+

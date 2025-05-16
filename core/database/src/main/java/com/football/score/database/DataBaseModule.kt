@@ -20,6 +20,6 @@ internal object DatabaseModule {
         context,
         FootKickDatabase::class.java,
         "football-score-database",
-    ).fallbackToDestructiveMigration().build()
+    ).fallbackToDestructiveMigration(false).build()
 
 }

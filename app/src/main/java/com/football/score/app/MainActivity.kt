@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -84,6 +85,7 @@ import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.ReviewManager
 import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.review.testing.FakeReviewManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
@@ -114,6 +116,7 @@ class MainActivity : ComponentActivity() {
     val mainViewModel: MainViewModel by viewModels()
 
     lateinit var manager: ReviewManager
+    lateinit var fakeReviewManager: FakeReviewManager
     private var inAppReview: ReviewInfo? = null
 
     @Inject
@@ -131,8 +134,9 @@ class MainActivity : ComponentActivity() {
 
     fun showInAppReview() {
         try {
+            Timber.e("InAppReviewShown:")
             inAppReview?.apply {
-                val flow = manager.launchReviewFlow(this@MainActivity, this)
+                val flow = fakeReviewManager.launchReviewFlow(this@MainActivity, this)
                 flow.addOnCompleteListener { _ ->
                     mainViewModel.inAppReviewShown()
                     // The flow has finished. The API does not indicate whether the user
@@ -141,7 +145,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            e.recordException()
         }
 
     }
@@ -180,7 +184,6 @@ class MainActivity : ComponentActivity() {
                 language = "en",
             ),
         )
-
 
 
         lifecycleScope.launch {
@@ -393,7 +396,11 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         lazyStats.get().isTrackingEnabled = true
         val filter = IntentFilter(WIDGET_MESSAGE_ACTION)
-        registerReceiver(widgetMessageReceiver, filter)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(widgetMessageReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(widgetMessageReceiver, filter)
+        }
     }
 
     override fun onPause() {
@@ -405,8 +412,8 @@ class MainActivity : ComponentActivity() {
 
     private fun appReview() {
         try {
-            manager = ReviewManagerFactory.create(this)
-            val request = manager.requestReviewFlow()
+            fakeReviewManager = FakeReviewManager(this)
+            val request = fakeReviewManager.requestReviewFlow()
             request.addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     // We got the ReviewInfo object
