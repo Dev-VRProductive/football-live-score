@@ -1,7 +1,7 @@
-version: 2.2
+version: 2.1
 
 workflows:
-  version: 2.2
+  version: 2.1
   build:
     jobs:
       - buildDebug:
@@ -12,6 +12,7 @@ workflows:
             branches:
               only:
                 - master
+                - work/june_july_work
             tags:
               only: /.*/
       - buildRelease:
@@ -22,6 +23,7 @@ workflows:
             branches:
               only:
                 - master
+                - work/june_july_work
             tags:
               only: /.*/
 
