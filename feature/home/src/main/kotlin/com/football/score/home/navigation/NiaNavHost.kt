@@ -38,10 +38,9 @@ import com.football.score.matches.navigation.matchDetailScreen
 import com.football.score.matches.navigation.matchesScreen
 import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
+import com.football.score.news.navigation.newsScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
-import com.football.score.videos.navigation.videoDetailScreen
-import kotlin.math.log
 
 @Composable
 fun NiaNavHost(
@@ -193,6 +192,7 @@ fun NiaNavHost(
             onFixtureClick = navController::navigateToMatchDetail,
             onTeamClick = navController::navigateToTeamDetail
         )
+        newsScreen(navigateToTerms = mainNavHostController::navigateToWebPage)
 
     }
 }

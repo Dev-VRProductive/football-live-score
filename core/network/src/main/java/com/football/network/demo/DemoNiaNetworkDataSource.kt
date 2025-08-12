@@ -10,6 +10,8 @@ import com.football.model.FixturePredictions
 import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
+import com.football.model.News
+import com.football.model.NewsKeywords
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
@@ -199,6 +201,14 @@ class DemoNiaNetworkDataSource @Inject constructor(
     }
 
     override suspend fun getSuggestedPlayers(): Result<SuggestedPlayers> {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getTrendingNewsKeywords(): Result<NewsKeywords> {
+        TODO("Not yet implemented")
+    }
+
+    override suspend fun getNewsByTopic(hashMap: HashMap<String, Any>): Result<News> {
         TODO("Not yet implemented")
     }
 

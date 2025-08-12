@@ -1,6 +1,7 @@
 package designsystem.component
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,17 +45,22 @@ fun NiaBackground(
     ) {
     val color = LocalBackgroundTheme.current.color
     val tonalElevation = LocalBackgroundTheme.current.tonalElevation
-    val finalModifier = if (useInsets) {
-        modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)
-    } else {
-        modifier.fillMaxSize()
-    }
-
     Surface(
         color = if (color == Color.Unspecified) Color.Transparent else color,
         tonalElevation = if (tonalElevation == Dp.Unspecified) 0.dp else tonalElevation,
-        modifier = finalModifier,
+        modifier = modifier.fillMaxSize(),
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .then(
+                    if (useInsets) {
+                        Modifier
+                            .windowInsetsPadding(WindowInsets.systemBars)
+                            .background(color = if (color == Color.Unspecified) Color.Transparent else color)
+                    } else Modifier
+                )
+        )
         CompositionLocalProvider(LocalAbsoluteTonalElevation provides 0.dp,LocalBackgroundTheme provides BackgroundTheme(
                 color = color, // Light Blue
             tonalElevation = 4.dp

@@ -35,9 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,7 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -57,8 +54,6 @@ import androidx.navigation.compose.rememberNavController
 import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
-import com.football.network.BuildConfig
-import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.app.ads.ui.FacebookBannerAd
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.DatePickerBottomSheet
@@ -173,7 +168,8 @@ fun NiaApp(
                             stringResource(destination.iconTextId),
                             color = iconColor,
                             textAlign = TextAlign.Center,
-                            maxLines = 1
+                            maxLines = 1,
+                            fontSize = 11.sp
                         )
                     },
                     modifier = Modifier.testTag("NiaNavItem"),

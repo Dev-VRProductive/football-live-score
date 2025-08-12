@@ -1,9 +1,8 @@
 [versions]
 accompanist = "0.37.3"
-accompanistPlaceholderMaterial = "0.30.1"
 androidDesugarJdkLibs = "2.1.5"
 # AGP and tools should be updated together
-androidGradlePlugin = "8.12.0-alpha04"
+androidGradlePlugin = "8.12.0-alpha08"
 androidTools = "31.10.1"
 androidxActivity = "1.10.1"
 androidxAppCompat = "1.7.1"
@@ -87,7 +86,7 @@ navigationCompose = "2.8.3"
 datastorePreferencesCoreJvm = "1.1.1"
 unityAds = "4.15.0"
 workRuntimeKtx = "2.10.1"
-material = "1.12.0"
+materialVersion = "1.10.0"
 [libraries]
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanist" }
 accompanist-testharness = { group = "com.google.accompanist", name = "accompanist-testharness", version.ref = "accompanist" }
@@ -203,6 +202,7 @@ androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref 
 androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "androidx-hiltWork" }
 androidx-hilt-common = { group = "androidx.hilt", name = "hilt-common", version.ref = "hiltCommon" }
 firebase-installations-ktx = { group = "com.google.firebase", name = "firebase-installations-ktx", version.ref = "firebaseInstallationsKtx" }
+material = { group = "com.google.android.material", name = "material", version.ref = "materialVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

@@ -3,7 +3,7 @@
     <string name="app_name" translatable="false">Format</string>
     <string name="matches">Matches</string>
     <string name="following">Favorite</string>
-    <string name="my_favorite">My Favorites</string>
+    <string name="my_favorite">Favorites</string>
     <string name="leagues">Leagues</string>
     <string name="lineup">Lineup</string>
     <string name="table">Table</string>
@@ -269,4 +269,5 @@
     <string name="small_widget">Small Widget</string>
     <string name="Big_widget">Big Widget</string>
     <string name="tap_for_more_information">Tap here for more information</string>
+    <string name="news" translatable="false">News</string>
 </resources>
