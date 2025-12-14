@@ -54,6 +54,8 @@ import androidx.navigation.compose.rememberNavController
 import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
+import com.football.network.BuildConfig
+import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.app.ads.ui.FacebookBannerAd
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.DatePickerBottomSheet
@@ -254,18 +256,17 @@ fun NiaApp(
                                 }, uri = deeplink)
                         }
                         if (destination != null && adUnit.isNotEmpty()) {
-
-                           /* AdmobBanner(
+                            AdmobBanner(
                                 modifier = Modifier
                                     .fillMaxWidth(),
                                 isDebug = BuildConfig.DEBUG,
                                 adUnit= adUnit
-                            )*/
-                            FacebookBannerAd(adPlacementId = "2456590351518076_2456591008184677",
+                            )
+                            /*FacebookBannerAd(adPlacementId = "2456590351518076_2456591008184677",
                                 modifier = Modifier
                                     .fillMaxWidth(), onAdFailed = {
 
-                                })
+                                })*/
                         }
                     }
                 }
