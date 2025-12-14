@@ -192,7 +192,7 @@ fun NiaNavHost(
             onFixtureClick = navController::navigateToMatchDetail,
             onTeamClick = navController::navigateToTeamDetail
         )
-        newsScreen(navigateToTerms = mainNavHostController::navigateToWebPage)
+        //newsScreen(navigateToTerms = mainNavHostController::navigateToWebPage)
 
     }
 }

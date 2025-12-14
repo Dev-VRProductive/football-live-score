@@ -39,7 +39,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.R
 import com.football.common.Utils
@@ -57,6 +58,8 @@ import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.score.matches.ui.toUiModel
+import com.football.common.FixtureType
 import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.DatePickerBottomSheet
@@ -281,7 +284,7 @@ fun SearchScreen(
                                             )
 
                                             is Fixtures.Response -> MatchItem(
-                                                item, onFixtureClick, isClickable = isClickable
+                                                item.toUiModel(), onFixtureClick, isClickable = isClickable, fixtureType = FixtureType.TEAMS
                                             )
                                         }
                                     }

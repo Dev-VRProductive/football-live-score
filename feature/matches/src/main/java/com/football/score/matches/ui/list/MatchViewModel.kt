@@ -12,6 +12,10 @@ import com.football.data.Param
 import com.football.data.Param.STATUS
 import com.football.domain.domain.MatchUseCase
 import com.football.model.ListItem
+import com.football.model.Fixtures
+import com.football.model.LeagueHeader
+import com.football.model.LeagueResponse
+import com.football.score.matches.ui.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +26,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.time.ZoneId
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 @HiltViewModel
@@ -33,7 +38,7 @@ class MatchViewModel @Inject constructor(
     private var _isLive: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val live: Flow<Boolean> get() = _isLive
 
-    private val matchCache = mutableMapOf<String, List<ListItem>>()
+    private val matchCache = ConcurrentHashMap<String, List<ListItem>>()
 
     fun getCacheMatches(date: String, isLive: Boolean): List<ListItem>? {
         val cacheKey = if (Utils.isTodayDate(date)) {
@@ -52,18 +57,12 @@ class MatchViewModel @Inject constructor(
         } else {
             date
         }
-
-        viewModelScope.launch(Dispatchers.IO) {
-            Timber.d("AddCache: $cacheKey")
-            matchCache[cacheKey] = items
-        }
+        matchCache[cacheKey] = items
     }
 
 
     fun toggleLive() {
-        viewModelScope.launch(Dispatchers.IO) {
-            _isLive.emit(!_isLive.value)
-        }
+        _isLive.value = !_isLive.value
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.COMMON_ACTION,
@@ -100,9 +99,11 @@ class MatchViewModel @Inject constructor(
     }
 
     fun getMatches(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> = channelFlow {
-        if (!Utils.isTodayDate(date)) {
-            getCacheMatches(date, isLive)?.let {
-                send(Result.Success(it)) // ✅ Return cached data if available
+        // Try to emit cached data first
+        getCacheMatches(date, isLive)?.let {
+            send(Result.Success(it))
+            // If it's not today, we trust the cache and stop here
+            if (!Utils.isTodayDate(date)) {
                 return@channelFlow
             }
         }
@@ -118,11 +119,28 @@ class MatchViewModel @Inject constructor(
 
         matchUseCase.getFixtures(hashMap).collectLatest { result ->
             if (result is Result.Success) {
-                addCacheMatches(date, result.data, isLive) // ✅ Store fetched data in cache
+                val flattenedList = result.data.toList().flatMap { item ->
+                    if (item is LeagueResponse) {
+                        val header = LeagueHeader(
+                            league = item.league,
+                            matchCount = item.leagueFixtures?.size ?: 0
+                        )
+                        val matches = item.leagueFixtures?.map { it.toUiModel() } ?: emptyList()
+                        listOf(header) + matches
+                    } else if (item is Fixtures.Response) {
+                        listOf(item.toUiModel())
+                    } else {
+                        listOf(item)
+                    }
+                }
+                addCacheMatches(date, flattenedList, isLive)
+                send(Result.Success(flattenedList))
+            } else {
+                send(result)
             }
-            send(result) // ✅ Emit the API result
         }
     }.flowOn(Dispatchers.IO)
+
 
     fun getMatchesWithPullToRefresh(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> {
         val hashMap: HashMap<String, Any> = hashMapOf(

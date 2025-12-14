@@ -133,7 +133,7 @@ class NiaAppState(
                 TopLevelDestination.MATCHES -> navController.navigateToMatches(topLevelNavOptions)
                 TopLevelDestination.FAVORITE -> navController.navigateToFavorite(topLevelNavOptions)
                 TopLevelDestination.SETTINGS -> navController.navigateToMore(topLevelNavOptions)
-                TopLevelDestination.NEWS -> navController.navigateToNews(topLevelNavOptions)
+                //TopLevelDestination.NEWS -> navController.navigateToNews(topLevelNavOptions)
             }
         }
 

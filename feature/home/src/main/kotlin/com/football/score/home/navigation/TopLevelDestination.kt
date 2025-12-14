@@ -43,14 +43,14 @@ enum class TopLevelDestination(
         baseRoute = MatchRoute::class
 
     ),
-    NEWS(
+   /* NEWS(
         selectedIcon = Icons.Filled.Newspaper,
         unselectedIcon = Icons.Default.Newspaper,
         iconTextId = R.string.news,
         titleTextId = R.string.news,
         baseRoute = NewsRoute::class
 
-    ),
+    ),*/
     FAVORITE(
         selectedIcon = Icons.Default.Star,
         unselectedIcon = Icons.TwoTone.Star,

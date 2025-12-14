@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.football.analytics.AnalyticsEvent
@@ -24,6 +24,7 @@ import com.football.common.FixtureType
 import com.football.common.R
 import com.football.model.Fixtures
 import com.football.score.matches.ui.list.MatchItem
+import com.football.score.matches.ui.toUiModel
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
@@ -52,7 +53,7 @@ fun TeamMatchesScreen(
                 item?.let {
                     if (item is Fixtures.Response) {
                         MatchItem(
-                            fixtureItem = item,
+                            fixtureItem = item.toUiModel(),
                             onFixtureClick = onFixtureClick,
                             teamId = teamDetailViewModel.teamDetailInfo.teamId,
                             fixtureType = FixtureType.TEAMS,

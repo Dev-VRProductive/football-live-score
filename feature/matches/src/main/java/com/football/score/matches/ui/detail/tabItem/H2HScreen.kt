@@ -28,7 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.FixtureType
 import com.football.common.R
@@ -45,6 +46,7 @@ import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
 import com.football.ui.ItemError
+import com.football.score.matches.ui.toUiModel
 import com.football.ui.SegmentedControl
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
@@ -169,7 +171,7 @@ fun H2HListScreen(
         }
         items(lineUps) { lineUp ->
             MatchItem(
-                lineUp,
+                lineUp.toUiModel(),
                 onFixtureClick = onFixtureClick,
                 fixtureType = FixtureType.H2H,
                 isClickable = isClickable

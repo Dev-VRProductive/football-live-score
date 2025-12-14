@@ -46,7 +46,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
@@ -532,7 +533,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                     StandingType.OVERALL.string -> {
                         HeaderItem(
                             modifier = Modifier
-                                .padding(5.dp)
+                                .padding(end = 5.dp)
                                 .align(Alignment.CenterEnd),
                             stringResource(id = R.string.last_n_matches,"5")
                         )

@@ -9,7 +9,6 @@ import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -18,6 +17,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -35,38 +36,66 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import designsystem.component.ThemePreviews
 import timber.log.Timber
+
+
+
+@Composable
+fun ReelScreen(  onBack: (() -> Unit)? = null) {
+    val videoIds = listOf( "YQ6uqXs7kfc","6Lqk7dzewkw","37axzrMbYEg","8CmWHuGqOJg","Noqaz0Ic6ps","a5LfwtR1cGA","nrqrZv7GCmQ","lWv9A2J68cw" ) // Replace with actual IDs if needed
+
+    PagerReel(
+        videoIds = videoIds,
+        onBack = onBack
+    )
+}
+
+@Composable
+fun PagerReel(
+    videoIds: List<String>,  onBack: (() -> Unit)? = null, videoViewModel: VideoViewModel = hiltViewModel()
+) {
+    val pagerState = rememberPagerState{
+        videoIds.size
+    }
+
+    VerticalPager (
+        state =  pagerState,
+        modifier = Modifier.fillMaxSize()
+    ) { page ->
+        YouTubePlayerEnhanced(
+            onBack = onBack,
+            videoId = videoIds[page]
+        )
+    }
+}
+
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun YouTubePlayerEnhanced(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    videoViewModel: VideoViewModel = hiltViewModel()
+    videoId: String? = null
 ) {
     var isLoading by remember { mutableStateOf(true) }
     var hasError by remember { mutableStateOf(false) } // Local error for WebView/Player issues
-    val currentVideoRoute by videoViewModel.videoRoute.collectAsStateWithLifecycle()
     val screenHeightPx = getScreenHeightInPx()
 
-    Log.e("YouTubePlayerEnhanced: ",screenHeightPx.toString() )
+    Log.e("YouTubePlayerEnhanced: ", screenHeightPx.toString())
     // Or if videoId is a simple property that might change:
     // val videoIdFromViewModel = videoViewModel.videoRoute.videoId
-    val videoIdFromViewModel = currentVideoRoute.videoId // Assuming VideoDetailRoute has a 'videoId' property
+  // Assuming VideoDetailRoute has a 'videoId' property
     Box(
         modifier = modifier
             .fillMaxSize()
     ) { // Consider MaterialTheme.colors.surface
 
         when {
-            videoIdFromViewModel.isBlank() -> {
+            videoId?.isBlank() == true -> {
                 Column(
                     Modifier
                         .fillMaxSize()
@@ -104,15 +133,22 @@ fun YouTubePlayerEnhanced(
                     factory = { context ->
                         WebView(context).apply {
                             settings.javaScriptEnabled = true
-                            settings.pluginState = WebSettings.PluginState.ON
-                            settings.loadWithOverviewMode = true
+                            settings.domStorageEnabled = true
                             settings.useWideViewPort = true
+                            settings.loadWithOverviewMode = true
+                            settings.setSupportMultipleWindows(true)
+                            settings.javaScriptCanOpenWindowsAutomatically = true
 
-                            // Important for background color consistency before HTML loads
+
+
                             webChromeClient = object : WebChromeClient() {
-                                override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                                override fun onShowCustomView(
+                                    view: View?,
+                                    callback: CustomViewCallback?
+                                ) {
                                     (context as? Activity)?.apply {
-                                        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                                        requestedOrientation =
+                                            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                                         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
                                     }
                                     super.onShowCustomView(view, callback)
@@ -120,7 +156,8 @@ fun YouTubePlayerEnhanced(
 
                                 override fun onHideCustomView() {
                                     (context as? Activity)?.apply {
-                                        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                                        requestedOrientation =
+                                            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                                         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
                                     }
                                     super.onHideCustomView()
@@ -130,13 +167,9 @@ fun YouTubePlayerEnhanced(
                             webViewClient = object : WebViewClient() {
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     super.onPageFinished(view, url)
-                                    // Consider JS interface to confirm player readiness
                                     isLoading = false
-                                    Timber.e(
-                                        "YouTubePlayer WebView Loaded: "
-                                    )
+                                    Timber.e("YouTubePlayer WebView Loaded")
                                 }
-
 
                                 override fun onReceivedError(
                                     view: WebView?,
@@ -144,9 +177,7 @@ fun YouTubePlayerEnhanced(
                                     error: WebResourceError?
                                 ) {
                                     super.onReceivedError(view, request, error)
-                                    Timber.e(
-                                        "YouTubePlayer WebView error: ${error?.errorCode} - ${error?.description}"
-                                    )
+                                    Timber.e("YouTubePlayer WebView error: ${error?.errorCode} - ${error?.description}")
                                     isLoading = false
                                     hasError = true
                                 }
@@ -154,17 +185,12 @@ fun YouTubePlayerEnhanced(
                         }
                     },
                     update = { webView ->
-                        // This will be called when videoIdFromViewModel changes if it's a state
-                        // or if the Composable recomposes with a new value.
-                        if (videoIdFromViewModel.isNotBlank()) {
-                            isLoading = true // Show loader for new video
-                            hasError = false // Reset error state for new attempt
-                            Timber.e(
-                                "YouTubePlayer WebView loadDataWithBaseURL: "
-                            )
+                        if (videoId?.isNotBlank() == true) {
+                            isLoading = true
+                            hasError = false
                             webView.loadDataWithBaseURL(
-                                "https://www.youtube.com",// Base URL is important for iframe API
-                                generateYouTubeHtml(videoIdFromViewModel,screenHeightPx),
+                                "https://www.youtube.com",
+                                generateYouTubeHtml(videoId, screenHeightPx),
                                 "text/html",
                                 "utf-8",
                                 null
@@ -177,10 +203,11 @@ fun YouTubePlayerEnhanced(
                     },
                     modifier = Modifier.fillMaxSize()
                 )
+
             }
         }
 
-        if (isLoading && videoIdFromViewModel.isNotBlank()) { // Show loader only if videoId is present
+        if (isLoading && videoId?.isNotBlank() == true) { // Show loader only if videoId is present
             CircularProgressIndicator(
                 color = Color.White, // Consider MaterialTheme.colors.primary
                 modifier = Modifier.align(Alignment.Center)
@@ -207,71 +234,91 @@ fun YouTubePlayerEnhanced(
     }
 }
 
-private fun generateYouTubeHtml(videoId: String, screenHeightPx: Int): String {
+private fun generateYouTubeHtml(videoId: String, screenHeightPx: Float): String {
     return """
-   <!DOCTYPE html>
-<html style="margin:0;padding:0; height:100%; width:100%;background:black;">
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: black;
-    }
+        <!DOCTYPE html>
+        <html style="margin:0;padding:0; height:100%; width:100%;background:black;">
+        <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+            <style>
+                html, body {
+                    margin: 0;
+                    padding: 0;
+                    background-color: black;
+                }
+                #player {
+                    height: ${screenHeightPx}px;
+                    width: 100%;
+                    background-color: black;
+                }
+            </style>
+            <script>
+                var tag = document.createElement('script');
+                tag.src = "https://www.youtube.com/iframe_api";
+                var firstScriptTag = document.getElementsByTagName('script')[0];
+                firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
-    #player {
-      height: 100%; /* or use 100% for full screen */
-      width: 100%;
-      background-color: black;
-    }
-  </style>
-  <script>
-    var tag = document.createElement('script');
-    tag.src = "https://www.youtube.com/iframe_api";
-    var firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+                var player;
+                function onYouTubeIframeAPIReady() {
+                    player = new YT.Player('player', {
+                        height: '100%',
+                        width: '${screenHeightPx}px',
+                        videoId: '$videoId',
+                        playerVars: {
+                            autoplay: 1,
+                            playsinline: 0,
+                            modestbranding: 1,
+                            rel: 0,
+                            fs: 1,
+                            controls: 1
+                        },
+                        events: {
+                            'onReady': onPlayerReady,
+                            'onStateChange': onPlayerStateChange,
+                            'onFullscreenChange': onPlayerFullscreenChange
+                        }
+                    });
+                }
 
-    var player;
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('player', {
-        height: '${screenHeightPx}',
-        width: '100%',
-        videoId: '$videoId', // Replace with your variable dynamically in Kotlin
-        playerVars: {
-          autoplay: 1,
-          playsinline: 1,
-          modestbranding: 1,
-          rel: 0,
-          fs: 1,
-          controls: 1
-        }
-      });
-    }
-  </script>
-</head>
-<body>
-  <div id="player"></div>
-</body>
-</html>
+                function onPlayerReady(event) {
+                    event.target.playVideo();
+                }
 
+                function onPlayerStateChange(event) {
+                    // Optional: Handle player state changes
+                }
+
+                function onPlayerFullscreenChange() {
+                    if (player.isFullscreen()) {
+                        Android.onFullScreenChange(true);
+                    } else {
+                        Android.onFullScreenChange(false);
+                    }
+                }
+            </script>
+        </head>
+        <body>
+            <div id="player"></div>
+        </body>
+        </html>
     """.trimIndent()
 }
 
+
 @Composable
-fun getScreenHeightInPx(): Int {
+fun getScreenHeightInPx(): Float {
     val context = LocalContext.current
+    val dm = context.resources.displayMetrics
     return remember {
-        context.resources.displayMetrics.heightPixels
+        (dm.density * dm.heightPixels) / 7
     }
 }
+
 @ThemePreviews
 @Composable
 fun YouTubePlayerEnhancedPreview() {
-    val videoViewModel = VideoViewModel(
-        savedStateHandle = SavedStateHandle(mapOf("videoId" to "dQw4w9WgXcQ")) // Example videoId
-    )
+
     YouTubePlayerEnhanced(
-        videoViewModel = videoViewModel
+        videoId = "lWv9A2J68cw"
     )
 }
