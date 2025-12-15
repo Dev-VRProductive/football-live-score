@@ -30,7 +30,7 @@ jobs:
   buildDebug:
     docker:
       - image: azabost/android-sdk:jdk17-sdk34
-    resource_class: xlarge
+    resource_class: large
     environment:
       GRADLE_OPTS: "-XX:-UseContainerSupport"
     steps:
@@ -66,7 +66,7 @@ jobs:
   buildRelease:
     docker:
       - image: azabost/android-sdk:jdk17-sdk34
-    resource_class: xlarge
+    resource_class: large
     environment:
       GRADLE_OPTS: "-XX:-UseContainerSupport"
     steps:
