@@ -20,6 +20,8 @@ dependencies {
     implementation(libs.unity.ads)
     implementation(project(":core:common"))
     implementation(libs.androidx.constraintlayout)
-    // implementation(libs.audience.network.sdk)
+    implementation(libs.audience.network.sdk)
+    implementation(libs.androidx.annotation)
+
 
 }

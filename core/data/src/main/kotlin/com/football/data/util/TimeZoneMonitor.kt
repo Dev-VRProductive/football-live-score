@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
-import androidx.core.os.trace
+import androidx.compose.ui.util.trace
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
 import com.football.common.network.di.ApplicationScope

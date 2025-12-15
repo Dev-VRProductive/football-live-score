@@ -14,7 +14,7 @@ import com.football.score.database.model.Team
 
 @Database(
     entities = [Player::class, Team::class, League::class, AdUnit::class],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 abstract class FootKickDatabase : RoomDatabase() {

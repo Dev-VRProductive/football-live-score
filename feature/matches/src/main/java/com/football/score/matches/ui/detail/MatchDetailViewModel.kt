@@ -19,6 +19,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.time.ZoneId
@@ -37,10 +39,10 @@ class MatchDetailViewModel @Inject constructor(
 
     private var _matchDetail: MutableStateFlow<Result<FixtureDetail.Response>> =
         MutableStateFlow(Result.Loading())
-    val matchDetails: Flow<Result<FixtureDetail.Response>> get() = _matchDetail
+    val matchDetails: StateFlow<Result<FixtureDetail.Response>> get() = _matchDetail.asStateFlow()
 
     private var _tabs: MutableStateFlow<List<MatchItem>> = MutableStateFlow(arrayListOf())
-    val tabs: Flow<List<MatchItem>> get() = _tabs
+    val tabs: StateFlow<List<MatchItem>> get() = _tabs.asStateFlow()
     val matchDetail = savedStateHandle.toRoute<MatchDetailRoute>()
 
     private var _showAppWidgetBottomSheet: MutableStateFlow<Boolean> = MutableStateFlow(false)

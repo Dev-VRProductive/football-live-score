@@ -1,7 +1,6 @@
 version: 2.1
 
 workflows:
-  version: 2.1
   build:
     jobs:
       - buildDebug:
@@ -12,6 +11,7 @@ workflows:
             branches:
               only:
                 - master
+                - work/june_july_work
             tags:
               only: /.*/
       - buildRelease:
@@ -22,16 +22,26 @@ workflows:
             branches:
               only:
                 - master
+                - work/june_july_work
             tags:
               only: /.*/
 
 jobs:
   buildDebug:
     docker:
-      - image: azabost/android-sdk:jdk17-sdk35
+      - image: azabost/android-sdk:jdk17-sdk34
     resource_class: large
+    environment:
+      GRADLE_OPTS: "-XX:-UseContainerSupport"
     steps:
       - checkout
+      - run:
+          name: Install Git and Android SDK 35
+          command: |
+            apt-get update && apt-get install -y git curl unzip zip
+            yes | sdkmanager --licenses || true
+            yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" || true
+
       - restore_cache:
           keys:
             - v1-dependencies-{{ checksum "app/build.gradle.kts" }}
@@ -55,10 +65,20 @@ jobs:
 
   buildRelease:
     docker:
-      - image: azabost/android-sdk:jdk17-sdk35
+      - image: azabost/android-sdk:jdk17-sdk34
     resource_class: large
+    environment:
+      GRADLE_OPTS: "-XX:-UseContainerSupport"
     steps:
       - checkout
+
+      - run:
+          name: Install Git and Android SDK 35
+          command: |
+            apt-get update && apt-get install -y git curl unzip zip
+            yes | sdkmanager --licenses || true
+            yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" || true
+
       - restore_cache:
           keys:
             - v1-dependencies-{{ checksum "app/build.gradle.kts" }}

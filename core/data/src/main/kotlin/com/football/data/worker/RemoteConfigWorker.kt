@@ -26,11 +26,9 @@ import com.football.model.remoteConfig.InAppUpdate
 import com.football.model.remoteConfig.Onboarding
 import com.football.model.remoteConfig.SecondaryUrls
 import com.football.score.database.model.AdUnit
-import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
-import com.google.firebase.remoteconfig.ktx.remoteConfig
-import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -77,7 +75,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun onBoardingSetup() {
-        val onboarding = Firebase.remoteConfig.getString(FOLLOWING_ONBOARDING)
+        val onboarding = FirebaseRemoteConfig.getInstance().getString(FOLLOWING_ONBOARDING)
         val onboardingObj = Gson().fromJson(onboarding, Onboarding::class.java)
         if (onboardingObj.leagueMinimumSelection != null) {
             myEntryPoint.provideDataStore().setValue(
@@ -103,7 +101,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun coreItemSetup() {
-        Firebase.remoteConfig.apply {
+        FirebaseRemoteConfig.getInstance().apply {
             Timber.tag(TAG).d("SYNC_WITH_FIRESTORE -> ${getBoolean(SYNC_WITH_FIRESTORE)} ")
             myEntryPoint.provideDataStore()
                 .setValue(API_FOOTBALL_API_KEY, getString(API_FOOTBALL_API_KEY))
@@ -114,7 +112,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun secondUrlSetup() {
-        val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
+        val secondaryUrls = FirebaseRemoteConfig.getInstance().getString(SECONDARY_APP_URLS)
         Timber.tag(TAG).d("SecondaryUrls -> ${secondaryUrls} ")
 
         val secondaryUrlsObj = Gson().fromJson(secondaryUrls, SecondaryUrls::class.java)
@@ -126,7 +124,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun adUnitSetup() {
-        val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
+        val adUnits = FirebaseRemoteConfig.getInstance().getString(AD_UNITS)
         val adUnitsObj = Gson().fromJson(adUnits, AdUnits::class.java)
         Timber.tag(TAG).d("AdUnits-> ${adUnitsObj}")
 
@@ -145,7 +143,7 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun inAppUpdateSetup() {
-        val inAppUpdate = Firebase.remoteConfig.getString(IN_APP_UPDATE_SETUP)
+        val inAppUpdate = FirebaseRemoteConfig.getInstance().getString(IN_APP_UPDATE_SETUP)
         val inAppUpdateObj = Gson().fromJson(inAppUpdate, InAppUpdate::class.java)
         Timber.tag(
             TAG
@@ -177,10 +175,10 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun fetchAndActivateRemoteConfig() {
-        val remoteConfig: FirebaseRemoteConfig = Firebase.remoteConfig
-        val configSettings = remoteConfigSettings {
-            minimumFetchIntervalInSeconds = cacheExpiration
-        }
+        val remoteConfig: FirebaseRemoteConfig = FirebaseRemoteConfig.getInstance()
+        val configSettings = FirebaseRemoteConfigSettings.Builder()
+            .setMinimumFetchIntervalInSeconds(cacheExpiration)
+            .build()
         remoteConfig.setConfigSettingsAsync(configSettings)
         remoteConfig.fetchAndActivate().await()
     }

@@ -36,8 +36,8 @@ import com.football.common.R
 @Composable
 fun RoundedIcon(
     imageVector: ImageVector,
-    contentDescription: String? = null,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
     contentScale: ContentScale = ContentScale.Crop,
     size: Int = 100 // Size in dp
 ) {
@@ -52,9 +52,10 @@ fun RoundedIcon(
 }
 
 @Composable
+
 fun FootImage(
-    modifier: Modifier = Modifier,
     url: String?,
+    modifier: Modifier = Modifier,
     contentDescription: String? = "TeamIcon",
     contentScale: ContentScale = ContentScale.Fit
 ) {
@@ -82,9 +83,10 @@ suspend fun loadBitmapFromUrl(url: String,context: Context): Bitmap? {
     }
 }
 @Composable
+
 fun FootPlayerImage(
-    modifier: Modifier = Modifier,
     url: String?,
+    modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
 
     ) {
@@ -99,7 +101,8 @@ fun FootPlayerImage(
 }
 
 @Composable
-fun FootLottieAnimation(modifier: Modifier, @RawRes animation: Int) {
+
+fun FootLottieAnimation(@RawRes animation: Int, modifier: Modifier = Modifier) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation)) // your lottie JSON file here
     val progress by animateLottieCompositionAsState(
         composition,
@@ -115,10 +118,11 @@ fun FootLottieAnimation(modifier: Modifier, @RawRes animation: Int) {
 }
 
 @Composable
+
 fun NiaImage(
     @DrawableRes drawableRes: Int,
-    contentDescription: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentDescription: String?
 ) {
     Image(
         painter = painterResource(id = drawableRes),
@@ -128,9 +132,10 @@ fun NiaImage(
 }
 
 @Composable
+
 fun SmallTeamIcon(
-    modifier: Modifier = Modifier,
     url: String,
+    modifier: Modifier = Modifier,
     contentDescription: String? = "TeamIcon",
 ) {
     AsyncImage(
@@ -142,9 +147,10 @@ fun SmallTeamIcon(
 }
 
 @Composable
+
 fun SmallRoundIcon(
-    modifier: Modifier = Modifier,
     url: String,
+    modifier: Modifier = Modifier,
     contentDescription: String? = "TeamIcon",
     contentScale: ContentScale = ContentScale.Inside
 ) {
@@ -157,7 +163,7 @@ fun SmallRoundIcon(
 }
 
 @Composable
-fun SmallFlagIcon(modifier: Modifier = Modifier, url: String, contentDescription: String?) {
+fun SmallFlagIcon(url: String, contentDescription: String?, modifier: Modifier = Modifier) {
     val painter = rememberAsyncImagePainter(
         model = ImageRequest.Builder(LocalContext.current)
             .decoderFactory(SvgDecoder.Factory())

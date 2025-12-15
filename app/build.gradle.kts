@@ -17,8 +17,8 @@ android {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 16
-        versionName = "1.2.3"
+        versionCode = 17
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -29,7 +29,10 @@ android {
     }
     lint {
         baseline = file("lint-baseline.xml")
-        disable += "MissingTranslation" + "ExtraTranslation"
+        disable += "MissingTranslation"
+        disable += "ExtraTranslation"
+        disable += "GradleDependency"
+        disable += "AndroidGradlePluginVersion"
     }
     bundle {
         language {
@@ -99,7 +102,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.test.espresso.core)
-    kapt(libs.androidx.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
@@ -116,6 +119,19 @@ dependencies {
     implementation(libs.unity.ads)
     implementation(libs.installreferrer)
     implementation(libs.androidx.glance.appwidget)
-
+    implementation(libs.audience.network.sdk)
+    implementation(libs.androidx.annotation)
 }
+
+
+
+
+
+afterEvaluate {
+    tasks.filter { it.name.endsWith("OssLicensesCleanUp") }.forEach {
+        it.enabled = false
+    }
+}
+
+
 

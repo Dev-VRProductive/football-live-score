@@ -87,7 +87,7 @@ fun Context.openGmailForFeedback() {
         val deviceModel = Build.MODEL
         val androidVersion = Build.VERSION.RELEASE
         val packageName = packageName
-        val emailSubject = "User Feedback for Format11 App"
+        val emailSubject = "User Feedback for Format App"
         val emailBody = getString(
             R.string.feedback_email_body,
             appVersion,
@@ -95,17 +95,16 @@ fun Context.openGmailForFeedback() {
             androidVersion,
             packageName
         )
+
+        val uriText = "mailto:${getString(R.string.contact_email)}" +
+                "?subject=${Uri.encode(emailSubject)}" +
+                "&body=${Uri.encode(emailBody)}"
+
         val intent = Intent(Intent.ACTION_SENDTO).apply {
-            data = "mailto:".toUri() // Use mailto: for sending emails
-            putExtra(
-                Intent.EXTRA_EMAIL,
-                arrayOf(getString(R.string.contact_email))
-            ) // Recipient email address
+            data = uriText.toUri()
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.contact_email)))
             putExtra(Intent.EXTRA_SUBJECT, emailSubject)
             putExtra(Intent.EXTRA_TEXT, emailBody)
-            // Email subject
-            // If you want to specify ONLY Gmail, use this (but it's less user-friendly):
-            // setPackage("com.google.android.gm")  // Target Gmail app specifically (optional)
         }
 
         startActivity(Intent.createChooser(intent, "Send Feedback")) // Show chooser (recommended)

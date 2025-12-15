@@ -1,23 +1,22 @@
 [versions]
-accompanist = "0.37.0"
-accompanistPlaceholderMaterial = "0.30.1"
+accompanist = "0.37.3"
 androidDesugarJdkLibs = "2.1.5"
 # AGP and tools should be updated together
-androidGradlePlugin = "8.10.0"
-androidTools = "31.10.0"
-androidxActivity = "1.10.1"
-androidxAppCompat = "1.7.0"
-androidxBrowser = "1.8.0"
-androidxComposeBom = "2025.05.00"
-androidxCore = "1.15.0"
-androidxCoreSplashscreen = "1.0.1"
-androidxDataStore = "1.1.3"
-androidxEspresso = "3.6.1"
-androidxHiltNavigationCompose = "1.2.0"
-androidxLifecycle = "2.8.7"
-androidxMacroBenchmark = "1.3.3"
-androidxMetrics = "1.0.0-beta02"
-androidxNavigation = "2.8.9"
+androidGradlePlugin = "8.13.2"
+androidTools = "31.13.2"
+androidxActivity = "1.12.1"
+androidxAppCompat = "1.7.1"
+androidxBrowser = "1.9.0"
+androidxComposeBom = "2025.12.00"
+androidxCore = "1.17.0"
+androidxCoreSplashscreen = "1.2.0"
+androidxDataStore = "1.2.0"
+androidxEspresso = "3.7.0"
+androidxHiltNavigationCompose = "1.3.0"
+androidxLifecycle = "2.10.0"
+androidxMacroBenchmark = "1.4.1"
+androidxMetrics = "1.0.0"
+androidxNavigation = "2.9.6"
 androidxProfileinstaller = "1.4.1"
 androidxTestCore = "1.6.1"
 androidxTestExt = "1.2.1"
@@ -26,53 +25,54 @@ androidxTestRunner = "1.6.2"
 androidxTracing = "1.2.0"
 androidxUiAutomator = "2.3.0"
 androidxWork = "2.9.1"
+annotation = "1.9.1"
 appUpdateKtx = "2.1.0"
 assistedInjectProcessorDagger2 = "0.8.1"
-audienceNetworkSdk = "6.19.0"
+audienceNetworkSdk = "6.21.0"
 coil = "2.7.0"
 constraintlayout = "2.2.1"
-converterGson = "2.11.0"
-core = "1.10.3"
-datastorePreferences = "1.1.3"
-dependencyGuard = "0.4.3"
-firebaseBom = "33.13.0"
-firebaseCrashlyticsPlugin = "3.0.3"
-firebasePerfPlugin = "1.4.2"
+converterGson = "3.0.0"
+core = "13.0.0"
+datastorePreferences = "1.2.0"
+dependencyGuard = "0.5.0"
+firebaseBom = "34.7.0"
+firebaseCrashlyticsPlugin = "3.0.6"
+firebasePerfPlugin = "2.0.2"
 glanceAppwidget = "1.1.1"
 glanceMaterial3 = "1.1.1"
-gmsPlugin = "4.4.2"
-googleOss = "17.1.0"
-googleOssPlugin = "0.10.6"
-gson = "2.11.0"
-hilt = "2.54"
+gmsPlugin = "4.4.4"
+googleOss = "17.3.0"
+googleOssPlugin = "0.10.10"
+gson = "2.13.2"
+hilt = "2.57.2"
 installreferrer = "2.2"
-integrity = "1.4.0"
+integrity = "1.6.0"
 kotlin = "2.1.0"
 kotlinxCoroutines = "1.10.2"
-kotlinxDatetime = "0.6.2"
-kotlinxSerializationJson = "1.8.0"
+kotlinxDatetime = "0.7.1"
+kotlinxSerializationJson = "1.9.0"
 ksp = "2.1.0-1.0.29"
 localbroadcastmanager = "1.1.0"
-lottieCompose = "6.6.6"
-mixpanelAndroid = "8.1.0"
-okhttp = "4.12.0"
+lottieCompose = "6.7.1"
+mixpanelAndroid = "8.2.4"
+okhttp = "5.3.2"
 pagingCompose = "3.3.6"
 pagingRuntime = "3.3.6"
 palette = "1.0.0"
-playServicesAds = "24.2.0"
+playServicesAds = "24.9.0"
 protobuf = "3.24.4"
 protobufPlugin = "0.9.4"
-retrofit = "2.11.0"
+retrofit = "3.0.0"
 retrofitKotlinxSerializationJson = "1.0.0"
 reviewKtx = "2.0.2"
 robolectric = "4.14.1"
-roborazzi = "1.39.0"
+roborazzi = "1.44.0"
 room = "2.7.1"
 secrets = "2.0.1"
 startupRuntime = "1.2.0"
 timber = "5.0.1"
 truth = "1.4.4"
-turbine = "1.0.0"
+turbine = "1.2.1"
 junit = "4.13.2"
 androidx-test-ext-junit = "1.2.1"
 identity = "1.1.1"
@@ -84,13 +84,15 @@ androidxComposeMaterial3Adaptive = "1.1.0"
 metricsPerformance = "1.0.0-beta01"
 navigationCompose = "2.8.3"
 datastorePreferencesCoreJvm = "1.1.1"
-unityAds = "4.14.2"
-workRuntimeKtx = "2.10.0"
+unityAds = "4.15.0"
+workRuntimeKtx = "2.10.1"
+materialVersion = "1.10.0"
 [libraries]
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanist" }
 accompanist-testharness = { group = "com.google.accompanist", name = "accompanist-testharness", version.ref = "accompanist" }
 android-desugarJdkLibs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "androidDesugarJdkLibs" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidxActivity" }
+androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidxAppCompat" }
 androidx-browser = { group = "androidx.browser", name = "browser", version.ref = "androidxBrowser" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidxComposeBom" }
@@ -137,15 +139,16 @@ coil-kt = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
 coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 coil-kt-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
-firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics-ktx" }
+androidyoutubeplayer = { module = "com.pierfrancescosoffritti.androidyoutubeplayer:core", version.ref = "core" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-appcheck-debug = { module = "com.google.firebase:firebase-appcheck-debug" }
 firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-cloud-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
-firebase-config-ktx = { module = "com.google.firebase:firebase-config-ktx" }
-firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics-ktx" }
-firebase-firestore-ktx = { module = "com.google.firebase:firebase-firestore-ktx" }
-firebase-performance = { group = "com.google.firebase", name = "firebase-perf-ktx" }
+firebase-config-ktx = { module = "com.google.firebase:firebase-config" }
+firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
+firebase-firestore-ktx = { module = "com.google.firebase:firebase-firestore" }
+firebase-performance = { group = "com.google.firebase", name = "firebase-perf" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 google-oss-licenses = { group = "com.google.android.gms", name = "play-services-oss-licenses", version.ref = "googleOss" }
 google-oss-licenses-plugin = { group = "com.google.android.gms", name = "oss-licenses-plugin", version.ref = "googleOssPlugin" }
@@ -199,6 +202,7 @@ androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref 
 androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "androidx-hiltWork" }
 androidx-hilt-common = { group = "androidx.hilt", name = "hilt-common", version.ref = "hiltCommon" }
 firebase-installations-ktx = { group = "com.google.firebase", name = "firebase-installations-ktx", version.ref = "firebaseInstallationsKtx" }
+material = { group = "com.google.android.material", name = "material", version.ref = "materialVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

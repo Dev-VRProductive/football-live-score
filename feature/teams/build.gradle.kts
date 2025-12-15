@@ -22,7 +22,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(project(":feature:matches"))
     api(project(":core:database"))
-    kapt(libs.androidx.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))

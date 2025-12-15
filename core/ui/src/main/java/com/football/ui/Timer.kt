@@ -80,5 +80,5 @@ fun getTimeDifference(futureTimestamp: Long, timeZone: String): String {
     val seconds = duration.seconds % 60
 
     // Format the difference
-    return String.format("%02d:%02d:%02d", hours, minutes, seconds)
+    return String.format(java.util.Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
 }

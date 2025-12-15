@@ -10,15 +10,15 @@ data class Team(
     @SerializedName("id")
     val id: Int,
     @SerializedName("code")
-    val code: String,
+    val code: String?,
     @SerializedName("country")
-    val country: String,
+    val country: String?,
     @SerializedName("founded")
     val founded: Int?,
     @SerializedName("logo")
     val logo: String?,
     @SerializedName("name")
-    val name: String,
+    val name: String?,
     @SerializedName("national")
     val national: Boolean?,
     @SerializedName("synced")

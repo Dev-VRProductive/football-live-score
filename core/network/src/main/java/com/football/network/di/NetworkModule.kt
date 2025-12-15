@@ -1,7 +1,7 @@
 package com.football.network.di
 
 import android.content.Context
-import androidx.core.os.trace
+import androidx.compose.ui.util.trace
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.util.DebugLogger
@@ -27,6 +27,8 @@ import okhttp3.logging.HttpLoggingInterceptor
 import timber.log.Timber
 import java.net.Inet4Address
 import java.net.InetAddress
+import okhttp3.Cache
+import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
@@ -49,13 +51,17 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(context: Context): OkHttpClient {
+    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
         val ipv4Dns = object : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
                 return InetAddress.getAllByName(hostname).filter { it is Inet4Address }
             }
         }
+        val cacheSize = 50L * 1024L * 1024L // 50 MB
+        val cache = Cache(File(context.cacheDir, "http_cache"), cacheSize)
+
         return OkHttpClient().newBuilder()
+            .cache(cache)
             .addInterceptor(AppCheckInterceptor(context)) // Add your custom interceptor
             .connectTimeout(10000L, TimeUnit.MILLISECONDS)
             .readTimeout(10000L, TimeUnit.MILLISECONDS)
@@ -153,6 +159,7 @@ internal object NetworkModule {
             .components { add(SvgDecoder.Factory()) }
             // Assume most content images are versioned urls
             // but some problematic images are fetching each time
+            .crossfade(true)
             .respectCacheHeaders(false)
             .apply {
                 logger(DebugLogger())

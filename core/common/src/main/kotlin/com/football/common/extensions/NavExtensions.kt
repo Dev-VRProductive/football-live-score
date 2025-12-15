@@ -42,6 +42,9 @@ data class WebRoute(
 @Serializable
 data class TeamDetailRoute(val teamId: String, val teamName: String, val logo: String)
 
+@Serializable
+data class VideoDetailRoute(val videoId: String)
+
 fun NavController.navigateToPlayerDetail(player: PlayerNav) {
     navigate(
         route = PlayerDetailRoute(
@@ -103,6 +106,10 @@ fun NavController.navigateToLeagueDetail(league: League) {
             logo = league.logo.toStringOrEmpty()
         ), navOptions = null
     )
+}
+
+fun NavController.navigateToVideoDetail(videoId: String) {
+    navigate(route = VideoDetailRoute(videoId = videoId))
 }
 
 fun NavController.navigateToSearch(type: String, date: String = "") =

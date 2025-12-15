@@ -54,7 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.R
 import com.football.common.extensions.canShowElapsedTime
@@ -112,7 +112,6 @@ fun MatchDetailScreen(
         viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
     }
     var adUnit by remember { mutableStateOf("") }
-
     LaunchedEffect(Unit) {
         viewModel.getAdUnit().collectLatest {
             if (it != null) {
@@ -159,7 +158,7 @@ fun FixtureDetailScreen(
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 
 ) {
-    val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle(arrayListOf())
+    val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState()
@@ -348,26 +347,9 @@ private fun FixtureDetailAppBar(
     matchDetailViewModel: MatchDetailViewModel
 ) {
 
-    var canShowPinWidget by remember {
-        mutableStateOf(false)
-    }
-    LaunchedEffect(canShowPinWidget) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            when (it) {
-                is Result.Error -> {
-
-                }
-
-                is Result.Loading -> {
-
-                }
-
-                is Result.Success -> {
-                    canShowPinWidget = it.data.fixture?.status?.short?.canShowElapsedTime() ?: false
-
-                }
-            }
-        }
+    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
+    val canShowPinWidget = remember(matchDetails) {
+        (matchDetails as? Result.Success)?.data?.fixture?.status?.short?.canShowElapsedTime() ?: false
     }
     FootballTopAppBar(
         navigationIcon = {
@@ -391,7 +373,9 @@ private fun FixtureDetailAppBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun PinMatchWidgetButton(matchDetailViewModel: MatchDetailViewModel = hiltViewModel()) {
+fun PinMatchWidgetButton(
+    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
+) {
     val context = LocalContext.current
 
     Icon(
@@ -418,27 +402,8 @@ fun WidgetSizeOptionsWidget(
     matchDetailViewModel: MatchDetailViewModel
 ) {
     var selectedSize by rememberSaveable { mutableStateOf("small") }
-    var fixture by remember {
-        mutableStateOf<FixtureDetail.Response?>(null)
-    }
-    LaunchedEffect(fixture) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            when (it) {
-                is Result.Error -> {
-
-                }
-
-                is Result.Loading -> {
-
-                }
-
-                is Result.Success -> {
-                    fixture = it.data
-
-                }
-            }
-        }
-    }
+    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
+    val fixture = (matchDetails as? Result.Success)?.data
     Column(modifier = Modifier.padding(20.dp)) {
         Text(
             text = stringResource(R.string.choose_widget_size),
@@ -461,7 +426,7 @@ fun WidgetSizeOptionsWidget(
             ) {
                 if (fixture != null) {
 
-                    MatchMiniWidgetContentPreview(data = fixture!!)
+                    MatchMiniWidgetContentPreview(data = fixture)
                     MinSpace()
                     Text(
                         text = stringResource(R.string.small_widget),
@@ -487,7 +452,7 @@ fun WidgetSizeOptionsWidget(
             ) {
                 if (fixture != null) {
 
-                    MatchWidgetContentPreview(data = fixture!!)
+                    MatchWidgetContentPreview(data = fixture)
                     MinSpace()
                     Text(
                         text = stringResource(R.string.Big_widget),
@@ -513,27 +478,9 @@ private fun FixtureHeader(
     onFlagClick: ((TeamNav) -> Unit)?,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
-    var fixture by remember {
-        mutableStateOf<FixtureDetail.Response?>(null)
-    }
-    LaunchedEffect(fixture) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            when (it) {
-                is Result.Error -> {
+    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
+    val fixture = (matchDetails as? Result.Success)?.data
 
-                }
-
-                is Result.Loading -> {
-
-                }
-
-                is Result.Success -> {
-                    fixture = it.data
-
-                }
-            }
-        }
-    }
     Column {
         Spacer(modifier = Modifier.size(80.dp))
         Row(

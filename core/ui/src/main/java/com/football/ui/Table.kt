@@ -29,16 +29,18 @@ import androidx.compose.ui.unit.sp
 import com.football.common.extensions.standingFormColor
 
 @Composable
-fun TableItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
-    Text(text = title, modifier = modifier, style = TextStyle(textAlign = TextAlign.Center))
+fun TableItem(title: String, modifier: Modifier = Modifier) {
+    val finalModifier = if (modifier === Modifier) Modifier.padding(5.dp) else modifier
+    Text(text = title, modifier = finalModifier, style = TextStyle(textAlign = TextAlign.Center))
 
 }
 
 @Composable
-fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
+fun HeaderItem(title: String, modifier: Modifier = Modifier) {
+    val finalModifier = if (modifier === Modifier) Modifier.padding(5.dp) else modifier
     Text(
         text = title,
-        modifier = modifier,
+        modifier = finalModifier,
         style = TextStyle(fontWeight = FontWeight.Bold),
         textAlign = TextAlign.Center
     )
@@ -46,14 +48,14 @@ fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
 }
 
 @Composable
-fun StatHeaderItem(modifier: Modifier = Modifier, title: String) {
-    HeaderItem(title = title, modifier = Modifier.width(30.dp))
+fun StatHeaderItem(title: String, modifier: Modifier = Modifier) {
+    HeaderItem(title = title, modifier = modifier.width(30.dp))
 
 }
 
 @Composable
-fun StatTableItem(modifier: Modifier = Modifier, title: String) {
-    TableItem(title = title, modifier = Modifier.width(30.dp))
+fun StatTableItem(title: String, modifier: Modifier = Modifier) {
+    TableItem(title = title, modifier = modifier.width(30.dp))
 
 }
 
@@ -102,7 +104,7 @@ fun SegmentedControl(
 }
 
 @Composable
-fun Form(modifier: Modifier = Modifier, it: Char) {
+fun Form(it: Char, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .background(it.standingFormColor()), contentAlignment = Alignment.Center
