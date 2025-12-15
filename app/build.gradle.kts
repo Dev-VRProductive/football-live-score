@@ -126,11 +126,12 @@ dependencies {
 
 
 
+
 afterEvaluate {
-    val cleanUpTask = tasks.findByName("prodReleaseOssLicensesCleanUp")
-    if (cleanUpTask != null) {
-        cleanUpTask.enabled = false
+    tasks.filter { it.name.endsWith("OssLicensesCleanUp") }.forEach {
+        it.enabled = false
     }
 }
+
 
 
