@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.core.net.toUri
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -111,7 +112,7 @@ class MainViewModel @Inject constructor(
     fun logEventForReferral(referrerUrl: String) {
 
         try {
-            val uri = Uri.parse("https://format11.com?$referrerUrl")
+            val uri = "https://format11.com?$referrerUrl".toUri()
             val source = uri.getQueryParameter("utm_source")
             val medium = uri.getQueryParameter("utm_medium")
             val campaign = uri.getQueryParameter("utm_campaign")

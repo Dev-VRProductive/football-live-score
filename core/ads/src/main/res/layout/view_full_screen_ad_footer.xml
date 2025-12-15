@@ -27,7 +27,7 @@
             android:layout_marginBottom="@dimen/view_hl_margin"
             android:background="@drawable/bg_circle"
             android:outlineProvider="background"
-            android:clipToOutline="true"
+
             app:layout_constraintBottom_toTopOf="@+id/ad_call_to_action"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/ad_header" />

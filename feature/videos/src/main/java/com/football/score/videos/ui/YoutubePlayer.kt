@@ -41,6 +41,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import designsystem.component.ThemePreviews
 import timber.log.Timber
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
 
 
 
@@ -85,7 +87,7 @@ fun YouTubePlayerEnhanced(
     var hasError by remember { mutableStateOf(false) } // Local error for WebView/Player issues
     val screenHeightPx = getScreenHeightInPx()
 
-    Log.e("YouTubePlayerEnhanced: ", screenHeightPx.toString())
+    Timber.tag("YouTubePlayerEnhanced: ").e(screenHeightPx.toString())
     // Or if videoId is a simple property that might change:
     // val videoIdFromViewModel = videoViewModel.videoRoute.videoId
   // Assuming VideoDetailRoute has a 'videoId' property
@@ -305,12 +307,14 @@ private fun generateYouTubeHtml(videoId: String, screenHeightPx: Float): String 
 }
 
 
+
+
 @Composable
 fun getScreenHeightInPx(): Float {
-    val context = LocalContext.current
-    val dm = context.resources.displayMetrics
-    return remember {
-        (dm.density * dm.heightPixels) / 7
+    val windowInfo = LocalWindowInfo.current
+    val density = LocalDensity.current
+    return remember(windowInfo, density) {
+        (density.density * windowInfo.containerSize.height) / 7
     }
 }
 

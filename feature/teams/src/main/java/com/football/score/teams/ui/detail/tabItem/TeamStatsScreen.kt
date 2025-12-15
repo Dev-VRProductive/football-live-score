@@ -572,36 +572,36 @@ private fun FullForm(
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.played?.home.toIntOrDefault()
+        title = if (isHome) item?.played?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.played?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.wins?.home.toIntOrDefault()
+        title = if (isHome) item?.wins?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.wins?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.draws?.home.toIntOrDefault()
+        title = if (isHome) item?.draws?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.draws?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.loses?.home.toIntOrDefault()
+        title = if (isHome) item?.loses?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.loses?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        plusMinus
+        title = plusMinus
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
+        title = if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
             .minus(goalDiff?.against?.total?.home.toIntOrZero())
             .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()
             .minus(goalDiff?.against?.total?.away.toIntOrZero()).toStringOrEmpty()
@@ -609,7 +609,7 @@ private fun FullForm(
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        points.toStringOrEmpty()
+        title = points.toStringOrEmpty()
     )
 
 }
@@ -624,13 +624,13 @@ private fun GoalForm(
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.played?.home.toIntOrDefault()
+        title = if (isHome) item?.played?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.played?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.wins?.home.toIntOrDefault()
+        title = if (isHome) item?.wins?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.wins?.away.toIntOrDefault().toStringOrEmpty()
     )
 

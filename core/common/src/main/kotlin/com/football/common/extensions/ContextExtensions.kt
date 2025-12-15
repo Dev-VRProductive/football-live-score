@@ -87,7 +87,7 @@ fun Context.openGmailForFeedback() {
         val deviceModel = Build.MODEL
         val androidVersion = Build.VERSION.RELEASE
         val packageName = packageName
-        val emailSubject = "User Feedback for Format11 App"
+        val emailSubject = "User Feedback for Format App"
         val emailBody = getString(
             R.string.feedback_email_body,
             appVersion,

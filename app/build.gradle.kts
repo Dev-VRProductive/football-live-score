@@ -29,7 +29,10 @@ android {
     }
     lint {
         baseline = file("lint-baseline.xml")
-        disable += "MissingTranslation" + "ExtraTranslation"
+        disable += "MissingTranslation"
+        disable += "ExtraTranslation"
+        disable += "GradleDependency"
+        disable += "AndroidGradlePluginVersion"
     }
     bundle {
         language {

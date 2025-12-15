@@ -2,7 +2,6 @@ package com.football.score.home.navigation
 
 import android.app.Activity
 import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,9 +37,9 @@ import com.football.score.matches.navigation.matchDetailScreen
 import com.football.score.matches.navigation.matchesScreen
 import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
-import com.football.score.news.navigation.newsScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
+import timber.log.Timber
 
 @Composable
 fun NiaNavHost(
@@ -54,7 +53,7 @@ fun NiaNavHost(
     val navController = appState.navController
     LaunchedEffect(uri) {
         if (uri != null) {
-            Log.e( "NiaNavHost: ","Uri : ${uri.host}" )
+            Timber.tag("NiaNavHost: ").e("Uri : ${uri.host}")
             when (uri.host) {
                 "fixture" -> {
                     val matchId = uri.getQueryParameter("matchId").toStringOrEmpty()

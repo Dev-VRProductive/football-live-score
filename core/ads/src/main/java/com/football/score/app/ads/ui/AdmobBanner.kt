@@ -29,7 +29,11 @@ import timber.log.Timber
 
 @Composable
 @SuppressLint("UnsafeThread")
-fun AdmobBanner(modifier: Modifier = Modifier, isDebug: Boolean = false, adUnit: String? = "") {
+fun AdmobBanner(
+    modifier: Modifier = Modifier,
+    isDebug: Boolean = false,
+    adUnit: String? = ""
+) {
     val lifecycleOwner = LocalLifecycleOwner.current
     AndroidView(
         modifier = modifier
@@ -60,12 +64,13 @@ fun AdmobBanner(modifier: Modifier = Modifier, isDebug: Boolean = false, adUnit:
 
 
 @Composable
+
 fun BannerAdWithFallback(
     activity: Activity,
     unityAdUnitId: String,
     admobAdUnitId: String,
+    modifier: Modifier = Modifier,
     isDebug: Boolean = false,
-    modifier: Modifier = Modifier
 ) {
     var isUnityAdFailed by remember { mutableStateOf(false) }
     var isAdLoaded by remember { mutableStateOf(false) }
@@ -109,6 +114,7 @@ fun BannerAdWithFallback(
 
 
 @Composable
+
 fun UnityBannerAdView(
     activity: Activity,
     adUnitId: String,
@@ -132,19 +138,19 @@ fun UnityBannerAdView(
             isAdLoaded = false
 
             Timber.tag("UnityAdsExample")
-                .e("Unity Ads failed to load banner for " + bannerAdView.getPlacementId() + " with error: [" + errorInfo.errorCode + "] " + errorInfo.errorMessage)
+                .e("Unity Ads failed to load banner for %s with error: [%s] %s", bannerAdView.getPlacementId(), errorInfo.errorCode, errorInfo.errorMessage)
             // Note that the BannerErrorInfo object can indicate a no fill (refer to the API documentation).
         }
 
         override fun onBannerClick(bannerAdView: BannerView) {
             // Called when a banner is clicked.
-            Timber.tag("UnityAdsExample").v("onBannerClick: " + bannerAdView.getPlacementId())
+            Timber.tag("UnityAdsExample").v("onBannerClick: %s", bannerAdView.getPlacementId())
         }
 
         override fun onBannerLeftApplication(bannerAdView: BannerView) {
             // Called when the banner links out of the application.
             Timber.tag("UnityAdsExample")
-                .v("onBannerLeftApplication: " + bannerAdView.getPlacementId())
+                .v("onBannerLeftApplication: %s", bannerAdView.getPlacementId())
         }
     }
 

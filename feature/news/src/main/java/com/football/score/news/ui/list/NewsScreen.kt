@@ -78,14 +78,14 @@ fun formatDisplayDate(apiDate: String?): String {
 fun NewsCard(
     newsData: News.Data, navigateToNews: (String, String) -> Unit, modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
+    val newsString = stringResource(R.string.news)
     F11Card(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable {
                 navigateToNews.invoke(
-                    context.getString(R.string.news),
+                    newsString,
                     newsData.url.toStringOrEmpty()
                 )
             }, // Padding around each card

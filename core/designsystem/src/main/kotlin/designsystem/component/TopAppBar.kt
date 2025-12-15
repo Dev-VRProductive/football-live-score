@@ -40,7 +40,7 @@ fun NiaTopAppBar(
     actionString: Int?,
     actionIconContentDescription: String,
     modifier: Modifier = Modifier,
-    colors: TopAppBarColors = TopAppBarDefaults.centerAlignedTopAppBarColors(),
+    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     onNavigationClick: () -> Unit = {},
     onActionClick: () -> Unit = {},
 ) {
@@ -81,10 +81,10 @@ fun NiaTopAppBar(
     @StringRes titleRes: Int?,
     navigationIcon: ImageVector,
     navigationIconContentDescription: String,
-    action: @Composable (() -> Unit)? = null,
     actionIconContentDescription: String,
     modifier: Modifier = Modifier,
-    colors: TopAppBarColors = TopAppBarDefaults.centerAlignedTopAppBarColors(),
+    action: @Composable (() -> Unit)? = null,
+    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     onNavigationClick: () -> Unit = {},
 ) {
     CenterAlignedTopAppBar(
@@ -110,12 +110,12 @@ fun NiaTopAppBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FootballTopAppBar(
+    modifier: Modifier = Modifier,
     title: @Composable () -> Unit = {},
     navigationIcon: @Composable () -> Unit = {},
     color: Color = MaterialTheme.colorScheme.primaryContainer,
     actions: @Composable RowScope.() -> Unit = {},
-    modifier: Modifier = Modifier,
-    colors: TopAppBarColors = TopAppBarColors(
+    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(
         containerColor = color,
         scrolledContainerColor = color,
         navigationIconContentColor = Color.White,
@@ -194,7 +194,7 @@ fun MyTopAppBarWithNavigation(
             }
         },
 
-        colors = TopAppBarColors(
+        colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             scrolledContainerColor = MaterialTheme.colorScheme.primaryContainer,
             navigationIconContentColor = Color.White,
@@ -214,7 +214,7 @@ fun NiaTopAppBar(
     actionIcon: ImageVector,
     actionIconContentDescription: String,
     modifier: Modifier = Modifier,
-    colors: TopAppBarColors = TopAppBarDefaults.centerAlignedTopAppBarColors(),
+    colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(),
     isLoading: Boolean,
     onNavigationClick: () -> Unit = {},
     onActionClick: () -> Unit = {},

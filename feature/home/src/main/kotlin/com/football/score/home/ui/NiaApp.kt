@@ -1,5 +1,6 @@
 package com.football.score.home.ui
 
+import android.annotation.SuppressLint
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,6 +71,7 @@ import kotlin.reflect.KClass
     ExperimentalMaterial3Api::class,
     ExperimentalComposeUiApi::class,
 )
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun NiaApp(
     isDarkMode: Boolean,
@@ -90,7 +93,7 @@ fun NiaApp(
     val currentDestination = appState.currentDestination
 
     val snackbarHostState = remember { SnackbarHostState() }
-    var lastClickTime by rememberSaveable { mutableStateOf(0L) }
+    var lastClickTime by rememberSaveable { mutableLongStateOf(0L) }
 
     var showSheet by remember { mutableStateOf(false) }
     var matchDateChange by remember { mutableStateOf("") }

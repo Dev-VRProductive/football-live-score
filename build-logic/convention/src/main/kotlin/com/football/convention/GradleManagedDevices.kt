@@ -29,6 +29,7 @@ internal fun configureGradleManagedDevices(
                     }
                 }
             }
+
             groups {
                 maybeCreate("ci").apply {
                     ciDevices.forEach { deviceConfig ->
