@@ -123,3 +123,14 @@ dependencies {
     implementation(libs.androidx.annotation)
 }
 
+
+
+
+afterEvaluate {
+    val cleanUpTask = tasks.findByName("prodReleaseOssLicensesCleanUp")
+    if (cleanUpTask != null) {
+        cleanUpTask.enabled = false
+    }
+}
+
+
