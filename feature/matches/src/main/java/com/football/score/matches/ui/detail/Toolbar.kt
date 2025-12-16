@@ -61,9 +61,9 @@ fun CollapsingToolbar(
     onFollowingClicked: () -> Unit,
     onSettingsButtonClicked: () -> Unit,
     onBack: (() -> Unit)?,
-    onFlagClick: ((String) -> Unit)? = null,
+    fixture: Fixtures.Response,
     modifier: Modifier = Modifier,
-    fixture: Fixtures.Response
+    onFlagClick: ((String) -> Unit)? = null
 ) {
     val costaRicaHeight = with(LocalDensity.current) {
         lerp(CollapsedCostaRicaHeight.toPx(), ExpandedCostaRicaHeight.toPx(), progress).toDp()
@@ -103,7 +103,7 @@ fun CollapsingToolbar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
 
-                CollapsingToolbarLayout(progress = progress) {
+                    CollapsingToolbarLayout(progress = progress) {
                     //#region Logo Images
                     /*  Row(
                           verticalAlignment = Alignment.CenterVertically, modifier = Modifier

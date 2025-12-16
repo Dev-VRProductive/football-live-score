@@ -30,7 +30,7 @@ internal fun Project.configureJacoco(
         toolVersion = libs.findVersion("jacoco").get().toString()
     }
 
-    val jacocoTestReport = tasks.create("jacocoTestReport")
+    val jacocoTestReport = tasks.register("jacocoTestReport")
 
     androidComponentsExtension.onVariants { variant ->
         val testTaskName = "test${variant.name.capitalize()}UnitTest"
@@ -59,7 +59,7 @@ internal fun Project.configureJacoco(
                 executionData.setFrom(file("$buildDir/jacoco/$testTaskName.exec"))
             }
 
-        jacocoTestReport.dependsOn(reportTask)
+        jacocoTestReport.configure { dependsOn(reportTask) }
     }
 
     tasks.withType<Test>().configureEach {

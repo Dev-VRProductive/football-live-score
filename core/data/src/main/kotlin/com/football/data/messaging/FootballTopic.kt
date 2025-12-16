@@ -11,7 +11,7 @@ object FootballTopic {
     const val GENERAL = "general"
 
     fun subscribePlayer(playerId: String) {
-        Firebase.messaging.subscribeToTopic(PLAYER.plus(playerId)).addOnCompleteListener { task ->
+        FirebaseMessaging.getInstance().subscribeToTopic(PLAYER.plus(playerId)).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Timber.d("FootballTopic Subscribed from topic player with id ${playerId} successfully")
             } else {
@@ -22,7 +22,7 @@ object FootballTopic {
     }
 
     fun unSubscribePlayer(playerId: String) {
-        Firebase.messaging.unsubscribeFromTopic(PLAYER.plus(playerId))
+        FirebaseMessaging.getInstance().unsubscribeFromTopic(PLAYER.plus(playerId))
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     Timber.d("FootballTopic Unsubscribed from topic player with id ${playerId} successfully")
@@ -33,7 +33,7 @@ object FootballTopic {
     }
 
     fun subscribeLeague(leagueId: String) {
-        Firebase.messaging.subscribeToTopic(LEAGUE.plus(leagueId)).addOnCompleteListener { task ->
+        FirebaseMessaging.getInstance().subscribeToTopic(LEAGUE.plus(leagueId)).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Timber.d("FootballTopic Subscribed from topic league with id ${leagueId} successfully")
             } else {
@@ -44,7 +44,7 @@ object FootballTopic {
     }
 
     fun unSubscribeLeague(leagueId: String) {
-        Firebase.messaging.unsubscribeFromTopic(LEAGUE.plus(leagueId))
+        FirebaseMessaging.getInstance().unsubscribeFromTopic(LEAGUE.plus(leagueId))
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     Timber.d("FootballTopic Unsubscribed from topic league with id ${leagueId} successfully")
@@ -56,7 +56,7 @@ object FootballTopic {
     }
 
     fun subscribeTeam(teamId: String) {
-        Firebase.messaging.subscribeToTopic(TEAM.plus(teamId)).addOnCompleteListener { task ->
+        FirebaseMessaging.getInstance().subscribeToTopic(TEAM.plus(teamId)).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Timber.d("FootballTopic Subscribed from topic team with id ${teamId} successfully")
             } else {
@@ -67,7 +67,7 @@ object FootballTopic {
     }
 
     fun unSubscribeTeam(teamId: String) {
-        Firebase.messaging.unsubscribeFromTopic(TEAM.plus(teamId)).addOnCompleteListener { task ->
+        FirebaseMessaging.getInstance().unsubscribeFromTopic(TEAM.plus(teamId)).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Timber.d("FootballTopic Unsubscribed from topic team with id ${teamId} successfully")
             } else {
@@ -78,7 +78,7 @@ object FootballTopic {
     }
 
     fun subscribeGeneralTopic() {
-        Firebase.messaging.subscribeToTopic(GENERAL).addOnCompleteListener { task ->
+        FirebaseMessaging.getInstance().subscribeToTopic(GENERAL).addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 Timber.d("FootballTopic Subscribed from ${GENERAL} successfully")
             } else {

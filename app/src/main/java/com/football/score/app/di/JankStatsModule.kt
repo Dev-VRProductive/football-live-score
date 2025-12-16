@@ -17,7 +17,7 @@
 package com.football.score.app.di
 
 import android.app.Activity
-import android.util.Log
+import timber.log.Timber
 import android.view.Window
 import androidx.metrics.performance.JankStats
 import androidx.metrics.performance.JankStats.OnFrameListener
@@ -34,7 +34,7 @@ object JankStatsModule {
         // Make sure to only log janky frames.
         if (frameData.isJank) {
             // We're currently logging this but would better report it to a backend.
-            Log.v("NiA Jank", frameData.toString())
+            Timber.tag("NiA Jank").v(frameData.toString())
         }
     }
 

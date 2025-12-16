@@ -1,7 +1,7 @@
 package com.football.score.app.appStartup
 
 import android.content.Context
-import android.util.Log
+
 import androidx.startup.Initializer
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -45,9 +45,9 @@ class RemoteConfigInitializer : Initializer<Unit> {
 
             if (isWorkerScheduled) {
                 workManager.cancelAllWorkByTag(workerTag)
-                Log.d("WorkManager", "Periodic worker canceled.")
+                Timber.tag("WorkManager").d("Periodic worker canceled.")
             } else {
-                Log.d("WorkManager", "No periodic worker found.")
+                Timber.tag("WorkManager").d("No periodic worker found.")
             }
         }
     }

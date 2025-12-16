@@ -29,7 +29,11 @@ import timber.log.Timber
 
 @Composable
 @SuppressLint("UnsafeThread")
-fun AdmobBanner(modifier: Modifier = Modifier, isDebug: Boolean = false, adUnit: String? = "") {
+fun AdmobBanner(
+    modifier: Modifier = Modifier,
+    isDebug: Boolean = false,
+    adUnit: String? = ""
+) {
     val lifecycleOwner = LocalLifecycleOwner.current
     AndroidView(
         modifier = modifier
@@ -57,13 +61,16 @@ fun AdmobBanner(modifier: Modifier = Modifier, isDebug: Boolean = false, adUnit:
         }
     )
 }
+
+
 @Composable
+
 fun BannerAdWithFallback(
     activity: Activity,
     unityAdUnitId: String,
     admobAdUnitId: String,
     modifier: Modifier = Modifier,
-    isDebug: Boolean = false
+    isDebug: Boolean = false,
 ) {
     var isUnityAdFailed by remember { mutableStateOf(false) }
     var isAdLoaded by remember { mutableStateOf(false) }
@@ -107,6 +114,7 @@ fun BannerAdWithFallback(
 
 
 @Composable
+
 fun UnityBannerAdView(
     activity: Activity,
     adUnitId: String,

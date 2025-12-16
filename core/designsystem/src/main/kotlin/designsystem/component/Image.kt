@@ -52,6 +52,7 @@ fun RoundedIcon(
 }
 
 @Composable
+
 fun FootImage(
     url: String?,
     modifier: Modifier = Modifier,
@@ -82,6 +83,7 @@ suspend fun loadBitmapFromUrl(url: String,context: Context): Bitmap? {
     }
 }
 @Composable
+
 fun FootPlayerImage(
     url: String?,
     modifier: Modifier = Modifier,
@@ -99,7 +101,8 @@ fun FootPlayerImage(
 }
 
 @Composable
-fun FootLottieAnimation(modifier: Modifier, @RawRes animation: Int) {
+
+fun FootLottieAnimation(@RawRes animation: Int, modifier: Modifier = Modifier) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation)) // your lottie JSON file here
     val progress by animateLottieCompositionAsState(
         composition,
@@ -115,10 +118,11 @@ fun FootLottieAnimation(modifier: Modifier, @RawRes animation: Int) {
 }
 
 @Composable
+
 fun NiaImage(
     @DrawableRes drawableRes: Int,
-    contentDescription: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentDescription: String?
 ) {
     Image(
         painter = painterResource(id = drawableRes),
@@ -128,6 +132,7 @@ fun NiaImage(
 }
 
 @Composable
+
 fun SmallTeamIcon(
     url: String,
     modifier: Modifier = Modifier,
@@ -142,6 +147,7 @@ fun SmallTeamIcon(
 }
 
 @Composable
+
 fun SmallRoundIcon(
     url: String,
     modifier: Modifier = Modifier,
@@ -157,7 +163,7 @@ fun SmallRoundIcon(
 }
 
 @Composable
-fun SmallFlagIcon(modifier: Modifier = Modifier, url: String, contentDescription: String?) {
+fun SmallFlagIcon(url: String, contentDescription: String?, modifier: Modifier = Modifier) {
     val painter = rememberAsyncImagePainter(
         model = ImageRequest.Builder(LocalContext.current)
             .decoderFactory(SvgDecoder.Factory())

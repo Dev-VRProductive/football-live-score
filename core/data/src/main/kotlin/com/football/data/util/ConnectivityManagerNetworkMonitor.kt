@@ -7,8 +7,10 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.NetworkRequest.Builder
+import android.os.Build.VERSION
+import android.os.Build.VERSION_CODES
+import androidx.compose.ui.util.trace
 import androidx.core.content.getSystemService
-import androidx.core.os.trace
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -33,6 +35,10 @@ internal class ConnectivityManagerNetworkMonitor @Inject constructor(
                 return@callbackFlow
             }
 
+            /**
+             * The callback's methods are invoked on changes to *any* network matching the [NetworkRequest],
+             * not just the active network. So we can simply track the presence (or absence) of such [Network].
+             */
             /**
              * The callback's methods are invoked on changes to *any* network matching the [NetworkRequest],
              * not just the active network. So we can simply track the presence (or absence) of such [Network].
@@ -72,9 +78,10 @@ internal class ConnectivityManagerNetworkMonitor @Inject constructor(
         .flowOn(ioDispatcher)
         .conflate()
 
-    @Suppress("DEPRECATION")
     private fun ConnectivityManager.isCurrentlyConnected() =
-            activeNetwork
-                ?.let(::getNetworkCapabilities)
-                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ?: false
-}
+        activeNetwork
+            ?.let(::getNetworkCapabilities)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            ?: false
+
+ }

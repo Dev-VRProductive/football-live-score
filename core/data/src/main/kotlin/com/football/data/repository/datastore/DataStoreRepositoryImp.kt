@@ -148,7 +148,7 @@ class DataStoreRepositoryImp @Inject constructor(private val context: androidx.d
             } else {
                 val currentTime = System.currentTimeMillis()
                 val daysSinceInstall = TimeUnit.MILLISECONDS.toDays(currentTime - installTime)
-                daysSinceInstall >= 7
+                daysSinceInstall >= 1
             }
         }
     }

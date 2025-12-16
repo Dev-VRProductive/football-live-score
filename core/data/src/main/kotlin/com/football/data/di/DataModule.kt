@@ -84,4 +84,8 @@ abstract class DataModule {
         fireStoreRepositoryImp: FireStoreRepositoryImp
     ): FireStoreRepository
 
+    @Binds
+    abstract fun bindNewsRepository(
+        newsRepositoryImp: com.football.data.repository.news.NewsRepositoryImp
+    ): com.football.data.repository.news.NewsRepository
 }

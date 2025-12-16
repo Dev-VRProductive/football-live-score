@@ -35,7 +35,7 @@ dependencies {
     implementation(libs.firebase.config)
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
-    kapt(libs.assisted.inject.processor.dagger2)
+    ksp(libs.assisted.inject.processor.dagger2)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.cloud.messaging)
     implementation(libs.firebase.firestore)

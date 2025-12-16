@@ -27,7 +27,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
-    kapt(libs.androidx.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.gson)
@@ -39,6 +39,8 @@ dependencies {
     implementation(project(":feature:league"))
     implementation(project(":feature:teams"))
     implementation(project(":feature:player"))
+    implementation(project(":feature:videos"))
+    implementation(project(":feature:news"))
     implementation(libs.androidx.paging.runtime)   // Core Paging library
     implementation(libs.androidx.paging.compose)
     coreLibraryDesugaring(libs.android.desugarJdkLibs)

@@ -49,7 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.SvgDecoder
@@ -90,6 +90,7 @@ internal fun LeagueScreen(
     leagueViewModel: LeagueViewModel = hiltViewModel(),
 ) {
     val followingLeagues by leagueViewModel.followingLeagues.collectAsStateWithLifecycle()
+    val favoriteLeagues by leagueViewModel.favoriteLeagues.collectAsStateWithLifecycle()
 
     var leagueByCountry by remember { mutableStateOf(false) }
 
@@ -164,6 +165,14 @@ internal fun LeagueScreen(
                             leagues = items,
                             onLeagueClick = onLeagueClick,
                             followingLeagues = followingLeagues,
+                            favoriteLeagues = favoriteLeagues,
+                            onToggleFavorite = { league, isFav ->
+                                if (isFav) {
+                                    leagueViewModel.addLeagueToFollowing(league)
+                                } else {
+                                    leagueViewModel.removeLeagueFromFollowing(league)
+                                }
+                            }
                         )
                     }
                 }
@@ -180,6 +189,8 @@ fun LeaguesItems(
     leagues: List<ListItem>,
     onLeagueClick: (League) -> Unit,
     followingLeagues: List<com.football.score.database.model.League>,
+    favoriteLeagues: Set<String>,
+    onToggleFavorite: (League, Boolean) -> Unit,
     leagueViewModel: LeagueViewModel = hiltViewModel()
 ) {
     var adUnit by remember { mutableStateOf("") }
@@ -202,7 +213,7 @@ fun LeaguesItems(
     ) {
         item {
             if (followingLeagues.isNotEmpty()) {
-                FollowingLeaguesHeader(followingLeagues, onLeagueClick)
+                FollowingLeaguesHeader(followingLeagues, onLeagueClick, onToggleFavorite)
             }
         }
         itemsIndexed(leagues, key = { index, item ->
@@ -223,7 +234,9 @@ fun LeaguesItems(
                         onLeagueClick = onLeagueClick,
                         scrollState = scrollState,
                         index = index,
-                        expandedItemIndex = expandedItemIndex
+                        expandedItemIndex = expandedItemIndex,
+                        favoriteLeagues = favoriteLeagues,
+                        onToggleFavorite = onToggleFavorite
                     )
                 }
 
@@ -235,7 +248,9 @@ fun LeaguesItems(
                             modifier = Modifier.padding(top = 5.dp, bottom = 5.dp),
                             leagueItem = leagues.league,
                             onLeagueClick = onLeagueClick,
-                            isCountryWise = true
+                            isCountryWise = true,
+                            favoriteLeagues = favoriteLeagues,
+                            onToggleFavorite = onToggleFavorite
                         )
                     }
                 }
@@ -255,6 +270,7 @@ fun LeaguesItems(
 fun FollowingLeaguesHeader(
     leagues: List<com.football.score.database.model.League> = arrayListOf(),
     onLeagueClick: (League) -> Unit,
+    onToggleFavorite: (League, Boolean) -> Unit
 ) {
     if (leagues.isNotEmpty()) {
         F11Card(modifier = Modifier.padding(top = 1.dp, bottom = 8.dp)) {
@@ -266,10 +282,12 @@ fun FollowingLeaguesHeader(
                 )
                 leagues.forEach {
                     FollowingLeagueItem(
-                        modifier = Modifier
-                            .padding(top = 10.dp, bottom = 5.dp, start = 5.dp, end = 5.dp),
                         league = it,
                         onLeagueClick = onLeagueClick,
+                        onRemoveFavorite = { league ->
+                            // Always remove for following list
+                            onToggleFavorite(league.toLeague(), false)
+                        }
                     )
                 }
 
@@ -287,8 +305,9 @@ fun CountryLeagues(
     onLeagueClick: (League) -> Unit,
     scrollState: LazyListState,
     index: Int, // Position of the item
-    expandedItemIndex:
-    MutableState<Int?> // Holds the currently expanded item index
+    expandedItemIndex: MutableState<Int?>, // Holds the currently expanded item index
+    favoriteLeagues: Set<String>,
+    onToggleFavorite: (League, Boolean) -> Unit
 ) {
     val isExpanded = expandedItemIndex.value == index
     val coroutineScope = rememberCoroutineScope()
@@ -383,7 +402,9 @@ fun CountryLeagues(
                                 .padding(top = 5.dp, end = 5.dp, bottom = 5.dp),
                             leagueItem = fixtureItem?.league,
                             onLeagueClick = onLeagueClick,
-                            isCountryWise = true
+                            isCountryWise = true,
+                            favoriteLeagues = favoriteLeagues,
+                            onToggleFavorite = onToggleFavorite
                         )
                     }
                 }
@@ -398,7 +419,7 @@ private fun FollowingLeagueItem(
     modifier: Modifier = Modifier,
     league: com.football.score.database.model.League,
     onLeagueClick: (League) -> Unit,
-    followingViewModel: LeagueViewModel = hiltViewModel()
+    onRemoveFavorite: (com.football.score.database.model.League) -> Unit
 ) {
     league.apply {
         Column(
@@ -415,7 +436,7 @@ private fun FollowingLeagueItem(
 
                 }) {
 
-            Row {
+            Row(modifier = Modifier.padding(8.dp)) {
                 SmallTeamIcon(
                     url = logo.toStringOrEmpty(),
                     contentDescription = "Away",
@@ -434,7 +455,7 @@ private fun FollowingLeagueItem(
                 )
                 FavBtn(
                     onClick = {
-                        followingViewModel.removeLeagueFromFollowing(league.toLeague())
+                        onRemoveFavorite(league)
                     },
                     modifier = Modifier
                         .weight(0.1f)
@@ -454,17 +475,12 @@ fun LeagueItem(
     leagueItem: League?,
     onLeagueClick: (League) -> Unit,
     isCountryWise: Boolean,
-    leagueViewModel: LeagueViewModel = hiltViewModel()
+    favoriteLeagues: Set<String>,
+    onToggleFavorite: (League, Boolean) -> Unit
 ) {
-    val favoriteLeagues by leagueViewModel.favoriteLeagues.collectAsState()
-
     // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
     val isFollowing = remember(favoriteLeagues, leagueItem?.id) {
         leagueItem?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
-    }
-
-    LaunchedEffect(leagueItem?.id) {
-        leagueItem?.id?.let { leagueViewModel.checkLeagueFavorite(it.toStringOrEmpty()) }
     }
 
     Column(
@@ -495,11 +511,7 @@ fun LeagueItem(
             leagueItem?.let { league ->
                 FavUnFavBtn(
                     onFollowClick = { isFav ->
-                        if (isFav) {
-                            leagueViewModel.addLeagueToFollowing(league)
-                        } else {
-                            leagueViewModel.removeLeagueFromFollowing(league)
-                        }
+                        onToggleFavorite(league, isFav)
                     },
                     modifier = Modifier.align(Alignment.CenterVertically),
                     isFollowing = isFollowing // Ensure recomposition happens

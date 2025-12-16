@@ -49,7 +49,6 @@
     <!--tools:text="askjdnbkajsd ans djkas djkas das md asd jaksn djkna"-->
     <!--app:layout_constraintRight_toRightOf="parent"-->
     <!--android:layout_marginEnd="16dp"-->
-    <!--android:layout_marginRight="16dp"-->
     <!--android:visibility="gone"-->
     <!--android:layout_marginTop="8dp"-->
     <!--app:layout_constraintTop_toBottomOf="@+id/txt_install_heading"-->

@@ -21,6 +21,7 @@ import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -83,7 +83,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.ReviewManager
-import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.review.testing.FakeReviewManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
@@ -114,6 +114,7 @@ class MainActivity : ComponentActivity() {
     val mainViewModel: MainViewModel by viewModels()
 
     lateinit var manager: ReviewManager
+    lateinit var fakeReviewManager: FakeReviewManager
     private var inAppReview: ReviewInfo? = null
 
     @Inject
@@ -131,8 +132,9 @@ class MainActivity : ComponentActivity() {
 
     fun showInAppReview() {
         try {
+            Timber.e("InAppReviewShown:")
             inAppReview?.apply {
-                val flow = manager.launchReviewFlow(this@MainActivity, this)
+                val flow = fakeReviewManager.launchReviewFlow(this@MainActivity, this)
                 flow.addOnCompleteListener { _ ->
                     mainViewModel.inAppReviewShown()
                     // The flow has finished. The API does not indicate whether the user
@@ -141,7 +143,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            e.recordException()
         }
 
     }
@@ -172,7 +174,6 @@ class MainActivity : ComponentActivity() {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         handleDeepLink(intent)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
         trackReferralEvents()
         var themeSettings by mutableStateOf(
             AppSetting(
@@ -180,7 +181,6 @@ class MainActivity : ComponentActivity() {
                 language = "en",
             ),
         )
-
 
 
         lifecycleScope.launch {
@@ -323,6 +323,7 @@ class MainActivity : ComponentActivity() {
                             }
                             if (isOnboardingDone != null) {
                                 MainNiaNavHost(
+                                    modifier = Modifier.padding(padding0),
                                     isDarkMode = themeSettings.isDarkTheme,
                                     networkMonitor = networkMonitor,
                                     windowSizeClass = calculateWindowSizeClass(this@MainActivity),
@@ -393,11 +394,12 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         lazyStats.get().isTrackingEnabled = true
         val filter = IntentFilter(WIDGET_MESSAGE_ACTION)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(widgetMessageReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            registerReceiver(widgetMessageReceiver, filter)
-        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            widgetMessageReceiver,
+            filter,
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
 
     override fun onPause() {
@@ -409,8 +411,8 @@ class MainActivity : ComponentActivity() {
 
     private fun appReview() {
         try {
-            manager = ReviewManagerFactory.create(this)
-            val request = manager.requestReviewFlow()
+            fakeReviewManager = FakeReviewManager(this)
+            val request = fakeReviewManager.requestReviewFlow()
             request.addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     // We got the ReviewInfo object

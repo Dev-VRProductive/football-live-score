@@ -2,7 +2,6 @@ package com.football.score.home.navigation
 
 import android.app.Activity
 import android.net.Uri
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import com.football.common.extensions.navigateToMatchDetail
 import com.football.common.extensions.navigateToPlayerDetail
 import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.navigateToTeamDetail
+import com.football.common.extensions.navigateToVideoDetail
 import com.football.common.extensions.navigateToWebPage
 import com.football.common.extensions.onBack
 import com.football.common.extensions.toStringOrEmpty
@@ -39,7 +39,7 @@ import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
-import kotlin.math.log
+import timber.log.Timber
 
 @Composable
 fun NiaNavHost(
@@ -53,7 +53,7 @@ fun NiaNavHost(
     val navController = appState.navController
     LaunchedEffect(uri) {
         if (uri != null) {
-            Log.e( "NiaNavHost: ","Uri : ${uri.host}" )
+            Timber.tag("NiaNavHost: ").e("Uri : ${uri.host}")
             when (uri.host) {
                 "fixture" -> {
                     val matchId = uri.getQueryParameter("matchId").toStringOrEmpty()
@@ -163,7 +163,8 @@ fun NiaNavHost(
             onPlayerClick = navController::navigateToPlayerDetail,
             onFixtureClick = navController::navigateToMatchDetail
         )
-        moreScreen(onWebPage = mainNavHostController::navigateToWebPage)
+        moreScreen(onWebPage = mainNavHostController::navigateToWebPage,
+            onVideoDetail = mainNavHostController::navigateToVideoDetail)
         matchDetailScreen(
             onBack = navController::onBack,
             onFlagClick = navController::navigateToTeamDetail,
@@ -190,6 +191,7 @@ fun NiaNavHost(
             onFixtureClick = navController::navigateToMatchDetail,
             onTeamClick = navController::navigateToTeamDetail
         )
+        //newsScreen(navigateToTerms = mainNavHostController::navigateToWebPage)
 
     }
 }

@@ -2,6 +2,7 @@ package com.football.score.home.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.twotone.Settings
@@ -11,6 +12,7 @@ import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
 import com.football.score.matches.navigation.MatchRoute
 import com.football.score.more.navigation.SettingRoute
+import com.football.score.news.navigation.NewsRoute
 import kotlin.reflect.KClass
 
 
@@ -41,6 +43,14 @@ enum class TopLevelDestination(
         baseRoute = MatchRoute::class
 
     ),
+   /* NEWS(
+        selectedIcon = Icons.Filled.Newspaper,
+        unselectedIcon = Icons.Default.Newspaper,
+        iconTextId = R.string.news,
+        titleTextId = R.string.news,
+        baseRoute = NewsRoute::class
+
+    ),*/
     FAVORITE(
         selectedIcon = Icons.Default.Star,
         unselectedIcon = Icons.TwoTone.Star,
