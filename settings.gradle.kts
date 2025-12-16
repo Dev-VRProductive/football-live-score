@@ -37,5 +37,4 @@ include(":feature:player")
 include(":core:ads")
 include(":core:database")
 include(":core:datastore")
-include(":feature:videos")
-include(":feature:news")
+

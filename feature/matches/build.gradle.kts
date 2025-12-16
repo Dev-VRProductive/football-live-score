@@ -28,7 +28,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(project(":core:database"))
-    kapt(libs.androidx.hilt.compiler)
+
     implementation(libs.gson)
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))

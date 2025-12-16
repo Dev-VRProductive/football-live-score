@@ -247,8 +247,8 @@ class MainActivity : ComponentActivity() {
                                 android.graphics.Color.TRANSPARENT,
                             ) { darkTheme.isDarkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
-                                lightScrim,
-                                darkScrim,
+                                androidx.core.content.ContextCompat.getColor(this@MainActivity, com.football.common.R.color.splash_color),
+                                androidx.core.content.ContextCompat.getColor(this@MainActivity, com.football.common.R.color.splash_color),
                             ) { darkTheme.isDarkTheme },
                         )
                     }

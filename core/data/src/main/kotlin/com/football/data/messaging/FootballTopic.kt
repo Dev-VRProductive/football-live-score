@@ -1,7 +1,6 @@
 package com.football.data.messaging
 
-import com.google.firebase.Firebase
-import com.google.firebase.messaging.messaging
+import com.google.firebase.messaging.FirebaseMessaging
 import timber.log.Timber
 
 object FootballTopic {

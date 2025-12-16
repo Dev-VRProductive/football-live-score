@@ -21,7 +21,7 @@ import com.football.score.home.navigation.TopLevelDestination
 import com.football.score.league.navigation.navigateToLeague
 import com.football.score.matches.navigation.navigateToMatches
 import com.football.score.more.navigation.navigateToMore
-import com.football.score.news.navigation.navigateToNews
+
 import com.football.ui.TrackDisposableJank
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted

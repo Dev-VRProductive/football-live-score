@@ -1,21 +1,21 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.football.application)
     alias(libs.plugins.football.application.compose)
     alias(libs.plugins.football.application.flavors)
     alias(libs.plugins.football.hilt)
     alias(libs.plugins.football.application.firebase)
-    // id("com.google.android.gms.oss-licenses-plugin")
+    id("com.google.android.gms.oss-licenses-plugin")
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.football.room)
 
 
-    alias(libs.plugins.ksp)
+
 
 }
-import java.util.Properties
-import java.io.FileInputStream
-
 
 
 android {
@@ -122,7 +122,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.test.espresso.core)
-    ksp(libs.androidx.hilt.compiler)
+
     implementation(libs.gson)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
@@ -140,7 +140,7 @@ dependencies {
     implementation(libs.installreferrer)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.audience.network.sdk)
-    implementation(libs.androidx.annotation)
+
 }
 
 

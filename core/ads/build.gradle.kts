@@ -32,7 +32,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(libs.androidx.constraintlayout)
     implementation(libs.audience.network.sdk)
-    implementation(libs.androidx.annotation)
+
 
 
 }
