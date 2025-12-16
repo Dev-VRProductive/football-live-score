@@ -87,6 +87,7 @@ import com.google.android.play.core.review.testing.FakeReviewManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
+import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -301,9 +302,11 @@ class MainActivity : ComponentActivity() {
 
                 FootballTheme(
                     darkTheme = themeSettings.isDarkTheme,
-                    androidTheme = false,
+                    androidTheme = true,
                     language = themeSettings.language
                 ) {
+                    NiaBackground(Modifier.fillMaxSize()) {
+
                         Scaffold(
                             modifier = Modifier.semantics {
                                 testTagsAsResourceId = true
@@ -349,7 +352,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
-
+                    }
 
                 }
             }
