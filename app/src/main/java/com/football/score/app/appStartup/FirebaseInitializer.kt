@@ -7,22 +7,20 @@ import com.google.firebase.BuildConfig
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
-import com.google.firebase.appcheck.ktx.appCheck
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
-import com.google.firebase.crashlytics.ktx.crashlytics
-import com.google.firebase.ktx.Firebase
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber
 
 class FirebaseInitializer : Initializer<Unit> {
     override fun create(context: Context) {
         FirebaseApp.initializeApp(context)
-        Firebase.crashlytics.isCrashlyticsCollectionEnabled = !BuildConfig.DEBUG
+        FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = !BuildConfig.DEBUG
         Timber.tag("AppStartup: ").e("FirebaseInitializer Initialized")
 
         try {
             val appCheck = FirebaseAppCheck.getInstance()
             if (BuildConfig.DEBUG) {
-                Firebase.appCheck.installAppCheckProviderFactory(
+                appCheck.installAppCheckProviderFactory(
                     DebugAppCheckProviderFactory.getInstance(),
                 )
             } else {

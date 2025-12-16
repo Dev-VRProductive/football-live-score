@@ -4,13 +4,18 @@ plugins {
     alias(libs.plugins.football.application.flavors)
     alias(libs.plugins.football.hilt)
     alias(libs.plugins.football.application.firebase)
-    id("com.google.android.gms.oss-licenses-plugin")
+    // id("com.google.android.gms.oss-licenses-plugin")
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.football.room)
 
 
+    alias(libs.plugins.ksp)
+
 }
+import java.util.Properties
+import java.io.FileInputStream
+
 
 
 android {
@@ -38,10 +43,16 @@ android {
     }
     signingConfigs {
         create("release") {
+            val keystorePropertiesFile = rootProject.file("keystore.properties")
+            val keystoreProperties = Properties()
+            if (keystorePropertiesFile.exists()) {
+                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+            }
+
             storeFile = file("keystore/format11.jks")
-            storePassword = "maRANCoNEtherAterSkAB"
-            keyAlias = "format11alias"
-            keyPassword = "#3.ce+L0!LPj<~i<P:U3b"
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: keystoreProperties["RELEASE_STORE_PASSWORD"] as String?
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: keystoreProperties["RELEASE_KEY_ALIAS"] as String?
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: keystoreProperties["RELEASE_KEY_PASSWORD"] as String?
         }
     }
     buildTypes {
@@ -74,8 +85,17 @@ android {
             isIncludeAndroidResources = true
         }
     }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 
 }
+
+kotlin {
+    jvmToolchain(17)
+}
+
 dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:matches"))
@@ -99,7 +119,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.windowSizeClass)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.test.espresso.core)
-    kapt(libs.androidx.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
@@ -109,7 +129,7 @@ dependencies {
     implementation(libs.review.ktx)
     implementation(libs.firebase.appcheck.playintegrity)
     implementation(libs.firebase.appcheck.debug)
-    implementation(libs.firebase.installations.ktx)
+    implementation(libs.firebase.installations)
     implementation(libs.integrity)
     implementation(libs.timber)
     prodImplementation(libs.mixpanel.android)

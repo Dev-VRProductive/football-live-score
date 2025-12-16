@@ -1,10 +1,11 @@
+import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.android.build.gradle.LibraryExtension
 import com.football.convention.configureFlavors
 import com.football.convention.configureGradleManagedDevices
-import com.football.convention.configureKotlinAndroid
 import com.football.convention.configurePrintApksTask
 import com.football.convention.disableUnnecessaryAndroidTests
+import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -23,7 +24,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
             extensions.configure<LibraryExtension> {
                 configureKotlinAndroid(this)
-                defaultConfig.targetSdk = 35
+                defaultConfig.targetSdk = 36
                 configureFlavors(this)
                 configureGradleManagedDevices(this)
             }
@@ -35,6 +36,28 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 add("testImplementation", kotlin("test"))
                 add("androidTestImplementation", kotlin("test"))
             }
+        }
+    }
+}
+
+private fun Project.configureKotlinAndroid(
+    commonExtension: CommonExtension<*, *, *, *, *, *>,
+) {
+    commonExtension.apply {
+        compileSdk = 36
+
+        defaultConfig {
+            minSdk = 23
+        }
+
+        compileOptions {
+            sourceCompatibility = JavaVersion.VERSION_1_8
+            targetCompatibility = JavaVersion.VERSION_1_8
+            isCoreLibraryDesugaringEnabled = true
+        }
+
+        dependencies {
+            add("coreLibraryDesugaring", "com.android.tools:desugar_jdk_libs:2.1.5")
         }
     }
 }

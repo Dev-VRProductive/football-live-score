@@ -422,10 +422,11 @@ fun Last5Matches(
 @Composable
 private fun RowScope.Last5MatchItem(ch: Char) {
     Form(
+        ch,
         modifier = Modifier
             .size(20.dp)
             .align(Alignment.CenterVertically)
-            .clip(CircleShape), ch
+            .clip(CircleShape)
     )
 }
 
@@ -484,7 +485,7 @@ fun PredictionLeagueStats(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     SmallFlagIcon(
                         modifier = Modifier.size(35.dp),
-                        logo.toStringOrEmpty(),
+                        url = logo.toStringOrEmpty(),
                         contentDescription = "Home"
                     )
                     MinSpace()
@@ -494,7 +495,7 @@ fun PredictionLeagueStats(
                         style = MaterialTheme.typography.titleSmall
 
                     )
-                    league?.let { FullForm(item = it, it.goals, true) }
+                    league?.let { FullForm(item = it, goalDiff = it.goals, isHome = true) }
                 }
 
             }
@@ -504,7 +505,7 @@ fun PredictionLeagueStats(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     SmallFlagIcon(
                         modifier = Modifier.size(35.dp),
-                        logo.toStringOrEmpty(),
+                        url = logo.toStringOrEmpty(),
                         contentDescription = "Home"
                     )
                     MinSpace()
@@ -514,7 +515,7 @@ fun PredictionLeagueStats(
                         style = MaterialTheme.typography.titleSmall
 
                     )
-                    league?.let { FullForm(item = it, it.goals, false) }
+                    league?.let { FullForm(item = it, goalDiff = it.goals, isHome = false) }
                 }
 
             }
@@ -535,31 +536,31 @@ private fun FullForm(
         TableItem(
             modifier = Modifier
                 .defaultMinSize(minWidth = 25.dp),
-            if (isHome) played?.home.toIntOrDefault()
+            title = if (isHome) played?.home.toIntOrDefault()
                 .toStringOrEmpty() else played?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
             modifier = Modifier
                 .defaultMinSize(minWidth = 25.dp),
-            if (isHome) wins?.home.toIntOrDefault()
+            title = if (isHome) wins?.home.toIntOrDefault()
                 .toStringOrEmpty() else wins?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
             modifier = Modifier
                 .defaultMinSize(minWidth = 25.dp),
-            if (isHome) draws?.home.toIntOrDefault()
+            title = if (isHome) draws?.home.toIntOrDefault()
                 .toStringOrEmpty() else draws?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
             modifier = Modifier
                 .defaultMinSize(minWidth = 25.dp),
-            if (isHome) loses?.home.toIntOrDefault()
+            title = if (isHome) loses?.home.toIntOrDefault()
                 .toStringOrEmpty() else loses?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
             modifier = Modifier
                 .defaultMinSize(minWidth = 35.dp),
-            if (isHome) item.goals?.forX?.total?.home.toStringOrEmpty().plus("-")
+            title = if (isHome) item.goals?.forX?.total?.home.toStringOrEmpty().plus("-")
                 .plus(item.goals?.against?.total?.home).toStringOrEmpty()
             else item.goals?.forX?.total?.away.toStringOrEmpty().plus("-")
                 .plus(item.goals?.against?.total?.away).toStringOrEmpty()
@@ -567,7 +568,7 @@ private fun FullForm(
         TableItem(
             modifier = Modifier
                 .defaultMinSize(minWidth = 35.dp),
-            if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
+            title = if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
                 .minus(goalDiff?.against?.total?.home.toIntOrZero())
                 .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()
                 .minus(goalDiff?.against?.total?.away.toIntOrZero()).toStringOrEmpty()
@@ -577,7 +578,7 @@ private fun FullForm(
             modifier = Modifier
                 .defaultMinSize(minWidth = 25.dp)
                 .padding(end = 5.dp),
-            points.toStringOrEmpty()
+            title = points.toStringOrEmpty()
         )
     }
 }

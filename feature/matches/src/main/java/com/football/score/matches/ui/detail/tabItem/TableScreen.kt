@@ -206,7 +206,7 @@ fun TableListing(
                     .padding(top = 8.dp, bottom = 8.dp)
             ) {
                 SegmentedControl(
-                    Modifier
+                    modifier = Modifier
                         .wrapContentWidth()
                         .align(Alignment.CenterStart),
                     options = options,
@@ -439,10 +439,11 @@ private fun TeamInfo(
                 val forms = item.form?.toCharArray()
                 forms?.forEach {
                     Form(
+                        it,
                         modifier = Modifier
                             .size(20.dp)
                             .align(Alignment.CenterVertically)
-                            .clip(CircleShape), it
+                            .clip(CircleShape)
                     )
                 }
             }
@@ -534,7 +535,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                             modifier = Modifier
                                 .padding(5.dp)
                                 .align(Alignment.CenterEnd),
-                            stringResource(id = R.string.last_n_matches,"5")
+                            title = stringResource(id = R.string.last_n_matches,"5")
                         )
 
                     }
@@ -544,7 +545,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                             modifier = Modifier
                                 .padding(5.dp)
                                 .align(Alignment.CenterEnd),
-                            stringResource(id = R.string.last_home_matches)
+                            title = stringResource(id = R.string.last_home_matches)
                         )
                     }
 
@@ -553,7 +554,7 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
                             modifier = Modifier
                                 .padding(5.dp)
                                 .align(Alignment.CenterEnd),
-                            stringResource(id = R.string.last_away_matches)
+                            title = stringResource(id = R.string.last_away_matches)
                         )
                     }
                 }
@@ -567,31 +568,31 @@ private fun TopHeader(selectedOption: String, standingTypeSelected: Int) {
 @Composable
 private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
     TableItem(
-        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.played.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), title = item.played.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.win.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), title = item.win.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.draw.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), title = item.draw.toStringOrEmpty()
     )
     TableItem(
-        modifier = Modifier.defaultMinSize(minWidth = 25.dp), item.lose.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 25.dp), title = item.lose.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier.defaultMinSize(minWidth = 45.dp),
-        item.goals?.forX.toStringOrEmpty().plus("-").plus(item.goals?.against).toStringOrEmpty()
+        title = item.goals?.forX.toStringOrEmpty().plus("-").plus(item.goals?.against).toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier.defaultMinSize(minWidth = 35.dp),
-        if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
+        title = if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
 
     )
     TableItem(
         modifier = Modifier
             .defaultMinSize(minWidth = 25.dp)
             .padding(end = 10.dp),
-        points.toStringOrEmpty()
+        title = points.toStringOrEmpty()
     )
 
 }
@@ -599,18 +600,18 @@ private fun FullForm(item: Standings.Response.League.Standing.All, goalDiff: Int
 @Composable
 private fun ShortForm(item: Standings.Response.League.Standing.All, goalDiff: Int?, points: Int?) {
     TableItem(
-        modifier = Modifier.defaultMinSize(minWidth = 35.dp), item.played.toStringOrEmpty()
+        modifier = Modifier.defaultMinSize(minWidth = 35.dp), title = item.played.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier.defaultMinSize(minWidth = 35.dp),
 
-        if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
+        title = if (goalDiff.toIntOrDefault() > 0) "+${goalDiff.toIntOrDefault()}" else goalDiff.toStringOrEmpty()
     )
     TableItem(
         modifier = Modifier
             .defaultMinSize(minWidth = 35.dp)
             .padding(end = 10.dp),
-        points.toStringOrEmpty()
+        title = points.toStringOrEmpty()
     )
 }
 

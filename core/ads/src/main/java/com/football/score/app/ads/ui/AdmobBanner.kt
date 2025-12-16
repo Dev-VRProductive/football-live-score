@@ -62,8 +62,8 @@ fun BannerAdWithFallback(
     activity: Activity,
     unityAdUnitId: String,
     admobAdUnitId: String,
-    isDebug: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isDebug: Boolean = false
 ) {
     var isUnityAdFailed by remember { mutableStateOf(false) }
     var isAdLoaded by remember { mutableStateOf(false) }
@@ -92,7 +92,7 @@ fun BannerAdWithFallback(
 
                     override fun onBannerFailedToLoad(bannerAdView: BannerView, errorInfo: BannerErrorInfo) {
                         Timber.tag("UnityAds")
-                            .e("Unity banner failed to load: [${errorInfo.errorCode}] ${errorInfo.errorMessage}")
+                            .e("Unity banner failed to load: [%s] %s", errorInfo.errorCode, errorInfo.errorMessage)
                         isUnityAdFailed = true
                         isAdLoaded = false
 
@@ -130,19 +130,19 @@ fun UnityBannerAdView(
             isAdLoaded = false
 
             Timber.tag("UnityAdsExample")
-                .e("Unity Ads failed to load banner for " + bannerAdView.getPlacementId() + " with error: [" + errorInfo.errorCode + "] " + errorInfo.errorMessage)
+                .e("Unity Ads failed to load banner for %s with error: [%s] %s", bannerAdView.placementId, errorInfo.errorCode, errorInfo.errorMessage)
             // Note that the BannerErrorInfo object can indicate a no fill (refer to the API documentation).
         }
 
         override fun onBannerClick(bannerAdView: BannerView) {
             // Called when a banner is clicked.
-            Timber.tag("UnityAdsExample").v("onBannerClick: " + bannerAdView.getPlacementId())
+            Timber.tag("UnityAdsExample").v("onBannerClick: %s", bannerAdView.placementId)
         }
 
         override fun onBannerLeftApplication(bannerAdView: BannerView) {
             // Called when the banner links out of the application.
             Timber.tag("UnityAdsExample")
-                .v("onBannerLeftApplication: " + bannerAdView.getPlacementId())
+                .v("onBannerLeftApplication: %s", bannerAdView.placementId)
         }
     }
 

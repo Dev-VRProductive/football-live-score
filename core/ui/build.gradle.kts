@@ -8,8 +8,17 @@ plugins {
 
 android {
     namespace = "com.football.ui"
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
+}
 
-
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {

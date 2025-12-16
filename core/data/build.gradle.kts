@@ -10,6 +10,14 @@ plugins {
 
 android {
     namespace = "com.football.data"
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
@@ -24,11 +32,11 @@ dependencies {
     api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.gson)
-    implementation(libs.firebase.config.ktx)
+    implementation(libs.firebase.config)
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
     kapt(libs.assisted.inject.processor.dagger2)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.cloud.messaging)
-    implementation(libs.firebase.firestore.ktx)
+    implementation(libs.firebase.firestore)
 }

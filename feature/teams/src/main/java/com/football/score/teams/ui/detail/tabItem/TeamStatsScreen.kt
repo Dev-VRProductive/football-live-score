@@ -461,7 +461,7 @@ private fun Goals(points: Int, response: TeamStats.Response) {
                     )
                 }
                 Row(Modifier.align(Alignment.CenterEnd)) {
-                    GoalForm(item = response.fixtures, response.goals, true)
+                    GoalForm(item = response.fixtures, goalDiff = response.goals, isHome = true)
                 }
             }
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -473,7 +473,7 @@ private fun Goals(points: Int, response: TeamStats.Response) {
                     )
                 }
                 Row(Modifier.align(Alignment.CenterEnd)) {
-                    GoalForm(item = response.fixtures, response.goals, true)
+                    GoalForm(item = response.fixtures, goalDiff = response.goals, isHome = true)
                 }
             }
         }
@@ -529,7 +529,7 @@ private fun MatchStats(points: Int, response: TeamStats.Response) {
                     )
                 }
                 Row(Modifier.align(Alignment.CenterEnd)) {
-                    FullForm(item = response.fixtures, response.goals, true)
+                    FullForm(item = response.fixtures, goalDiff = response.goals, isHome = true)
                 }
             }
             SmallSpace()
@@ -549,7 +549,7 @@ private fun MatchStats(points: Int, response: TeamStats.Response) {
 
                 }
                 Row(Modifier.align(Alignment.CenterEnd)) {
-                    FullForm(item = response.fixtures, response.goals, false)
+                    FullForm(item = response.fixtures, goalDiff = response.goals, isHome = false)
                 }
             }
 
@@ -572,36 +572,36 @@ private fun FullForm(
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.played?.home.toIntOrDefault()
+        title = if (isHome) item?.played?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.played?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.wins?.home.toIntOrDefault()
+        title = if (isHome) item?.wins?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.wins?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.draws?.home.toIntOrDefault()
+        title = if (isHome) item?.draws?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.draws?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.loses?.home.toIntOrDefault()
+        title = if (isHome) item?.loses?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.loses?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        plusMinus
+        title = plusMinus
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
+        title = if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
             .minus(goalDiff?.against?.total?.home.toIntOrZero())
             .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()
             .minus(goalDiff?.against?.total?.away.toIntOrZero()).toStringOrEmpty()
@@ -609,7 +609,7 @@ private fun FullForm(
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        points.toStringOrEmpty()
+        title = points.toStringOrEmpty()
     )
 
 }
@@ -624,13 +624,13 @@ private fun GoalForm(
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.played?.home.toIntOrDefault()
+        title = if (isHome) item?.played?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.played?.away.toIntOrDefault().toStringOrEmpty()
     )
     StatTableItem(
         modifier = Modifier
             .padding(3.dp),
-        if (isHome) item?.wins?.home.toIntOrDefault()
+        title = if (isHome) item?.wins?.home.toIntOrDefault()
             .toStringOrEmpty() else item?.wins?.away.toIntOrDefault().toStringOrEmpty()
     )
 

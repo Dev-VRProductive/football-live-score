@@ -21,6 +21,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 
 @Composable
 fun TimerWithFutureTimestamp(modifier: Modifier, futureTimestamp: Long, timeZone: String) {
@@ -80,5 +81,5 @@ fun getTimeDifference(futureTimestamp: Long, timeZone: String): String {
     val seconds = duration.seconds % 60
 
     // Format the difference
-    return String.format("%02d:%02d:%02d", hours, minutes, seconds)
+    return String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
 }

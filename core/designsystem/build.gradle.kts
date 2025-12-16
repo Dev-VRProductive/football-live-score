@@ -9,10 +9,20 @@ plugins {
 
 android {
     namespace = "designsystem"
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
-    //lintPublish(":lint")
     implementation(project(":core:common"))
     api(libs.androidx.compose.foundation)
     api(libs.androidx.compose.foundation.layout)
@@ -25,14 +35,13 @@ dependencies {
     debugApi(libs.androidx.compose.ui.tooling)
     implementation(libs.coil.kt.compose)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.activity.compose)
     testImplementation(libs.androidx.compose.ui.test)
-    testImplementation(libs.accompanist.testharness)
     testImplementation(libs.hilt.android.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     androidTestImplementation(libs.androidx.compose.ui.test)
     implementation(libs.coil.kt.svg)
-    implementation(libs.accompanist.permissions)
     implementation(libs.lottie.compose)
     // For AppWidgets support
     implementation(libs.androidx.glance.appwidget)

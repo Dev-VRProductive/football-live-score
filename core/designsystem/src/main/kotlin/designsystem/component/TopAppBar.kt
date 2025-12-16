@@ -81,9 +81,9 @@ fun NiaTopAppBar(
     @StringRes titleRes: Int?,
     navigationIcon: ImageVector,
     navigationIconContentDescription: String,
+    modifier: Modifier = Modifier,
     action: @Composable (() -> Unit)? = null,
     actionIconContentDescription: String,
-    modifier: Modifier = Modifier,
     colors: TopAppBarColors = TopAppBarDefaults.centerAlignedTopAppBarColors(),
     onNavigationClick: () -> Unit = {},
 ) {
@@ -110,11 +110,11 @@ fun NiaTopAppBar(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FootballTopAppBar(
+    modifier: Modifier = Modifier,
     title: @Composable () -> Unit = {},
     navigationIcon: @Composable () -> Unit = {},
-    color: Color = MaterialTheme.colorScheme.primaryContainer,
     actions: @Composable RowScope.() -> Unit = {},
-    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primaryContainer,
     colors: TopAppBarColors = TopAppBarColors(
         containerColor = color,
         scrolledContainerColor = color,
@@ -138,6 +138,7 @@ fun FootballTopAppBar(
 
 @Composable
 fun MyTopAppBarWithNavigation(
+    modifier: Modifier = Modifier,
     titleTextId: Int = com.football.common.R.string.app_name,
     onSearch: ((String) -> Unit)? = null,
     onMatchSchedule: (() -> Unit)? = null,
@@ -201,7 +202,7 @@ fun MyTopAppBarWithNavigation(
             titleContentColor = Color.White,
             actionIconContentColor = Color.White
         ),
-
+        modifier = modifier
         )
 }
 

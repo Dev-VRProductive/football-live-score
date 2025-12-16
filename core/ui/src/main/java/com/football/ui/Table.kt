@@ -29,16 +29,20 @@ import androidx.compose.ui.unit.sp
 import com.football.common.extensions.standingFormColor
 
 @Composable
-fun TableItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
-    Text(text = title, modifier = modifier, style = TextStyle(textAlign = TextAlign.Center))
+fun TableItem(title: String, modifier: Modifier = Modifier) {
+    Text(
+        text = title,
+        modifier = modifier.padding(5.dp),
+        style = TextStyle(textAlign = TextAlign.Center)
+    )
 
 }
 
 @Composable
-fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
+fun HeaderItem(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
-        modifier = modifier,
+        modifier = modifier.padding(5.dp),
         style = TextStyle(fontWeight = FontWeight.Bold),
         textAlign = TextAlign.Center
     )
@@ -46,23 +50,23 @@ fun HeaderItem(modifier: Modifier = Modifier.padding(5.dp), title: String) {
 }
 
 @Composable
-fun StatHeaderItem(modifier: Modifier = Modifier, title: String) {
+fun StatHeaderItem(title: String, modifier: Modifier = Modifier) {
     HeaderItem(title = title, modifier = Modifier.width(30.dp))
 
 }
 
 @Composable
-fun StatTableItem(modifier: Modifier = Modifier, title: String) {
+fun StatTableItem(title: String, modifier: Modifier = Modifier) {
     TableItem(title = title, modifier = Modifier.width(30.dp))
 
 }
 
 @Composable
 fun SegmentedControl(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     options: List<String>,
     selectedOption: String,
-    onOptionSelected: (String) -> Unit
+    onOptionSelected: (String) -> Unit,
 ) {
     Card(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
@@ -102,7 +106,7 @@ fun SegmentedControl(
 }
 
 @Composable
-fun Form(modifier: Modifier = Modifier, it: Char) {
+fun Form(it: Char, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .background(it.standingFormColor()), contentAlignment = Alignment.Center
@@ -118,10 +122,10 @@ fun Form(modifier: Modifier = Modifier, it: Char) {
 
 @Composable
 fun FillSegmentedControl(
-    modifier: Modifier,
     options: List<String>,
     selectedOption: String,
-    onOptionSelected: (String) -> Unit
+    onOptionSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),

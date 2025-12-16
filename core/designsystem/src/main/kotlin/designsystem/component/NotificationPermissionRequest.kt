@@ -2,13 +2,11 @@ package designsystem.component
 
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
 
-@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun NotificationPermissionRequest(
     onPermissionGranted: () -> Unit
@@ -19,15 +17,16 @@ fun NotificationPermissionRequest(
         return
     }
 
-    val permissionState = rememberPermissionState(Manifest.permission.POST_NOTIFICATIONS)
-
-    LaunchedEffect(permissionState.status) {
-        if (!permissionState.status.isGranted) {
-            permissionState.launchPermissionRequest()
-        } else {
-            onPermissionGranted()
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted: Boolean ->
+            if (isGranted) {
+                onPermissionGranted()
+            }
         }
+    )
+
+    LaunchedEffect(Unit) {
+        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
-
 }
-

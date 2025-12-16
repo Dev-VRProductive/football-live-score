@@ -82,3 +82,4 @@ ehthumbs.db
 Thumbs.db
 KalturaClient/
 app/prod
+keystore.properties

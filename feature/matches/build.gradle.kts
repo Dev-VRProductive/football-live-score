@@ -8,30 +8,39 @@ plugins {
 
 android {
     namespace = "com.football.score.matches"
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
 
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtimeCompose)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3.adaptive)
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
+    implementation(project(":core:database"))
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.gson)
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))
-    implementation(project(":core:designsystem"))
+
     testImplementation(libs.kotlinx.coroutines.test)
+
     implementation(libs.retrofit.core)
-    implementation(libs.coil.kt.svg)
+
+    implementation(libs.androidx.paging.runtime)   // Core Paging library
+    implementation(libs.androidx.paging.compose)
     implementation(libs.google.credentials)
-    implementation(libs.google.credentials.auth)
     implementation(libs.identity.googleid)
-// For AppWidgets support
-    implementation(libs.androidx.glance.appwidget)
-// For interop APIs with Material 3
-    implementation(libs.androidx.glance.material3)
-    implementation(libs.androidx.localbroadcastmanager)
+
+
 }

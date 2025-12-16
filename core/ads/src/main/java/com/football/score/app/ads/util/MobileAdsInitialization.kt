@@ -1,7 +1,6 @@
 package com.football.score.app.ads.util
 
 import android.content.Context
-import android.util.Log
 import com.football.common.Utils.logNonFatalException
 import com.google.android.gms.ads.MobileAds
 import com.unity3d.ads.UnityAds
@@ -9,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 
 object MobileAdsInitialization {
@@ -19,7 +19,7 @@ object MobileAdsInitialization {
         scope.launch {
             try {
                 MobileAds.initialize(context) {
-                    Log.i("MobileAds ", "sdk initialized")
+                    Timber.tag("MobileAds ").e( "sdk initialized")
                     MobileAds.setAppMuted(true)
                 }
                 /*val testDeviceIds: List<String> = mutableListOf("E488693A3620310A76684E47619D6179")

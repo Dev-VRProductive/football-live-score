@@ -213,7 +213,7 @@ fun TopH2HHeaderItem(
     Column {
         Row(horizontalArrangement = Arrangement.Center) {
             SegmentedControl(
-                Modifier.wrapContentWidth(),
+                modifier = Modifier.wrapContentWidth(),
                 options = options,
                 selectedOption = selectedOption,
                 onOptionSelected = { selectedOption = it })

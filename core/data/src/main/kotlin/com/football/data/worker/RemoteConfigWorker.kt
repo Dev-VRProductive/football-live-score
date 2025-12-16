@@ -26,11 +26,11 @@ import com.football.model.remoteConfig.InAppUpdate
 import com.football.model.remoteConfig.Onboarding
 import com.football.model.remoteConfig.SecondaryUrls
 import com.football.score.database.model.AdUnit
-import com.google.firebase.ktx.Firebase
+import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
-import com.google.firebase.remoteconfig.ktx.remoteConfig
-import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
+import com.google.firebase.remoteconfig.remoteConfig
+import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.google.gson.Gson
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -132,7 +132,7 @@ class RemoteConfigWorker @AssistedInject constructor(
 
         adUnitsObj.forEach {
             Timber.tag(TAG)
-                .d("AdUnits-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
+                .d("Ad-Units-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
 
             myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
                 AdUnit(

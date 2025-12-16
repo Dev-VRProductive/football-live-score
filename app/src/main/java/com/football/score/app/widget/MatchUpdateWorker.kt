@@ -25,6 +25,12 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.time.ZoneId
 
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface AppWidgetEntryPoint {
+    fun getRepository(): MatchRepository
+}
+
 @HiltWorker
 class MatchUpdateWorker @AssistedInject constructor(
     @Assisted private val context: Context,
@@ -32,12 +38,6 @@ class MatchUpdateWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, workerParams) {
 
     val tag = MatchUpdateWorker::class.java.name
-
-    @EntryPoint
-    @InstallIn(SingletonComponent::class)
-    interface AppWidgetEntryPoint {
-        fun getRepository(): MatchRepository
-    }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {

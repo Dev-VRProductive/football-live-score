@@ -37,6 +37,10 @@ jobs:
             - v1-dependencies-{{ checksum "app/build.gradle.kts" }}
             - v1-dependencies-
       - run:
+          name: Decode Google Services
+          command: |
+            echo $GOOGLE_SERVICES_JSON_BASE64 | base64 --decode > app/google-services.json
+      - run:
           name: Build project
           command: ./gradlew clean assembleProdDebug
       - save_cache:
@@ -63,6 +67,12 @@ jobs:
           keys:
             - v1-dependencies-{{ checksum "app/build.gradle.kts" }}
             - v1-dependencies-
+      - run:
+          name: Decode Keystore and Google Services
+          command: |
+            echo $GOOGLE_SERVICES_JSON_BASE64 | base64 --decode > app/google-services.json
+            mkdir -p app/keystore
+            echo $KEYSTORE_BASE64 | base64 --decode > app/keystore/format11.jks
       - run:
           name: Build project
           command: ./gradlew clean assembleProdRelease --no-daemon

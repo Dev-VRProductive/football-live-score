@@ -8,6 +8,14 @@ plugins {
 
 android {
     namespace = "com.football.score.home"
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
@@ -33,4 +41,5 @@ dependencies {
     implementation(project(":feature:player"))
     implementation(libs.androidx.paging.runtime)   // Core Paging library
     implementation(libs.androidx.paging.compose)
+    coreLibraryDesugaring(libs.android.desugarJdkLibs)
 }

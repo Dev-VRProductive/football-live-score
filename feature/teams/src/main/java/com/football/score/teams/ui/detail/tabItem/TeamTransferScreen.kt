@@ -125,12 +125,13 @@ fun TeamTransferList(
         SmallSpace()
         Box(Modifier.padding(start = 5.dp)) {
             FillSegmentedControl(
-                Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.CenterStart),
                 options = tabs,
                 selectedOption = selectedOption,
-                onOptionSelected = { selectedOption = it })
+                onOptionSelected = { selectedOption = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.CenterStart)
+            )
         }
         TeamPlayerTransferList(
             transfers = transfers,

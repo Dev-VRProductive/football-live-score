@@ -36,8 +36,8 @@ import com.football.common.R
 @Composable
 fun RoundedIcon(
     imageVector: ImageVector,
-    contentDescription: String? = null,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
     contentScale: ContentScale = ContentScale.Crop,
     size: Int = 100 // Size in dp
 ) {
@@ -53,8 +53,8 @@ fun RoundedIcon(
 
 @Composable
 fun FootImage(
-    modifier: Modifier = Modifier,
     url: String?,
+    modifier: Modifier = Modifier,
     contentDescription: String? = "TeamIcon",
     contentScale: ContentScale = ContentScale.Fit
 ) {
@@ -83,8 +83,8 @@ suspend fun loadBitmapFromUrl(url: String,context: Context): Bitmap? {
 }
 @Composable
 fun FootPlayerImage(
-    modifier: Modifier = Modifier,
     url: String?,
+    modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Fit,
 
     ) {
@@ -129,8 +129,8 @@ fun NiaImage(
 
 @Composable
 fun SmallTeamIcon(
-    modifier: Modifier = Modifier,
     url: String,
+    modifier: Modifier = Modifier,
     contentDescription: String? = "TeamIcon",
 ) {
     AsyncImage(
@@ -143,8 +143,8 @@ fun SmallTeamIcon(
 
 @Composable
 fun SmallRoundIcon(
-    modifier: Modifier = Modifier,
     url: String,
+    modifier: Modifier = Modifier,
     contentDescription: String? = "TeamIcon",
     contentScale: ContentScale = ContentScale.Inside
 ) {
