@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.football.application.flavors)
     alias(libs.plugins.football.hilt)
     alias(libs.plugins.football.application.firebase)
-    id("com.google.android.gms.oss-licenses-plugin")
+    alias(libs.plugins.google.oss.licenses)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.football.room)

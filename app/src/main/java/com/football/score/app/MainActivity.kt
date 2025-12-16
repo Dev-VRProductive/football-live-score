@@ -87,7 +87,6 @@ import com.google.android.play.core.review.testing.FakeReviewManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
-import designsystem.component.NiaBackground
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -173,6 +172,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        val isDarkTheme = resources.configuration.isSystemInDarkTheme
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT,
+            ) { isDarkTheme },
+            navigationBarStyle = SystemBarStyle.auto(
+                lightScrim,
+                darkScrim,
+            ) { isDarkTheme },
+        )
         handleDeepLink(intent)
         trackReferralEvents()
         var themeSettings by mutableStateOf(
@@ -247,8 +257,8 @@ class MainActivity : ComponentActivity() {
                                 android.graphics.Color.TRANSPARENT,
                             ) { darkTheme.isDarkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
-                                androidx.core.content.ContextCompat.getColor(this@MainActivity, com.football.common.R.color.splash_color),
-                                androidx.core.content.ContextCompat.getColor(this@MainActivity, com.football.common.R.color.splash_color),
+                                lightScrim,
+                                darkScrim,
                             ) { darkTheme.isDarkTheme },
                         )
                     }
@@ -291,10 +301,9 @@ class MainActivity : ComponentActivity() {
 
                 FootballTheme(
                     darkTheme = themeSettings.isDarkTheme,
-                    androidTheme = true,
+                    androidTheme = false,
                     language = themeSettings.language
                 ) {
-                    NiaBackground(Modifier.fillMaxSize()) {
                         Scaffold(
                             modifier = Modifier.semantics {
                                 testTagsAsResourceId = true
@@ -302,7 +311,7 @@ class MainActivity : ComponentActivity() {
                             snackbarHost = { SnackbarHost(snackbarHostState) },
                             containerColor = Color.Transparent,
                             contentColor = MaterialTheme.colorScheme.onBackground,
-                            contentWindowInsets = WindowInsets.systemBars
+                            contentWindowInsets = WindowInsets(0, 0, 0, 0)
                         ) { padding0 ->
                             LaunchedEffect(inAppUpdateCompleted) {
                                 if (inAppUpdateCompleted) {
@@ -323,7 +332,7 @@ class MainActivity : ComponentActivity() {
                             }
                             if (isOnboardingDone != null) {
                                 MainNiaNavHost(
-                                    modifier = Modifier.padding(padding0),
+                                    modifier = Modifier,
                                     isDarkMode = themeSettings.isDarkTheme,
                                     networkMonitor = networkMonitor,
                                     windowSizeClass = calculateWindowSizeClass(this@MainActivity),
@@ -340,7 +349,6 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
-                    }
 
 
                 }
