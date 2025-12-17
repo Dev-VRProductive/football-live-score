@@ -111,6 +111,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var analyticsHelper: AnalyticsHelper
 
+    @Inject
+    lateinit var reviewPromptManager: com.football.score.app.review.ReviewPromptManager
+
     val mainViewModel: MainViewModel by viewModels()
 
     lateinit var manager: ReviewManager
@@ -134,7 +137,7 @@ class MainActivity : ComponentActivity() {
         try {
             Timber.e("InAppReviewShown:")
             inAppReview?.apply {
-                val flow = fakeReviewManager.launchReviewFlow(this@MainActivity, this)
+                val flow = manager.launchReviewFlow(this@MainActivity, this)
                 flow.addOnCompleteListener { _ ->
                     mainViewModel.inAppReviewShown()
                     // The flow has finished. The API does not indicate whether the user
@@ -180,8 +183,8 @@ class MainActivity : ComponentActivity() {
                 android.graphics.Color.TRANSPARENT,
             ) { isDarkTheme },
             navigationBarStyle = SystemBarStyle.auto(
-                lightScrim,
-                darkScrim,
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT,
             ) { isDarkTheme },
         )
         handleDeepLink(intent)
@@ -233,6 +236,11 @@ class MainActivity : ComponentActivity() {
 
                     }
                 }
+        lifecycleScope.launch {
+            reviewPromptManager.reviewEvents.collectLatest {
+                appReview()
+            }
+        }
             }
 
         }
@@ -258,8 +266,8 @@ class MainActivity : ComponentActivity() {
                                 android.graphics.Color.TRANSPARENT,
                             ) { darkTheme.isDarkTheme },
                             navigationBarStyle = SystemBarStyle.auto(
-                                lightScrim,
-                                darkScrim,
+                                android.graphics.Color.TRANSPARENT,
+                                android.graphics.Color.TRANSPARENT,
                             ) { darkTheme.isDarkTheme },
                         )
                     }
@@ -422,8 +430,8 @@ class MainActivity : ComponentActivity() {
 
     private fun appReview() {
         try {
-            fakeReviewManager = FakeReviewManager(this)
-            val request = fakeReviewManager.requestReviewFlow()
+            manager = com.google.android.play.core.review.ReviewManagerFactory.create(this)
+            val request = manager.requestReviewFlow()
             request.addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     // We got the ReviewInfo object
@@ -567,11 +575,3 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
-private val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
-
-/**
- * The default dark scrim, as defined by androidx and the platform:
- * https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:activity/activity/src/main/java/androidx/activity/EdgeToEdge.kt;l=40-44;drc=27e7d52e8604a080133e8b842db10c89b4482598
- */
-private val darkScrim = android.graphics.Color.argb(0x80, 0x1b, 0x1b, 0x1b)

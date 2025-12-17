@@ -44,6 +44,7 @@ class TeamDetailViewModel @Inject constructor(
     private val favoriteUseCase: FavoriteUseCase,
     private val standingUseCase: StandingUseCase,
     private val analyticsHelper: AnalyticsHelper,
+    private val reviewPrompter: com.football.common.ReviewPrompter,
 ) :
     ViewModel() {
     private var _teamLeagueSeasons: MutableStateFlow<Leagues?> = MutableStateFlow(null)
@@ -221,6 +222,7 @@ class TeamDetailViewModel @Inject constructor(
     fun addTeamToFollowing(team: Team) = viewModelScope.launch {
         favoriteUseCase.addTeamToFavorite(team)
         _isFollowing.emit(true)
+        reviewPrompter.tryPromptReview()
     }
 
     fun removeTeamToFollowing(team: Team) = viewModelScope.launch {

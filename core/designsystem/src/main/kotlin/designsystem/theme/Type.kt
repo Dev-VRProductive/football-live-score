@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.sp
 import designsystem.R
 
 val customFontFamily = FontFamily(
-    Font(R.font.dmsans)
+    Font(R.font.manrope)
 )
 
 internal val Typography = Typography(

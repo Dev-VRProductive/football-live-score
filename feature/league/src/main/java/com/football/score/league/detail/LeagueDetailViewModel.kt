@@ -39,7 +39,8 @@ class LeagueDetailViewModel @Inject constructor(
     private val standingUseCase: StandingUseCase,
     private val playerUseCase: PlayerUseCase,
     private val followingUseCase: FavoriteUseCase,
-    private val analyticsHelper: AnalyticsHelper
+    private val analyticsHelper: AnalyticsHelper,
+    private val reviewPrompter: com.football.common.ReviewPrompter,
 ) : ViewModel() {
     private var _tabColor: MutableStateFlow<Long> = MutableStateFlow(0xFF4CAF50)
     val tabColor: Flow<Long> get() = _tabColor
@@ -183,6 +184,7 @@ class LeagueDetailViewModel @Inject constructor(
     fun addLeagueToFollowing(team: League) = viewModelScope.launch {
         followingUseCase.addLeagueToFavorite(team)
         _isFollowing.emit(true)
+        reviewPrompter.tryPromptReview()
     }
 
     fun removeLeagueToFollowing(team: League) = viewModelScope.launch {
