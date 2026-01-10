@@ -65,7 +65,7 @@ fun OnboardingPlayerScreen(
 
             is Result.Success -> {
                 val items = (suggestedTeams.value as Result.Success<SuggestedPlayers>).data
-                if (items.players?.isEmpty() == true) {
+                if (items.players.isEmpty()) {
                     FullScreenError(errorType = ErrorType.PLAYER)
 
                 } else {

@@ -197,10 +197,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/football_score_widget_small_info" />
         </receiver>
-        <meta-data
+        <!--<meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="2456590351518076" />
-
+-->
     </application>
 
 </manifest>
