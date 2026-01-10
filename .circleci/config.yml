@@ -43,7 +43,7 @@ jobs:
 
       - restore_cache:
           keys:
-            - v1-dependencies-{{ checksum "app/build.gradle.kts" }}
+            - v1-dependencies-{{ checksum "app/build.gradle.kts" }}-{{ checksum "gradle/libs.versions.toml" }}
             - v1-dependencies-
       - run:
           name: Decode Google Services
@@ -55,7 +55,7 @@ jobs:
       - save_cache:
           paths:
             - ~/.gradle
-          key: v1-dependencies-{{ checksum "app/build.gradle.kts" }}
+          key: v1-dependencies-{{ checksum "app/build.gradle.kts" }}-{{ checksum "gradle/libs.versions.toml" }}
       - run:
           name: Verify debug outputs
           command: ls -la app/build/outputs/apk/prod/debug/
@@ -83,7 +83,7 @@ jobs:
 
       - restore_cache:
           keys:
-            - v1-dependencies-{{ checksum "app/build.gradle.kts" }}
+            - v1-dependencies-{{ checksum "app/build.gradle.kts" }}-{{ checksum "gradle/libs.versions.toml" }}
             - v1-dependencies-
       - run:
           name: Decode Keystore and Google Services
@@ -97,7 +97,7 @@ jobs:
       - save_cache:
           paths:
             - ~/.gradle
-          key: v1-dependencies-{{ checksum "app/build.gradle.kts" }}
+          key: v1-dependencies-{{ checksum "app/build.gradle.kts" }}-{{ checksum "gradle/libs.versions.toml" }}
       - run:
           name: Verify release outputs
           command: |
