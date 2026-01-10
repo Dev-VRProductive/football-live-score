@@ -1,4 +1,4 @@
-package com.football.data.util
+package com.football.common
 
 import com.football.common.R
 
@@ -8,5 +8,6 @@ enum class MatchItem(val res: Int) {
     LINEUP(R.string.lineup),
     TABLE(R.string.table),
     STATS(R.string.stats),
+    ODDS(R.string.odds),
     H2H(R.string.h2h)
 }

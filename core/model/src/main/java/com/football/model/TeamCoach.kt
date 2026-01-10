@@ -1,44 +1,50 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 
+@Serializable
 data class TeamCoach(
-    @SerializedName("age") val age: Int,
-    @SerializedName("birth") val birth: Birth,
-    @SerializedName("career") val career: List<Career>,
-    @SerializedName("firstname") val firstname: String,
-    @SerializedName("height") val height: String,
-    @SerializedName("id") val id: Int,
-    @SerializedName("lastname") val lastname: String,
-    @SerializedName("name") val name: String,
-    @SerializedName("nationality") val nationality: String,
-    @SerializedName("photo") val photo: String,
-    @SerializedName("team") val team: Team,
-    @SerializedName("weight") val weight: String
+    @SerialName("age") val age: Int,
+    @SerialName("birth") val birth: Birth,
+    @SerialName("career") val career: List<Career>,
+    @SerialName("firstname") val firstname: String,
+    @SerialName("height") val height: String,
+    @SerialName("id") val id: Int,
+    @SerialName("lastname") val lastname: String,
+    @SerialName("name") val name: String,
+    @SerialName("nationality") val nationality: String,
+    @SerialName("photo") val photo: String,
+    @SerialName("team") val team: Team,
+    @SerialName("weight") val weight: String
 ) {
+@Serializable
     data class Birth(
-        @SerializedName("country") val country: String,
-        @SerializedName("date") val date: String,
-        @SerializedName("place") val place: String
+        @SerialName("country") val country: String,
+        @SerialName("date") val date: String,
+        @SerialName("place") val place: String
     )
 
+@Serializable
     data class Career(
-        @SerializedName("end") val end: String,
-        @SerializedName("start") val start: String,
-        @SerializedName("team") val team: Team
+        @SerialName("end") val end: String,
+        @SerialName("start") val start: String,
+        @SerialName("team") val team: Team
     ) {
+@Serializable
         data class Team(
-            @SerializedName("id") val id: Int,
-            @SerializedName("logo") val logo: String,
-            @SerializedName("name") val name: String
+            @SerialName("id") val id: Int,
+            @SerialName("logo") val logo: String,
+            @SerialName("name") val name: String
         )
     }
 
+@Serializable
     data class Team(
-        @SerializedName("id") val id: Int,
-        @SerializedName("logo") val logo: String,
-        @SerializedName("name") val name: String
+        @SerialName("id") val id: Int,
+        @SerialName("logo") val logo: String,
+        @SerialName("name") val name: String
     )
 }

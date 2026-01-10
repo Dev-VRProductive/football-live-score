@@ -1,112 +1,112 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class FixtureLineup(
-    @SerializedName("response")
+    @SerialName("response")
     val response: List<Response> = listOf(),
 ) {
     @Serializable
     data class Response(
-        @SerializedName("coach")
+        @SerialName("coach")
         val coach: Coach?,
-        @SerializedName("formation")
+        @SerialName("formation")
         val formation: String?,
-        @SerializedName("startXI")
+        @SerialName("startXI")
         val startXI: List<StartXI> = listOf(),
-        @SerializedName("substitutes")
+        @SerialName("substitutes")
         val substitutes: List<Substitute> = listOf(),
-        @SerializedName("team")
+        @SerialName("team")
         val team: Team?
     ) {
         @Serializable
         data class Coach(
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int?,
-            @SerializedName("name")
+            @SerialName("name")
             val name: String?,
-            @SerializedName("photo")
+            @SerialName("photo")
             val photo: String?
         )
 
         @Serializable
         data class StartXI(
-            @SerializedName("player")
+            @SerialName("player")
             val player: Player?
         ) {
             @Serializable
             data class Player(
-                @SerializedName("grid")
+                @SerialName("grid")
                 val grid: String?,
-                @SerializedName("id")
+                @SerialName("id")
                 val id: Int?,
-                @SerializedName("name")
+                @SerialName("name")
                 val name: String?,
-                @SerializedName("number")
+                @SerialName("number")
                 val number: Int?,
-                @SerializedName("pos")
+                @SerialName("pos")
                 val pos: String?
             )
         }
 
         @Serializable
         data class Substitute(
-            @SerializedName("player")
+            @SerialName("player")
             val player: Player?
         ) {
             @Serializable
             data class Player(
-                @SerializedName("grid")
+                @SerialName("grid")
                 val grid: String?,
-                @SerializedName("id")
+                @SerialName("id")
                 val id: Int?,
-                @SerializedName("name")
+                @SerialName("name")
                 val name: String?,
-                @SerializedName("number")
+                @SerialName("number")
                 val number: Int?,
-                @SerializedName("pos")
+                @SerialName("pos")
                 val pos: String?
             )
         }
 
         @Serializable
         data class Team(
-            @SerializedName("colors")
+            @SerialName("colors")
             val colors: Colors?,
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int?,
-            @SerializedName("logo")
+            @SerialName("logo")
             val logo: String?,
-            @SerializedName("name")
+            @SerialName("name")
             val name: String?
         ) {
             @Serializable
             data class Colors(
-                @SerializedName("goalkeeper")
+                @SerialName("goalkeeper")
                 val goalkeeper: Goalkeeper?,
-                @SerializedName("player")
+                @SerialName("player")
                 val player: Player?
             ) {
                 @Serializable
                 data class Goalkeeper(
-                    @SerializedName("border")
+                    @SerialName("border")
                     val border: String?,
-                    @SerializedName("number")
+                    @SerialName("number")
                     val number: String?,
-                    @SerializedName("primary")
+                    @SerialName("primary")
                     val primary: String?
                 )
 
                 @Serializable
                 data class Player(
-                    @SerializedName("border")
+                    @SerialName("border")
                     val border: String?,
-                    @SerializedName("number")
+                    @SerialName("number")
                     val number: String?,
-                    @SerializedName("primary")
+                    @SerialName("primary")
                     val primary: String?
                 )
             }

@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.football.library)
-    alias(libs.plugins.football.library.jacoco)
+    alias(libs.plugins.football.library.kover)
     alias(libs.plugins.football.hilt)
     id("kotlinx-serialization")
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
@@ -52,10 +52,10 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.kotlin.serialization)
-    implementation(libs.gson)
-    implementation(project(":core:model"))
+
+    api(project(":core:model"))
     implementation(project(":core:common"))
-    implementation(libs.converter.gson)
+
     implementation(libs.kotlinx.serialization.json)
     api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)

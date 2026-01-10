@@ -55,6 +55,7 @@ import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
 import com.football.score.teams.ui.detail.tabItem.TeamStatsScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTableScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTransferScreen
+import com.football.score.teams.ui.detail.tabItem.TeamTrophiesScreen
 import com.football.ui.FavUnFavBtn
 import com.football.ui.getDominantColor
 import designsystem.component.BackItem
@@ -243,7 +244,8 @@ fun TeamHeader(
             stringResource(id = R.string.table),
             stringResource(id = R.string.stats),
             stringResource(id = R.string.transfers),
-            stringResource(id = R.string.squad)
+            stringResource(id = R.string.squad),
+            stringResource(id = R.string.trophies)
         )
         val pagerState = rememberPagerState {
             tabs.size
@@ -275,6 +277,7 @@ fun TeamHeader(
                         2 -> TeamStatsScreen()
                         3 -> TeamTransferScreen(onPlayerClick = onPlayerClick)
                         4 -> TeamSquadScreen(onPlayerClick = onPlayerClick)
+                        5 -> TeamTrophiesScreen()
                     }
                 }
             }

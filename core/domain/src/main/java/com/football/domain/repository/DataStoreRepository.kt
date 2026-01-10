@@ -1,4 +1,4 @@
-package com.football.data.repository.datastore
+package com.football.domain.repository
 
 import com.football.model.AppConfiguration
 import com.football.model.InAppUpdateConfig

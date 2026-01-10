@@ -1,4 +1,4 @@
-package com.football.data.firestore
+package com.football.common
 
 object FireStoreParam {
     const val FCM_TOKEN = "fcm_token"

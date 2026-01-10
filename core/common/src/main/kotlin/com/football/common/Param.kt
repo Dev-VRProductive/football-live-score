@@ -1,4 +1,4 @@
-package com.football.data
+package com.football.common
 
 object Param {
     const val LEAGUE = "league"
@@ -14,4 +14,5 @@ object Param {
     const val STATUS = "status"
     const val H2H = "h2h"
     const val SEARCH = "search"
+    const val FIXTURE = "fixture"
 }

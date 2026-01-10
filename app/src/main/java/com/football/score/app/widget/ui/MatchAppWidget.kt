@@ -47,7 +47,7 @@ import com.football.datastore.keys.PreferencesKeys.WIDGET_TYPE
 import com.football.model.FixtureDetail
 import com.football.score.app.MainActivity
 import com.football.score.app.widget.AlarmHelper
-import com.google.gson.Gson
+import kotlinx.serialization.json.Json
 import designsystem.component.MatchWidgetContent
 import designsystem.component.textColor
 import timber.log.Timber
@@ -84,7 +84,7 @@ fun Content(context1: Context) {
 
     if (matchId != "Unknown" && widgetType != "Unknown" && matchData != "") {
         fixtureDetailResult = try {
-            val data = Gson().fromJson(matchData, FixtureDetail.Response::class.java)
+            val data = Json { ignoreUnknownKeys = true }.decodeFromString<FixtureDetail.Response>(matchData)
             if (data != null) {
                 Result.Success(data)
 

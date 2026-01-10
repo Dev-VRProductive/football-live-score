@@ -54,19 +54,19 @@ class OnboardingViewModel @Inject constructor(
     private val _favoriteLeagues = MutableStateFlow<Set<String>>(emptySet())
     val favoriteLeagues: StateFlow<Set<String>> = _favoriteLeagues.asStateFlow()
     private val _followingLeagues =
-        MutableStateFlow<List<com.football.score.database.model.League>>(emptyList())
+        MutableStateFlow<List<League>>(emptyList())
 
 
     private val _favoriteTeams = MutableStateFlow<Set<String>>(emptySet())
     val favoriteTeams: StateFlow<Set<String>> = _favoriteTeams.asStateFlow()
     private val _followingTeams =
-        MutableStateFlow<List<com.football.score.database.model.Team>>(emptyList())
+        MutableStateFlow<List<Team>>(emptyList())
 
 
     private val _favoritePlayers = MutableStateFlow<Set<String>>(emptySet())
     val favoritePlayers: StateFlow<Set<String>> = _favoritePlayers.asStateFlow()
     private val _followingPlayers =
-        MutableStateFlow<List<com.football.score.database.model.Player>>(emptyList())
+        MutableStateFlow<List<Player>>(emptyList())
 
 
     private val _suggestedTeams = MutableStateFlow<Result<SuggestedTeams>>(Result.Loading())

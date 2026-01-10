@@ -1,62 +1,62 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class TeamStats(
-    @SerializedName("response")
+    @SerialName("response")
     val response: Response? = Response(),
 ) {
     @Serializable
     data class Response(
-        @SerializedName("biggest")
+        @SerialName("biggest")
         val biggest: Biggest? = Biggest(),
-        @SerializedName("cards")
+        @SerialName("cards")
         val cards: Cards? = Cards(),
-        @SerializedName("clean_sheet")
+        @SerialName("clean_sheet")
         val cleanSheet: CleanSheet? = CleanSheet(),
-        @SerializedName("failed_to_score")
+        @SerialName("failed_to_score")
         val failedToScore: CleanSheet? = CleanSheet(),
-        @SerializedName("fixtures")
+        @SerialName("fixtures")
         val fixtures: Fixtures? = Fixtures(),
-        @SerializedName("form")
+        @SerialName("form")
         val form: String? = "",
-        @SerializedName("goals")
+        @SerialName("goals")
         val goals: Goals? = Goals(),
-        @SerializedName("league")
+        @SerialName("league")
         val league: League? = League(),
-        @SerializedName("lineups")
+        @SerialName("lineups")
         val lineups: List<Lineup?>? = listOf(),
-        @SerializedName("penalty")
+        @SerialName("penalty")
         val penalty: Penalty? = Penalty(),
-        @SerializedName("team")
+        @SerialName("team")
         val team: Team? = Team()
     ) {
         @Serializable
         data class Biggest(
-            @SerializedName("goals")
+            @SerialName("goals")
             val goals: Goals? = Goals(),
-            @SerializedName("loses")
+            @SerialName("loses")
             val loses: Goals? = Goals(),
-            @SerializedName("streak")
+            @SerialName("streak")
             val streak: Streak? = Streak(),
-            @SerializedName("wins")
+            @SerialName("wins")
             val wins: Goals? = Goals()
         ) {
             @Serializable
             data class Goals(
-                @SerializedName("against")
+                @SerialName("against")
                 val against: Against? = Against(),
-                @SerializedName("for")
+                @SerialName("for")
                 val forX: Against? = Against()
             ) {
                 @Serializable
                 data class Against(
-                    @SerializedName("away")
+                    @SerialName("away")
                     val away: Int? = 0,
-                    @SerializedName("home")
+                    @SerialName("home")
                     val home: Int? = 0
                 )
 
@@ -64,11 +64,11 @@ data class TeamStats(
 
             @Serializable
             data class Streak(
-                @SerializedName("draws")
+                @SerialName("draws")
                 val draws: Int? = 0,
-                @SerializedName("loses")
+                @SerialName("loses")
                 val loses: Int? = 0,
-                @SerializedName("wins")
+                @SerialName("wins")
                 val wins: Int? = 0
             )
 
@@ -76,156 +76,156 @@ data class TeamStats(
 
         @Serializable
         data class Cards(
-            @SerializedName("red")
+            @SerialName("red")
             val red: Minute? = Minute(),
-            @SerializedName("yellow")
+            @SerialName("yellow")
             val yellow: Minute? = Minute()
         )
 
         @Serializable
         data class Fixtures(
-            @SerializedName("draws")
+            @SerialName("draws")
             val draws: CleanSheet? = CleanSheet(),
-            @SerializedName("loses")
+            @SerialName("loses")
             val loses: CleanSheet? = CleanSheet(),
-            @SerializedName("played")
+            @SerialName("played")
             val played: CleanSheet? = CleanSheet(),
-            @SerializedName("wins")
+            @SerialName("wins")
             val wins: CleanSheet? = CleanSheet()
         )
 
         @Serializable
         data class Goals(
-            @SerializedName("against")
+            @SerialName("against")
             val against: Against? = Against(),
-            @SerializedName("for")
+            @SerialName("for")
             val forX: Against? = Against()
         ) {
             @Serializable
             data class Against(
-                @SerializedName("average")
+                @SerialName("average")
                 val average: Average? = Average(),
-                @SerializedName("minute")
+                @SerialName("minute")
                 val minute: Minute? = Minute(),
-                @SerializedName("total")
+                @SerialName("total")
                 val total: CleanSheet? = CleanSheet(),
-                @SerializedName("under_over")
+                @SerialName("under_over")
                 val underOver: UnderOver? = UnderOver()
             )
         }
 
         @Serializable
         data class League(
-            @SerializedName("country")
+            @SerialName("country")
             val country: String? = "",
-            @SerializedName("flag")
+            @SerialName("flag")
             val flag: String? = "",
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int? = 0,
-            @SerializedName("logo")
+            @SerialName("logo")
             val logo: String? = "",
-            @SerializedName("name")
+            @SerialName("name")
             val name: String? = "",
-            @SerializedName("season")
+            @SerialName("season")
             val season: Int? = 0
         )
 
         @Serializable
         data class Lineup(
-            @SerializedName("formation")
+            @SerialName("formation")
             val formation: String? = "",
-            @SerializedName("played")
+            @SerialName("played")
             val played: Int? = 0
         )
 
         @Serializable
         data class Penalty(
-            @SerializedName("missed")
+            @SerialName("missed")
             val missed: X015? = X015(),
-            @SerializedName("scored")
+            @SerialName("scored")
             val scored: X015? = X015(),
-            @SerializedName("total")
+            @SerialName("total")
             val total: Int? = 0
         )
 
         @Serializable
         data class Team(
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int? = 0,
-            @SerializedName("logo")
+            @SerialName("logo")
             val logo: String? = "",
-            @SerializedName("name")
+            @SerialName("name")
             val name: String? = ""
         )
     }
 
     @Serializable
     data class UnderOverItem(
-        @SerializedName("over")
+        @SerialName("over")
         val over: Int? = 0,
-        @SerializedName("under")
+        @SerialName("under")
         val under: Int? = 0
     )
 
     @Serializable
     data class X015(
-        @SerializedName("percentage")
+        @SerialName("percentage")
         val percentage: String? = "",
-        @SerializedName("total")
+        @SerialName("total")
         val total: Int? = 0
     )
 
     @Serializable
     data class Minute(
-        @SerializedName("0-15")
+        @SerialName("0-15")
         val x015: X015? = X015(),
-        @SerializedName("106-120")
+        @SerialName("106-120")
         val x106120: X015? = X015(),
-        @SerializedName("16-30")
+        @SerialName("16-30")
         val x1630: X015? = X015(),
-        @SerializedName("31-45")
+        @SerialName("31-45")
         val x3145: X015? = X015(),
-        @SerializedName("46-60")
+        @SerialName("46-60")
         val x4660: X015? = X015(),
-        @SerializedName("61-75")
+        @SerialName("61-75")
         val x6175: X015? = X015(),
-        @SerializedName("76-90")
+        @SerialName("76-90")
         val x7690: X015? = X015(),
-        @SerializedName("91-105")
+        @SerialName("91-105")
         val x91105: X015? = X015()
     )
 
     @Serializable
     data class UnderOver(
-        @SerializedName("0.5")
+        @SerialName("0.5")
         val underOverItem: UnderOverItem? = UnderOverItem(),
-        @SerializedName("1.5")
+        @SerialName("1.5")
         val underOverItem1: UnderOverItem? = UnderOverItem(),
-        @SerializedName("2.5")
+        @SerialName("2.5")
         val underOverItem2: UnderOverItem? = UnderOverItem(),
-        @SerializedName("3.5")
+        @SerialName("3.5")
         val underOverItem3: UnderOverItem? = UnderOverItem(),
-        @SerializedName("4.5")
+        @SerialName("4.5")
         val underOverItem4: UnderOverItem? = UnderOverItem(),
     )
 
     @Serializable
     data class CleanSheet(
-        @SerializedName("away")
+        @SerialName("away")
         val away: Int? = 0,
-        @SerializedName("home")
+        @SerialName("home")
         val home: Int? = 0,
-        @SerializedName("total")
+        @SerialName("total")
         val total: Int? = 0
     )
 
     @Serializable
     data class Average(
-        @SerializedName("away")
+        @SerialName("away")
         val away: String? = "",
-        @SerializedName("home")
+        @SerialName("home")
         val home: String? = "",
-        @SerializedName("total")
+        @SerialName("total")
         val total: String? = "",
     )
 }

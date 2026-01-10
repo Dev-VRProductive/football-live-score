@@ -59,6 +59,7 @@ import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
+import com.football.score.player.ui.detail.tabItem.PlayerTrophiesScreen
 import com.football.ui.FavUnFavBtn
 import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
@@ -286,6 +287,7 @@ fun PlayerHeader(
             stringResource(id = R.string.profile),
             stringResource(id = R.string.stats),
             stringResource(id = R.string.transfers),
+            stringResource(id = R.string.trophies),
         )
         val pagerState = rememberPagerState {
             tabs.size
@@ -317,6 +319,7 @@ fun PlayerHeader(
                         2 -> PlayerTransferScreen(
                             onPlayerClick = onPlayerClick
                         )
+                        3 -> PlayerTrophiesScreen()
 
                     }
                 }

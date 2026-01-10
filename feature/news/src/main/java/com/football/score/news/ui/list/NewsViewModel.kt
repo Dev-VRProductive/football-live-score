@@ -19,12 +19,12 @@ class NewsViewModel @Inject constructor(private val newsUseCase: NewsUseCase) : 
         MutableStateFlow(Result.Loading<News>())
     val emitter = _emitter.asStateFlow()
     fun trendingNews() = newsUseCase.getNewsTrendingTopics()
-    private fun getNewaByTopic(topic: String) = newsUseCase.getNewsByTopics(topic)
+    private fun getNewsByTopic(topic: String) = newsUseCase.getNewsByTopics(topic)
     fun onKeywordSelected(i: String?) {
         i?.let {
             viewModelScope.launch {
                 _emitter.emit(Result.Loading())
-                getNewaByTopic(i).collectLatest {
+                getNewsByTopic(i).collectLatest {
                     _emitter.emit(it)
                 }
             }

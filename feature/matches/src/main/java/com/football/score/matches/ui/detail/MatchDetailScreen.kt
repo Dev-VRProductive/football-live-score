@@ -67,7 +67,7 @@ import com.football.common.result.Result
 import com.football.data.AppWidgetKeys.APP_WIDGET_TYPE
 import com.football.data.AppWidgetKeys.MATCH_ID
 import com.football.data.AppWidgetKeys.WIDGET_MESSAGE_ACTION
-import com.football.data.util.MatchItem
+import com.football.common.MatchItem
 import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
@@ -77,6 +77,7 @@ import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen
 import com.football.score.matches.ui.detail.tabItem.LineUpScreen
+import com.football.score.matches.ui.detail.tabItem.OddsScreen
 import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
 import com.football.score.matches.ui.detail.tabItem.TableScreen
@@ -293,6 +294,7 @@ private fun FixturePage(
                 MatchItem.LINEUP -> matchDetailViewModel.logEvent("LineUp")
                 MatchItem.TABLE -> matchDetailViewModel.logEvent("Table")
                 MatchItem.STATS -> matchDetailViewModel.logEvent("Stats")
+                MatchItem.ODDS -> matchDetailViewModel.logEvent("Odds")
                 MatchItem.H2H -> matchDetailViewModel.logEvent("H2H")
 
             }
@@ -329,6 +331,7 @@ private fun FixturePage(
 
                         MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
                         MatchItem.STATS -> StatsScreen(fixtureId = this)
+                        MatchItem.ODDS -> OddsScreen(fixtureId = this)
                         MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
 
                     }

@@ -22,20 +22,25 @@ import com.football.model.TeamStats
 import com.football.model.Teams
 import com.football.model.Transfers
 import com.football.model.Venue
+import com.football.model.Odds
+import com.football.model.Trophies
 import com.football.network.BuildConfig
 import com.football.network.datastore.RemoteUrlRepository
 import com.football.network.retrofit.ResultCallAdapterFactory
-import com.google.gson.Gson
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+
 import retrofit2.http.GET
 import retrofit2.http.Query
 import retrofit2.http.QueryMap
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -85,7 +90,7 @@ interface RetrofitNiaNetworkApi {
 
 
     @GET(value = "players")
-    suspend fun getPlayerStatistics(@QueryMap map: HashMap<String, Any?>): PlayerStatistics
+    suspend fun getPlayerStatistics(@QueryMap map: HashMap<String, Any>): PlayerStatistics
 
 
     @GET(value = "players/squads")
@@ -125,6 +130,12 @@ interface RetrofitNiaNetworkApi {
     @GET(value = "suggestedPlayers")
     suspend fun getSuggestedPlayers(): Result<SuggestedPlayers>
 
+    @GET(value = "odds")
+    suspend fun getOdds(@QueryMap map: HashMap<String, Any>): Odds
+
+    @GET(value = "trophies")
+    suspend fun getTrophies(@QueryMap map: HashMap<String, Any>): Trophies
+
 }
 
 @Serializable
@@ -139,11 +150,12 @@ data class NetworkResponse<T>(
 class RetrofitNiaNetwork @Inject constructor(
     private val client: OkHttpClient,
     private val remoteUrlRepository: RemoteUrlRepository,
-    gson: Gson
+
 ) : NiaNetworkDataSource {
     var networkApi: RetrofitNiaNetworkApi? = null
     private var currentBaseUrl: String? = null // Store the current base URL
-    private val gsonConverterFactory = GsonConverterFactory.create(gson) // Create this only once
+    private val networkJson = Json { ignoreUnknownKeys = true }
+
     suspend fun getNetworkApi(): RetrofitNiaNetworkApi {
         val currentApi = networkApi // Local variable to avoid multiple volatile reads
 
@@ -156,9 +168,9 @@ class RetrofitNiaNetwork @Inject constructor(
         Timber.d("API_Logger BaseUrl: ${currentBaseUrl}")
 
         val retrofit = Retrofit.Builder()
-            .baseUrl(currentBaseUrl)
+            .baseUrl(currentBaseUrl!!)
             .addCallAdapterFactory(ResultCallAdapterFactory())
-            .addConverterFactory(gsonConverterFactory)
+            .addConverterFactory(networkJson.asConverterFactory("application/json".toMediaType()))
             .client(
                 client
             )
@@ -178,57 +190,57 @@ class RetrofitNiaNetwork @Inject constructor(
     }
 
 
-    override suspend fun getFixtures(map: HashMap<String, Any>) = getNetworkApi().getFixtures(map)
-    override suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail =
-        getNetworkApi().getFixtureDetail(map)
+    override suspend fun getFixtures(query: com.football.model.FixtureQuery) = getNetworkApi().getFixtures(query.toMap())
+    override suspend fun getFixtureDetail(query: com.football.model.FixtureQuery): FixtureDetail =
+        getNetworkApi().getFixtureDetail(query.toMap())
 
-    override suspend fun getWidgetScore(map: HashMap<String, Any>): FixtureDetail =
-        getNetworkApi().getWidgetScore(map)
-
-
-    override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =
-        getNetworkApi().getFixturesHeadtoHead(map)
-
-    override suspend fun getLeagues(map: HashMap<String, Any>): Result<Leagues> =
-        getNetworkApi().getLeagues(map)
-
-    override suspend fun getLeagueById(map: HashMap<String, Any>): Result<Leagues> =
-        getNetworkApi().getLeagues(map)
+    override suspend fun getWidgetScore(query: com.football.model.FixtureQuery): FixtureDetail =
+        getNetworkApi().getWidgetScore(query.toMap())
 
 
-    override suspend fun getTeams(map: HashMap<String, Any>) = getNetworkApi().getTeams(map)
+    override suspend fun getFixturesHeadtoHead(query: com.football.model.H2HQuery): FixtureH2H =
+        getNetworkApi().getFixturesHeadtoHead(query.toMap())
+
+    override suspend fun getLeagues(query: com.football.model.LeagueQuery): Result<Leagues> =
+        getNetworkApi().getLeagues(query.toMap())
+
+    override suspend fun getLeagueById(query: com.football.model.LeagueQuery): Result<Leagues> =
+        getNetworkApi().getLeagues(query.toMap())
+
+
+    override suspend fun getTeams(query: com.football.model.TeamQuery) = getNetworkApi().getTeams(query.toMap())
 
     override suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>> =
         getNetworkApi().getCoachs(teamId)
 
     override suspend fun getPlayersSeason(teamId: String) = getNetworkApi().getPlayersSeason(teamId)
 
-    override suspend fun getPlayersProfile(map: HashMap<String, Any>) =
-        getNetworkApi().getPlayersProfile(map)
+    override suspend fun getPlayersProfile(query: com.football.model.PlayerQuery) =
+        getNetworkApi().getPlayersProfile(query.toMap())
 
-    override suspend fun getPlayerStatistics(map: HashMap<String, Any?>) =
-        getNetworkApi().getPlayerStatistics(map)
+    override suspend fun getPlayerStatistics(query: com.football.model.PlayerQuery) =
+        getNetworkApi().getPlayerStatistics(query.toMap())
 
-    override suspend fun getPlayerSquads(map: HashMap<String, Any>) =
-        getNetworkApi().getPlayerSquads(map)
+    override suspend fun getPlayerSquads(query: com.football.model.PlayerQuery) =
+        getNetworkApi().getPlayerSquads(query.toMap())
 
 
-    override suspend fun getTeamStatistics(map: HashMap<String, Any>): TeamStats =
-        getNetworkApi().getTeamStatistics(map)
+    override suspend fun getTeamStatistics(query: com.football.model.TeamQuery): TeamStats =
+        getNetworkApi().getTeamStatistics(query.toMap())
 
-    override suspend fun getVenues(map: HashMap<String, Any>): Result<List<Venue>> =
-        getNetworkApi().getVenues(map)
+    override suspend fun getVenues(query: com.football.model.VenueQuery): Result<List<Venue>> =
+        getNetworkApi().getVenues(query.toMap())
 
-    override suspend fun getStandings(map: HashMap<String, Any>) = getNetworkApi().getStandings(map)
+    override suspend fun getStandings(query: com.football.model.StandingQuery) = getNetworkApi().getStandings(query.toMap())
     override suspend fun getPredictions(fixture: String) = getNetworkApi().getPredictions(fixture)
-    override suspend fun getTransfers(map: HashMap<String, Any>): Transfers =
-        getNetworkApi().getTransfers(map)
+    override suspend fun getTransfers(query: com.football.model.TransferQuery): Transfers =
+        getNetworkApi().getTransfers(query.toMap())
 
-    override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =
-        getNetworkApi().getInjuries(hashMap)
+    override suspend fun getInjuries(query: com.football.model.FixtureQuery): Injuries =
+        getNetworkApi().getInjuries(query.toMap())
 
-    override suspend fun getAllPlayer(hashMap: HashMap<String, Any>): AllPlayers =
-        getNetworkApi().getAllPlayer(hashMap)
+    override suspend fun getAllPlayer(query: com.football.model.PlayerQuery): AllPlayers =
+        getNetworkApi().getAllPlayer(query.toMap())
 
     override suspend fun getSuggestedTeams(): SuggestedTeams =
         getNetworkApi().getSuggestedTeams()
@@ -239,8 +251,11 @@ class RetrofitNiaNetwork @Inject constructor(
     override suspend fun getTrendingNewsKeywords(): Result<NewsKeywords> =
         getNetworkApi().getNewsTrendingKeywords()
 
-    override suspend fun getNewsByTopic(hashMap: HashMap<String, Any>): Result<News> =
-        getNetworkApi().getNewsByTopic(hashMap)
+    override suspend fun getNewsByTopic(query: com.football.model.NewsQuery): Result<News> =
+        getNetworkApi().getNewsByTopic(query.toMap())
 
+    override suspend fun getOdds(query: com.football.model.OddsQuery): Odds = getNetworkApi().getOdds(query.toMap())
 
+    override suspend fun getTrophies(query: com.football.model.TrophyQuery): Trophies =
+        getNetworkApi().getTrophies(query.toMap())
 }

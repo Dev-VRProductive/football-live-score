@@ -12,6 +12,7 @@ import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.News
 import com.football.model.NewsKeywords
+import com.football.model.Odds
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
@@ -67,9 +68,9 @@ class DemoNiaNetworkDataSource @Inject constructor(
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getFixtures(map: HashMap<String, Any>): Fixtures =
+    override suspend fun getFixtures(query: com.football.model.FixtureQuery): Fixtures =
         withContext(ioDispatcher) {
-            if (map.contains("league")) {
+            if (query.leagueId != null) {
                 assets.open(LEAGUE_FIXTURES).use(networkJson::decodeFromStream)
             } else {
                 assets.open(FIXTURES_JSON).use(networkJson::decodeFromStream)
@@ -77,25 +78,25 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail =
+    override suspend fun getFixtureDetail(query: com.football.model.FixtureQuery): FixtureDetail =
         withContext(ioDispatcher) {
             assets.open(FIXTURE_JSON).use(networkJson::decodeFromStream)
         }
 
-    override suspend fun getWidgetScore(map: HashMap<String, Any>): FixtureDetail {
-        TODO("Not yet implemented")
+    override suspend fun getWidgetScore(query: com.football.model.FixtureQuery): FixtureDetail {
+        return FixtureDetail(response = emptyList())
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H =
+    override suspend fun getFixturesHeadtoHead(query: com.football.model.H2HQuery): FixtureH2H =
         withContext(ioDispatcher) {
             assets.open(HEAD_TO_HEAD_JSON).use(networkJson::decodeFromStream)
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getLeagues(map: HashMap<String, Any>): Result<Leagues> =
+    override suspend fun getLeagues(query: com.football.model.LeagueQuery): Result<Leagues> =
         withContext(ioDispatcher) {
-            if (map.contains("team")) {
+            if (query.teamId != null) {
                 assets.open(TEAM_LEAGUES).use(networkJson::decodeFromStream)
             } else {
                 assets.open(LEAGUES).use(networkJson::decodeFromStream)
@@ -103,36 +104,36 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getLeagueById(map: HashMap<String, Any>): Result<Leagues> =
+    override suspend fun getLeagueById(query: com.football.model.LeagueQuery): Result<Leagues> =
         withContext(ioDispatcher) {
             assets.open(LEAGUE).use(networkJson::decodeFromStream)
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getTeams(map: HashMap<String, Any>): Teams = withContext(ioDispatcher) {
+    override suspend fun getTeams(query: com.football.model.TeamQuery): Teams = withContext(ioDispatcher) {
         assets.open(TEAM).use(networkJson::decodeFromStream)
     }
 
     override suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>> {
-        TODO("Not yet implemented")
+        return Result.Success(emptyList())
     }
 
     override suspend fun getPlayersSeason(teamId: String): PlayerSeasons {
-        TODO("Not yet implemented")
+        return PlayerSeasons(response = emptyList())
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getPlayersProfile(map: HashMap<String, Any>): PlayerProfile =
+    override suspend fun getPlayersProfile(query: com.football.model.PlayerQuery): PlayerProfile =
         withContext(ioDispatcher) {
             assets.open(PLAYER_PROFILE).use(networkJson::decodeFromStream)
         }
 
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getPlayerStatistics(map: HashMap<String, Any?>): PlayerStatistics =
+    override suspend fun getPlayerStatistics(query: com.football.model.PlayerQuery): PlayerStatistics =
         withContext(ioDispatcher) {
 
-            if (map.contains("id")) {
+            if (query.id != null) {
                 assets.open(PLAYER_STATS).use(networkJson::decodeFromStream)
             } else {
                 assets.open(LEAGUE_PLAYERS).use(networkJson::decodeFromStream)
@@ -141,23 +142,23 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getPlayerSquads(map: HashMap<String, Any>): PlayerSquad =
+    override suspend fun getPlayerSquads(query: com.football.model.PlayerQuery): PlayerSquad =
         withContext(ioDispatcher) {
             assets.open(PLAYER_SQUAD).use(networkJson::decodeFromStream)
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getTeamStatistics(map: HashMap<String, Any>): TeamStats =
+    override suspend fun getTeamStatistics(query: com.football.model.TeamQuery): TeamStats =
         withContext(ioDispatcher) {
             assets.open(TEAM_STATS).use(networkJson::decodeFromStream)
         }
 
-    override suspend fun getVenues(map: HashMap<String, Any>): Result<List<Venue>> {
-        TODO("Not yet implemented")
+    override suspend fun getVenues(query: com.football.model.VenueQuery): Result<List<Venue>> {
+        return Result.Success(emptyList())
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getStandings(map: HashMap<String, Any>): Standings =
+    override suspend fun getStandings(query: com.football.model.StandingQuery): Standings =
         withContext(ioDispatcher) {
             assets.open(STANDINGS).use(networkJson::decodeFromStream)
         }
@@ -169,8 +170,8 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getTransfers(map: HashMap<String, Any>): Transfers {
-        return if (map.contains("team")) {
+    override suspend fun getTransfers(query: com.football.model.TransferQuery): Transfers {
+        return if (query.team != null) {
             withContext(ioDispatcher) {
                 assets.open(TEAM_TRANSFER).use(networkJson::decodeFromStream)
             }
@@ -182,13 +183,13 @@ class DemoNiaNetworkDataSource @Inject constructor(
         }
     }
 
-    @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries =
+     @OptIn(ExperimentalSerializationApi::class)
+    override suspend fun getInjuries(query: com.football.model.FixtureQuery): Injuries =
         withContext(ioDispatcher) {
             assets.open(INJURIES).use(networkJson::decodeFromStream)
         }
 
-    override suspend fun getAllPlayer(hashMap: HashMap<String, Any>): AllPlayers {
+    override suspend fun getAllPlayer(query: com.football.model.PlayerQuery): AllPlayers {
         return withContext(ioDispatcher) {
             assets.open(PLAYER_SQUAD).use(networkJson::decodeFromStream)
         }
@@ -197,19 +198,31 @@ class DemoNiaNetworkDataSource @Inject constructor(
 
 
     override suspend fun getSuggestedTeams(): SuggestedTeams {
-        TODO("Not yet implemented")
+        return SuggestedTeams(teams = emptyList())
     }
 
     override suspend fun getSuggestedPlayers(): Result<SuggestedPlayers> {
-        TODO("Not yet implemented")
+        return Result.Success(SuggestedPlayers(players = emptyList()))
     }
 
     override suspend fun getTrendingNewsKeywords(): Result<NewsKeywords> {
-        TODO("Not yet implemented")
+        return Result.Success(NewsKeywords(keywords = emptyList()))
     }
 
-    override suspend fun getNewsByTopic(hashMap: HashMap<String, Any>): Result<News> {
-        TODO("Not yet implemented")
+    override suspend fun getNewsByTopic(query: com.football.model.NewsQuery): Result<News> {
+        return Result.Success(News(data = emptyList(), pagination = null))
+    }
+
+    override suspend fun getOdds(query: com.football.model.OddsQuery): Odds {
+        return Odds(
+            response = emptyList()
+        )
+    }
+
+    override suspend fun getTrophies(query: com.football.model.TrophyQuery): com.football.model.Trophies {
+        return com.football.model.Trophies(
+            response = emptyList()
+        )
     }
 
 }

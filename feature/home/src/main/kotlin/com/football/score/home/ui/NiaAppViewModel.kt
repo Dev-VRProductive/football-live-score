@@ -3,8 +3,8 @@ package com.football.score.home.ui
 import androidx.lifecycle.ViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsHelper
-import com.football.data.repository.match.MatchRepository
-import com.football.score.database.model.AdUnit
+import com.football.domain.repository.MatchRepository
+import com.football.model.AdUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject

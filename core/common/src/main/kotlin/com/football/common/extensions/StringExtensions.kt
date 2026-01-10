@@ -7,8 +7,10 @@ import android.provider.Settings
 import androidx.compose.ui.graphics.Color
 import com.football.model.FixtureDetail
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import com.google.gson.Gson
+import kotlinx.serialization.json.Json
 import java.util.Locale
+
+val json = Json { ignoreUnknownKeys = true }
 
 fun Any?.toStringOrEmpty() = this?.toString() ?: ""
 fun Any?.toStringOrHypen() = this?.toString() ?: " - "
@@ -31,12 +33,12 @@ fun Char.standingFormColor(): Color {
     }
 }
 
-fun <A> String.fromJson(type: Class<A>): A {
-    return Gson().fromJson(this, type)
+inline fun <reified A> String.fromJson(): A {
+    return json.decodeFromString(this)
 }
 
-fun <A> A.toJson(): String? {
-    return Gson().toJson(this)
+inline fun <reified A> A.toJson(): String {
+    return json.encodeToString(this)
 }
 
 fun String?.defaultPersonColor(): String = this?.takeIf { it.isNotBlank() } ?: "ffffff"

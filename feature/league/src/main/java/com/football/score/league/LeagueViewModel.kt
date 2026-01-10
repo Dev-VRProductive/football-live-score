@@ -41,8 +41,8 @@ class LeagueViewModel @Inject constructor(
     private val _favoriteLeagues = MutableStateFlow<Set<String>>(emptySet())
     val favoriteLeagues: StateFlow<Set<String>> = _favoriteLeagues.asStateFlow()
     private val _followingLeagues =
-        MutableStateFlow<List<com.football.score.database.model.League>>(emptyList())
-    val followingLeagues: StateFlow<List<com.football.score.database.model.League>> =
+        MutableStateFlow<List<League>>(emptyList())
+    val followingLeagues: StateFlow<List<League>> =
         _followingLeagues.asStateFlow()
 
     private val _leagues =
@@ -104,7 +104,7 @@ class LeagueViewModel @Inject constructor(
             _favoriteLeagues.value = updatedFavorites // ✅ Ensure UI updates
 
             val updatedFollowing = _followingLeagues.value.toMutableList().apply {
-                add(league.toLeague(true))
+                add(league)
             }
             _followingLeagues.value = updatedFollowing
         }

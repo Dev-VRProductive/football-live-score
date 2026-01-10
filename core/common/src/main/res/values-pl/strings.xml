@@ -124,7 +124,7 @@
     <string name="favorite_league">Ulubiona liga</string>
     <string name="favourite_team">Ulubiona drużyna</string>
     <string name="favourite_player">Ulubiony zawodnik</string>
-    <string name="choose_your_team">Wybierz swoją ulubioną drużynę, aby nigdy nie przegapić aktualizacji w czasie rzeczywistym</string>
+    <string name="choose_your_team">Wybierz swoją ulubioną drużynę %s, aby nigdy nie przegapić aktualizacji w czasie rzeczywistym</string>
     <string name="next">Dalej</string>
     <string name="suggested">Sugerowane</string>
     <string name="promotion">Awans</string>

@@ -29,10 +29,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.football.common.extensions.toPlayer
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.navigation.PlayerNav
-import com.football.score.database.model.Player
+import com.football.model.Player
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavBtn
@@ -103,7 +103,7 @@ private fun FollowingPlayerItem(
             ) {
                 FavBtn(
                     onClick = {
-                        followingViewModel.removePlayerToFollowing(player.toPlayer())
+                        followingViewModel.removePlayerToFollowing(player)
                     },
                     modifier = Modifier
                         .padding(4.dp)

@@ -1,9 +1,8 @@
-package com.football.data.repository.firestore
+package com.football.domain.repository
 
 import com.football.model.League
 import com.football.model.Player
 import com.football.model.Team
-
 
 interface FireStoreRepository {
     suspend fun addFCMToken(fcmToken: String)

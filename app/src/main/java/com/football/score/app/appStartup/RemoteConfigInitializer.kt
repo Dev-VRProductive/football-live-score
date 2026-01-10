@@ -5,7 +5,6 @@ import android.content.Context
 import androidx.startup.Initializer
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkManagerInitializer
 import com.football.common.extensions.recordException
@@ -34,22 +33,13 @@ class RemoteConfigInitializer : Initializer<Unit> {
         }
     }
 
-    fun cancelPeriodicWorkerIfScheduled(context: Context) {
+    private fun cancelPeriodicWorkerIfScheduled(context: Context) {
         val workManager = WorkManager.getInstance(context)
         val workerTag = "RemoteConfigWorker"
 
-        // Fetch all workers with the given tag
-        workManager.getWorkInfosByTagLiveData(workerTag).observeForever { workInfos ->
-            val isWorkerScheduled =
-                workInfos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING }
-
-            if (isWorkerScheduled) {
-                workManager.cancelAllWorkByTag(workerTag)
-                Timber.tag("WorkManager").d("Periodic worker canceled.")
-            } else {
-                Timber.tag("WorkManager").d("No periodic worker found.")
-            }
-        }
+        // Simply cancel any work with the old tag. Passively harmless if none exists.
+        workManager.cancelAllWorkByTag(workerTag)
+        Timber.tag("WorkManager").d("Scheduled cancellation of old worker: $workerTag")
     }
 
     override fun dependencies(): List<Class<out Initializer<*>>> {

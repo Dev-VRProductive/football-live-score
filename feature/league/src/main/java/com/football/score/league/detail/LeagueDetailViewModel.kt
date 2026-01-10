@@ -12,7 +12,6 @@ import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.LeagueDetailRoute
 import com.football.common.result.Result
-import com.football.data.Param
 import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
@@ -22,6 +21,9 @@ import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.PlayerStatistics
 import com.football.model.TopPlayerStats
+import com.football.model.FixtureQuery
+import com.football.model.StandingQuery
+import com.football.model.PlayerQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -80,9 +82,13 @@ class LeagueDetailViewModel @Inject constructor(
                             items.add(it?.year ?: 0)
                         }
                         _seasons.emit(items.reversed())
-                        updateSelectedYear(
-                            items.last()
-                        )
+                        if (items.isNotEmpty()){
+                            updateSelectedYear(
+                                items.last()
+                            )
+                        }else{
+                            updateSelectedYear(2025)
+                        }
                     }
                 }
             }
@@ -90,19 +96,39 @@ class LeagueDetailViewModel @Inject constructor(
     }
 
     fun getInjuries(leagueId: String, season: String) =
-        leagueUseCase.getInjuries(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
+        leagueUseCase.getInjuries(
+            FixtureQuery(
+                leagueId = leagueId.toIntOrNull(),
+                season = season.toIntOrNull()
+            )
+        )
 
     fun getStanding(leagueId: String, season: String) =
-        standingUseCase.getStandings(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
+        standingUseCase.getStandings(
+            StandingQuery(
+                leagueId = leagueId.toIntOrNull() ?: 0,
+                season = season.toIntOrNull() ?: 0
+            )
+        )
 
     fun getMatches(leagueId: String, season: String) =
-        matchesUseCase.getLeagueFixtures(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
+        matchesUseCase.getLeagueFixtures(
+            FixtureQuery(
+                leagueId = leagueId.toIntOrNull(),
+                season = season.toIntOrNull()
+            )
+        )
 
     fun getLeaguePlayers(
         leagueId: Int?,
         season: Int?
     ): Flow<PagingData<PlayerStatistics.Response>> =
-        playerUseCase.loadPlayerStats(hashMapOf(Param.LEAGUE to leagueId, Param.SEASON to season))
+        playerUseCase.loadPlayerStats(
+            PlayerQuery(
+                leagueId = leagueId,
+                season = season
+            )
+        )
             .cachedIn(viewModelScope)
 
     fun updateSelectedYear(year: Int) {
@@ -130,9 +156,9 @@ class LeagueDetailViewModel @Inject constructor(
         try {
             viewModelScope.launch(Dispatchers.IO) {
                 playerUseCase.getLeaguePlayerStatistics(
-                    hashMapOf(
-                        Param.LEAGUE to leagueId.toIntOrNull(),
-                        Param.SEASON to season
+                    PlayerQuery(
+                        leagueId = leagueId.toIntOrNull(),
+                        season = season
                     )
                 ).collectLatest {
                     when (it) {

@@ -2,20 +2,22 @@ package com.football.score.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Entity(tableName = "following_leagues")
+@Serializable
 data class League(
     @PrimaryKey
-    @SerializedName("id")
+    @SerialName("id")
     val id: Int,  // Made non-nullable
-    @SerializedName("logo")
+    @SerialName("logo")
     val logo: String = "",
-    @SerializedName("name")
+    @SerialName("name")
     val name: String = "",
-    @SerializedName("type")
+    @SerialName("type")
     val type: String = "",
-    @SerializedName("synced")
+    @SerialName("synced")
     var synced: Boolean = false
 ) {
     constructor() : this(0, "", "", "", false)

@@ -10,8 +10,7 @@ import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
 import com.football.network.demo.DemoAssetManager
 import com.football.network.retrofit.endpoint.TOKEN
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
+
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -40,13 +39,6 @@ internal object NetworkModule {
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
         return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
-    }
-
-
-    @Provides
-    @Singleton
-    fun providesNetworkJson(): Json = Json {
-        ignoreUnknownKeys = true
     }
 
     @Provides
@@ -119,11 +111,7 @@ internal object NetworkModule {
         @ApplicationContext context: Context,
     ): DemoAssetManager = DemoAssetManager(context.assets::open)
 
-    @Provides
-    @Singleton
-    fun provideGson(): Gson {
-        return GsonBuilder().create()
-    }
+
 
     @Provides
     @Singleton

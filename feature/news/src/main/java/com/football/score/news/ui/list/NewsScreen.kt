@@ -65,12 +65,12 @@ fun NewsScreen(modifier: Modifier = Modifier, navigateToNews: (String, String) -
 
 fun formatDisplayDate(apiDate: String?): String {
     if (apiDate == null) return "N/A"
-    // Example: "2025-06-16T13:00:18+00:00" -> "Jun 16, 2025"
-    // This is a very basic parsing. Use java.time.OffsetDateTime and DateTimeFormatter for robust parsing.
     return try {
-        apiDate.substringBefore("T") // Basic example, improve this
+        val parsed = java.time.OffsetDateTime.parse(apiDate)
+        val formatter = java.time.format.DateTimeFormatter.ofPattern("MMM dd, yyyy")
+        parsed.format(formatter)
     } catch (e: Exception) {
-        apiDate // Fallback to original if parsing fails
+        apiDate.substringBefore("T")
     }
 }
 

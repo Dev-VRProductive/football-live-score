@@ -10,11 +10,13 @@ import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.PlayerDetailRoute
 import com.football.common.result.Result
-import com.football.data.Param
+import com.football.common.Param
 import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.model.Player
 import com.football.model.PlayerStatistics
+import com.football.model.PlayerQuery
+import com.football.model.TransferQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -75,9 +77,9 @@ class PlayerDetailViewModel @Inject constructor(
         try {
             viewModelScope.launch(Dispatchers.IO) {
                 playerUseCase.getPlayerStatistics(
-                    hashMapOf(
-                        Param.ID to playerId.toIntOrNull(),
-                        Param.SEASON to season
+                    PlayerQuery(
+                        id = playerId.toIntOrNull(),
+                        season = season
                     )
                 )
                     .collectLatest {
@@ -107,9 +109,13 @@ class PlayerDetailViewModel @Inject constructor(
 
 
     fun getPlayerTransfers(teamId: String) =
-        playerUseCase.getPlayerTransfers(hashMapOf(Param.PLAYER to teamId))
+        playerUseCase.getPlayerTransfers(TransferQuery(player = teamId.toIntOrNull()))
 
-    fun getTeamSquads(teamId: Int) = playerUseCase.getPlayerSquad(hashMapOf(Param.PLAYER to teamId))
+    fun getTrophies(playerId: String) = playerUseCase.getTrophies(playerId)
+
+    fun getTeamSquads(teamId: Int) = playerUseCase.getPlayerSquad(PlayerQuery(id = teamId))
+
+
     fun checkPlayerFollowing(teamId: String) = viewModelScope.launch {
         favoriteUseCase.isPlayerFavorite(teamId).collectLatest {
             if (it != null && it.id != null) {

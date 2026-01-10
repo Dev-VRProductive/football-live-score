@@ -124,7 +124,7 @@
     <string name="favorite_league">Liga favorita</string>
     <string name="favourite_team">Time favorito</string>
     <string name="favourite_player">Jogador favorito</string>
-    <string name="choose_your_team">Escolha seu time favorito para nunca perder atualizações em tempo real</string>
+    <string name="choose_your_team">Escolha seu time favorito %s para nunca perder atualizações em tempo real</string>
     <string name="next">Próximo</string>
     <string name="suggested">Sugerido</string>
     <string name="promotion">Promoção</string>

@@ -1,4 +1,4 @@
-package com.football.data.util
+package com.football.common
 
 
 fun sumIfExist(map: Map<String, Int>, key: String, value: Int): Int {

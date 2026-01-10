@@ -8,11 +8,12 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.Utils
 import com.football.common.extensions.liveMatches
 import com.football.common.result.Result
-import com.football.data.Param
-import com.football.data.Param.STATUS
+import com.football.common.Param
+import com.football.common.Param.STATUS
 import com.football.domain.domain.MatchUseCase
 import com.football.model.ListItem
 import com.football.model.Fixtures
+import com.football.model.FixtureQuery
 import com.football.model.LeagueHeader
 import com.football.model.LeagueResponse
 import com.football.score.matches.ui.toUiModel
@@ -108,16 +109,15 @@ class MatchViewModel @Inject constructor(
             }
         }
 
-        val hashMap: HashMap<String, Any> = hashMapOf(
-            Param.DATE to date,
-            Param.TIMEZONE to ZoneId.systemDefault()
+        val status = if (isLive) liveMatches() else null
+        
+        val query = FixtureQuery(
+            date = date,
+            timezone = ZoneId.systemDefault().toString(),
+            status = status
         )
 
-        if (isLive) {
-            hashMap[STATUS] = liveMatches()
-        }
-
-        matchUseCase.getFixtures(hashMap).collectLatest { result ->
+        matchUseCase.getFixtures(query).collectLatest { result ->
             if (result is Result.Success) {
                 val flattenedList = result.data.toList().flatMap { item ->
                     if (item is LeagueResponse) {
@@ -143,14 +143,14 @@ class MatchViewModel @Inject constructor(
 
 
     fun getMatchesWithPullToRefresh(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> {
-        val hashMap: HashMap<String, Any> = hashMapOf(
-            Param.DATE to date, Param.TIMEZONE to ZoneId.systemDefault()
+        val status = if (isLive) liveMatches() else null
+        val query = FixtureQuery(
+            date = date,
+            timezone = ZoneId.systemDefault().toString(),
+            status = status
         )
-        if (isLive) {
-            hashMap[STATUS] = liveMatches()
-        }
         return matchUseCase.getFixtures(
-            hashMap
+            query
         )
     }
 

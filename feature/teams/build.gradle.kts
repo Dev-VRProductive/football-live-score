@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.football.feature)
     alias(libs.plugins.football.library.compose)
-    alias(libs.plugins.football.library.jacoco)
+    alias(libs.plugins.football.library.kover)
 
 
 }
@@ -30,7 +30,7 @@ dependencies {
     implementation(project(":feature:matches"))
     api(project(":core:database"))
     ksp(libs.androidx.hilt.compiler)
-    implementation(libs.gson)
+
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))
     testImplementation(libs.kotlinx.coroutines.test)

@@ -4,18 +4,22 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.football.common.FireStoreCollection.FAVORITES
+import com.football.common.FireStoreCollection.ITEMS
+import com.football.common.FireStoreDocument.USERS
+import com.football.common.FireStoreFields
 import com.football.common.extensions.getAndroidId
 import com.football.common.extensions.recordException
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.di.MyEntryPoint
-import com.football.data.firestore.FireStoreCollection.FAVORITES
-import com.football.data.firestore.FireStoreCollection.ITEMS
-import com.football.data.firestore.FireStoreDocument.USERS
-import com.football.data.firestore.FireStoreFields
 import com.football.data.messaging.FootballTopic
-import com.football.score.database.model.League
-import com.football.score.database.model.Player
-import com.football.score.database.model.Team
+import com.football.domain.repository.DataStoreRepository
+import com.football.score.database.model.League as DbLeague
+import com.football.score.database.model.Player as DbPlayer
+import com.football.score.database.model.Team as DbTeam
+import com.football.model.League
+import com.football.model.Player
+import com.football.model.Team
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -99,12 +103,21 @@ class SyncDataWorker @AssistedInject constructor(
             .get().addOnSuccessListener { result ->
                 Timber.d("addingFavoritesTeams: ${result.size()}")
                 result.documents.forEach {
-                    val team = it.toObject(Team::class.java)
-                    if (team != null) {
+                    val dbTeam = it.toObject(DbTeam::class.java)
+                    if (dbTeam != null) {
                         CoroutineScope(Dispatchers.IO).launch {
-                            FootballTopic.subscribeTeam(team.id.toStringOrEmpty())
+                            FootballTopic.subscribeTeam(dbTeam.id.toStringOrEmpty())
                             try {
-                                myEntryPoint.favoriteRepository().addTeamToFavorite(team)
+                                val domainTeam = Team(
+                                    id = dbTeam.id,
+                                    code = dbTeam.code,
+                                    country = dbTeam.country,
+                                    founded = dbTeam.founded,
+                                    logo = dbTeam.logo,
+                                    name = dbTeam.name,
+                                    national = dbTeam.national
+                                )
+                                myEntryPoint.favoriteRepository().addTeamToFavorite(domainTeam, true)
                             } catch (e: Exception) {
                                 e.recordException()
                             }
@@ -126,12 +139,20 @@ class SyncDataWorker @AssistedInject constructor(
                 Timber.d("addingFavoritesPlayers: ${result.size()}")
 
                 result.documents.forEach {
-                    val player = it.toObject(Player::class.java)
-                    if (player != null) {
+                    val dbPlayer = it.toObject(DbPlayer::class.java)
+                    if (dbPlayer != null) {
                         CoroutineScope(Dispatchers.IO).launch {
-                            FootballTopic.subscribePlayer(player.id.toStringOrEmpty())
+                            FootballTopic.subscribePlayer(dbPlayer.id.toStringOrEmpty())
                             try {
-                                myEntryPoint.favoriteRepository().addPlayerToFavorite(player)
+                                val domainPlayer = Player(
+                                    id = dbPlayer.id,
+                                    age = dbPlayer.age,
+                                    name = dbPlayer.name,
+                                    number = dbPlayer.number,
+                                    photo = dbPlayer.photo,
+                                    position = dbPlayer.position
+                                )
+                                myEntryPoint.favoriteRepository().addPlayerToFavorite(domainPlayer, true)
                             } catch (e: Exception) {
                                 e.recordException()
                             }
@@ -156,13 +177,20 @@ class SyncDataWorker @AssistedInject constructor(
                 Timber.d("addingFavoritesLeagues: ${result.size()}")
 
                 result.documents.forEach {
-                    val league = it.toObject(League::class.java)
-                    league?.synced = true
-                    if (league != null) {
+                    val dbLeague = it.toObject(DbLeague::class.java)
+                    if (dbLeague != null) {
+                        // dbLeague.synced = true // No need to set on DB entity, we pass true to repo
                         CoroutineScope(Dispatchers.IO).launch {
-                            FootballTopic.subscribeLeague(league.id.toStringOrEmpty())
+                            FootballTopic.subscribeLeague(dbLeague.id.toStringOrEmpty())
                             try {
-                                myEntryPoint.favoriteRepository().addLeagueToFavorite(league)
+                                val domainLeague = League(
+                                    id = dbLeague.id,
+                                    logo = dbLeague.logo,
+                                    name = dbLeague.name,
+                                    type = dbLeague.type
+                                    // other fields default
+                                )
+                                myEntryPoint.favoriteRepository().addLeagueToFavorite(domainLeague, true)
                             } catch (e: Exception) {
                                 e.recordException()
                             }

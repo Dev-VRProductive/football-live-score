@@ -10,6 +10,7 @@ import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.News
 import com.football.model.NewsKeywords
+import com.football.model.Odds
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
@@ -24,43 +25,46 @@ import com.football.model.Transfers
 import com.football.model.Venue
 
 interface NiaNetworkDataSource {
-    suspend fun getFixtures(map: HashMap<String, Any>): Fixtures
-    suspend fun getFixtureDetail(map: HashMap<String, Any>): FixtureDetail
-    suspend fun getWidgetScore(map: HashMap<String, Any>): FixtureDetail
-    suspend fun getFixturesHeadtoHead(map: HashMap<String, Any>): FixtureH2H
+    suspend fun getFixtures(query: com.football.model.FixtureQuery): Fixtures
+    suspend fun getFixtureDetail(query: com.football.model.FixtureQuery): FixtureDetail
+    suspend fun getWidgetScore(query: com.football.model.FixtureQuery): FixtureDetail
+    suspend fun getFixturesHeadtoHead(query: com.football.model.H2HQuery): FixtureH2H
 
 
-    suspend fun getLeagues(map: HashMap<String, Any>): Result<Leagues>
-    suspend fun getLeagueById(map: HashMap<String, Any>): Result<Leagues>
+    suspend fun getLeagues(query: com.football.model.LeagueQuery): Result<Leagues>
+    suspend fun getLeagueById(query: com.football.model.LeagueQuery): Result<Leagues>
 
-    suspend fun getTeams(map: HashMap<String, Any>): Teams
+    suspend fun getTeams(query: com.football.model.TeamQuery): Teams
 
     suspend fun getCoachs(teamId: Int): Result<List<TeamCoach>>
 
     suspend fun getPlayersSeason(teamId: String): PlayerSeasons
 
-    suspend fun getPlayersProfile(map: HashMap<String, Any>): PlayerProfile
+    suspend fun getPlayersProfile(query: com.football.model.PlayerQuery): PlayerProfile
 
-    suspend fun getPlayerStatistics(map: HashMap<String, Any?>): PlayerStatistics
+    suspend fun getPlayerStatistics(query: com.football.model.PlayerQuery): PlayerStatistics
 
-    suspend fun getPlayerSquads(map: HashMap<String, Any>): PlayerSquad
+    suspend fun getPlayerSquads(query: com.football.model.PlayerQuery): PlayerSquad
 
 
-    suspend fun getTeamStatistics(map: HashMap<String, Any>): TeamStats
+    suspend fun getTeamStatistics(query: com.football.model.TeamQuery): TeamStats
 
-    suspend fun getVenues(map: HashMap<String, Any>): Result<List<Venue>>
+    suspend fun getVenues(query: com.football.model.VenueQuery): Result<List<Venue>>
 
-    suspend fun getStandings(map: HashMap<String, Any>): Standings
+    suspend fun getStandings(query: com.football.model.StandingQuery): Standings
 
     suspend fun getPredictions(fixture: String): FixturePredictions
-    suspend fun getTransfers(map: HashMap<String, Any>): Transfers
+    suspend fun getTransfers(query: com.football.model.TransferQuery): Transfers
 
-    suspend fun getInjuries(hashMap: HashMap<String, Any>): Injuries
-    suspend fun getAllPlayer(hashMap: HashMap<String, Any>): AllPlayers
+    suspend fun getInjuries(query: com.football.model.FixtureQuery): Injuries
+    suspend fun getAllPlayer(query: com.football.model.PlayerQuery): AllPlayers
     suspend fun getSuggestedTeams(): SuggestedTeams
     suspend fun getSuggestedPlayers(): Result<SuggestedPlayers>
 
     suspend fun getTrendingNewsKeywords(): Result<NewsKeywords>
-    suspend fun getNewsByTopic(hashMap: HashMap<String, Any>): Result<News>
+    suspend fun getNewsByTopic(query: com.football.model.NewsQuery): Result<News>
 
+    suspend fun getOdds(query: com.football.model.OddsQuery): Odds
+
+    suspend fun getTrophies(query: com.football.model.TrophyQuery): com.football.model.Trophies
 }

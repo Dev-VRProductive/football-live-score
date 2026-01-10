@@ -10,7 +10,7 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.SearchRoute
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.data.Param
+import com.football.common.Param
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
@@ -18,6 +18,9 @@ import com.football.domain.domain.TeamUseCase
 import com.football.model.Fixtures
 import com.football.model.Leagues
 import com.football.model.ListItem
+import com.football.model.TeamQuery
+import com.football.model.PlayerQuery
+import com.football.model.FixtureQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -111,7 +114,7 @@ class SearchViewModel @Inject constructor(
 
             }
             if (team.isNotEmpty() && team.length > 3) {
-                teamUseCase.getTeams(hashMapOf("search" to team)).collectLatest {
+                teamUseCase.getTeams(TeamQuery(search = team)).collectLatest {
                     when (it) {
                         is Result.Success -> {
                             val response = it.data.response
@@ -158,7 +161,7 @@ class SearchViewModel @Inject constructor(
             }
             if (player.isNotEmpty() && player.length > 3) {
 
-                playerUseCase.getProfile(hashMapOf("search" to player)).collectLatest {
+                playerUseCase.getProfile(PlayerQuery(search = player)).collectLatest {
                     when (it) {
                         is Result.Success -> {
                             val response = it.data.response
@@ -200,9 +203,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun getMatchForToday(date: String) {
-        val hashMap: HashMap<String, Any> = hashMapOf(
-            Param.DATE to date, Param.TIMEZONE to ZoneId.systemDefault()
-        )
+        val query = FixtureQuery(date = date, timezone = ZoneId.systemDefault().toString())
 
         viewModelScope.launch(Dispatchers.IO) {
             if (searchType != SearchType.Matches.name) {
@@ -218,7 +219,7 @@ class SearchViewModel @Inject constructor(
             }
             _items.emit(Result.Loading())
             matchUseCase.getSearchMatches(
-                hashMap
+                query
             ).collectLatest {
                 when (it) {
                     is Result.Error -> {

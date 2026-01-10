@@ -13,7 +13,7 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.AppTheme
 import com.football.common.extensions.recordException
 import com.football.common.extensions.toStringOrEmpty
-import com.football.data.repository.datastore.DataStoreRepository
+import com.football.domain.repository.DataStoreRepository
 import com.football.datastore.keys.PreferencesKeys
 import com.football.score.database.FootKickDatabase
 import com.football.score.database.model.AdUnit

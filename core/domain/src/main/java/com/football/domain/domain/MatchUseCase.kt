@@ -16,22 +16,25 @@ import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.data.Param
-import com.football.data.repository.datastore.DataStoreRepository
-import com.football.data.repository.following.FavoriteRepository
-import com.football.data.repository.match.MatchRepository
-import com.football.data.util.MatchItem
-import com.football.data.util.sumIfExist
+import com.football.common.Param
+import com.football.domain.repository.DataStoreRepository
+import com.football.domain.repository.FavoriteRepository
+import com.football.domain.repository.MatchRepository
+import com.football.common.MatchItem
+import com.football.common.sumIfExist
 import com.football.model.AdItem
 import com.football.model.FixtureDetail
+import com.football.model.FixtureQuery
 import com.football.model.FixtureDetail.Response.Lineup.StartXI
 import com.football.model.FixtureH2H
+import com.football.model.H2HQuery
+import com.football.model.OddsQuery
 import com.football.model.FixturePredictions
 import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
-import com.football.score.database.model.AdUnit
+import com.football.model.AdUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -103,17 +106,17 @@ class MatchUseCase @Inject constructor(
     }
 
 
-    fun getFixtures(hashMap: HashMap<String, Any>) = getHomeMatches(hashMap)
-    fun getLeagueFixtures(hashMap: HashMap<String, Any>) = getLeaguesMatches(hashMap)
+    fun getFixtures(query: FixtureQuery) = getHomeMatches(query)
+    fun getLeagueFixtures(query: FixtureQuery) = getLeaguesMatches(query)
 
 
-    fun getMatches(hashMap: HashMap<String, Any>): Flow<PagingData<ListItem>> {
+    fun getMatches(query: FixtureQuery): Flow<PagingData<ListItem>> {
         return Pager(
             config = PagingConfig(
                 pageSize = 20,
                 enablePlaceholders = false
             ),
-            pagingSourceFactory = { MatchesPagingSource(matchRepository, hashMap) }
+            pagingSourceFactory = { MatchesPagingSource(matchRepository, query) }
         ).flow
     }
 
@@ -135,23 +138,24 @@ class MatchUseCase @Inject constructor(
         if (match?.statistics?.isNotEmpty() == true) {
             tabs.add(MatchItem.STATS)
         }
+        tabs.add(MatchItem.ODDS)
         tabs.add(MatchItem.H2H)
 
         return tabs
     }
 
-    fun getHomeMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> = channelFlow {
+    fun getHomeMatches(query: FixtureQuery): Flow<Result<List<ListItem>>> = channelFlow {
         try {
             send(Result.Loading())
 
 
             val listItems = mutableListOf<ListItem>()
-            val fixtures = matchRepository.getFixtures(hashMap).response
+            val fixtures = matchRepository.getFixtures(query).response
 
-            if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(Param.SEASON)) {
+            if (query.id != null || query.teamId != null || query.season != null) {
                 team1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
                 listItems.addAll(fixtures)
-            } else if (hashMap.contains(Param.LEAGUE)) {
+            } else if (query.leagueId != null) {
                 fixtures.groupBy { it.fixture?.date?.toDateFormat() }
                     .forEach { (date, leagueFixtures) ->
                         listItems.add(
@@ -190,7 +194,7 @@ class MatchUseCase @Inject constructor(
                     }
             }
 
-            if (listItems.size > 6 && !isSingleMatch(hashMap)) {
+            if (listItems.size > 6 && !isSingleMatch(query)) {
                 listItems.add(4, HideAll(-1))
             }
 
@@ -214,22 +218,19 @@ class MatchUseCase @Inject constructor(
         emit(Result.Error(it))
     }
 
-    fun getLeaguesMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> =
+    fun getLeaguesMatches(query: FixtureQuery): Flow<Result<List<ListItem>>> =
         channelFlow {
             try {
                 val listItems = mutableListOf<ListItem>()
-                val fixtures = matchRepository.getFixtures(hashMap).response.sortedByDescending {
+                val fixtures = matchRepository.getFixtures(query).response.sortedByDescending {
                     it.fixture?.timestamp ?: 0
                 }
 
 
-                if (hashMap.contains(Param.ID) || hashMap.contains(Param.TEAM) || hashMap.contains(
-                        Param.SEASON
-                    )
-                ) {
+                if (query.id != null || query.teamId != null || query.season != null) {
                     team1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
                     listItems.addAll(fixtures)
-                } else if (hashMap.contains(Param.LEAGUE)) {
+                } else if (query.leagueId != null) {
                     fixtures.groupBy { it.fixture?.date?.toDateFormat() }
                         .forEach { (date, leagueFixtures) ->
                             listItems.add(
@@ -252,7 +253,7 @@ class MatchUseCase @Inject constructor(
                         }
                 }
 
-                if (listItems.size > 6 && !isSingleMatch(hashMap)) {
+                if (listItems.size > 6 && !isSingleMatch(query)) {
                     listItems.add(4, HideAll(-1))
                 }
 
@@ -277,11 +278,11 @@ class MatchUseCase @Inject constructor(
         }
 
 
-    fun getSearchMatches(hashMap: HashMap<String, Any>): Flow<Result<List<ListItem>>> =
+    fun getSearchMatches(query: FixtureQuery): Flow<Result<List<ListItem>>> =
         channelFlow {
             try {
                 val listItems = arrayListOf<ListItem>()
-                matchRepository.getFixtures(hashMap).response.apply {
+                matchRepository.getFixtures(query).response.apply {
                     listItems.addAll(this)
                     send(Result.Success(listItems))
                 }
@@ -299,27 +300,27 @@ class MatchUseCase @Inject constructor(
 
 
     private fun isSingleMatch(
-        hashMap: HashMap<String, Any>
+        query: FixtureQuery
     ) =
-        hashMap.contains(Param.ID) || hashMap.contains(Param.TEAMS) || hashMap.contains(Param.SEASON)
+        query.id != null || query.teamId != null || query.season != null
 
-    fun getFixtureDetailOnce(hashMap: HashMap<String, Any>) = flow {
-        mapFixtureDetailOnce(hashMap)
+    fun getFixtureDetailOnce(query: FixtureQuery) = flow {
+        mapFixtureDetailOnce(query)
     }.execute()
 
 
     class MatchesPagingSource(
         private val playerRepository: MatchRepository,
-        private val hashMap: HashMap<String, Any>
+        private val query: FixtureQuery
     ) : PagingSource<Int, ListItem>() {
 
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ListItem> {
             val year = 2026
             return try {
                 val page = params.key ?: year
-                hashMap[Param.SEASON] = page
+                val newQuery = query.copy(season = page)
 
-                val response = playerRepository.getFixtures(hashMap)
+                val response = playerRepository.getFixtures(newQuery)
                 val updatedList =
                     response.response.sortedByDescending { it.fixture?.timestamp ?: 0L }
 
@@ -343,14 +344,14 @@ class MatchUseCase @Inject constructor(
     }
 
     //
-    fun getFixtureDetail(hashMap: HashMap<String, Any>) = callApiEveryMinute {
-        mapFixtureDetail(hashMap)
+    fun getFixtureDetail(query: FixtureQuery) = callApiEveryMinute {
+        mapFixtureDetail(query)
     }
 
     private suspend fun FlowCollector<Result.Success<FixtureDetail.Response>>.mapFixtureDetailOnce(
-        hashMap: HashMap<String, Any>
+        query: FixtureQuery
     ) {
-        matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()?.apply {
+        matchRepository.getFixtureDetail(query).response?.firstOrNull()?.apply {
             team1Id = this.teams?.home?.id ?: 0
             var totalRows = 0
             this.lineups?.forEach { lineup ->
@@ -381,9 +382,9 @@ class MatchUseCase @Inject constructor(
     }
 
     private suspend fun mapFixtureDetail(
-        hashMap: HashMap<String, Any>
+        query: FixtureQuery
     ): Result<FixtureDetail.Response> {
-        val response = matchRepository.getFixtureDetail(hashMap).response?.firstOrNull()
+        val response = matchRepository.getFixtureDetail(query).response?.firstOrNull()
 
         // If response is null, emit an error
         if (response == null) {
@@ -491,12 +492,12 @@ class MatchUseCase @Inject constructor(
     }
 
 
-    fun getHead2Head(hashMap: HashMap<String, Any>) = flow {
-        mapHead2Head(hashMap)
+    fun getHead2Head(query: H2HQuery) = flow {
+        mapHead2Head(query)
     }.execute()
 
-    private suspend fun FlowCollector<Result.Success<FixtureH2H>>.mapHead2Head(hashMap: HashMap<String, Any>) {
-        val response = matchRepository.getHeadToHead(hashMap)
+    private suspend fun FlowCollector<Result.Success<FixtureH2H>>.mapHead2Head(query: H2HQuery) {
+        val response = matchRepository.getHeadToHead(query)
         val totalMatches = response.response.size
         val totalHomeWins =
             response.response.filter { (it.teams?.home?.id == team1Id && it.teams?.home?.winner == true) || (it.teams?.away?.id == team1Id && it.teams?.away?.winner == true) }.size
@@ -539,6 +540,17 @@ class MatchUseCase @Inject constructor(
         fixtureId: String
     ) {
         val response = matchRepository.getPredictions(fixtureId)
+        emit(Result.Success(response))
+    }
+
+    fun getOdds(query: OddsQuery) = flow {
+        mapOdds(query)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<com.football.model.Odds>>.mapOdds(
+        query: OddsQuery
+    ) {
+        val response = matchRepository.getOdds(query)
         emit(Result.Success(response))
     }
 

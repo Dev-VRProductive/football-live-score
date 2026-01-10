@@ -1,38 +1,38 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class Teams(
-    @SerializedName("response")
+    @SerialName("response")
     val response: List<Response> = listOf(),
     var timeStamp: Long = 0
 ) {
     @Serializable
     data class Response(
-        @SerializedName("team")
+        @SerialName("team")
         val team: Team? = null,
-        @SerializedName("venue")
+        @SerialName("venue")
         val venue: Venue? = null
     ) : ListItem {
 
         @Serializable
         data class Venue(
-            @SerializedName("address")
+            @SerialName("address")
             val address: String?,
-            @SerializedName("capacity")
+            @SerialName("capacity")
             val capacity: Int?,
-            @SerializedName("city")
+            @SerialName("city")
             val city: String?,
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int?,
-            @SerializedName("image")
+            @SerialName("image")
             val image: String?,
-            @SerializedName("name")
+            @SerialName("name")
             val name: String?,
-            @SerializedName("surface")
+            @SerialName("surface")
             val surface: String?
         )
     }
@@ -40,18 +40,18 @@ data class Teams(
 
 @Serializable
 data class Team(
-    @SerializedName("code")
+    @SerialName("code")
     val code: String? = "",
-    @SerializedName("country")
+    @SerialName("country")
     val country: String? = "",
-    @SerializedName("founded")
+    @SerialName("founded")
     val founded: Int? = -1,
-    @SerializedName("id")
+    @SerialName("id")
     val id: Int? = -1,
-    @SerializedName("logo")
+    @SerialName("logo")
     val logo: String? = "",
-    @SerializedName("name")
+    @SerialName("name")
     val name: String? = "",
-    @SerializedName("national")
+    @SerialName("national")
     val national: Boolean? = false
 )

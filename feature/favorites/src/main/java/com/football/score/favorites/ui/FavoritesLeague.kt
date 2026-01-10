@@ -27,10 +27,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
-import com.football.score.database.model.League
+import com.football.model.League
 import com.football.ui.Error
+
+// ... (skipping some lines, actually I'll use multi_replace to be precise)
 import com.football.ui.ErrorType
 import com.football.ui.FavBtn
 import designsystem.F11Card
@@ -101,7 +102,7 @@ private fun FollowingLeagueItem(
             ) {
                 FavBtn(
                     onClick = {
-                        followingViewModel.removeLeagueToFollowing(league.toLeague())
+                        followingViewModel.removeLeagueToFollowing(league)
                     },
                     modifier = Modifier
                         .padding(4.dp)

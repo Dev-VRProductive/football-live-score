@@ -1,22 +1,22 @@
 package com.football.data.di
 
-import com.football.data.repository.datastore.DataStoreRepository
+import com.football.domain.repository.DataStoreRepository
 import com.football.data.repository.datastore.DataStoreRepositoryImp
-import com.football.data.repository.firestore.FireStoreRepository
+import com.football.domain.repository.FireStoreRepository
 import com.football.data.repository.firestore.FireStoreRepositoryImp
-import com.football.data.repository.following.FavoriteRepository
+import com.football.domain.repository.FavoriteRepository
 import com.football.data.repository.following.FavoriteRepositoryImp
-import com.football.data.repository.league.LeagueRepository
+import com.football.domain.repository.LeagueRepository
 import com.football.data.repository.league.LeagueRepositoryImp
-import com.football.data.repository.match.MatchRepository
+import com.football.domain.repository.MatchRepository
 import com.football.data.repository.match.MatchRepositoryImp
-import com.football.data.repository.player.PlayerRepository
+import com.football.domain.repository.PlayerRepository
 import com.football.data.repository.player.PlayerRepositoryImp
-import com.football.data.repository.standing.StandingRepository
+import com.football.domain.repository.StandingRepository
 import com.football.data.repository.standing.StandingsRepositoryImp
-import com.football.data.repository.team.TeamRepository
+import com.football.domain.repository.TeamRepository
 import com.football.data.repository.team.TeamRepositoryImp
-import com.football.data.repository.venue.VenueRepository
+import com.football.domain.repository.VenueRepository
 import com.football.data.repository.venue.VenueRepositoryImp
 import com.football.data.util.ConnectivityManagerNetworkMonitor
 import com.football.data.util.NetworkMonitor
@@ -24,8 +24,11 @@ import com.football.data.util.TimeZoneBroadcastMonitor
 import com.football.data.util.TimeZoneMonitor
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
+import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -87,5 +90,19 @@ abstract class DataModule {
     @Binds
     abstract fun bindNewsRepository(
         newsRepositoryImp: com.football.data.repository.news.NewsRepositoryImp
-    ): com.football.data.repository.news.NewsRepository
+    ): com.football.domain.repository.NewsRepository
+
+    @Binds
+    abstract fun bindTopicRepository(
+        topicRepositoryImp: com.football.data.repository.topic.TopicRepositoryImp
+    ): com.football.domain.repository.TopicRepository
+
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object JsonModule {
+    @Provides
+    @Singleton
+    fun provideJson(): Json = Json { ignoreUnknownKeys = true }
 }

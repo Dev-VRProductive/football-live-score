@@ -11,7 +11,7 @@ workflows:
             branches:
               only:
                 - master
-                - work/june_july_work
+                - feature/january_improvements
             tags:
               only: /.*/
       - buildRelease:
@@ -22,7 +22,7 @@ workflows:
             branches:
               only:
                 - master
-                - work/june_july_work
+                - feature/january_improvements
             tags:
               only: /.*/
 

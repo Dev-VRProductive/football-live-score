@@ -121,6 +121,8 @@ data class AnalyticsEvent(
             const val PREDICTIONS = "predictions"
             const val LINEUPS = "lineups"
             const val PLAYER_STATS = "player_stats"
+            const val ODDS = "odds"
+            const val TROPHIES = "trophies"
         }
     }
 }

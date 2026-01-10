@@ -3,13 +3,15 @@ package com.football.domain.domain
 import com.football.common.extensions.execute
 import com.football.common.extensions.stringToIntArraySafe
 import com.football.common.result.Result
-import com.football.data.repository.datastore.DataStoreRepository
-import com.football.data.repository.league.LeagueRepository
-import com.football.data.util.LeagueSeasonItem
+import com.football.domain.repository.DataStoreRepository
+import com.football.domain.repository.LeagueRepository
+import com.football.common.LeagueSeasonItem
 import com.football.datastore.keys.PreferencesKeys
 import com.football.model.AdItem
 import com.football.model.CountryLeagues
+import com.football.model.FixtureQuery
 import com.football.model.Injuries
+import com.football.model.LeagueQuery
 import com.football.model.Leagues
 import com.football.model.ListItem
 import kotlinx.coroutines.Dispatchers
@@ -33,9 +35,9 @@ class LeagueUseCase @Inject constructor(
         selectedYear = year
     }
 
-    fun getLeagues(hashMap: HashMap<String, Any>): Flow<Result<Leagues>> = flow {
+    fun getLeagues(query: LeagueQuery): Flow<Result<Leagues>> = flow {
         try {
-            val networkLeagues = leagueRepository.getLeagues(hashMap)
+            val networkLeagues = leagueRepository.getLeagues(query)
             emit(networkLeagues)
         } catch (e: Exception) {
             emit(Result.Error(e))
@@ -53,7 +55,7 @@ class LeagueUseCase @Inject constructor(
             val homeLeaguesList = mutableListOf<ListItem>()
 
             // Single API call to fetch leagues
-            val leagues = leagueRepository.getLeagues(hashMapOf())
+            val leagues = leagueRepository.getLeagues(LeagueQuery())
             if (leagues is Result.Success) {
                 // Process "Leagues By Country"
                 leagues.data.response?.groupBy { it?.country }
@@ -98,17 +100,17 @@ class LeagueUseCase @Inject constructor(
 
 
     fun getLeagueById(leagueId: Int) = flow {
-        mapLeagueData(hashMapOf("id" to leagueId))
+        mapLeagueData(LeagueQuery(id = leagueId))
     }.execute()
 
-    fun getInjuries(hashMap: HashMap<String, Any>) = flow {
-        mapInjuries(hashMap)
+    fun getInjuries(query: FixtureQuery) = flow {
+        mapInjuries(query)
 
     }.execute()
 
 
-    private suspend fun FlowCollector<Result.Success<Injuries>>.mapInjuries(hashMap: HashMap<String, Any>) {
-        val response = leagueRepository.getInjuries(hashMap)
+    private suspend fun FlowCollector<Result.Success<Injuries>>.mapInjuries(query: FixtureQuery) {
+        val response = leagueRepository.getInjuries(query)
         emit(Result.Success(response))
     }
 
@@ -149,8 +151,8 @@ class LeagueUseCase @Inject constructor(
     }
 
     suspend fun getDetailAdUnit() = leagueRepository.getDetailAdUnit()
-    private suspend fun FlowCollector<Result.Success<Leagues>>.mapLeagueData(hashMap: HashMap<String, Any>) {
-        val response = leagueRepository.getLeagueById(hashMap)
+    private suspend fun FlowCollector<Result.Success<Leagues>>.mapLeagueData(query: LeagueQuery) {
+        val response = leagueRepository.getLeagueById(query)
         if (response is Result.Success) {
 
             response.data.response?.firstOrNull()?.apply {

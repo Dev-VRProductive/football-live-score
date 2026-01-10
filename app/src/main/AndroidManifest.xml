@@ -108,10 +108,6 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
-        <provider
-            android:name="androidx.startup.InitializationProvider"
-            android:authorities="${applicationId}.androidx-startup"
-            tools:node="remove" />
         <!-- Set custom default icon. This is used when no icon is set for incoming notification messages.
      See README(https://goo.gl/l4GJaQ) for more. -->
         <meta-data
@@ -137,11 +133,11 @@
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
-            android:exported="false">
+            android:exported="false"
+            tools:node="merge">
             <meta-data
                 android:name="com.football.score.app.ads.appStartup.MobileAdInitializer"
-                android:value="androidx.startup"
-                tools:node="remove" />
+                android:value="androidx.startup" />
 
             <meta-data
                 android:name="com.football.score.app.appStartup.RemoteConfigInitializer"
@@ -164,8 +160,6 @@
             <meta-data
                 android:name="com.football.score.app.appStartup.FirebaseInitializer"
                 android:value="androidx.startup" />
-
-
         </provider>
 
         <provider

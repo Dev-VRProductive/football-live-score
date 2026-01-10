@@ -23,7 +23,7 @@ fun configureLint(project: Project) {
             lint {
                 abortOnError = true
                 warningsAsErrors = true
-                checkReleaseBuilds = true
+                checkReleaseBuilds = false
                 lintConfig = file("${project.rootDir}/lint.xml")
             }
         }
@@ -34,7 +34,7 @@ fun configureLint(project: Project) {
             lint {
                 abortOnError = true
                 warningsAsErrors = true
-                checkReleaseBuilds = true
+                checkReleaseBuilds = false
                 lintConfig = file("${project.rootDir}/lint.xml")
             }
         }

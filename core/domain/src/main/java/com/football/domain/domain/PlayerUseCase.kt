@@ -8,8 +8,9 @@ import androidx.paging.PagingState
 import com.football.common.PlayerStats
 import com.football.common.extensions.execute
 import com.football.common.result.Result
-import com.football.data.Param.PAGE
-import com.football.data.repository.player.PlayerRepository
+import com.football.common.Param
+import com.football.common.Param.PAGE
+import com.football.domain.repository.PlayerRepository
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
@@ -17,6 +18,9 @@ import com.football.model.PlayerStatistics
 import com.football.model.SuggestedPlayers
 import com.football.model.TopPlayerStats
 import com.football.model.Transfers
+import com.football.model.PlayerQuery
+import com.football.model.TransferQuery
+import com.football.model.TrophyQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
@@ -35,38 +39,38 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
     }
 
 
-    fun getProfile(hashMap: HashMap<String, Any>) = flow {
-        mapProfile(hashMap)
+    fun getProfile(query: PlayerQuery) = flow {
+        mapProfile(query)
     }.execute()
 
-    private suspend fun FlowCollector<Result.Success<PlayerProfile>>.mapProfile(hashMap: HashMap<String, Any>) {
-        val response = playerRepository.getPlayersProfile(hashMap)
+    private suspend fun FlowCollector<Result.Success<PlayerProfile>>.mapProfile(query: PlayerQuery) {
+        val response = playerRepository.getPlayersProfile(query)
         emit(Result.Success(response))
     }
 
-    fun getPlayerStatistics(hashMap: HashMap<String, Any?>) = flow {
-        mapPlayerStatistics(hashMap)
+    fun getPlayerStatistics(query: PlayerQuery) = flow {
+        mapPlayerStatistics(query)
     }.execute()
 
 
-    fun getLeaguePlayerStatistics(hashMap: HashMap<String, Any?>) = flow {
-        mapLeaguePlayerStatistics(hashMap)
+    fun getLeaguePlayerStatistics(query: PlayerQuery) = flow {
+        mapLeaguePlayerStatistics(query)
     }.execute()
 
-    fun loadPlayerStats(hashMap: HashMap<String, Any?>): Flow<PagingData<PlayerStatistics.Response>> {
+    fun loadPlayerStats(query: PlayerQuery): Flow<PagingData<PlayerStatistics.Response>> {
         return Pager(
             config = PagingConfig(
                 pageSize = 20,
                 enablePlaceholders = false
             ),
-            pagingSourceFactory = { PlayerStatisticsPagingSource(playerRepository, hashMap) }
+            pagingSourceFactory = { PlayerStatisticsPagingSource(playerRepository, query) }
         ).flow
     }
 
     private suspend fun FlowCollector<Result.Success<HashMap<Int, List<TopPlayerStats>?>>>.mapLeaguePlayerStatistics(
-        hashMap: HashMap<String, Any?>
+        query: PlayerQuery
     ) {
-        val response = playerRepository.getPlayerStatistics(hashMap)
+        val response = playerRepository.getPlayerStatistics(query)
         var playerStats = hashMapOf<Int, List<TopPlayerStats>?>()
 
         PlayerStats.entries.forEach { statType ->
@@ -192,27 +196,38 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
         emit(Result.Success(playerStats))
     }
 
-    private suspend fun FlowCollector<Result.Success<PlayerStatistics>>.mapPlayerStatistics(hashMap: HashMap<String, Any?>) {
-        val response = playerRepository.getPlayerStatistics(hashMap)
+    private suspend fun FlowCollector<Result.Success<PlayerStatistics>>.mapPlayerStatistics(query: PlayerQuery) {
+        val response = playerRepository.getPlayerStatistics(query)
 
         emit(Result.Success(response))
     }
 
-    fun getPlayerTransfers(hashMap: HashMap<String, Any>) = flow {
-        mapPlayerTransfers(hashMap)
+    fun getPlayerTransfers(query: TransferQuery) = flow {
+        mapPlayerTransfers(query)
     }.execute()
 
-    private suspend fun FlowCollector<Result.Success<Transfers>>.mapPlayerTransfers(hashMap: HashMap<String, Any>) {
-        val response = playerRepository.getPlayerTransfers(hashMap)
+    private suspend fun FlowCollector<Result.Success<Transfers>>.mapPlayerTransfers(query: TransferQuery) {
+        val response = playerRepository.getPlayerTransfers(query)
         emit(Result.Success(response))
     }
 
-    fun getPlayerSquad(hashMap: HashMap<String, Any>) = flow {
-        mapPlayerSquad(hashMap)
+    fun getPlayerSquad(query: PlayerQuery) = flow {
+        mapPlayerSquad(query)
     }.execute()
 
-    private suspend fun FlowCollector<Result.Success<PlayerSquad>>.mapPlayerSquad(hashMap: HashMap<String, Any>) {
-        val response = playerRepository.getPlayerSquad(hashMap)
+    private suspend fun FlowCollector<Result.Success<PlayerSquad>>.mapPlayerSquad(query: PlayerQuery) {
+        val response = playerRepository.getPlayerSquad(query)
+        emit(Result.Success(response))
+    }
+
+    fun getTrophies(player: String) = flow {
+        mapTrophies(player)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<com.football.model.Trophies>>.mapTrophies(
+        player: String
+    ) {
+        val response = playerRepository.getTrophies(TrophyQuery(player = player.toIntOrNull()))
         emit(Result.Success(response))
     }
 
@@ -234,15 +249,15 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
 
     class PlayerStatisticsPagingSource(
         private val playerRepository: PlayerRepository,
-        private val hashMap: HashMap<String, Any?>
+        private val query: PlayerQuery
     ) : PagingSource<Int, PlayerStatistics.Response>() {
 
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, PlayerStatistics.Response> {
             return try {
                 val page = params.key ?: 1
-                hashMap[PAGE] = page
+                val newQuery = query.copy(page = page)
 
-                val response = playerRepository.getPlayerStatistics(hashMap)
+                val response = playerRepository.getPlayerStatistics(newQuery)
                 LoadResult.Page(
                     data = response.response as List<PlayerStatistics.Response>,
                     prevKey = if (page == 1) null else page - 1,

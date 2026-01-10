@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.football.feature)
     alias(libs.plugins.football.library.compose)
-    alias(libs.plugins.football.library.jacoco)
+    alias(libs.plugins.football.library.kover)
 
 
 }
@@ -26,7 +26,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
     ksp(libs.androidx.hilt.compiler)
-    implementation(libs.gson)
+
     implementation(project(":core:ui"))
     implementation(project(":feature:matches"))
     implementation(project(":core:ads"))

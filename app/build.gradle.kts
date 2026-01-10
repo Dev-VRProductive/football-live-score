@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.google.oss.licenses)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.football.application.kover)
     alias(libs.plugins.football.room)
 
 
@@ -103,6 +104,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:matches"))
     implementation(project(":core:data"))
+    implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:network"))
     implementation(project(":core:model"))
@@ -123,11 +125,12 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.test.espresso.core)
 
-    implementation(libs.gson)
+
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.startup.runtime)
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
     implementation(libs.app.update.ktx)
     implementation(libs.review.ktx)
     implementation(libs.firebase.appcheck.playintegrity)
@@ -139,7 +142,6 @@ dependencies {
     implementation(libs.unity.ads)
     implementation(libs.installreferrer)
     implementation(libs.androidx.glance.appwidget)
-    implementation(libs.audience.network.sdk)
 
 }
 

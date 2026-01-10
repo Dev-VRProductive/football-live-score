@@ -1,15 +1,17 @@
 package com.football.model.remoteConfig
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class Onboarding(
-    @SerializedName("league_minimum_selection")
+    @SerialName("league_minimum_selection")
     val leagueMinimumSelection: Int?, // 5
-    @SerializedName("player_minimum_selection")
+    @SerialName("player_minimum_selection")
     val playerMinimumSelection: Int?, // 5
-    @SerializedName("suggested_league_countries")
+    @SerialName("suggested_league_countries")
     val suggestedLeagueCountries: List<String?>?,
-    @SerializedName("team_minimum_selection")
+    @SerialName("team_minimum_selection")
     val teamMinimumSelection: Int? // 5
 )

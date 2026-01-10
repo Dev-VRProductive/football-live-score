@@ -1,4 +1,4 @@
-package com.football.data.util
+package com.football.common
 
 import com.football.common.R
 

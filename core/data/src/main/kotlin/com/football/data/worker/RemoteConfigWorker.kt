@@ -21,17 +21,17 @@ import com.football.datastore.keys.PreferencesKeys.MINIMUM_PLAYER_SELECTION
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_TEAM_SELECTION
 import com.football.datastore.keys.PreferencesKeys.SUGGESTED_COUNTRY
 import com.football.datastore.keys.PreferencesKeys.SYNC_WITH_FIRESTORE
-import com.football.model.remoteConfig.AdUnits
+import com.football.model.remoteConfig.AdUnitsItem
 import com.football.model.remoteConfig.InAppUpdate
 import com.football.model.remoteConfig.Onboarding
-import com.football.model.remoteConfig.SecondaryUrls
+import com.football.model.remoteConfig.SecondaryUrl
 import com.football.score.database.model.AdUnit
 import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
 import com.google.firebase.remoteconfig.remoteConfig
 import com.google.firebase.remoteconfig.remoteConfigSettings
-import com.google.gson.Gson
+import kotlinx.serialization.json.Json
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.EntryPointAccessors
@@ -52,6 +52,7 @@ class RemoteConfigWorker @AssistedInject constructor(
         )
     }
     val cacheExpiration = 24 * 60 * 60L  // 24 hours in seconds
+
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
             fetchAndActivateRemoteConfig()
@@ -78,7 +79,7 @@ class RemoteConfigWorker @AssistedInject constructor(
 
     private suspend fun onBoardingSetup() {
         val onboarding = Firebase.remoteConfig.getString(FOLLOWING_ONBOARDING)
-        val onboardingObj = Gson().fromJson(onboarding, Onboarding::class.java)
+        val onboardingObj = myEntryPoint.provideJson().decodeFromString<Onboarding>(onboarding)
         if (onboardingObj.leagueMinimumSelection != null) {
             myEntryPoint.provideDataStore().setValue(
                 MINIMUM_LEAGUE_SELECTION, onboardingObj.leagueMinimumSelection?.toLong() ?: 0L
@@ -117,7 +118,7 @@ class RemoteConfigWorker @AssistedInject constructor(
         val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
         Timber.tag(TAG).d("SecondaryUrls -> ${secondaryUrls} ")
 
-        val secondaryUrlsObj = Gson().fromJson(secondaryUrls, SecondaryUrls::class.java)
+        val secondaryUrlsObj = myEntryPoint.provideJson().decodeFromString<List<SecondaryUrl>>(secondaryUrls)
         secondaryUrlsObj.forEach {
             Timber.tag(TAG).d("SecondaryUrls -> ${it.key.toStringOrEmpty()} ")
             myEntryPoint.provideDataStore()
@@ -127,7 +128,7 @@ class RemoteConfigWorker @AssistedInject constructor(
 
     private suspend fun adUnitSetup() {
         val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
-        val adUnitsObj = Gson().fromJson(adUnits, AdUnits::class.java)
+        val adUnitsObj = myEntryPoint.provideJson().decodeFromString<List<AdUnitsItem>>(adUnits)
         Timber.tag(TAG).d("AdUnits-> ${adUnitsObj}")
 
         adUnitsObj.forEach {
@@ -146,7 +147,7 @@ class RemoteConfigWorker @AssistedInject constructor(
 
     private suspend fun inAppUpdateSetup() {
         val inAppUpdate = Firebase.remoteConfig.getString(IN_APP_UPDATE_SETUP)
-        val inAppUpdateObj = Gson().fromJson(inAppUpdate, InAppUpdate::class.java)
+        val inAppUpdateObj = myEntryPoint.provideJson().decodeFromString<InAppUpdate>(inAppUpdate)
         Timber.tag(
             TAG
         ).d(

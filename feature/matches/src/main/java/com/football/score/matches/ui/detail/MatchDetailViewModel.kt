@@ -10,11 +10,15 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.shouldNotPollFixture
 import com.football.common.result.Result
-import com.football.data.Param
-import com.football.data.util.MatchItem
+import com.football.common.Param
+import com.football.common.MatchItem
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
+import com.football.model.FixtureQuery
+import com.football.model.H2HQuery
+import com.football.model.OddsQuery
+import com.football.model.StandingQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -52,9 +56,9 @@ class MatchDetailViewModel @Inject constructor(
         if (pollingJob == null || pollingJob?.isActive == false) {
             pollingJob = viewModelScope.launch {
                 matchUseCase.getFixtureDetail(
-                        hashMapOf(
-                            Param.ID to fixtureId,
-                            Param.TIMEZONE to ZoneId.systemDefault()
+                        FixtureQuery(
+                            id = fixtureId.toIntOrNull(),
+                            timezone = ZoneId.systemDefault().toString()
                         )
                 ).collectLatest {
                     when (it) {
@@ -127,8 +131,8 @@ class MatchDetailViewModel @Inject constructor(
     fun loadMatchDetailsOnce(fixtureId: String) {
         viewModelScope.launch {
             matchUseCase.getFixtureDetailOnce(
-                hashMapOf(
-                    Param.ID to fixtureId
+                FixtureQuery(
+                    id = fixtureId.toIntOrNull()
                 )
             ).collectLatest {
                 _matchDetail.emit(it)
@@ -142,17 +146,24 @@ class MatchDetailViewModel @Inject constructor(
 
     fun getHead2Head(h2h: String) =
         matchUseCase.getHead2Head(
-            hashMapOf(
-                Param.H2H to h2h, Param.TIMEZONE to ZoneId.systemDefault()
+            H2HQuery(
+                h2h = h2h,
+                timezone = ZoneId.systemDefault().toString()
             )
         )
+
+    fun getOdds(fixtureId: String) = matchUseCase.getOdds(
+        OddsQuery(
+            fixtureId = fixtureId.toInt()
+        )
+    )
 
     fun getPredictions(fixtureId: String) = matchUseCase.getPredictions(fixtureId)
 
     fun getStanding(league: Int, season: Int) = standingUseCase.getStandings(
-        hashMapOf(
-            Param.LEAGUE to league,
-            Param.SEASON to season
+        StandingQuery(
+            leagueId = league,
+            season = season
         )
     )
 
