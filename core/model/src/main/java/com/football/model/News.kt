@@ -11,6 +11,7 @@ data class News(
     @SerialName("pagination")
     val pagination: Pagination?
 ) {
+
 @Serializable
     data class Data(
         @SerialName("author")
@@ -31,8 +32,12 @@ data class News(
         val source: String?, // Sportskeeda
         @SerialName("title")
         val title: String?, // Ravichandran Ashwin and co. shockingly accused of ball tampering after SMP vs DD TNPL 2025 match
+        @SerialName("content")
+        val content: String?,
         @SerialName("url")
-        val url: String? // https://www.sportskeeda.com/cricket/news-ravichandran-ashwin-co-shockingly-accused-ball-tampering-smp-vs-dd-tnpl-2025-match
+        val url: String?, // https://www.sportskeeda.com/cricket/news-ravichandran-ashwin-co-shockingly-accused-ball-tampering-smp-vs-dd-tnpl-2025-match
+        @SerialName("id")
+        val id: String? = null
     )
 
 @Serializable

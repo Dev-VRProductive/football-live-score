@@ -157,7 +157,6 @@ class TeamDetailViewModel @Inject constructor(
             )
         ).cachedIn(viewModelScope)
 
-    fun getTrophies(teamId: String) = teamUseCase.getTrophies(teamId)
 
     fun getTeamStats(teamId: String, league: Int, season: Int) = teamUseCase.getTeamStats(
         TeamQuery(

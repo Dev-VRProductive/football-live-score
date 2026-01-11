@@ -5,7 +5,6 @@ import com.football.domain.repository.TeamRepository
 import com.football.model.AdUnit
 import com.football.model.Fixtures
 import com.football.model.SuggestedTeams
-import com.football.network.demo.DemoNiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
 import com.football.score.database.model.AdUnit as DbAdUnit
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class TeamRepositoryImp @Inject constructor(
-    private val demoApi: DemoNiaNetworkDataSource,
     private val api: RetrofitNiaNetwork,
     private val footKickDatabase: FootKickDatabase
 ) : TeamRepository {

@@ -9,7 +9,6 @@ import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.News
-import com.football.model.NewsKeywords
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
@@ -53,11 +52,13 @@ interface RetrofitNiaNetworkApi {
     suspend fun getFixtures(@QueryMap map: HashMap<String, Any>): Fixtures
 
 
-    @GET(value = "news/trending-keywords")
-    suspend fun getNewsTrendingKeywords(): Result<NewsKeywords>
+
 
     @GET(value = "news")
     suspend fun getNewsByTopic(@QueryMap map: HashMap<String, Any>): Result<News>
+
+    @GET(value = "news/{id}")
+    suspend fun getNewsByArticleId(@retrofit2.http.Path("id") articleId: String): Result<News.Data>
 
     @GET(value = "fixtures")
     suspend fun getFixtureDetail(@QueryMap map: HashMap<String, Any>): FixtureDetail
@@ -248,11 +249,13 @@ class RetrofitNiaNetwork @Inject constructor(
     override suspend fun getSuggestedPlayers() =
         getNetworkApi().getSuggestedPlayers()
 
-    override suspend fun getTrendingNewsKeywords(): Result<NewsKeywords> =
-        getNetworkApi().getNewsTrendingKeywords()
+
 
     override suspend fun getNewsByTopic(query: com.football.model.NewsQuery): Result<News> =
         getNetworkApi().getNewsByTopic(query.toMap())
+
+    override suspend fun getNewsByArticleId(articleId: String): Result<News.Data> =
+        getNetworkApi().getNewsByArticleId(articleId)
 
     override suspend fun getOdds(query: com.football.model.OddsQuery): Odds = getNetworkApi().getOdds(query.toMap())
 

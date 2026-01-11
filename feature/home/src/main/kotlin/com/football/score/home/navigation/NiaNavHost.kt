@@ -37,6 +37,9 @@ import com.football.score.matches.navigation.matchDetailScreen
 import com.football.score.matches.navigation.matchesScreen
 import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
+import com.football.common.extensions.navigateToNewsDetail
+import com.football.score.news.navigation.NewsRoute
+import com.football.score.news.navigation.newsDetailScreen
 import com.football.score.news.navigation.newsScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
@@ -192,8 +195,7 @@ fun NiaNavHost(
             onFixtureClick = navController::navigateToMatchDetail,
             onTeamClick = navController::navigateToTeamDetail
         )
-        newsScreen(navigateToTerms = mainNavHostController::navigateToWebPage)
-
+        newsScreen(onNewsClick = mainNavHostController::navigateToNewsDetail)
+        newsDetailScreen(onBack = mainNavHostController::onBack)
     }
 }
-

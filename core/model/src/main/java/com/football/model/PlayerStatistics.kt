@@ -127,6 +127,7 @@ data class PlayerStatistics(
                 val logo: String? = "",
                 @SerialName("name")
                 val name: String? = "",
+                @Serializable(with = StringOrIntSerializer::class)
                 @SerialName("season")
                 val season: String? = ""
             )

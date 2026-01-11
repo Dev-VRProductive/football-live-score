@@ -7,7 +7,6 @@ import com.football.model.AdUnit
 import com.football.model.AllPlayers
 import com.football.model.SuggestedPlayers
 import com.football.model.Transfers
-import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
 import com.football.score.database.model.AdUnit as DbAdUnit
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class PlayerRepositoryImp @Inject constructor(
-    private val demoApi: NiaNetworkDataSource,
     private val api: RetrofitNiaNetwork,
     private val footKickDatabase: FootKickDatabase
 ) : PlayerRepository {

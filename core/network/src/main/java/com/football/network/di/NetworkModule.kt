@@ -8,7 +8,6 @@ import coil.util.DebugLogger
 import com.football.common.Utils
 import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
-import com.football.network.demo.DemoAssetManager
 import com.football.network.retrofit.endpoint.TOKEN
 
 import dagger.Module
@@ -105,11 +104,6 @@ internal object NetworkModule {
         }
     }
 
-    @Provides
-    @Singleton
-    fun providesDemoAssetManager(
-        @ApplicationContext context: Context,
-    ): DemoAssetManager = DemoAssetManager(context.assets::open)
 
 
 

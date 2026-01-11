@@ -169,14 +169,12 @@ data class LeagueQuery(
 }
 
 data class NewsQuery(
-    val keywords: String? = null,
     val language: String? = null,
     val limit: Int? = 20,
     val cursor: String? = null
 ) : ApiQuery {
     override fun toMap(): HashMap<String, Any> {
         val map = HashMap<String, Any>()
-        keywords?.let { map["keywords"] = it }
         language?.let { map["language"] = it }
         limit?.let { map["limit"] = it }
         cursor?.let { map["cursor"] = it }

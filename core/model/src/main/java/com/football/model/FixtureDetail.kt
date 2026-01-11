@@ -459,44 +459,45 @@ data class FixtureDetail(
             @SerialName("team")
             val team: Team? = Team()
         ) {
-            @Serializable
-            data class Statistic(
-                @SerialName("type")
-                val type: String? = "",
-                @SerialName("value")
-                val value: String? = ""
-            )
+                @Serializable
+                data class Statistic(
+                    @SerialName("type")
+                    val type: String? = "",
+                    @Serializable(with = StringOrIntSerializer::class)
+                    @SerialName("value")
+                    val value: String? = ""
+                )
+
+                @Serializable
+                data class Team(
+                    @SerialName("id")
+                    val id: Int? = 0,
+                    @SerialName("logo")
+                    val logo: String? = "",
+                    @SerialName("name")
+                    val name: String? = ""
+                )
+            }
 
             @Serializable
-            data class Team(
-                @SerialName("id")
-                val id: Int? = 0,
-                @SerialName("logo")
-                val logo: String? = "",
-                @SerialName("name")
-                val name: String? = ""
-            )
-        }
+            data class Teams(
+                @SerialName("away")
+                val away: Away? = Away(),
+                @SerialName("home")
+                val home: Away? = Away()
+            ) {
+                @Serializable
+                data class Away(
+                    @SerialName("id")
+                    val id: Int? = 0,
+                    @SerialName("logo")
+                    val logo: String? = "",
+                    @SerialName("name")
+                    val name: String? = "",
+                    @SerialName("winner")
+                    val winner: Boolean? = false
+                )
 
-        @Serializable
-        data class Teams(
-            @SerialName("away")
-            val away: Away? = Away(),
-            @SerialName("home")
-            val home: Away? = Away()
-        ) {
-            @Serializable
-            data class Away(
-                @SerialName("id")
-                val id: Int? = 0,
-                @SerialName("logo")
-                val logo: String? = "",
-                @SerialName("name")
-                val name: String? = "",
-                @SerialName("winner")
-                val winner: Boolean? = false
-            )
-
+            }
         }
     }
-}

@@ -42,7 +42,7 @@ import designsystem.component.FootImage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NewsScreen(modifier: Modifier = Modifier, navigateToNews: (String, String) -> Unit) {
+fun NewsScreen(modifier: Modifier = Modifier, navigateToNews: (String) -> Unit) {
     val newsViewModel: NewsViewModel = hiltViewModel()
     val newsItems by newsViewModel.newsItems.collectAsStateWithLifecycle()
     val viewState by newsViewModel.viewState.collectAsStateWithLifecycle()
@@ -114,7 +114,7 @@ fun formatDisplayDate(apiDate: String?): String {
 
 @Composable
 fun NewsCard(
-    newsData: News.Data, navigateToNews: (String, String) -> Unit, modifier: Modifier = Modifier
+    newsData: News.Data, navigateToNews: (String) -> Unit, modifier: Modifier = Modifier
 ) {
     val newsString = stringResource(R.string.news)
     F11Card(
@@ -123,8 +123,7 @@ fun NewsCard(
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clickable {
                 navigateToNews.invoke(
-                    newsString,
-                    newsData.url.toStringOrEmpty()
+                    newsData.id.toStringOrEmpty()
                 )
             }, // Padding around each card
         shape = RoundedCornerShape(8.dp),

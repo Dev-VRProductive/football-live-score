@@ -26,6 +26,7 @@ import javax.inject.Inject
 class LeagueUseCase @Inject constructor(
     private val leagueRepository: LeagueRepository,
     private val dataStoreRepository: DataStoreRepository,
+    private val coreUseCase: CoreUseCase
 ) {
 
     private val leagueTabs = hashMapOf<Int, List<LeagueSeasonItem>>()
@@ -128,21 +129,26 @@ class LeagueUseCase @Inject constructor(
             tabs.add(LeagueSeasonItem.PLAYERS_STATS)
         }
 
-        /*if (coverage?.predictions == true) {
+        if (coverage?.predictions == true) {
             tabs.add(LeagueSeasonItem.PREDICTIONS)
-        }*//*if (coverage?.topAssists == true) {
+        }
+
+        if (coverage?.topAssists == true) {
             tabs.add(LeagueSeasonItem.TOP_ASSISTS)
         }
-        if (coverage?.odds == true) {
+
+        /*if (coverage?.odds == true && !coreUseCase.isUserInIndia()) {
             tabs.add(LeagueSeasonItem.ODDS)
-        }
+        }*/
+
         if (coverage?.topScorers == true) {
             tabs.add(LeagueSeasonItem.TOP_SCORERS)
         }
+
         if (coverage?.topCards == true) {
             tabs.add(LeagueSeasonItem.TOP_RED_CARDS)
             tabs.add(LeagueSeasonItem.TOP_YELLOW_CARDS)
-        }*/
+        }
         if (coverage?.injuries == true) {
             tabs.add(LeagueSeasonItem.INJURIES)
         }

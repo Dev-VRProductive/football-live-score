@@ -103,7 +103,9 @@ class PlayerDetailViewModel @Inject constructor(
                     }
             }
         } catch (e: Exception) {
-
+            viewModelScope.launch {
+                _profileState.emit(Result.Error(e))
+            }
         }
     }
 

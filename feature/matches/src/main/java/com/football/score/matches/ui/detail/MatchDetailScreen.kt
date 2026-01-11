@@ -109,7 +109,7 @@ fun MatchDetailScreen(
     onPlayerClick: (PlayerNav) -> Unit,
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(viewModel.matchDetail) {
+    LaunchedEffect(Unit) {
         viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
     }
     var adUnit by remember { mutableStateOf("") }

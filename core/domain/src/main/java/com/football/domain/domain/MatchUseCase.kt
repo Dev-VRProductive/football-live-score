@@ -5,6 +5,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.football.common.MatchItem
 import com.football.common.MatchStats
 import com.football.common.extensions.callApiEveryMinute
 import com.football.common.extensions.execute
@@ -16,34 +17,30 @@ import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.common.Param
+import com.football.common.sumIfExist
 import com.football.domain.repository.DataStoreRepository
 import com.football.domain.repository.FavoriteRepository
 import com.football.domain.repository.MatchRepository
-import com.football.common.MatchItem
-import com.football.common.sumIfExist
 import com.football.model.AdItem
+import com.football.model.AdUnit
 import com.football.model.FixtureDetail
-import com.football.model.FixtureQuery
 import com.football.model.FixtureDetail.Response.Lineup.StartXI
 import com.football.model.FixtureH2H
-import com.football.model.H2HQuery
-import com.football.model.OddsQuery
 import com.football.model.FixturePredictions
+import com.football.model.FixtureQuery
+import com.football.model.H2HQuery
 import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
-import com.football.model.AdUnit
+import com.football.model.OddsQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.transform
 import timber.log.Timber
@@ -63,8 +60,8 @@ class MatchUseCase @Inject constructor(
     fun getTeam1Id() = team1Id
     fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): HashMap<Int, Pair<Int, ArrayList<Int>>> {
         if (stats?.isNotEmpty() == true) {
-            stats.map {
-                it?.statistics?.map { stat ->
+            stats.forEach {
+                it?.statistics?.forEach { stat ->
                     stat?.type?.let { stateType ->
                         stat.value?.let { stateValue ->
                             val value = stateValue.replace("%", "").replace(".", "").toInt()
@@ -327,7 +324,7 @@ class MatchUseCase @Inject constructor(
                 LoadResult.Page(
                     data = updatedList as List<ListItem>,
                     prevKey = if (page == year) null else page - 1,
-                    nextKey = if (!updatedList.isNotEmpty() && page != year && page<2020) null else page - 1
+                    nextKey = if (!updatedList.isNotEmpty() && page != year && page < 2020) null else page - 1
                 )
             } catch (e: Exception) {
                 LoadResult.Error(e)
@@ -375,7 +372,7 @@ class MatchUseCase @Inject constructor(
                 }
 
             }
-            this.events= this.events?.reversed()
+            this.events = this.events?.reversed()
             this.totalGroundRow = totalRows
             emit(Result.Success(this))
         }
@@ -418,7 +415,7 @@ class MatchUseCase @Inject constructor(
                 }
 
             }
-            this.events= this.events?.reversed()
+            this.events = this.events?.reversed()
             this.totalGroundRow = totalRows
         }
 

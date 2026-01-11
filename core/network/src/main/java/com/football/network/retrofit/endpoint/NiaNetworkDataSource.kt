@@ -9,7 +9,6 @@ import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.News
-import com.football.model.NewsKeywords
 import com.football.model.Odds
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
@@ -61,8 +60,8 @@ interface NiaNetworkDataSource {
     suspend fun getSuggestedTeams(): SuggestedTeams
     suspend fun getSuggestedPlayers(): Result<SuggestedPlayers>
 
-    suspend fun getTrendingNewsKeywords(): Result<NewsKeywords>
     suspend fun getNewsByTopic(query: com.football.model.NewsQuery): Result<News>
+    suspend fun getNewsByArticleId(articleId: String): Result<News.Data>
 
     suspend fun getOdds(query: com.football.model.OddsQuery): Odds
 

@@ -20,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -43,6 +45,7 @@ import com.football.common.extensions.toStringOrHypen
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixturePredictions
+import com.football.model.Odds
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Form
 import com.football.ui.HeaderItem
@@ -67,28 +70,28 @@ fun PredictionScreen(
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
+    
+    val fixturePredictionsResult by produceState<Result<FixturePredictions>>(
+        initialValue = Result.Loading(),
+        key1 = fixtureId,
+        key2 = refreshTrigger
+    ) {
+        matchDetailViewModel.getPredictions(fixtureId).collectLatest {
+            value = it
+        }
+    }
 
-    var fixturePredictionsResult by remember { mutableStateOf<Result<FixturePredictions>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
         isRefreshing = true
+        refreshTrigger++
         coroutineScope.launch {
-            matchDetailViewModel.getPredictions(fixtureId).collectLatest {
-                fixturePredictionsResult = it
-                delay(1000)
-                isRefreshing = false
-            }
+            delay(1000)
+            isRefreshing = false
         }
     }
     matchDetailViewModel.logEvent(AnalyticsEvent.TabName.PREDICTIONS)
-
-
-    LaunchedEffect(fixtureId) {
-        matchDetailViewModel.getPredictions(fixtureId).collectLatest {
-            fixturePredictionsResult = it
-        }
-
-    }
     CommonPullToRefresh(
         isRefreshing,
         onRefresh,
@@ -107,7 +110,9 @@ fun PredictionScreen(
                 if (schedule?.isEmpty() == true) {
                     PredictionsError(onRetry = onRefresh)
                 } else {
-                    PredictionListing(predictions = (fixturePredictionsResult as Result.Success).data.response)
+                    PredictionListing(
+                        predictions = (fixturePredictionsResult as Result.Success).data.response
+                    )
                 }
             }
 
@@ -136,14 +141,12 @@ private fun PredictionsError(throwable: Throwable? = Exception(), onRetry: () ->
 
 @Composable
 fun PredictionListing(
-    modifier: Modifier = Modifier, predictions: List<FixturePredictions.Response?>?
+    modifier: Modifier = Modifier,
+    predictions: List<FixturePredictions.Response?>?
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        predictions?.firstOrNull {
-            it?.let { predictions ->
-                PredictionsUI(predictions = predictions)
-            }
-            true
+        predictions?.firstOrNull()?.let { predictions ->
+            PredictionsUI(predictions = predictions)
         }
     }
 }
@@ -173,7 +176,7 @@ fun PredictionsUI(
     LazyColumn {
 
         item {
-            predictions.predictions?.let { WinnerPredictions(it, fixtureEventsResult) }
+            WinnerPredictions(predictions.predictions!!, fixtureEventsResult)
         }
         item {
             Last5Matches(predictions)
@@ -278,7 +281,7 @@ private fun WinnerPredictions(
 
                     )
                 }
-
+            }
 
             }
             MinSpace()
@@ -344,7 +347,7 @@ private fun WinnerPredictions(
 
         }
     }
-}
+
 
 
 @Composable

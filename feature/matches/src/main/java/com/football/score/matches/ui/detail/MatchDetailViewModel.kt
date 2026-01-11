@@ -10,7 +10,6 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.shouldNotPollFixture
 import com.football.common.result.Result
-import com.football.common.Param
 import com.football.common.MatchItem
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
@@ -20,6 +19,7 @@ import com.football.model.H2HQuery
 import com.football.model.OddsQuery
 import com.football.model.StandingQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,7 +54,7 @@ class MatchDetailViewModel @Inject constructor(
     fun loadMatchDetails(fixtureId: String) {
         // Ensure no duplicate jobs
         if (pollingJob == null || pollingJob?.isActive == false) {
-            pollingJob = viewModelScope.launch {
+            pollingJob = viewModelScope.launch(Dispatchers.IO) {
                 matchUseCase.getFixtureDetail(
                         FixtureQuery(
                             id = fixtureId.toIntOrNull(),
@@ -63,7 +63,7 @@ class MatchDetailViewModel @Inject constructor(
                 ).collectLatest {
                     when (it) {
                         is Result.Error -> {
-
+                            _matchDetail.emit(it)
                         }
 
                         is Result.Loading -> {
@@ -129,7 +129,7 @@ class MatchDetailViewModel @Inject constructor(
     suspend fun getH2HAdUnit() = matchUseCase.getH2hUnit()
 
     fun loadMatchDetailsOnce(fixtureId: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             matchUseCase.getFixtureDetailOnce(
                 FixtureQuery(
                     id = fixtureId.toIntOrNull()
