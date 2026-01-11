@@ -28,14 +28,23 @@ class NewsUseCase @Inject constructor(private val newsRepository: NewsRepository
         }
     }
 
-    fun getNewsByTopics(topic: String) = flow {
-        emitNewsByTopic(topic)
-    }.execute()
-
-    private suspend fun FlowCollector<Result<News>>.emitNewsByTopic(topic: String) {
+    private suspend fun FlowCollector<Result<News>>.emitNewsByTopic(topic: String?) {
 
         try {
             val response = newsRepository.getNewsByTopics(query = NewsQuery(keywords = topic))
+            emit(response)
+        } catch (e: Exception) {
+            emit(Result.Error(e))
+        }
+    }
+
+    fun getNewsAll(cursor: String? = null) = flow {
+        emitNewsAll(cursor)
+    }.execute()
+
+    private suspend fun FlowCollector<Result<News>>.emitNewsAll(cursor: String?) {
+        try {
+            val response = newsRepository.getNewsByTopics(query = NewsQuery(cursor = cursor))
             emit(response)
         } catch (e: Exception) {
             emit(Result.Error(e))

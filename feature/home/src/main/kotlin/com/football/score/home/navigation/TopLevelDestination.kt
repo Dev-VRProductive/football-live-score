@@ -11,6 +11,7 @@ import com.football.common.R
 import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
 import com.football.score.matches.navigation.MatchRoute
+import com.football.score.news.navigation.NewsRoute
 import com.football.score.more.navigation.SettingRoute
 
 import kotlin.reflect.KClass
@@ -42,6 +43,13 @@ enum class TopLevelDestination(
         titleTextId = R.string.matches,
         baseRoute = MatchRoute::class
 
+    ),
+    NEWS(
+        selectedIcon = Icons.Filled.Newspaper,
+        unselectedIcon = Icons.Filled.Newspaper,
+        iconTextId = R.string.news,
+        titleTextId = R.string.news,
+        baseRoute = NewsRoute::class
     ),
 
     FAVORITE(
