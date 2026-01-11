@@ -4,12 +4,10 @@ import com.football.common.extensions.execute
 import com.football.common.result.Result
 import com.football.domain.repository.NewsRepository
 import com.football.model.News
+import com.football.model.NewsQuery
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
-
 import javax.inject.Inject
-
-import com.football.model.NewsQuery
 
 class NewsUseCase @Inject constructor(private val newsRepository: NewsRepository) {
 

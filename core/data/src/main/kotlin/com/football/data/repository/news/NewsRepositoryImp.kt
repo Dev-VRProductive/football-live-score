@@ -1,8 +1,8 @@
 package com.football.data.repository.news
 
 import com.football.common.result.Result
-import com.football.model.News
 import com.football.domain.repository.NewsRepository
+import com.football.model.News
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import javax.inject.Inject
 

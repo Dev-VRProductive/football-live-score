@@ -4,14 +4,13 @@ import com.football.datastore.keys.PreferencesKeys
 import com.football.domain.repository.MatchRepository
 import com.football.model.AdUnit
 import com.football.model.FixtureDetail
-import com.football.model.Odds
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
-import com.football.score.database.model.AdUnit as DbAdUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import com.football.score.database.model.AdUnit as DbAdUnit
 
 class MatchRepositoryImp @Inject constructor(
     private val demoNiaNetworkDataSource: NiaNetworkDataSource,

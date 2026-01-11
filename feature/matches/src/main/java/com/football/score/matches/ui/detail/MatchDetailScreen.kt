@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.football.common.MatchItem
 import com.football.common.R
 import com.football.common.extensions.canShowElapsedTime
 import com.football.common.extensions.formatTimeStamp
@@ -67,8 +68,6 @@ import com.football.common.result.Result
 import com.football.data.AppWidgetKeys.APP_WIDGET_TYPE
 import com.football.data.AppWidgetKeys.MATCH_ID
 import com.football.data.AppWidgetKeys.WIDGET_MESSAGE_ACTION
-import com.football.common.MatchItem
-import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav

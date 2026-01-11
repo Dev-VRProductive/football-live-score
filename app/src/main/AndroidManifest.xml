@@ -55,6 +55,23 @@
                     android:pathPrefix="/score/"
                     android:scheme="https" />
             </intent-filter>
+
+            <!-- Website Deep Links -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="www.format11.com" />
+                <data android:host="format11.com" />
+
+                <data android:pathPrefix="/matches/" />
+                <data android:pathPrefix="/leagues/" />
+                <data android:pathPrefix="/teams/" />
+                <data android:pathPrefix="/news/" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 

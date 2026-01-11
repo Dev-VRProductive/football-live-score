@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
-import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers

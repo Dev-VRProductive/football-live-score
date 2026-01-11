@@ -8,14 +8,11 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.football.data.AppWidgetKeys
-import com.football.common.Param
-import com.football.domain.repository.MatchRepository
 import com.football.datastore.keys.PreferencesKeys
+import com.football.domain.repository.MatchRepository
+import com.football.model.FixtureQuery
 import com.football.score.app.widget.ui.MatchAppSmallWidget
 import com.football.score.app.widget.ui.MatchAppWidget
-import com.football.model.FixtureQuery
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.encodeToString
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.EntryPoint
@@ -24,6 +21,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.time.ZoneId
 

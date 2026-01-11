@@ -9,6 +9,7 @@ import com.football.model.Fixtures
 import com.football.model.Injuries
 import com.football.model.Leagues
 import com.football.model.News
+import com.football.model.Odds
 import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
@@ -20,26 +21,23 @@ import com.football.model.TeamCoach
 import com.football.model.TeamStats
 import com.football.model.Teams
 import com.football.model.Transfers
-import com.football.model.Venue
-import com.football.model.Odds
 import com.football.model.Trophies
+import com.football.model.Venue
 import com.football.network.BuildConfig
 import com.football.network.datastore.RemoteUrlRepository
 import com.football.network.retrofit.ResultCallAdapterFactory
-
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-
 import retrofit2.http.GET
 import retrofit2.http.Query
 import retrofit2.http.QueryMap
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

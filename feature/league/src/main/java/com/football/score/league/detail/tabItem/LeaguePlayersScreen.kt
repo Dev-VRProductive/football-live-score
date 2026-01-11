@@ -16,7 +16,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +45,8 @@ import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 @Composable
 fun LeaguePlayersScreen(
     modifier: Modifier = Modifier,
@@ -50,7 +54,9 @@ fun LeaguePlayersScreen(
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
 
-    viewModel.logEvent(AnalyticsEvent.TabName.PLAYERS)
+    LaunchedEffect(Unit){
+        viewModel.logEvent(AnalyticsEvent.TabName.PLAYERS)
+    }
 
     BaseLayout {
         LeaguePlayersListing(
@@ -69,55 +75,64 @@ fun LeaguePlayersListing(
     viewModel: LeagueDetailViewModel = hiltViewModel(),
 
     ) {
-    val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
-    val lazyPagingItems =
-        viewModel.getLeaguePlayers(leagueId = leagueId.toIntOrNull(), season = season.toIntOrNull())
-            .collectAsLazyPagingItems()
+    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle()
+    val season = selectedYear.toStringOrEmpty()
+
+    if (season.isNotEmpty()) {
+        val lazyPagingItems =
+            viewModel.getLeaguePlayers(
+                leagueId = leagueId.toIntOrNull(),
+                season = season.toIntOrNull()
+            )
+                .collectAsLazyPagingItems()
 
 
-    LazyColumn(Modifier.fillMaxSize()) {
-        items(lazyPagingItems.itemCount) { index ->
-            val item = lazyPagingItems[index]
-            item?.let {
-                LeaguePlayerItem(players = item, onPlayerClick = onPlayerClick)
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(lazyPagingItems.itemCount) { index ->
+                val item = lazyPagingItems[index]
+                item?.let {
+                    LeaguePlayerItem(players = item, onPlayerClick = onPlayerClick)
+                }
+            }
+
+            when (lazyPagingItems.loadState.refresh) {
+                is LoadState.Loading -> {
+                    item { ShowLoading() }
+                }
+
+                is LoadState.Error -> {
+                    item {
+                        NoPlayersFound(Modifier.fillMaxSize())
+                    }
+                }
+
+                is LoadState.NotLoading -> {
+                    if (lazyPagingItems.itemCount == 0) {
+                        item { NoPlayersFound(Modifier.fillMaxSize()) }
+                    }
+                }
+            }
+
+            when (lazyPagingItems.loadState.append) {
+                is LoadState.Loading -> {
+                    item {
+                        ShowLoading()
+                    }
+                }
+
+                is LoadState.Error -> {
+                    item {
+                        NoPlayersFound(Modifier.fillMaxSize())
+                    }
+                }
+
+                else -> {
+
+                }
             }
         }
-
-        when (lazyPagingItems.loadState.refresh) {
-            is LoadState.Loading -> {
-                item { ShowLoading() }
-            }
-
-            is LoadState.Error -> {
-                item {
-                    NoPlayersFound(Modifier.fillMaxSize())
-                }
-            }
-
-            is LoadState.NotLoading -> {
-                if (lazyPagingItems.itemCount == 0) {
-                    item { NoPlayersFound(Modifier.fillMaxSize()) }
-                }
-            }
-        }
-
-        when (lazyPagingItems.loadState.append) {
-            is LoadState.Loading -> {
-                item {
-                    ShowLoading()
-                }
-            }
-
-            is LoadState.Error -> {
-                item {
-                    NoPlayersFound(Modifier.fillMaxSize())
-                }
-            }
-
-            else -> {
-
-            }
-        }
+    } else {
+        ShowLoading()
     }
 
 }

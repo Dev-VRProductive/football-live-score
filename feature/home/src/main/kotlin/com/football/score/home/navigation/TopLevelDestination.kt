@@ -11,9 +11,8 @@ import com.football.common.R
 import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
 import com.football.score.matches.navigation.MatchRoute
-import com.football.score.news.navigation.NewsRoute
 import com.football.score.more.navigation.SettingRoute
-
+import com.football.score.news.navigation.NewsRoute
 import kotlin.reflect.KClass
 
 

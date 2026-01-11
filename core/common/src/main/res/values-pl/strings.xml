@@ -140,7 +140,7 @@
     <string name="for_this">dla tego %s</string>
     <string name="match">Mecz</string>
     <string name="player">Zawodnik</string>
-    <string name="fx_winner_predictor">F11 Winner Predictor</string>
+    <string name="fx_winner_predictor">Format Winner Predictor</string>
     <string name="goal_predictions">Prognozy goli</string>
     <string name="advice">Porada</string>
     <string name="home_goals">Gospodarze: <b>%s</b></string>

@@ -9,13 +9,12 @@ import com.football.common.Utils
 import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.TOKEN
-
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.serialization.json.Json
+import okhttp3.Cache
 import okhttp3.Call
 import okhttp3.Dns
 import okhttp3.Interceptor
@@ -23,10 +22,9 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import timber.log.Timber
+import java.io.File
 import java.net.Inet4Address
 import java.net.InetAddress
-import okhttp3.Cache
-import java.io.File
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 

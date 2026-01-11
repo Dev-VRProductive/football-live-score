@@ -141,7 +141,7 @@
     <string name="for_this">for this %s</string>
     <string name="match">Match</string>
     <string name="player">Player</string>
-    <string name="fx_winner_predictor">F11 Winner Predictor</string>
+    <string name="fx_winner_predictor">Format Winner Predictor</string>
     <string name="goal_predictions">Goal Predictions</string>
     <string name="advice">Advice</string>
     <string name="home_goals">Home: <b>%s</b></string>

@@ -1,7 +1,5 @@
 package com.football.common
 
-import com.football.common.R
-
 enum class LeagueSeasonItem(val res: Int) {
     FIXTURES(R.string.matches),
     TABLE(R.string.table),

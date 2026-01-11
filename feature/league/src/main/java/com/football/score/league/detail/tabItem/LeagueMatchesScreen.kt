@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 @Composable
 fun LeagueMatchesScreen(
     modifier: Modifier = Modifier,
@@ -40,24 +42,36 @@ fun LeagueMatchesScreen(
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
-    val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
-    viewModel.logEvent(AnalyticsEvent.TabName.MATCHES)
+    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle()
+    val season = selectedYear.toStringOrEmpty()
+    
+    LaunchedEffect(Unit) {
+         viewModel.logEvent(AnalyticsEvent.TabName.MATCHES)
+    }
+
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(season) {
         // Initial fetch
-        viewModel.getMatches(leagueId = viewModel.leagueId, season = season).collectLatest {
-            fixtures = it
+        if (season.isNotEmpty()) {
+            fixtures = Result.Loading()
+            viewModel.getMatches(leagueId = viewModel.leagueId, season = season).collectLatest {
+                fixtures = it
+            }
         }
     }
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            viewModel.getMatches(leagueId = viewModel.leagueId, season = season)
-                .collectLatest {
-                    fixtures = it
-                    delay(1000)
-                    isRefreshing = false
-                }
+            if (season.isNotEmpty()) {
+                viewModel.getMatches(leagueId = viewModel.leagueId, season = season)
+                    .collectLatest {
+                        fixtures = it
+                        delay(1000)
+                        isRefreshing = false
+                    }
+            } else {
+                 isRefreshing = false
+            }
         }
     }
 

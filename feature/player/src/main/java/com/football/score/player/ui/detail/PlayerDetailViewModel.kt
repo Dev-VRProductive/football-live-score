@@ -10,12 +10,11 @@ import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.PlayerDetailRoute
 import com.football.common.result.Result
-import com.football.common.Param
 import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.model.Player
-import com.football.model.PlayerStatistics
 import com.football.model.PlayerQuery
+import com.football.model.PlayerStatistics
 import com.football.model.TransferQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

@@ -1,12 +1,12 @@
 package com.football.domain.domain
 
+import com.football.common.LeagueSeasonItem
 import com.football.common.extensions.execute
 import com.football.common.extensions.stringToIntArraySafe
 import com.football.common.result.Result
+import com.football.datastore.keys.PreferencesKeys
 import com.football.domain.repository.DataStoreRepository
 import com.football.domain.repository.LeagueRepository
-import com.football.common.LeagueSeasonItem
-import com.football.datastore.keys.PreferencesKeys
 import com.football.model.AdItem
 import com.football.model.CountryLeagues
 import com.football.model.FixtureQuery
@@ -129,26 +129,26 @@ class LeagueUseCase @Inject constructor(
             tabs.add(LeagueSeasonItem.PLAYERS_STATS)
         }
 
-        if (coverage?.predictions == true) {
+        /*if (coverage?.predictions == true) {
             tabs.add(LeagueSeasonItem.PREDICTIONS)
         }
 
         if (coverage?.topAssists == true) {
             tabs.add(LeagueSeasonItem.TOP_ASSISTS)
-        }
+        }*/
 
         /*if (coverage?.odds == true && !coreUseCase.isUserInIndia()) {
             tabs.add(LeagueSeasonItem.ODDS)
         }*/
 
-        if (coverage?.topScorers == true) {
+        /*if (coverage?.topScorers == true) {
             tabs.add(LeagueSeasonItem.TOP_SCORERS)
         }
 
         if (coverage?.topCards == true) {
             tabs.add(LeagueSeasonItem.TOP_RED_CARDS)
             tabs.add(LeagueSeasonItem.TOP_YELLOW_CARDS)
-        }
+        }*/
         if (coverage?.injuries == true) {
             tabs.add(LeagueSeasonItem.INJURIES)
         }

@@ -28,9 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.extensions.toStringOrEmpty
-import com.football.model.navigation.TeamNav
 import com.football.model.Team
+import com.football.model.navigation.TeamNav
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.FavBtn

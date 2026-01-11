@@ -35,6 +35,9 @@ import com.football.model.LeagueResponse
 import com.football.model.ListItem
 import com.football.model.OddsQuery
 import kotlinx.coroutines.Dispatchers
+import com.football.model.MatchUiModel
+import com.football.common.extensions.toTimeFormat
+import com.football.model.Fixtures
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
@@ -64,7 +67,8 @@ class MatchUseCase @Inject constructor(
                 it?.statistics?.forEach { stat ->
                     stat?.type?.let { stateType ->
                         stat.value?.let { stateValue ->
-                            val value = stateValue.replace("%", "").replace(".", "").toInt()
+                            val value =
+                                stateValue.replace("%", "").replace(".", "").toIntOrNull() ?: 0
                             matchStatsSum[stateType] = Pair(
                                 sumIfExist(
                                     matchStatsSum.map { sum -> sum.key to sum.value.first }.toMap(),
@@ -135,7 +139,7 @@ class MatchUseCase @Inject constructor(
         if (match?.statistics?.isNotEmpty() == true) {
             tabs.add(MatchItem.STATS)
         }
-        tabs.add(MatchItem.ODDS)
+        //tabs.add(MatchItem.ODDS)
         tabs.add(MatchItem.H2H)
 
         return tabs
@@ -218,30 +222,30 @@ class MatchUseCase @Inject constructor(
     fun getLeaguesMatches(query: FixtureQuery): Flow<Result<List<ListItem>>> =
         channelFlow {
             try {
-                val listItems = mutableListOf<ListItem>()
                 val fixtures = matchRepository.getFixtures(query).response.sortedByDescending {
                     it.fixture?.timestamp ?: 0
                 }
 
+                val baseItems = mutableListOf<ListItem>()
 
                 if (query.id != null || query.teamId != null || query.season != null) {
                     team1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
-                    listItems.addAll(fixtures)
+                    baseItems.addAll(fixtures.map { it.toMatchUiModel() })
                 } else if (query.leagueId != null) {
                     fixtures.groupBy { it.fixture?.date?.toDateFormat() }
                         .forEach { (date, leagueFixtures) ->
-                            listItems.add(
+                            baseItems.add(
                                 LeagueDateResponse(
                                     date = date,
                                     leagueFixtures = leagueFixtures
                                 )
                             )
                         }
-                    listItems.addAll(fixtures)
+                    baseItems.addAll(fixtures)
                 } else {
                     fixtures.groupBy { it.league }
                         .forEach { (league, leagueFixtures) ->
-                            listItems.add(
+                            baseItems.add(
                                 LeagueResponse(
                                     league = league,
                                     leagueFixtures = leagueFixtures
@@ -250,20 +254,19 @@ class MatchUseCase @Inject constructor(
                         }
                 }
 
-                if (listItems.size > 6 && !isSingleMatch(query)) {
-                    listItems.add(4, HideAll(-1))
+                if (baseItems.size > 6 && !isSingleMatch(query)) {
+                    baseItems.add(4, HideAll(-1))
                 }
 
-                matchRepository.getListingAdUnit()
-                    .transform { adUnit ->
-                        adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
-                            if (listItems.size > position) {
-                                listItems.add(position, AdItem(-1))
-                            }
+                matchRepository.getListingAdUnit().collect { adUnit ->
+                    val listItems = ArrayList(baseItems)
+                    adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
+                        if (listItems.size > position) {
+                            listItems.add(position, AdItem(-1))
                         }
-                        emit(Result.Success(listItems)) // Emit the final list
                     }
-                    .collect { send(it) }
+                    send(Result.Success(listItems))
+                }
 
             } catch (e: Exception) {
                 Timber.e(e)
@@ -552,4 +555,26 @@ class MatchUseCase @Inject constructor(
     }
 
 
+    private fun Fixtures.Response.toMatchUiModel(): MatchUiModel {
+        return MatchUiModel(
+            id = fixture?.id ?: 0,
+            date = fixture?.date.toStringOrEmpty(),
+            status = fixture?.status?.long.toStringOrEmpty(),
+            statusShort = fixture?.status?.short.toStringOrEmpty(),
+            time = fixture?.date?.toTimeFormat().toStringOrEmpty(),
+            homeTeamName = teams?.home?.name.toStringOrEmpty(),
+            homeTeamLogo = teams?.home?.logo.toStringOrEmpty(),
+            homeTeamScore = goals?.home?.toString() ?: "",
+            homeTeamId = teams?.home?.id ?: 0,
+            homeWinner = teams?.home?.winner == true,
+            awayTeamName = teams?.away?.name.toStringOrEmpty(),
+            awayTeamLogo = teams?.away?.logo.toStringOrEmpty(),
+            awayTeamScore = goals?.away?.toString() ?: "",
+            awayTeamId = teams?.away?.id ?: 0,
+            awayWinner = teams?.away?.winner == true,
+            leagueName = league?.name.toStringOrEmpty(),
+            leagueLogo = league?.logo.toStringOrEmpty(),
+            originalData = this
+        )
+    }
 }

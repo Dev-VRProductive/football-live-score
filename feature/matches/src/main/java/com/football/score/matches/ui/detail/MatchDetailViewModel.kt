@@ -7,10 +7,10 @@ import androidx.navigation.toRoute
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
+import com.football.common.MatchItem
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.shouldNotPollFixture
 import com.football.common.result.Result
-import com.football.common.MatchItem
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
@@ -21,7 +21,6 @@ import com.football.model.StandingQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -114,6 +113,20 @@ class MatchDetailViewModel @Inject constructor(
                     AnalyticsEvent.Param(
                         key = SCREEN_NAME,
                         "matches|${matchDetail.matchId}|${screenName.lowercase()}|${matchDetail.team1Name} VS ${matchDetail.team2Name}"
+                    )
+                )
+            )
+        )
+    }
+
+    fun logSharePrediction() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.COMMON_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.SHARE_PREDICTION
                     )
                 )
             )

@@ -1,7 +1,7 @@
 package com.football.data.repository.standing
 
-import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.domain.repository.StandingRepository
+import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import javax.inject.Inject
 
 class StandingsRepositoryImp @Inject constructor(

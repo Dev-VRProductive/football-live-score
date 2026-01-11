@@ -5,12 +5,12 @@ import com.football.model.League
 import com.football.model.Player
 import com.football.model.Team
 import com.football.score.database.FootKickDatabase
-import com.football.score.database.model.League as DbLeague
-import com.football.score.database.model.Player as DbPlayer
-import com.football.score.database.model.Team as DbTeam
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import com.football.score.database.model.League as DbLeague
+import com.football.score.database.model.Player as DbPlayer
+import com.football.score.database.model.Team as DbTeam
 
 class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: FootKickDatabase) :
     FavoriteRepository {

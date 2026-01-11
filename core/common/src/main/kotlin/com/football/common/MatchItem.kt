@@ -1,7 +1,5 @@
 package com.football.common
 
-import com.football.common.R
-
 enum class MatchItem(val res: Int) {
     EVENTS(R.string.events),
     PREDICTIONS(R.string.predictions),

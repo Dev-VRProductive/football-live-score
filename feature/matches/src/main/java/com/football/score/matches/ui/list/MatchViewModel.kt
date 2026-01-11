@@ -8,14 +8,12 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.Utils
 import com.football.common.extensions.liveMatches
 import com.football.common.result.Result
-import com.football.common.Param
-import com.football.common.Param.STATUS
 import com.football.domain.domain.MatchUseCase
-import com.football.model.ListItem
-import com.football.model.Fixtures
 import com.football.model.FixtureQuery
+import com.football.model.Fixtures
 import com.football.model.LeagueHeader
 import com.football.model.LeagueResponse
+import com.football.model.ListItem
 import com.football.score.matches.ui.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

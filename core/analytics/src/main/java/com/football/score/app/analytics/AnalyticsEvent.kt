@@ -93,6 +93,7 @@ data class AnalyticsEvent(
             const val LIVE = "match_live"
             const val APP_WIDGET= " app_widget"
             const val APP_WIDGET_SELECTED = "app_widget_selected"
+            const val SHARE_PREDICTION = "share_prediction"
 
         }
     }

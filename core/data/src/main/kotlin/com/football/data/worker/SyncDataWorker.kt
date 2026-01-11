@@ -13,10 +13,6 @@ import com.football.common.extensions.recordException
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.di.MyEntryPoint
 import com.football.data.messaging.FootballTopic
-import com.football.domain.repository.DataStoreRepository
-import com.football.score.database.model.League as DbLeague
-import com.football.score.database.model.Player as DbPlayer
-import com.football.score.database.model.Team as DbTeam
 import com.football.model.League
 import com.football.model.Player
 import com.football.model.Team
@@ -31,6 +27,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import com.football.score.database.model.League as DbLeague
+import com.football.score.database.model.Player as DbPlayer
+import com.football.score.database.model.Team as DbTeam
 
 @HiltWorker
 class SyncDataWorker @AssistedInject constructor(

@@ -1,6 +1,5 @@
 package com.football.score.matches.ui.list
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,11 +37,10 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -87,8 +85,9 @@ import com.football.model.Filter
 import com.football.model.Fixtures
 import com.football.model.HideAll
 import com.football.model.League
-import com.football.model.LeagueResponse
+import com.football.model.LeagueHeader
 import com.football.model.ListItem
+import com.football.model.MatchUiModel
 import com.football.model.SignIn
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobAdaptiveInline
@@ -106,9 +105,6 @@ import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.launch
-import com.football.model.LeagueHeader
-import com.football.model.MatchUiModel
 import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)

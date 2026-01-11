@@ -47,9 +47,9 @@ import com.football.datastore.keys.PreferencesKeys.WIDGET_TYPE
 import com.football.model.FixtureDetail
 import com.football.score.app.MainActivity
 import com.football.score.app.widget.AlarmHelper
-import kotlinx.serialization.json.Json
 import designsystem.component.MatchWidgetContent
 import designsystem.component.textColor
+import kotlinx.serialization.json.Json
 import timber.log.Timber
 
 class MatchAppWidget : GlanceAppWidget() {

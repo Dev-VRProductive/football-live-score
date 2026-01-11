@@ -5,7 +5,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import com.football.common.extensions.NewsDetailRoute
-import com.football.common.extensions.navigateToNewsDetail
 import com.football.score.news.ui.detail.NewsDetailScreen
 import com.football.score.news.ui.list.NewsScreen
 import kotlinx.serialization.Serializable

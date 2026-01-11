@@ -1,13 +1,13 @@
 package com.football.data.repository.firestore
 
 import android.content.Context
-import com.football.common.extensions.getAndroidId
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.FireStoreCollection.FAVORITES
 import com.football.common.FireStoreCollection.ITEMS
 import com.football.common.FireStoreDocument.USERS
 import com.football.common.FireStoreFields
 import com.football.common.FireStoreParam
+import com.football.common.extensions.getAndroidId
+import com.football.common.extensions.toStringOrEmpty
 import com.football.domain.repository.DataStoreRepository
 import com.football.domain.repository.FireStoreRepository
 import com.football.model.League

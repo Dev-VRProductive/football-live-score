@@ -17,13 +17,13 @@ import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.PlayerUseCase
 import com.football.domain.domain.StandingUseCase
+import com.football.model.FixtureQuery
 import com.football.model.League
 import com.football.model.Leagues
-import com.football.model.PlayerStatistics
-import com.football.model.TopPlayerStats
-import com.football.model.FixtureQuery
-import com.football.model.StandingQuery
 import com.football.model.PlayerQuery
+import com.football.model.PlayerStatistics
+import com.football.model.StandingQuery
+import com.football.model.TopPlayerStats
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

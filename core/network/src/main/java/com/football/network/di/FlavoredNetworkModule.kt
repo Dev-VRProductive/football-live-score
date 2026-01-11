@@ -1,7 +1,7 @@
 package com.football.network.di
 
-import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
+import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

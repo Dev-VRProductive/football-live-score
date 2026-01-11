@@ -1,9 +1,9 @@
 package com.football.domain.repository
 
 import com.football.common.result.Result
+import com.football.model.AdUnit
 import com.football.model.Injuries
 import com.football.model.Leagues
-import com.football.model.AdUnit
 import kotlinx.coroutines.flow.Flow
 
 interface LeagueRepository {

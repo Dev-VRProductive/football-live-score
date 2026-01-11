@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +47,6 @@ import com.football.common.extensions.toStringOrHypen
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixturePredictions
-import com.football.model.Odds
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.Form
 import com.football.ui.HeaderItem
@@ -176,7 +177,10 @@ fun PredictionsUI(
     LazyColumn {
 
         item {
-            WinnerPredictions(predictions.predictions!!, fixtureEventsResult)
+            WinnerPredictions(
+                predictions.predictions!!,
+                fixtureEventsResult,
+                onShareClick = { matchDetailViewModel.logSharePrediction() })
         }
         item {
             Last5Matches(predictions)
@@ -192,7 +196,8 @@ fun PredictionsUI(
 @Composable
 private fun WinnerPredictions(
     predictions: FixturePredictions.Response.Predictions,
-    fixtureEventsResult: FixtureDetail.Response?
+    fixtureEventsResult: FixtureDetail.Response?,
+    onShareClick: () -> Unit
 ) {
     F11Card(
         modifier = Modifier
@@ -207,10 +212,10 @@ private fun WinnerPredictions(
         ) {
             // Winner Section
             Row(
-                Modifier.align(Alignment.CenterHorizontally),
+                Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
+                Spacer(modifier = Modifier.weight(1f))
                 Text(
                     text = stringResource(R.string.fx_winner_predictor),
                     style = MaterialTheme.typography.titleMedium,
@@ -224,6 +229,34 @@ private fun WinnerPredictions(
                     contentDescription = null,
                     modifier = Modifier.size(30.dp)
                 )
+                Spacer(modifier = Modifier.weight(1f))
+
+                val context = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.material3.IconButton(onClick = {
+                    onShareClick()
+                    val home = fixtureEventsResult?.teams?.home?.name ?: "Home"
+                    val away = fixtureEventsResult?.teams?.away?.name ?: "Away"
+                    val shareText = "⚽ Match Prediction: $home vs $away\n" +
+                            "Home Win: ${predictions.percent?.home ?: "0"}%\n" +
+                            "Draw: ${predictions.percent?.draw ?: "0"}%\n" +
+                            "Away Win: ${predictions.percent?.away ?: "0"}%\n\n" +
+                            "Check full stats on Format11: https://play.google.com/store/apps/details?id=${context.packageName}"
+
+                    val sendIntent = android.content.Intent().apply {
+                        action = android.content.Intent.ACTION_SEND
+                        putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                        type = "text/plain"
+                    }
+                    val shareIntent =
+                        android.content.Intent.createChooser(sendIntent, "Share Prediction")
+                    context.startActivity(shareIntent)
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = "Share Prediction",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

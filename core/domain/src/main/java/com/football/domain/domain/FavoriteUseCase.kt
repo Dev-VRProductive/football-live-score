@@ -1,12 +1,12 @@
 package com.football.domain.domain
 
+import com.football.common.FireStoreFields
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
 import com.football.domain.repository.DataStoreRepository
-import com.football.domain.repository.FireStoreRepository
-import com.football.common.FireStoreFields
 import com.football.domain.repository.FavoriteRepository
+import com.football.domain.repository.FireStoreRepository
 import com.football.domain.repository.TopicRepository
 import com.football.model.League
 import com.football.model.Player

@@ -1,6 +1,7 @@
 package com.football.domain.repository
 
 import com.football.common.result.Result
+import com.football.model.AdUnit
 import com.football.model.Fixtures
 import com.football.model.PlayerSquad
 import com.football.model.SuggestedTeams
@@ -8,7 +9,6 @@ import com.football.model.TeamCoach
 import com.football.model.TeamStats
 import com.football.model.Teams
 import com.football.model.Transfers
-import com.football.model.AdUnit
 import kotlinx.coroutines.flow.Flow
 
 interface TeamRepository {

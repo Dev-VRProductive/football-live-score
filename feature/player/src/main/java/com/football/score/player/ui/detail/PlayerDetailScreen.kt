@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.defaultColor
 import com.football.common.extensions.toIntOrDefault
@@ -297,6 +298,16 @@ fun PlayerHeader(
         }
         LaunchedEffect(key1 = pagerState.currentPage) {
             tabIndex = pagerState.currentPage
+            val tabName = when (tabIndex) {
+                0 -> AnalyticsEvent.TabName.PROFILE
+                1 -> AnalyticsEvent.TabName.PLAYER_STATS
+                2 -> AnalyticsEvent.TabName.TRANSFERS
+                3 -> AnalyticsEvent.TabName.TROPHIES
+                else -> ""
+            }
+            if (tabName.isNotEmpty()) {
+                viewModel.logEvent(tabName)
+            }
         }
         Column(modifier = Modifier.fillMaxWidth()) {
             DynamicTabRow(
