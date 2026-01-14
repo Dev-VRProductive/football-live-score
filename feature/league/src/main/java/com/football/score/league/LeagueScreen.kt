@@ -63,6 +63,7 @@ import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.network.BuildConfig
+import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobAdaptiveInline
 import com.football.ui.Error
 import com.football.ui.ErrorType
@@ -195,10 +196,12 @@ fun LeaguesItems(
     val scrollState = rememberLazyListState() // Track scrolling
     val expandedItemIndex = remember { mutableStateOf<Int?>(null) } // Track expanded item
 
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         leagueViewModel.getLeaguesAdUnit().collectLatest {
-            if (it != null) {
+            if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit.toStringOrEmpty()
+                BannerAdManager.preloadAd(context, adUnit)
             }
         }
     }

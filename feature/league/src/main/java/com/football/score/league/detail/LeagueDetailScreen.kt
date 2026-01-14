@@ -54,6 +54,7 @@ import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
+import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
@@ -91,10 +92,12 @@ fun LeagueDetailScreen(
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
     var adUnit by remember { mutableStateOf("") }
 
+    val context= LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getDetailAdUnit().collectLatest {
-            if (it != null) {
+            if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit.toStringOrEmpty()
+                BannerAdManager.preloadAd(context, adUnit)
             }
         }
     }

@@ -77,6 +77,7 @@ class MatchViewModel @Inject constructor(
     }
 
     suspend fun getAdListing() = matchUseCase.getListingAdUnit()
+    suspend fun getDetailAdListing() = matchUseCase.getDetailAdUnit()
 
 
     fun logScreenEvent(date: String) {

@@ -14,17 +14,18 @@ android {
         buildConfig = true
     }
     defaultConfig {
-        buildConfigField("String", "API_KEY_1", "51511b5d63983dc6262799e0c0a598e2")
+        buildConfigField("String", "API_KEY_1", "bd76b5dcd87f082bc1966c6d4a04350b")
         buildConfigField("String", "API_KEY_2", "f2ff1a930186a41d6a77e859201698e0")
+        buildConfigField("String", "API_FOOTBALL_API_KEY", "\"\"")
     }
 
     buildTypes {
         debug {
-            buildConfigField("String", "API_KEY_1", "51511b5d63983dc6262799e0c0a598e2")
+            buildConfigField("String", "API_KEY_1", "bd76b5dcd87f082bc1966c6d4a04350b")
             buildConfigField("String", "API_KEY_2", "f2ff1a930186a41d6a77e859201698e0")
         }
         release {
-            buildConfigField("String", "API_KEY_1", "51511b5d63983dc6262799e0c0a598e2")
+            buildConfigField("String", "API_KEY_1", "bd76b5dcd87f082bc1966c6d4a04350b")
             buildConfigField("String", "API_KEY_2", "f2ff1a930186a41d6a77e859201698e0")
         }
     }

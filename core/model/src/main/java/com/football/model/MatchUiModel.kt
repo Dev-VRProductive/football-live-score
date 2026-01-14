@@ -20,6 +20,8 @@ data class MatchUiModel(
     val awayTeamScore: String,
     val awayTeamId: Int,
     val awayWinner: Boolean,
+    val homeRedCards: Int = 0,
+    val awayRedCards: Int = 0,
     val leagueName: String,
     val leagueLogo: String,
     val originalData: Fixtures.Response

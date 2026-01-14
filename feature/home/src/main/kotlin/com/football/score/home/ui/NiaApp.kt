@@ -57,6 +57,7 @@ import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
 import com.football.network.BuildConfig
+import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.home.navigation.NiaNavHost
 import designsystem.component.DatePickerBottomSheet
@@ -99,10 +100,12 @@ fun NiaApp(
     var currentMatch by remember { mutableStateOf("") }
     var adUnit by remember { mutableStateOf("") }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {
         niaAppViewModel.getHomeAdUnit().collectLatest {
-            if (it != null) {
+            if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit.toStringOrEmpty()
+                BannerAdManager.preloadAd(context, adUnit)
             }
         }
     }

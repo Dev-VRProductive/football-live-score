@@ -49,6 +49,7 @@ import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
+import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.teams.ui.detail.tabItem.TeamMatchesScreen
 import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
@@ -89,10 +90,12 @@ fun TeamDetailScreen(
     val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
     var adUnit by remember { mutableStateOf("") }
 
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getDetailAdUnit().collectLatest {
-            if (it != null) {
+            if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit.toStringOrEmpty()
+                BannerAdManager.preloadAd(context, adUnit)
             }
         }
     }

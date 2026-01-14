@@ -72,6 +72,7 @@ import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
+import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen
@@ -112,10 +113,12 @@ fun MatchDetailScreen(
         viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
     }
     var adUnit by remember { mutableStateOf("") }
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getAdUnit().collectLatest {
-            if (it != null) {
+            if (it != null && it.adUnit?.isNotEmpty() == true) {
                 adUnit = it.adUnit.toStringOrEmpty()
+                BannerAdManager.preloadAd(context, adUnit, collapsible = true)
             }
         }
     }
@@ -140,7 +143,8 @@ fun MatchDetailScreen(
             AdmobBanner(
                 modifier = Modifier.fillMaxWidth(),
                 isDebug = BuildConfig.DEBUG,
-                adUnit = adUnit
+                adUnit = adUnit,
+                collapsible = true
             )
         }
     }

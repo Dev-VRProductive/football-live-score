@@ -26,7 +26,11 @@ import java.io.File
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
 import javax.inject.Singleton
+
+import com.football.network.datastore.RemoteUrlRepository
+import kotlinx.coroutines.flow.firstOrNull
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -40,18 +44,23 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
+    fun provideOkHttpClient(
+        @ApplicationContext context: Context,
+        remoteUrlRepository: RemoteUrlRepository
+    ): OkHttpClient {
         val ipv4Dns = object : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
                 return InetAddress.getAllByName(hostname).filter { it is Inet4Address }
             }
         }
-        val cacheSize = 50L * 1024L * 1024L // 50 MB
-        val cache = Cache(File(context.cacheDir, "http_cache"), cacheSize)
+
+        // Fetch API Key once during initialization
+        val dynamicApiKey = runBlocking {
+            remoteUrlRepository.getString("API_FOOTBALL_API_KEY").firstOrNull() ?: ""
+        }
 
         return OkHttpClient().newBuilder()
-            .cache(cache)
-            .addInterceptor(AppCheckInterceptor(context)) // Add your custom interceptor
+            .addInterceptor(AppCheckInterceptor(context, dynamicApiKey)) // Pass cached key
             .connectTimeout(10000L, TimeUnit.MILLISECONDS)
             .readTimeout(10000L, TimeUnit.MILLISECONDS)
             .writeTimeout(10000L, TimeUnit.MILLISECONDS)
@@ -60,28 +69,15 @@ internal object NetworkModule {
             .build()
     }
 
-    class AppCheckInterceptor(private val context: Context) : Interceptor {
+    class AppCheckInterceptor(
+        private val context: Context,
+        private val apiKey: String
+    ) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
             if (!Utils.isConnected(context)) {
                 throw NoInternetException()
             }
-            /* // Synchronously get App Check Token
-             val task = Firebase.appCheck.getAppCheckToken(false)
-             val token = try {
-                 Tasks.await(task).token
-             } catch (e: Exception) {
-                 Logger.d( "FirebaseAppCheck:  ",e.localizedMessage)
-                 "" // Handle error or return empty
-             }*/
-            /*   val token = runBlocking {
-                   try {
-                       FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
-                   } catch (e: Exception) {
-                       Timber.e(e)
-                       "" // Return an empty string if token retrieval fails
-                   }
-               }*/
 
             Timber.d("API_Logger Request URL: ${request.url}")
             Timber.d("API_Logger Request Method: ${request.method}")
@@ -89,7 +85,7 @@ internal object NetworkModule {
 
             // Add headers to the request
             val newRequest = request.newBuilder()
-                .addHeader("x-rapidapi-key", TOKEN)
+                .addHeader("x-rapidapi-key", apiKey.ifEmpty { TOKEN })
                 .addHeader("x-rapidapi-host", "v3.football.api-sports.io")
                 .addHeader("User-Agent", "PostmanRuntime/7.32.2") // Same as Postman
                 //.addHeader("X-Firebase-AppCheck", token)
@@ -107,8 +103,12 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
-    fun okHttpCallFactory(): Call.Factory = trace("NiaOkHttpClient") {
+    fun okHttpCallFactory(@ApplicationContext context: Context): Call.Factory = trace("NiaOkHttpClient") {
+        val cacheSize = 50L * 1024L * 1024L // 50 MB
+        val cache = Cache(File(context.cacheDir, "image_cache"), cacheSize)
+
         OkHttpClient.Builder()
+            .cache(cache)
             .addInterceptor(
                 HttpLoggingInterceptor()
                     .apply {

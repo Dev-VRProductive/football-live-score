@@ -196,14 +196,15 @@ class MatchUseCase @Inject constructor(
             }
 
             if (listItems.size > 6 && !isSingleMatch(query)) {
-                listItems.add(4, HideAll(-1))
+                val hiddenCount = listItems.size - 4
+                listItems.add(4, HideAll(hiddenCount))
             }
 
             matchRepository.getListingAdUnit()
                 .transform { adUnit ->
                     adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
                         if (listItems.size > position) {
-                            listItems.add(position, AdItem(-1))
+                            listItems.add(position, AdItem(1))
                         }
                     }
                     emit(Result.Success(listItems)) // Emit the final list
@@ -255,14 +256,15 @@ class MatchUseCase @Inject constructor(
                 }
 
                 if (baseItems.size > 6 && !isSingleMatch(query)) {
-                    baseItems.add(4, HideAll(-1))
+                    val hiddenCount = baseItems.size - 4
+                    baseItems.add(4, HideAll(hiddenCount))
                 }
 
                 matchRepository.getListingAdUnit().collect { adUnit ->
                     val listItems = ArrayList(baseItems)
                     adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
                         if (listItems.size > position) {
-                            listItems.add(position, AdItem(-1))
+                            listItems.add(position, AdItem(1))
                         }
                     }
                     send(Result.Success(listItems))

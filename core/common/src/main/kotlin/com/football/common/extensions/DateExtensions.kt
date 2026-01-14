@@ -63,18 +63,12 @@ fun String.toDateFormat(): String = try {
     ""
 }
 
-fun String.toDayDateFormat(): String = try {
-    val formatter = DateTimeFormatter.ISO_DATE_TIME
-    val localDateTime = LocalDateTime.parse(this, formatter)
-    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd", Locale.ENGLISH))
-} catch (e: Exception) {
-    ""
-}
+
 
 fun String.toTimeFormat(): String = try {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
-    val localDateTime = LocalDateTime.parse(this, formatter)
-    localDateTime.format(DateTimeFormatter.ofPattern("hh:mm a"))
+    val zonedDateTime = java.time.ZonedDateTime.parse(this, formatter)
+    zonedDateTime.format(DateTimeFormatter.ofPattern("hh:mm a"))
 } catch (e: Exception) {
     ""
 }
