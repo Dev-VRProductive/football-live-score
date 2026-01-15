@@ -24,7 +24,7 @@ android {
     defaultConfig {
         applicationId = "com.football.score.app"
         versionCode = 18
-        versionName = "1.3.1"
+        versionName = "1.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
