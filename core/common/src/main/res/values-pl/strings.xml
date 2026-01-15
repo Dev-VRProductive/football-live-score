@@ -208,24 +208,6 @@
     <string name="you_are_almost_there">Jesteś prawie na miejscu</string>
     <string name="skip">Pomiń</string>
     <string name="share_app_subject">Sprawdź Format: Twój najlepszy przewodnik po wynikach na żywo!</string>
-    <string name="feedback_email_body">
-    Cześć, Format&#49;&#49;\n
-    \n
-    Chciałbym podzielić się z Tobą moją opinią:\n
-    \n
-    [Tutaj wpisz swoją opinię]\n
-    \n
-    ---\n
-    Proszę nie usuwać poniższych informacji, abyśmy mogli zapewnić lepsze doświadczenie i obsługę użytkownika.\n
-    \n
-    📱 Wersja aplikacji: %1$s\n
-    📲 Model urządzenia: %2$s\n
-    ⚙️ Wersja Androida: %3$s\n
-    📦 Nazwa pakietu: %4$s\n
-    ---\n
-    \n
-    Dziękujemy!
-</string>
     <string name="app_version">Wersja aplikacji</string>
     <string name="let_go">Let\'s go</string>
     <string name="your_ultimate_football_companion">Twój ostateczny towarzysz piłkarski</string>

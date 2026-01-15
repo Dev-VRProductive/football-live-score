@@ -206,24 +206,6 @@
     <string name="you_are_almost_there">Ya casi estás</string>
     <string name="skip">Omitir</string>
     <string name="share_app_subject">¡Mira Format: Tu Compañero de Resultados en Vivo de Fútbol!</string>
-    <string name="feedback_email_body">
-        Hola, Format&#49;&#49;\n
-        \n
-        Me gustaría compartir mis comentarios con ustedes:\n
-        \n
-        [Escribe tus comentarios aquí]\n
-        \n
-        ---\n
-        Por favor, mantén la siguiente información para mejorar la experiencia y el servicio.\n
-        \n
-        📱 Versión de la App: %1$s\n
-        📲 Modelo del dispositivo: %2$s\n
-        ⚙️ Versión Android: %3$s\n
-        📦 Nombre del paquete: %4$s\n
-        ---\n
-        \n
-        ¡Gracias!
-    </string>
     <string name="app_version">Versión de la App</string>
     <string name="let_go">¡Vamos allá!</string>
     <string name="your_ultimate_football_companion">Tu Compañero Definitivo de Fútbol</string>

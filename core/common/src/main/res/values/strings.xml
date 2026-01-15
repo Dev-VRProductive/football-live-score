@@ -208,22 +208,6 @@
     <string name="you_are_almost_there">You\'re almost there</string>
     <string name="skip">Skip</string>
     <string name="share_app_subject">Check out Format: Your Ultimate Football Live Score Companion!</string>
-    <string name="feedback_email_body">
-    Hi Format Team,\n
-    \n
-    Here is my feedback:\n
-    \n
-    [Please write your feedback here]\n
-    \n
-    \n
-    ---------------------------------\n
-    Device Info (Do not remove):\n
-    App Version: %1$s\n
-    Device Model: %2$s\n
-    Android Version: %3$s\n
-    Package Name: %4$s\n
-    ---------------------------------\n
-    </string>
     <string name="app_version">App Version</string>
     <string name="let_go">Let\'s go</string>
     <string name="your_ultimate_football_companion">Your Ultimate Football Companion</string>
