@@ -66,6 +66,19 @@ import designsystem.component.SmallSpace
 import designsystem.component.debounceClick
 import designsystem.icon.NiaIcons
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,17 +112,48 @@ fun TeamDetailScreen(
             }
         }
     }
-    Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier.weight(1f)) {
+    val toolbarHeight = 56.dp
+    val headerHeight = 150.dp
+    val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
+    var scrollOffset by remember { mutableFloatStateOf(0f) }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val consumed = newOffset - scrollOffset
+                scrollOffset = newOffset
+                return Offset(0f, consumed)
+            }
+        }
+    }
+
+    val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
+
+    Column(modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                .background(Color(teamColor.value))
+        ) {
+            TeamHeaderContent(
+                viewModel = viewModel,
+                progress = scrollProgress
+            )
+
             FootballTopAppBar(
                 title = {
+                    // Clean UI - no title, tabs provide context
                 },
                 navigationIcon = {
                     if (onBack != null) {
                         BackItem(onBack)
                     }
                 },
-                color = Color(teamColor.value),
+                // Show background when collapsed for button visibility
+                color = if (scrollProgress < 0.5f) Color(teamColor.value) else Color.Transparent, 
                 actions = {
                     Row {
                         Icon(
@@ -146,14 +190,18 @@ fun TeamDetailScreen(
                 },
                 modifier = modifier.testTag("niaTopAppBar"),
             )
-            TeamHeader(
-                onFixtureClick = onFixtureClick,
-                onPlayerClick = onPlayerClick,
-                onLeagueClick = onLeagueClick,
-                onTeamClick = onTeamClick,
-                dominantColor = teamColor.value
-            )
         }
+        
+        // Tabs and Pager
+        TeamPage(
+            viewModel = viewModel,
+            onFixtureClick = onFixtureClick,
+            onPlayerClick = onPlayerClick,
+            onTeamClick = onTeamClick,
+            onLeagueClick = onLeagueClick,
+            dominantColor = teamColor.value
+        )
+        
         if (adUnit.isNotEmpty()) {
             AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
         }
@@ -162,24 +210,26 @@ fun TeamDetailScreen(
 }
 
 @Composable
-fun TeamHeader(
-    modifier: Modifier = Modifier,
-    onFixtureClick: (Fixtures.Response) -> Unit,
-    onPlayerClick: (PlayerNav) -> Unit,
-    onTeamClick: (TeamNav) -> Unit,
-    onLeagueClick: (League) -> Unit,
-    dominantColor: Long,
-    viewModel: TeamDetailViewModel = hiltViewModel()
+fun TeamHeaderContent(
+    viewModel: TeamDetailViewModel,
+    progress: Float
 ) {
     val teamInfo = viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = null)
-    Column {
+    
+    // Animate content opacity
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = progress } // Fade out as it collapses
+            .padding(top = 56.dp) // Push content down below Toolbar area
+            .padding(start = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, // Center horizontally
+        verticalArrangement = Arrangement.Center
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(Color(dominantColor))
-                .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
             val painter = rememberAsyncImagePainter(
@@ -200,9 +250,9 @@ fun TeamHeader(
                         }
                         Image(
                             bitmap = bitmap.asImageBitmap(),
-                            contentDescription = "Away",
+                            contentDescription = "Team Logo",
                             modifier = Modifier
-                                .size(60.dp)
+                                .size(lerp(30.dp, 60.dp, progress))
                                 .align(Alignment.CenterVertically)
                         )
                     }
@@ -222,7 +272,7 @@ fun TeamHeader(
                 Text(
                     text = viewModel.teamDetailInfo.teamName,
                     textAlign = TextAlign.Center,
-                    fontSize = 20.sp,
+                    fontSize = lerp(16.sp, 20.sp, progress),
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
                 )
                 Spacer(modifier = Modifier.size(5.dp))
@@ -235,54 +285,61 @@ fun TeamHeader(
                 )
 
             }
-
-
         }
+    }
+}
 
-        var tabIndex by remember { mutableIntStateOf(0) }
-        val tabs = listOf(
-            //  stringResource(id = R.string.overview),
-            stringResource(id = R.string.matches),
-            stringResource(id = R.string.table),
-            stringResource(id = R.string.stats),
-            stringResource(id = R.string.transfers),
-            stringResource(id = R.string.squad)
-        )
-        val pagerState = rememberPagerState {
-            tabs.size
-        }
-        LaunchedEffect(tabIndex) {
-            pagerState.animateScrollToPage(tabIndex)
-        }
+@Composable
+fun TeamPage(
+    viewModel: TeamDetailViewModel,
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
+    onLeagueClick: (League) -> Unit,
+    dominantColor: Long
+) {
+    var tabIndex by remember { mutableIntStateOf(0) }
+    val tabs = listOf(
+        stringResource(id = R.string.matches),
+        stringResource(id = R.string.table),
+        stringResource(id = R.string.stats),
+        stringResource(id = R.string.transfers),
+        stringResource(id = R.string.squad)
+    )
+    val pagerState = rememberPagerState {
+        tabs.size
+    }
+    LaunchedEffect(tabIndex) {
+        pagerState.animateScrollToPage(tabIndex)
+    }
 
-        LaunchedEffect(key1 = pagerState.currentPage) {
-            tabIndex = pagerState.currentPage
+    LaunchedEffect(key1 = pagerState.currentPage) {
+        tabIndex = pagerState.currentPage
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        DynamicTabRow(
+            containerColor = Color(dominantColor),
+            tabs = tabs, selectedIndex = tabIndex
+        ) {
+            tabIndex = it
         }
-        Column(modifier = Modifier.fillMaxWidth()) {
-            DynamicTabRow(
-                containerColor = Color(dominantColor),
-                tabs = tabs, selectedIndex = tabIndex
-            ) {
-                tabIndex = it
-            }
-            HorizontalPager(
-                state = pagerState, modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                beyondViewportPageCount = 0
-            ) { index ->
-                if (pagerState.currentPage == index) {
-                    when (index) {
-                        0 -> TeamMatchesScreen(onFixtureClick = onFixtureClick)
-                        1 -> TeamTableScreen(onTeamClick = onTeamClick)
-                        2 -> TeamStatsScreen()
-                        3 -> TeamTransferScreen(onPlayerClick = onPlayerClick)
-                        4 -> TeamSquadScreen(onPlayerClick = onPlayerClick)
-                    }
+        HorizontalPager(
+            state = pagerState, modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            beyondViewportPageCount = 0
+        ) { index ->
+            if (pagerState.currentPage == index) {
+                when (index) {
+                    0 -> TeamMatchesScreen(onFixtureClick = onFixtureClick)
+                    1 -> TeamTableScreen(onTeamClick = onTeamClick)
+                    2 -> TeamStatsScreen()
+                    3 -> TeamTransferScreen(onPlayerClick = onPlayerClick)
+                    4 -> TeamSquadScreen(onPlayerClick = onPlayerClick)
                 }
             }
-
         }
+
     }
 }
 

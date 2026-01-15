@@ -409,8 +409,8 @@ private fun FixtureDetailAppBar(
         (matchDetails as? Result.Success)?.data?.fixture?.status?.short?.canShowElapsedTime() ?: false
     }
 
-    // Explicitly set transparency if expanded
-    val appBarColor = if (progress < 0.1f) Color.Transparent else MaterialTheme.colorScheme.primaryContainer
+    // Show background when collapsed for button visibility
+    val appBarColor = if (progress < 0.5f) Color.Transparent else MaterialTheme.colorScheme.primaryContainer
     
     FootballTopAppBar(
         modifier = Modifier.statusBarsPadding(),

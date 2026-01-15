@@ -70,6 +70,17 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,88 +138,78 @@ fun PlayerDetailScreen(
     }
 
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        FootballTopAppBar(
-            color = Color(viewModel.colorCode.defaultColor()),
-            title = {
-                if (selectedYear.value != null) {
-                    Box(Modifier.padding(start = 8.dp)) {
-                        Row(modifier = Modifier.clickable {
-                            leagueExpand = !leagueExpand
-                        }) {
-                            Text(
-                                selectedYear.value.toStringOrEmpty(),
-                                color = Color.White,
-                                fontSize = 16.sp,
-                                modifier = Modifier.align(Alignment.CenterVertically)
-                            )
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Image(
-                                imageVector = Icons.Outlined.KeyboardArrowDown,
-                                colorFilter = ColorFilter.tint(Color.White),
-                                contentDescription = "League",
-                                modifier = Modifier
-                                    .align(Alignment.CenterVertically)
+    val toolbarHeight = 56.dp
+    val headerHeight = 180.dp
+    val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
+    var scrollOffset by remember { mutableFloatStateOf(0f) }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val consumed = newOffset - scrollOffset
+                scrollOffset = newOffset
+                return Offset(0f, consumed)
+            }
+        }
+    }
+
+    val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
+
+    Column(modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                .background(Color(viewModel.colorCode.defaultColor()))
+        ) {
+            PlayerHeaderContent(
+                viewModel = viewModel,
+                profile = profileInfo,
+                progress = scrollProgress
+            )
+
+            FootballTopAppBar(
+                color = if (scrollProgress < 0.5f) Color(viewModel.colorCode.defaultColor()) else Color.Transparent,
+                title = {
+                    // Clean UI - no title, tabs provide context
+                },
+                navigationIcon = {
+                    if (onBack != null) {
+                        BackItem(onBack)
+                    }
+                },
+                actions = {
+                    Row {
+                        SmallSpace()
+                        profileInfo?.player?.apply {
+                            FavUnFavBtn(
+                                onFollowClick = {
+                                    if (it) {
+                                        viewModel.logFavoriteAction()
+                                        viewModel.addPlayerToFollowing(this)
+                                    } else {
+                                        viewModel.removePlayerToFollowing(this)
+                                    }
+                                }, modifier = Modifier.align(Alignment.CenterVertically),
+                                isFollowing = isFollowing
                             )
                         }
-
-                        DropdownMenu(
-                            expanded = leagueExpand,
-                            onDismissRequest = { leagueExpand = false },
-                            modifier = Modifier.wrapContentWidth()
-                        ) {
-                            items.value?.forEach { item ->
-                                DropdownMenuItem(
-                                    onClick = {
-                                        leagueExpand = false
-                                        if (item != null) {
-                                            viewModel.updateSelectedYear(item)
-                                        }
-                                    },
-                                    modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary),
-                                    text = {
-                                        Text(text = item.toStringOrEmpty())
-                                    })
-                            }
-                        }
+                        SmallSpace()
                     }
-                }
-            },
-            navigationIcon = {
-                if (onBack != null) {
-                    BackItem(onBack)
-                }
-            },
-            actions = {
-                Row {
-                    SmallSpace()
-                    profileInfo?.player?.apply {
-                        FavUnFavBtn(
-                            onFollowClick = {
-                                if (it) {
-                                    viewModel.logFavoriteAction()
-                                    viewModel.addPlayerToFollowing(this)
-                                } else {
-                                    viewModel.removePlayerToFollowing(this)
-                                }
-                            }, modifier = Modifier.align(Alignment.CenterVertically),
-                            isFollowing = isFollowing
-                        )
-                    }
-                    SmallSpace()
-                }
 
-            },
-            modifier = modifier.testTag("niaTopAppBar"),
-        )
-
-
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-            PlayerHeader(
-                onPlayerClick = onPlayerClick, onLeagueClick = onLeagueClick,
-                profile = profileInfo
+                },
+                modifier = modifier.testTag("niaTopAppBar"),
             )
         }
+
+        PlayerPage(
+            viewModel = viewModel,
+            onPlayerClick = onPlayerClick,
+            onLeagueClick = onLeagueClick
+        )
+
         if (adUnit.isNotEmpty()) {
             AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
         }
@@ -217,32 +218,31 @@ fun PlayerDetailScreen(
 }
 
 @Composable
-fun PlayerHeader(
-    modifier: Modifier = Modifier,
-    onLeagueClick: (League) -> Unit,
-    onPlayerClick: (PlayerNav) -> Unit,
+fun PlayerHeaderContent(
+    viewModel: PlayerDetailViewModel,
     profile: PlayerStatistics.Response?,
-    viewModel: PlayerDetailViewModel = hiltViewModel()
+    progress: Float
 ) {
-    Column {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = progress }
+            .padding(top = 56.dp)
+            .padding(start = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .align(Alignment.CenterHorizontally)
                 .fillMaxWidth()
-                .background(
-                    color = Color(viewModel.colorCode.defaultColor()),
-                )
-                .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
-
-
             AsyncImage(
                 model = viewModel.logo.toStringOrEmpty(),
-                contentDescription = "Away",
+                contentDescription = "Player Photo",
                 modifier = Modifier
-                    .size(60.dp)
+                    .size(lerp(30.dp, 60.dp, progress))
                     .clip(CircleShape)
                     .align(Alignment.CenterVertically),
                 placeholder = painterResource(R.drawable.ic_default_user),
@@ -253,9 +253,8 @@ fun PlayerHeader(
                 Text(
                     text = viewModel.name.toStringOrEmpty(),
                     textAlign = TextAlign.Center,
-                    fontSize = 20.sp,
+                    fontSize = lerp(16.sp, 20.sp, progress),
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
-
                 )
                 Spacer(modifier = Modifier.size(5.dp))
                 val playerHeader = viewModel.teamName.ifEmpty {
@@ -282,65 +281,70 @@ fun PlayerHeader(
                         )
                     )
                 }
-
             }
         }
+    }
+}
 
-
-        var tabIndex by remember { mutableIntStateOf(0) }
-        val tabs = listOf(
-            stringResource(id = R.string.profile),
-            stringResource(id = R.string.stats),
-            stringResource(id = R.string.transfers),
-            stringResource(id = R.string.trophies),
-        )
-        val pagerState = rememberPagerState {
-            tabs.size
+@Composable
+fun PlayerPage(
+    viewModel: PlayerDetailViewModel,
+    onPlayerClick: (PlayerNav) -> Unit,
+    onLeagueClick: (League) -> Unit
+) {
+    var tabIndex by remember { mutableIntStateOf(0) }
+    val tabs = listOf(
+        stringResource(id = R.string.profile),
+        stringResource(id = R.string.stats),
+        stringResource(id = R.string.transfers),
+        stringResource(id = R.string.trophies),
+    )
+    val pagerState = rememberPagerState {
+        tabs.size
+    }
+    LaunchedEffect(tabIndex) {
+        pagerState.animateScrollToPage(tabIndex)
+    }
+    LaunchedEffect(key1 = pagerState.currentPage) {
+        tabIndex = pagerState.currentPage
+        val tabName = when (tabIndex) {
+            0 -> AnalyticsEvent.TabName.PROFILE
+            1 -> AnalyticsEvent.TabName.PLAYER_STATS
+            2 -> AnalyticsEvent.TabName.TRANSFERS
+            3 -> AnalyticsEvent.TabName.TROPHIES
+            else -> ""
         }
-        LaunchedEffect(tabIndex) {
-            pagerState.animateScrollToPage(tabIndex)
+        if (tabName.isNotEmpty()) {
+            viewModel.logEvent(tabName)
         }
-        LaunchedEffect(key1 = pagerState.currentPage) {
-            tabIndex = pagerState.currentPage
-            val tabName = when (tabIndex) {
-                0 -> AnalyticsEvent.TabName.PROFILE
-                1 -> AnalyticsEvent.TabName.PLAYER_STATS
-                2 -> AnalyticsEvent.TabName.TRANSFERS
-                3 -> AnalyticsEvent.TabName.TROPHIES
-                else -> ""
-            }
-            if (tabName.isNotEmpty()) {
-                viewModel.logEvent(tabName)
-            }
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        DynamicTabRow(
+            containerColor = Color(viewModel.colorCode.defaultColor()),
+            tabs = tabs,
+            selectedIndex = tabIndex
+        ) {
+            tabIndex = it
         }
-        Column(modifier = Modifier.fillMaxWidth()) {
-            DynamicTabRow(
-                containerColor = Color(viewModel.colorCode.defaultColor()),
-                tabs = tabs,
-                selectedIndex = tabIndex
-            ) {
-                tabIndex = it
-            }
-            HorizontalPager(
-                state = pagerState, modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) { index ->
+        HorizontalPager(
+            state = pagerState, modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) { index ->
 
-                if (pagerState.currentPage == index) {
-                    when (index) {
-                        0 -> PlayerProfileScreen()
-                        1 -> PlayerStatsScreen()
-                        2 -> PlayerTransferScreen(
-                            onPlayerClick = onPlayerClick
-                        )
-                        3 -> PlayerTrophiesScreen()
+            if (pagerState.currentPage == index) {
+                when (index) {
+                    0 -> PlayerProfileScreen()
+                    1 -> PlayerStatsScreen()
+                    2 -> PlayerTransferScreen(
+                        onPlayerClick = onPlayerClick
+                    )
+                    3 -> PlayerTrophiesScreen()
 
-                    }
                 }
             }
-
         }
+
     }
 }
 

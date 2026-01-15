@@ -110,6 +110,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.graphicsLayer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,12 +171,38 @@ fun MatchesScreen(
         pagerState.scrollToPage(tabIndex)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    val toolbarHeight = 0.dp // No toolbar, just tabs
+    val tabRowHeight = 48.dp
+    val maxScroll = with(LocalDensity.current) { tabRowHeight.toPx() }
+    var scrollOffset by remember { mutableFloatStateOf(0f) }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val consumed = newOffset - scrollOffset
+                scrollOffset = newOffset
+                return Offset(0f, consumed)
+            }
+        }
+    }
+
+    val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
+
+    Column(modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)) {
         val items = tabs.map { it.first }
 
-        // ✅ Tab Click updates Pager
-        DynamicTabRow(tabs = items, selectedIndex = tabIndex) { index ->
-            tabIndex = index
+        // ✅ Collapsible Tab Row
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(tabRowHeight * scrollProgress)
+                .graphicsLayer { alpha = scrollProgress }
+        ) {
+            DynamicTabRow(tabs = items, selectedIndex = tabIndex) { index ->
+                tabIndex = index
+            }
         }
 
         // ✅ Pager Scroll updates Tab

@@ -32,7 +32,7 @@ fun NewsDetailScreen(
             WebViewContent(
                 webInfo = WebRoute(
                     url = data.url.toStringOrEmpty(),
-                    title = data.title.toStringOrEmpty(),
+                    title = "News", // Static title instead of article title
                     content = data.content,
                     imageUrl = data.image
                 ),

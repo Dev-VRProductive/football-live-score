@@ -74,6 +74,16 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.graphics.graphicsLayer
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,65 +119,93 @@ fun LeagueDetailScreen(
         }
     }
 
-    Column {
-        /*** 🔹 Top App Bar ***/
-        FootballTopAppBar(
-            color = Color(teamColor),
-            title = {
+    val toolbarHeight = 56.dp
+    val headerHeight = 160.dp
+    val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
+    var scrollOffset by remember { mutableFloatStateOf(0f) }
 
-            },
-            navigationIcon = {
-                onBack?.let { BackItem(it) }
-            },
-            actions = {
-                leagueItem?.league?.let { league ->
-                    Row {
-                        SmallSpace()
-                        FavUnFavBtn(
-                            onFollowClick = {
-                                if (it) {
-                                    viewModel.logFavoriteAction()
-                                    viewModel.addLeagueToFollowing(league)
-                                } else {
-                                    viewModel.removeLeagueToFollowing(league)
-                                }
-                            }, modifier = Modifier.align(Alignment.CenterVertically),
-                            isFollowing = isFollowing
-                        )
-                        SmallSpace()
-                    }
-                }
-            },
-            modifier = modifier.testTag("niaTopAppBar"),
-        )
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val consumed = newOffset - scrollOffset
+                scrollOffset = newOffset
+                return Offset(0f, consumed)
+            }
+        }
+    }
 
-        /*** 🔹 League Header ***/
-        Column(
-            modifier = Modifier.fillMaxSize()
+    val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
+
+    Column(
+        modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                .background(Color(teamColor))
         ) {
-            // LeagueHeader fills the remaining space
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                LeagueHeader(
-                    onFixtureClick = onFixtureClick,
-                    onPlayerClick = onPlayerClick,
-                    onTeamClick = onTeamClick,
-                    dominantColor = teamColor
-                )
-            }
+            LeagueHeaderContent(
+                viewModel = viewModel,
+                progress = scrollProgress
+            )
 
-            // AdMobBanner remains fixed at the bottom if adUnit is available
-            if (adUnit.isNotEmpty()) {
-                AdmobBanner(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    isDebug = BuildConfig.DEBUG,
-                    adUnit = adUnit
-                )
-            }
+            FootballTopAppBar(
+                color = if (scrollProgress < 0.5f) Color(teamColor) else Color.Transparent,
+                title = {
+                    // Clean UI - no title in toolbar, tabs provide context
+                },
+                navigationIcon = {
+                    onBack?.let { BackItem(it) }
+                },
+                actions = {
+                    leagueItem?.league?.let { league ->
+                        Row {
+                            SmallSpace()
+                            FavUnFavBtn(
+                                onFollowClick = {
+                                    if (it) {
+                                        viewModel.logFavoriteAction()
+                                        viewModel.addLeagueToFollowing(league)
+                                    } else {
+                                        viewModel.removeLeagueToFollowing(league)
+                                    }
+                                }, modifier = Modifier.align(Alignment.CenterVertically),
+                                isFollowing = isFollowing
+                            )
+                            SmallSpace()
+                        }
+                    }
+                },
+                modifier = modifier.testTag("niaTopAppBar"),
+            )
+        }
+
+        // League content with tabs
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            LeaguePage(
+                viewModel = viewModel,
+                onFixtureClick = onFixtureClick,
+                onPlayerClick = onPlayerClick,
+                onTeamClick = onTeamClick,
+                dominantColor = teamColor
+            )
+        }
+
+        // AdMobBanner remains fixed at the bottom if adUnit is available
+        if (adUnit.isNotEmpty()) {
+            AdmobBanner(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                isDebug = BuildConfig.DEBUG,
+                adUnit = adUnit
+            )
         }
 
 
@@ -228,41 +266,34 @@ fun LeagueYearDropdown(
 
 
 @Composable
-fun LeagueHeader(
-    modifier: Modifier = Modifier,
-    onFixtureClick: (Fixtures.Response) -> Unit,
-    onPlayerClick: (PlayerNav) -> Unit,
-    onTeamClick: (TeamNav) -> Unit,
-    dominantColor: Long,
-    leagueDetailViewModel: LeagueDetailViewModel = hiltViewModel()
+fun LeagueHeaderContent(
+    viewModel: LeagueDetailViewModel,
+    progress: Float
 ) {
-    val tabs = remember { mutableStateListOf<LeagueSeasonItem>() }
-    val selectedYear by leagueDetailViewModel.selectedYear.collectAsStateWithLifecycle(null)
-    val leagueItem by leagueDetailViewModel.leagueItem.collectAsStateWithLifecycle(null)
-    val seasons by leagueDetailViewModel.seasons.collectAsStateWithLifecycle(null)
-    // Update tabs when the selected year changes
-    LaunchedEffect(selectedYear) {
-        leagueDetailViewModel.getLeagueTabs()?.let {
-            tabs.clear()
-            tabs.addAll(it)
+    val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
+    val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
+    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
+    var leagueExpand by remember { mutableStateOf(false) }
 
-        }
-    }
-
-    Column {
-        /*** 🔹 Header Row with Image & League Name ***/
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = progress }
+            .padding(top = 56.dp)
+            .padding(horizontal = 60.dp), // Padding on both sides to avoid overlap with back/favorite buttons
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(dominantColor))
-                .padding(start = 20.dp)
                 .wrapContentHeight()
         ) {
             val context = LocalContext.current
             val painter = rememberAsyncImagePainter(
                 model = ImageRequest.Builder(context)
-                    .data(leagueDetailViewModel.logo.toStringOrEmpty())
+                    .data(viewModel.logo.toStringOrEmpty())
                     .allowHardware(false)
                     .size(coil.size.Size.ORIGINAL)
                     .build()
@@ -277,7 +308,7 @@ fun LeagueHeader(
 
             bitmap?.let {
                 getLeagueColor(it) { color ->
-                    leagueDetailViewModel.updateTabColor(color)
+                    viewModel.updateTabColor(color)
                 }
             }
 
@@ -285,7 +316,7 @@ fun LeagueHeader(
                 painter = painter,
                 contentDescription = "League Logo",
                 modifier = Modifier
-                    .size(60.dp)
+                    .size(lerp(30.dp, 60.dp, progress))
                     .align(Alignment.CenterVertically)
             )
 
@@ -293,78 +324,133 @@ fun LeagueHeader(
 
             Column(modifier = Modifier.weight(0.5f)) {
                 Text(
-                    text = leagueDetailViewModel.name.toStringOrEmpty(),
+                    text = viewModel.name.toStringOrEmpty(),
                     textAlign = TextAlign.Start,
-                    fontSize = 18.sp,
+                    fontSize = lerp(16.sp, 18.sp, progress),
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
-                LeagueYearDropdown(
-                    selectedYear,
-                    seasons,
-                    onYearSelected = leagueDetailViewModel::updateSelectedYear
-                )
-            }
-        }
-
-        if (tabs.isNotEmpty() && leagueItem != null) {
-
-            leagueItem?.let {
-                var tabIndex by remember { mutableIntStateOf(0) }
-                val pagerState = rememberPagerState { tabs.size }
-
-                LaunchedEffect(tabIndex) {
-                    pagerState.animateScrollToPage(tabIndex)
-                }
-                tabIndex = tabIndex.coerceAtMost(tabs.lastIndex)
-                LaunchedEffect(pagerState.currentPage) {
-                    tabIndex = pagerState.currentPage
-                }
-
-                if (tabs.isNotEmpty()) {
-                    val items = tabs.map { stringResource(it.res) }
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        DynamicTabRow(
-                            containerColor = Color(dominantColor),
-                            tabs = items,
-                            selectedIndex = tabIndex
-                        ) {
-                            tabIndex = it
+                
+                // Year dropdown
+                selectedYear?.let {
+                    Box(Modifier.padding(top = 2.dp)) {
+                        Row(modifier = Modifier.clickable { leagueExpand = !leagueExpand }) {
+                            Text(
+                                it.toString(),
+                                modifier = Modifier.align(Alignment.Top),
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Image(
+                                imageVector = Icons.Outlined.KeyboardArrowDown,
+                                colorFilter = ColorFilter.tint(Color.White),
+                                contentDescription = "Dropdown Icon",
+                                modifier = Modifier
+                                    .align(Alignment.CenterVertically)
+                            )
                         }
 
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                        ) { index ->
-                            when (tabs[index]) {
-                                LeagueSeasonItem.FIXTURES -> LeagueMatchesScreen(onFixtureClick = onFixtureClick)
-                                LeagueSeasonItem.TABLE -> LeagueTableScreen(onTeamClick = onTeamClick)
-                                LeagueSeasonItem.PLAYERS -> LeaguePlayersScreen(onPlayerClick = onPlayerClick)
-                                LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen(
-                                    onPlayerClick = onPlayerClick
+                        DropdownMenu(
+                            expanded = leagueExpand,
+                            onDismissRequest = { leagueExpand = false },
+                            modifier = Modifier.width(100.dp)
+                        ) {
+                            seasons?.forEach { year ->
+                                DropdownMenuItem(
+                                    onClick = {
+                                        leagueExpand = false
+                                        viewModel.updateSelectedYear(year)
+                                    },
+                                    text = { Text(text = year.toString()) },
+                                    modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary)
                                 )
-
-                                LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
-                                LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
-                                LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
-                                LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
-                                LeagueSeasonItem.INJURIES -> InjuriesScreen(onPlayerClick = onPlayerClick)
-                                LeagueSeasonItem.PREDICTIONS -> {}
-                                LeagueSeasonItem.ODDS -> OddsScreen()
                             }
                         }
                     }
                 }
             }
-        } else {
-            ShimmerLoading(
-                modifier = Modifier
-                    .size(Dp.Infinity, 100.dp)
-                    .padding(5.dp) // Adjust size as needed
-            )
         }
+    }
+}
+
+@Composable
+fun LeaguePage(
+    viewModel: LeagueDetailViewModel,
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onPlayerClick: (PlayerNav) -> Unit,
+    onTeamClick: (TeamNav) -> Unit,
+    dominantColor: Long
+) {
+    val tabs = remember { mutableStateListOf<LeagueSeasonItem>() }
+    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
+    val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(null)
+
+    // Update tabs when the selected year changes
+    LaunchedEffect(selectedYear) {
+        viewModel.getLeagueTabs()?.let {
+            tabs.clear()
+            tabs.addAll(it)
+        }
+    }
+
+    if (tabs.isNotEmpty() && leagueItem != null) {
+        leagueItem?.let {
+            var tabIndex by remember { mutableIntStateOf(0) }
+            val pagerState = rememberPagerState { tabs.size }
+
+            LaunchedEffect(tabIndex) {
+                pagerState.animateScrollToPage(tabIndex)
+            }
+            tabIndex = tabIndex.coerceAtMost(tabs.lastIndex)
+            LaunchedEffect(pagerState.currentPage) {
+                tabIndex = pagerState.currentPage
+            }
+
+            if (tabs.isNotEmpty()) {
+                val items = tabs.map { stringResource(it.res) }
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    DynamicTabRow(
+                        containerColor = Color(dominantColor),
+                        tabs = items,
+                        selectedIndex = tabIndex
+                    ) {
+                        tabIndex = it
+                    }
+
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    ) { index ->
+                        when (tabs[index]) {
+                            LeagueSeasonItem.FIXTURES -> LeagueMatchesScreen(onFixtureClick = onFixtureClick)
+                            LeagueSeasonItem.TABLE -> LeagueTableScreen(onTeamClick = onTeamClick)
+                            LeagueSeasonItem.PLAYERS -> LeaguePlayersScreen(onPlayerClick = onPlayerClick)
+                            LeagueSeasonItem.PLAYERS_STATS -> LeaguePlayerStatsScreen(
+                                onPlayerClick = onPlayerClick
+                            )
+
+                            LeagueSeasonItem.TOP_SCORERS -> TopScoresScreen()
+                            LeagueSeasonItem.TOP_ASSISTS -> TopAssistsScreen()
+                            LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
+                            LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
+                            LeagueSeasonItem.INJURIES -> InjuriesScreen(onPlayerClick = onPlayerClick)
+                            LeagueSeasonItem.PREDICTIONS -> {}
+                            LeagueSeasonItem.ODDS -> OddsScreen()
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        ShimmerLoading(
+            modifier = Modifier
+                .size(Dp.Infinity, 100.dp)
+                .padding(5.dp) // Adjust size as needed
+        )
     }
 }
 
