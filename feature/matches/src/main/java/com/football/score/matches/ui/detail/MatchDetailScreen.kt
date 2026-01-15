@@ -25,6 +25,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,6 +82,7 @@ import com.football.common.extensions.getLocalizedFixtureStatus
 import com.football.common.extensions.isTimestampToday
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toStringOrHypen
+import com.football.common.extensions.toIntOrDefault
 import com.football.common.result.Result
 import com.football.data.AppWidgetKeys.APP_WIDGET_TYPE
 import com.football.data.AppWidgetKeys.MATCH_ID
@@ -96,6 +99,7 @@ import com.football.score.matches.ui.detail.tabItem.LineUpScreen
 import com.football.score.matches.ui.detail.tabItem.OddsScreen
 import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
+import com.football.score.matches.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.matches.ui.detail.tabItem.TableScreen
 import com.football.ui.DevicePreviews
 import com.football.ui.LiveStatus
@@ -133,7 +137,7 @@ fun MatchDetailScreen(
     LaunchedEffect(Unit) {
         viewModel.getAdUnit().collectLatest {
             if (it != null && it.adUnit?.isNotEmpty() == true) {
-                adUnit = it.adUnit.toStringOrEmpty()
+                adUnit = it.adUnit
                 BannerAdManager.preloadAd(context, adUnit, collapsible = true)
             }
         }
@@ -181,6 +185,7 @@ fun FixtureDetailScreen(
 ){
 
     val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle()
+    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState()
@@ -218,7 +223,12 @@ fun FixtureDetailScreen(
                 .height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
                 .background(MaterialTheme.colorScheme.primaryContainer)
         ) {
-            FixtureHeader(onFlagClick = onFlagClick, progress = scrollProgress)
+            MatchHeader(
+                matchDetailArgs = matchDetailViewModel.matchDetail,
+                matchDetailsResult = matchDetails,
+                progress = scrollProgress,
+                onFlagClick = onFlagClick
+            )
             
             // App handle bar for the bottom sheet (optional but adds polish)
             FixtureDetailAppBar(
@@ -350,6 +360,7 @@ private fun FixturePage(
                 MatchItem.ODDS -> matchDetailViewModel.logEvent("Odds")
                 MatchItem.H2H -> matchDetailViewModel.logEvent("H2H")
 
+                else -> {}
             }
         }
     }
@@ -384,6 +395,13 @@ private fun FixturePage(
 
                         MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
                         MatchItem.STATS -> StatsScreen(fixtureId = this)
+                        MatchItem.PLAYERS -> PlayerStatsScreen(
+                            players = matchDetailViewModel.matchDetails.value.let {
+                                if (it is Result.Success) it.data.players else null
+                            },
+                            team1Id = matchDetailViewModel.matchDetail.teamId1.toIntOrDefault(),
+                            team2Id = matchDetailViewModel.matchDetail.teamId2.toIntOrDefault()
+                        )
                         MatchItem.ODDS -> OddsScreen(fixtureId = this)
                         MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
 
@@ -577,273 +595,5 @@ fun WidgetSizeOptionsWidget(
             }
         }
     }
-}
-
-@Composable
-private fun FixtureHeader(
-    onFlagClick: ((TeamNav) -> Unit)?,
-    progress: Float = 1f,
-    matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
-) {
-    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
-    val fixture = (matchDetails as? Result.Success)?.data
-
-    Column(
-        modifier = Modifier.fillMaxSize()
-            .statusBarsPadding()
-            .graphicsLayer {
-            alpha = progress
-            translationY = (1f - progress) * -100f
-        }
-    ) {
-        Spacer(modifier = Modifier.height(lerp(0.dp, 56.dp, progress)))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-        ) {
-
-            Column(
-                Modifier
-                    .weight(0.33f)
-                    .padding(start = 5.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                FootImage(
-                    url = matchDetailViewModel.matchDetail.team1Logo.toStringOrEmpty(),
-                    contentDescription = "Away",
-                    modifier = Modifier
-                        .size(lerp(30.dp, 60.dp, progress))
-                        .debounceClick {
-                            matchDetailViewModel.matchDetail.apply {
-                                onFlagClick?.invoke(
-                                    TeamNav(
-                                        logo = team1Logo,
-                                        name = team1Name,
-                                        id = teamId1
-                                    )
-                                )
-                            }
-                        })
-                Spacer(modifier = Modifier.size(lerp(0.dp, 6.dp, progress)))
-                Text(
-                    text = matchDetailViewModel.matchDetail.team1Name.toStringOrEmpty(),
-                    textAlign = TextAlign.Center,
-                    fontSize = lerp(12.sp, 14.sp, progress),
-                    lineHeight = 16.sp,
-                    style = TextStyle(
-                        color = Color.White, fontWeight = FontWeight.Bold
-                    ), maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            val context = LocalContext.current
-
-            MinSpace()
-            Column(
-                modifier = Modifier.weight(0.34f).align(Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-
-                if (fixture != null) {
-                    fixture.apply {
-                        if (this.fixture?.status?.short.toStringOrEmpty() == "NS") {
-                            this.fixture?.timestamp?.let {
-                                if (it.isTimestampToday()) {
-                                    TimerWithFutureTimestamp(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        it,
-                                        timeZone = this.fixture?.timezone.toStringOrEmpty()
-                                    )
-                                } else {
-                                    Text(
-                                        text = this.fixture?.timestamp?.formatTimeStamp()
-                                            .toStringOrEmpty(),
-                                        textAlign = TextAlign.Center,
-                                        color = Color.White,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    Text(
-                                        text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
-                                        color = Color.White,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        fontSize = 14.sp
-                                    )
-                                }
-                            }
-                        } else if (this.goals != null && this.goals?.home != null && this.goals?.away != null) {
-                            if (this.fixture?.status?.short.toStringOrEmpty() == "LIVE") {
-                                Row(
-                                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    LiveStatus(modifier = Modifier.size(4.dp))
-                                    MinSpace()
-                                    Text(
-                                        text = stringResource(id = R.string.live),
-                                        color = Color.White,
-                                        textAlign = TextAlign.Center,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                            }
-                            Text(
-                                text = "${this.goals?.home.toStringOrEmpty()} - ${this.goals?.away.toStringOrEmpty()}",
-                                color = Color.White,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                            )
-                            if (this.fixture?.status?.short?.canShowElapsedTime() == true && this.fixture?.status?.elapsed != null) {
-                                Text(
-                                    text = "${this.fixture?.status?.elapsed}'",
-                                    color = Color.White,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = TextStyle(fontSize = 14.sp)
-                                )
-                            }
-                            Text(
-                                text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
-                                color = Color.White,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = TextStyle(fontWeight = FontWeight.Light),
-                                fontSize = 14.sp
-                            )
-                        } else {
-                            Text(
-                                text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
-                                textAlign = TextAlign.Center,
-                                color = Color.White,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                } else {
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .align(Alignment.CenterHorizontally),
-                        color = Color.White
-                    )
-                }
-            }
-            MinSpace()
-            Column(
-                modifier = (Modifier
-                    .weight(0.33f)
-                    .padding(end = 5.dp)),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                FootImage(
-                    url = matchDetailViewModel.matchDetail.team2Logo.toStringOrEmpty(),
-                    contentDescription = "Away",
-                    modifier = Modifier
-                        .size(lerp(30.dp, 60.dp, progress))
-                        .debounceClick {
-                            matchDetailViewModel.matchDetail.apply {
-                                onFlagClick?.invoke(
-                                    TeamNav(
-                                        logo = team2Logo,
-                                        name = team2Name,
-                                        id = teamId2
-                                    )
-                                )
-                            }
-                        })
-                Spacer(modifier = Modifier.size(lerp(0.dp, 6.dp, progress)))
-                Text(
-                    text = matchDetailViewModel.matchDetail.team2Name.toStringOrEmpty(),
-                    textAlign = TextAlign.Center,
-                    fontSize = lerp(12.sp, 14.sp, progress),
-                    lineHeight = 16.sp,
-                    style = TextStyle(
-                        color = Color.White, fontWeight = FontWeight.Bold,
-                    ), maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-
-        }
-
-        // Scorers Section
-        val goals = fixture?.events?.filter { 
-            it?.type.toStringOrEmpty().lowercase().contains("goal") && 
-            it?.player?.name.toStringOrEmpty().isNotEmpty() && 
-            it?.player?.name.toStringOrEmpty() != "null" 
-        } ?: emptyList()
-
-        if (progress > 0.8f && goals.isNotEmpty()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.Top
-            ) {
-                // Home Scorers
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    goals.filter { it?.team?.id.toStringOrEmpty() == matchDetailViewModel.matchDetail.teamId1 }.forEach { goal ->
-                        Text(
-                            text = "${goal?.player?.name} ${goal?.time?.elapsed ?: ""}'${if (goal?.time?.extra != "0" && goal?.time?.extra != null) "+" + goal.time?.extra else ""}",
-                            color = Color.White.copy(alpha = 0.9f),
-                            fontSize = 11.sp,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Icon(
-                    painter = painterResource(id = R.drawable.goal_event),
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.size(14.dp).padding(top = 2.dp)
-                )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                // Away Scorers
-                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                    goals.filter { it?.team?.id.toStringOrEmpty() == matchDetailViewModel.matchDetail.teamId2 }.forEach { goal ->
-                        Text(
-                            text = "${goal?.time?.elapsed ?: ""}'${if (goal?.time?.extra != "0" && goal?.time?.extra != null) "+" + goal.time?.extra else ""} ${goal?.player?.name}",
-                            color = Color.White.copy(alpha = 0.9f),
-                            fontSize = 11.sp,
-                            textAlign = TextAlign.Start,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun VenueDisplay(venueName: String?, city: String?, modifier: Modifier) {
-    Text(
-        modifier = modifier,
-        text = buildString {
-            append(venueName?.takeIf { it.isNotBlank() }?.plus(", ").toStringOrEmpty())
-            append(city?.takeIf { it.isNotBlank() } ?: "")
-        }.toStringOrHypen(),
-        color = Color.White,
-        maxLines = 2,
-        lineHeight = 12.sp,
-        textAlign = TextAlign.Center,
-        overflow = TextOverflow.Ellipsis,
-        style = TextStyle(
-            fontSize = 11.sp, fontWeight = FontWeight.Medium
-        )
-    )
 }
 

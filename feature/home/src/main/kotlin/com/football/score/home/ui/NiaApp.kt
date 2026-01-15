@@ -128,20 +128,20 @@ fun NiaApp(
                         lastClickTime = currentTime
                     },
                     icon = {
-                        val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                        val iconColor = MaterialTheme.colorScheme.onSurface
                         if (destination.unselectedIcon is ImageVector) {
 
 
                             Icon(
                                 imageVector = destination.unselectedIcon,
-                                contentDescription = "Item",
+                                contentDescription = stringResource(destination.titleTextId),
                                 tint = iconColor
 
                             )
                         } else {
                             Image(
                                 painter = painterResource(destination.unselectedIcon as Int),
-                                contentDescription = "Item",
+                                contentDescription = stringResource(destination.titleTextId),
                                 colorFilter = ColorFilter.tint(iconColor)
 
                             )
@@ -150,17 +150,17 @@ fun NiaApp(
                     },
                     selectedIcon = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                            val iconColor = MaterialTheme.colorScheme.onSurface
                             if (destination.selectedIcon is ImageVector) {
                                 Icon(
                                     imageVector = destination.selectedIcon,
-                                    contentDescription = "Item",
+                                    contentDescription = stringResource(destination.titleTextId),
                                     tint = iconColor
                                 )
                             } else {
                                 Image(
                                     painter = painterResource(destination.selectedIcon as Int),
-                                    contentDescription = "Item",
+                                    contentDescription = stringResource(destination.titleTextId),
                                     colorFilter = ColorFilter.tint(iconColor)
                                 )
 
@@ -169,7 +169,7 @@ fun NiaApp(
                     },
                     label = {
 
-                        val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                        val iconColor = MaterialTheme.colorScheme.onSurface
                         Text(
                             stringResource(destination.iconTextId),
                             color = iconColor,

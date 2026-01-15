@@ -139,6 +139,9 @@ class MatchUseCase @Inject constructor(
         if (match?.statistics?.isNotEmpty() == true) {
             tabs.add(MatchItem.STATS)
         }
+        if (match?.players?.isNotEmpty() == true) {
+            tabs.add(MatchItem.PLAYERS)
+        }
         //tabs.add(MatchItem.ODDS)
         tabs.add(MatchItem.H2H)
 

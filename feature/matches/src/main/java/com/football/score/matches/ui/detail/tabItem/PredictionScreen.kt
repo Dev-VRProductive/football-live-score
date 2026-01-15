@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toIntOrDefault
@@ -78,6 +79,9 @@ fun PredictionScreen(
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var refreshTrigger by remember { mutableIntStateOf(0) }
+    
+    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
+    val fixture = (matchDetails as? Result.Success)?.data
     
     val fixturePredictionsResult by produceState<Result<FixturePredictions>>(
         initialValue = Result.Loading(),
@@ -118,7 +122,8 @@ fun PredictionScreen(
                     PredictionsError(onRetry = onRefresh)
                 } else {
                     PredictionListing(
-                        predictions = schedule
+                        predictions = schedule,
+                        fixture = fixture
                     )
                 }
             }
@@ -149,11 +154,12 @@ private fun PredictionsError(throwable: Throwable? = Exception(), onRetry: () ->
 @Composable
 fun PredictionListing(
     modifier: Modifier = Modifier,
-    predictions: List<FixturePredictions.Response?>?
+    predictions: List<FixturePredictions.Response?>?,
+    fixture: FixtureDetail.Response?
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         predictions?.firstOrNull()?.let { predictions ->
-            PredictionsUI(predictions = predictions)
+            PredictionsUI(predictions = predictions, fixture = fixture)
         }
     }
 }
@@ -161,24 +167,9 @@ fun PredictionListing(
 @Composable
 fun PredictionsUI(
     predictions: FixturePredictions.Response,
+    fixture: FixtureDetail.Response?,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
-
-    var fixtureEventsResult by remember {
-        mutableStateOf<FixtureDetail.Response?>(
-            null
-        )
-    }
-
-    LaunchedEffect(predictions) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            if (it is Result.Success) {
-                fixtureEventsResult = it.data
-            } else if (it is Result.Loading) {
-                fixtureEventsResult = null
-            }
-        }
-    }
 
     LazyColumn {
 
@@ -186,7 +177,7 @@ fun PredictionsUI(
             predictions.predictions?.let { winnerPreds ->
                 WinnerPredictions(
                     winnerPreds,
-                    fixtureEventsResult,
+                    fixture,
                     onShareClick = { matchDetailViewModel.logSharePrediction() })
             }
         }
@@ -196,7 +187,7 @@ fun PredictionsUI(
 
         predictions.comparison?.let { comparison ->
             item {
-                TeamComparison(comparison, fixtureEventsResult)
+                TeamComparison(comparison)
             }
         }
 
@@ -249,7 +240,7 @@ private fun WinnerPredictions(
                 Icon(
                     painter = painterResource(R.drawable.ic_predictor),
                     tint = MaterialTheme.colorScheme.primary,
-                    contentDescription = null,
+                    contentDescription = stringResource(id = R.string.predictions),
                     modifier = Modifier.size(24.dp)
                 )
                 
@@ -280,7 +271,7 @@ private fun WinnerPredictions(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Share,
-                        contentDescription = "Share Prediction",
+                        contentDescription = stringResource(R.string.share_prediction),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
@@ -487,7 +478,7 @@ fun Last5Matches(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SmallFlagIcon(
                         url = predictions.teams?.home?.logo.toStringOrEmpty(),
-                        contentDescription = "League",
+                        contentDescription = stringResource(R.string.home),
                         modifier = Modifier.size(30.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -507,7 +498,7 @@ fun Last5Matches(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SmallFlagIcon(
                         url = predictions.teams?.away?.logo.toStringOrEmpty(),
-                        contentDescription = "League",
+                        contentDescription = stringResource(R.string.away),
                         modifier = Modifier.size(30.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -561,7 +552,7 @@ fun PredictionLeagueStats(
             ) {
                 SmallFlagIcon(
                     url = predictions.league?.logo.toStringOrEmpty(),
-                    contentDescription = "League",
+                    contentDescription = stringResource(R.string.league),
                     modifier = Modifier.size(28.dp)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
@@ -602,7 +593,7 @@ fun PredictionLeagueStats(
                     SmallTeamIcon(
                         modifier = Modifier.size(28.dp),
                         url = logo.toStringOrEmpty(),
-                        contentDescription = "Home"
+                        contentDescription = stringResource(R.string.home)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -626,7 +617,7 @@ fun PredictionLeagueStats(
                     SmallTeamIcon(
                         modifier = Modifier.size(28.dp),
                         url = logo.toStringOrEmpty(),
-                        contentDescription = "Away"
+                        contentDescription = stringResource(R.string.away)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -695,8 +686,7 @@ private fun FullForm(
 
 @Composable
 fun TeamComparison(
-    comparison: FixturePredictions.Response.Comparison,
-    fixtureEventsResult: FixtureDetail.Response?
+    comparison: FixturePredictions.Response.Comparison
 ) {
     F11Card(
         modifier = Modifier
@@ -709,19 +699,19 @@ fun TeamComparison(
                 .padding(16.dp)
         ) {
             Text(
-                text = "Team Comparison",
+                text = stringResource(id = R.string.team_comparison),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            ComparisonRow("Attack", comparison.att?.home, comparison.att?.away)
-            ComparisonRow("Defense", comparison.def?.home, comparison.def?.away)
-            ComparisonRow("Form", comparison.form?.home, comparison.form?.away)
-            ComparisonRow("Goals", comparison.goals?.home, comparison.goals?.away)
-            ComparisonRow("H2H", comparison.h2h?.home, comparison.h2h?.away)
-            ComparisonRow("Total", comparison.total?.home, comparison.total?.away)
+            ComparisonRow(stringResource(R.string.attack), comparison.att?.home, comparison.att?.away)
+            ComparisonRow(stringResource(R.string.defense), comparison.def?.home, comparison.def?.away)
+            ComparisonRow(stringResource(R.string.form), comparison.form?.home, comparison.form?.away)
+            ComparisonRow(stringResource(R.string.goals), comparison.goals?.home, comparison.goals?.away)
+            ComparisonRow(stringResource(R.string.h2h), comparison.h2h?.home, comparison.h2h?.away)
+            ComparisonRow(stringResource(R.string.overall), comparison.total?.home, comparison.total?.away)
         }
     }
 }
@@ -776,7 +766,7 @@ fun H2HHistory(h2hList: List<FixturePredictions.Response.H2h?>) {
                 .padding(16.dp)
         ) {
             Text(
-                text = "H2H History",
+                text = stringResource(R.string.h2h_history),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary

@@ -43,6 +43,7 @@ import com.football.model.Fixtures
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
 import com.football.score.matches.ui.toUiModel
@@ -64,26 +65,11 @@ fun H2HScreen(
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
-    var fixture by remember {
-        mutableStateOf<FixtureDetail.Response?>(null)
-    }
-    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.H2H)
+    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
+    val fixture = (matchDetails as? Result.Success)?.data
 
     val h2h =
         fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
-    LaunchedEffect(fixture) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            when (it) {
-                is Result.Success -> {
-                    fixture = it.data
-                }
-
-                else -> {
-
-                }
-            }
-        }
-    }
     var fixtureH2HResult by remember { mutableStateOf<Result<FixtureH2H>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
@@ -97,7 +83,7 @@ fun H2HScreen(
         }
     }
 
-    LaunchedEffect(fixture) {
+    LaunchedEffect(h2h) {
         if (fixture != null) {
             matchDetailViewModel.getHead2Head(h2h).collectLatest {
                 fixtureH2HResult = it

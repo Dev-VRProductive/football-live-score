@@ -1,0 +1,348 @@
+package com.football.score.matches.ui.detail
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.sp
+import com.football.common.R
+import com.football.common.extensions.MatchDetailRoute
+import com.football.common.extensions.canShowElapsedTime
+import designsystem.component.debounceClick
+import com.football.common.extensions.formatTimeStamp
+import com.football.common.extensions.getLocalizedFixtureStatus
+import com.football.common.extensions.isTimestampToday
+import com.football.common.extensions.toStringOrEmpty
+import com.football.common.result.Result
+import com.football.model.FixtureDetail
+import com.football.model.navigation.TeamNav
+import com.football.ui.LiveStatus
+import com.football.ui.TimerWithFutureTimestamp
+import designsystem.component.FootImage
+import designsystem.component.MinSpace
+
+
+@Composable
+fun MatchHeader(
+    matchDetailArgs: MatchDetailRoute,
+    matchDetailsResult: Result<FixtureDetail.Response>,
+    progress: Float = 1f,
+    onFlagClick: ((TeamNav) -> Unit)?
+) {
+    val matchData = (matchDetailsResult as? Result.Success)?.data
+
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .statusBarsPadding()
+            .graphicsLayer {
+                alpha = progress
+                translationY = (1f - progress) * -100f
+            }
+    ) {
+        Spacer(modifier = Modifier.height(lerp(0.dp, 56.dp, progress)))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+        ) {
+
+            // HOME TEAM (Left)
+            Column(
+                Modifier
+                    .weight(0.33f)
+                    .padding(start = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                FootImage(
+                    url = matchDetailArgs.team1Logo.toStringOrEmpty(),
+                    contentDescription = stringResource(R.string.home),
+                    modifier = Modifier
+                        .size(lerp(30.dp, 60.dp, progress))
+                        .debounceClick {
+                            onFlagClick?.invoke(
+                                TeamNav(
+                                    logo = matchDetailArgs.team1Logo,
+                                    name = matchDetailArgs.team1Name,
+                                    id = matchDetailArgs.teamId1
+                                )
+                            )
+                        })
+                Spacer(modifier = Modifier.size(lerp(0.dp, 6.dp, progress)))
+                Text(
+                    text = matchDetailArgs.team1Name.toStringOrEmpty(),
+                    textAlign = TextAlign.Center,
+                    fontSize = lerp(12.sp, 14.sp, progress),
+                    lineHeight = 16.sp,
+                    style = TextStyle(
+                        color = Color.White, fontWeight = FontWeight.Bold
+                    ), maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            val context = LocalContext.current
+
+            MinSpace()
+            
+            // CENTER (Score/Status)
+            Column(
+                modifier = Modifier.weight(0.34f).align(Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+                if (matchData != null) {
+                    matchData.apply {
+                        if (this.fixture?.status?.short.toStringOrEmpty() == "NS") {
+                            this.fixture?.timestamp?.let {
+                                if (it.isTimestampToday()) {
+                                    TimerWithFutureTimestamp(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        it,
+                                        timeZone = this.fixture?.timezone.toStringOrEmpty()
+                                    )
+                                } else {
+                                    Text(
+                                        text = this.fixture?.timestamp?.formatTimeStamp()
+                                            .toStringOrEmpty(),
+                                        textAlign = TextAlign.Center,
+                                        color = Color.White,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    Text(
+                                        text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
+                                        color = Color.White,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        fontSize = 14.sp
+                                    )
+                                }
+                            }
+                        } else if (this.goals != null && this.goals?.home != null && this.goals?.away != null) {
+                            if (this.fixture?.status?.short.toStringOrEmpty() == "LIVE") {
+                                Row(
+                                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    LiveStatus(modifier = Modifier.size(4.dp))
+                                    MinSpace()
+                                    Text(
+                                        text = stringResource(id = R.string.live),
+                                        color = Color.White,
+                                        textAlign = TextAlign.Center,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "${this.goals?.home.toStringOrEmpty()} - ${this.goals?.away.toStringOrEmpty()}",
+                                color = Color.White,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                            )
+                            if (this.fixture?.status?.short?.canShowElapsedTime() == true && this.fixture?.status?.elapsed != null) {
+                                Text(
+                                    text = "${this.fixture?.status?.elapsed}'",
+                                    color = Color.White,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = TextStyle(fontSize = 14.sp)
+                                )
+                            }
+                            Text(
+                                text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
+                                color = Color.White,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                                style = TextStyle(fontWeight = FontWeight.Light),
+                                fontSize = 14.sp
+                            )
+                        } else {
+                            Text(
+                                text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
+                                textAlign = TextAlign.Center,
+                                color = Color.White,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        // Extra Info: HT, Venue, Referee
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        if (this.score?.halftime?.home != null) {
+                            Text(
+                                text = stringResource(
+                                    R.string.ht_score,
+                                    this.score?.halftime?.home.toString(),
+                                    this.score?.halftime?.away.toString()
+                                ),
+                                color = Color.White.copy(alpha = 0.8f),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                        }
+
+                        if (!this.fixture?.venue?.name.isNullOrEmpty()) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                                Icon(
+                                    Icons.Outlined.LocationOn,
+                                    contentDescription = null,
+                                    tint = Color.White.copy(alpha = 0.7f),
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = matchData.fixture?.venue?.city?.let { "${matchData.fixture?.venue?.name}, $it" }
+                                        ?: matchData.fixture?.venue?.name ?: "",
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
+                        if (!this.fixture?.referee.isNullOrEmpty()) {
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                                Icon(
+                                    Icons.Outlined.Person,
+                                    contentDescription = null,
+                                    tint = Color.White.copy(alpha = 0.7f),
+                                    modifier = Modifier.size(12.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = matchData.fixture?.referee ?: "",
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .align(Alignment.CenterHorizontally),
+                        color = Color.White
+                    )
+                }
+            }
+            MinSpace()
+            
+            // AWAY TEAM (Right)
+            Column(
+                modifier = (Modifier
+                    .weight(0.33f)
+                    .padding(end = 5.dp)),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                FootImage(
+                    url = matchDetailArgs.team2Logo.toStringOrEmpty(),
+                    contentDescription = stringResource(R.string.away),
+                    modifier = Modifier
+                        .size(lerp(30.dp, 60.dp, progress))
+                        .debounceClick {
+                            onFlagClick?.invoke(
+                                TeamNav(
+                                    logo = matchDetailArgs.team2Logo,
+                                    name = matchDetailArgs.team2Name,
+                                    id = matchDetailArgs.teamId2
+                                )
+                            )
+                        })
+                Spacer(modifier = Modifier.size(lerp(0.dp, 6.dp, progress)))
+                Text(
+                    text = matchDetailArgs.team2Name.toStringOrEmpty(),
+                    textAlign = TextAlign.Center,
+                    fontSize = lerp(12.sp, 14.sp, progress),
+                    lineHeight = 16.sp,
+                    style = TextStyle(
+                        color = Color.White, fontWeight = FontWeight.Bold,
+                    ), maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+
+        }
+
+        // Scorers Section
+        val goals = matchData?.events?.filter { 
+            it?.type.toStringOrEmpty().lowercase().contains("goal") && 
+            it?.player?.name.toStringOrEmpty().isNotEmpty() && 
+            it?.player?.name.toStringOrEmpty() != "null" 
+        } ?: emptyList()
+
+        if (progress > 0.8f && goals.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.Top
+            ) {
+                // Home Scorers
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                    goals.filter { it?.team?.id == matchDetailArgs.teamId1.toInt() }.forEach { goal ->
+                        Text(
+                            text = "${goal?.player?.name} ${goal?.time?.elapsed ?: ""}'${if (goal?.time?.extra != "0" && goal?.time?.extra != null) "+" + goal.time?.extra else ""}",
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.End,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Icon(
+                    painter = painterResource(id = R.drawable.goal_event),
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.6f),
+                    modifier = Modifier.size(14.dp).padding(top = 2.dp)
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // Away Scorers
+                Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
+                    goals.filter { it?.team?.id == matchDetailArgs.teamId2.toInt() }.forEach { goal ->
+                        Text(
+                            text = "${goal?.time?.elapsed ?: ""}'${if (goal?.time?.extra != "0" && goal?.time?.extra != null) "+" + goal.time?.extra else ""} ${goal?.player?.name}",
+                            color = Color.White.copy(alpha = 0.9f),
+                            fontSize = 11.sp,
+                            textAlign = TextAlign.Start,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

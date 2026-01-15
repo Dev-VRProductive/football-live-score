@@ -84,6 +84,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.graphics.graphicsLayer
+import com.football.common.R
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -238,7 +239,7 @@ fun LeagueYearDropdown(
                 Image(
                     imageVector = Icons.Outlined.KeyboardArrowDown,
                     colorFilter = ColorFilter.tint(Color.White),
-                    contentDescription = "Dropdown Icon",
+                    contentDescription = stringResource(R.string.season),
                     modifier = Modifier
                         .align(Alignment.CenterVertically)
                 )
@@ -273,7 +274,7 @@ fun LeagueHeaderContent(
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
     val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
     val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
-    var leagueExpand by remember { mutableStateOf(false) }
+
 
     Column(
         modifier = Modifier
@@ -314,7 +315,7 @@ fun LeagueHeaderContent(
 
             Image(
                 painter = painter,
-                contentDescription = "League Logo",
+                contentDescription = stringResource(R.string.league),
                 modifier = Modifier
                     .size(lerp(30.dp, 60.dp, progress))
                     .align(Alignment.CenterVertically)
@@ -330,46 +331,12 @@ fun LeagueHeaderContent(
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
-                
-                // Year dropdown
-                selectedYear?.let {
-                    Box(Modifier.padding(top = 2.dp)) {
-                        Row(modifier = Modifier.clickable { leagueExpand = !leagueExpand }) {
-                            Text(
-                                it.toString(),
-                                modifier = Modifier.align(Alignment.Top),
-                                color = Color.White,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Image(
-                                imageVector = Icons.Outlined.KeyboardArrowDown,
-                                colorFilter = ColorFilter.tint(Color.White),
-                                contentDescription = "Dropdown Icon",
-                                modifier = Modifier
-                                    .align(Alignment.CenterVertically)
-                            )
-                        }
 
-                        DropdownMenu(
-                            expanded = leagueExpand,
-                            onDismissRequest = { leagueExpand = false },
-                            modifier = Modifier.width(100.dp)
-                        ) {
-                            seasons?.forEach { year ->
-                                DropdownMenuItem(
-                                    onClick = {
-                                        leagueExpand = false
-                                        viewModel.updateSelectedYear(year)
-                                    },
-                                    text = { Text(text = year.toString()) },
-                                    modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary)
-                                )
-                            }
-                        }
-                    }
-                }
+                LeagueYearDropdown(
+                    selectedYear = selectedYear,
+                    seasons = seasons,
+                    onYearSelected = { viewModel.updateSelectedYear(it) }
+                )
             }
         }
     }
