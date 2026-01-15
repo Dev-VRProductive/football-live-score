@@ -1,26 +1,35 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -31,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -67,28 +77,28 @@ fun PredictionScreen(
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
+    
+    val fixturePredictionsResult by produceState<Result<FixturePredictions>>(
+        initialValue = Result.Loading(),
+        key1 = fixtureId,
+        key2 = refreshTrigger
+    ) {
+        matchDetailViewModel.getPredictions(fixtureId).collectLatest {
+            value = it
+        }
+    }
 
-    var fixturePredictionsResult by remember { mutableStateOf<Result<FixturePredictions>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
         isRefreshing = true
+        refreshTrigger++
         coroutineScope.launch {
-            matchDetailViewModel.getPredictions(fixtureId).collectLatest {
-                fixturePredictionsResult = it
-                delay(1000)
-                isRefreshing = false
-            }
+            delay(1000)
+            isRefreshing = false
         }
     }
     matchDetailViewModel.logEvent(AnalyticsEvent.TabName.PREDICTIONS)
-
-
-    LaunchedEffect(fixtureId) {
-        matchDetailViewModel.getPredictions(fixtureId).collectLatest {
-            fixturePredictionsResult = it
-        }
-
-    }
     CommonPullToRefresh(
         isRefreshing,
         onRefresh,
@@ -104,10 +114,12 @@ fun PredictionScreen(
 
             is Result.Success -> {
                 val schedule = (fixturePredictionsResult as Result.Success).data.response
-                if (schedule?.isEmpty() == true) {
+                if (schedule.isNullOrEmpty() || schedule.firstOrNull()?.predictions == null) {
                     PredictionsError(onRetry = onRefresh)
                 } else {
-                    PredictionListing(predictions = (fixturePredictionsResult as Result.Success).data.response)
+                    PredictionListing(
+                        predictions = schedule
+                    )
                 }
             }
 
@@ -136,14 +148,12 @@ private fun PredictionsError(throwable: Throwable? = Exception(), onRetry: () ->
 
 @Composable
 fun PredictionListing(
-    modifier: Modifier = Modifier, predictions: List<FixturePredictions.Response?>?
+    modifier: Modifier = Modifier,
+    predictions: List<FixturePredictions.Response?>?
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        predictions?.firstOrNull {
-            it?.let { predictions ->
-                PredictionsUI(predictions = predictions)
-            }
-            true
+        predictions?.firstOrNull()?.let { predictions ->
+            PredictionsUI(predictions = predictions)
         }
     }
 }
@@ -173,10 +183,29 @@ fun PredictionsUI(
     LazyColumn {
 
         item {
-            predictions.predictions?.let { WinnerPredictions(it, fixtureEventsResult) }
+            predictions.predictions?.let { winnerPreds ->
+                WinnerPredictions(
+                    winnerPreds,
+                    fixtureEventsResult,
+                    onShareClick = { matchDetailViewModel.logSharePrediction() })
+            }
         }
         item {
             Last5Matches(predictions)
+        }
+
+        predictions.comparison?.let { comparison ->
+            item {
+                TeamComparison(comparison, fixtureEventsResult)
+            }
+        }
+
+        predictions.h2h?.let { h2hList ->
+            if (h2hList.isNotEmpty()) {
+                item {
+                    H2HHistory(h2hList)
+                }
+            }
         }
 
         item {
@@ -189,7 +218,8 @@ fun PredictionsUI(
 @Composable
 private fun WinnerPredictions(
     predictions: FixturePredictions.Response.Predictions,
-    fixtureEventsResult: FixtureDetail.Response?
+    fixtureEventsResult: FixtureDetail.Response?,
+    onShareClick: () -> Unit
 ) {
     F11Card(
         modifier = Modifier
@@ -200,97 +230,159 @@ private fun WinnerPredictions(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(bottom = 16.dp)
         ) {
-            // Winner Section
+            // Header Row: Title, Icon, and Share
             Row(
-                Modifier.align(Alignment.CenterHorizontally),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-
                 Text(
                     text = stringResource(R.string.fx_winner_predictor),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
-                MinSpace()
+                Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     painter = painterResource(R.drawable.ic_predictor),
                     tint = MaterialTheme.colorScheme.primary,
                     contentDescription = null,
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier.size(24.dp)
                 )
+                
+                Spacer(modifier = Modifier.weight(1f))
+
+                val context = androidx.compose.ui.platform.LocalContext.current
+                androidx.compose.material3.IconButton(
+                    modifier = Modifier.size(24.dp),
+                    onClick = {
+                        onShareClick()
+                        val home = fixtureEventsResult?.teams?.home?.name ?: "Home"
+                        val away = fixtureEventsResult?.teams?.away?.name ?: "Away"
+                        val shareText = "⚽ Match Prediction: $home vs $away\n" +
+                                "Home Win: ${predictions.percent?.home ?: "0%"}\n" +
+                                "Draw: ${predictions.percent?.draw ?: "0%"}\n" +
+                                "Away Win: ${predictions.percent?.away ?: "0%"}\n\n" +
+                                "Check full stats on Format11: https://play.google.com/store/apps/details?id=${context.packageName}"
+
+                        val sendIntent = android.content.Intent().apply {
+                            action = android.content.Intent.ACTION_SEND
+                            putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                            type = "text/plain"
+                        }
+                        val shareIntent =
+                            android.content.Intent.createChooser(sendIntent, "Share Prediction")
+                        context.startActivity(shareIntent)
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = "Share Prediction",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Prediction Items Row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Home Team
                 Column(
-                    Modifier.weight(10f),
+                    Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     SmallTeamIcon(
                         url = fixtureEventsResult?.teams?.home?.logo.toStringOrEmpty(),
                         contentDescription = null,
-                        modifier = Modifier.size(55.dp)
+                        modifier = Modifier.size(48.dp)
                     )
-                    SmallSpace()
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = predictions.percent?.home.toStringOrEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
-
                     )
                 }
+                
+                // Draw
                 Column(
-                    Modifier.weight(10f),
+                    Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_matches),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f),
                         contentDescription = null,
-                        modifier = Modifier.size(55.dp)
+                        modifier = Modifier.size(42.dp)
                     )
-                    SmallSpace()
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Draw ${predictions.percent?.draw}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 }
+
+                // Away Team
                 Column(
-                    Modifier.weight(10f),
+                    Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
                     SmallTeamIcon(
                         url = fixtureEventsResult?.teams?.away?.logo.toStringOrEmpty(),
                         contentDescription = null,
-                        modifier = Modifier.size(55.dp)
+                        modifier = Modifier.size(48.dp)
                     )
-                    SmallSpace()
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = predictions.percent?.away.toStringOrEmpty(),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
-
                     )
                 }
-
-
             }
-            MinSpace()
-            HorizontalDivider(modifier = Modifier.fillMaxWidth())
-            MinSpace()
-            Row(Modifier.fillMaxWidth()) {
 
-                Column(modifier = Modifier.weight(1f)) {
+            Spacer(modifier = Modifier.height(20.dp))
+            HorizontalDivider(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Spacer(modifier = Modifier.height(16.dp))
 
-                    Row {
-                        Icon(painter = painterResource(R.drawable.goal), contentDescription = null)
-                        MinSpace()
+            // Goals and Advice Row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                // Goal Predictions
+                Column(modifier = Modifier.weight(1.2f)) {
+                    Row(
+                        modifier = Modifier.height(24.dp), // Fixed height to align with Advice header
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.goal),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.goal_predictions),
                             style = MaterialTheme.typography.titleSmall,
@@ -298,45 +390,62 @@ private fun WinnerPredictions(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-
-                    Row {
-                        Text(
-                            text = stringResource(
-                                R.string.home_goals,
-                                predictions.goals?.home.toStringOrHypen()
-                            ),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        MinSpace()
-                        Text(
-                            text = stringResource(
-                                R.string.away_goals,
-                                predictions.goals?.away.toStringOrHypen()
-                            ),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.home_goals,
+                                    predictions.goals?.home.toStringOrHypen()
+                                ),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.away_goals,
+                                    predictions.goals?.away.toStringOrHypen()
+                                ),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                 }
 
-                Column(modifier = Modifier.weight(1f)) {
+                Spacer(modifier = Modifier.width(16.dp))
 
-                    Text(
-                        stringResource(R.string.advice),
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-
+                // Advice
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier.height(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.advice),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                    MinSpace()
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "${predictions.advice}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+                        textAlign = TextAlign.Center,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.1f
                     )
                 }
-
             }
+        }
 
 
             // Goals Section
@@ -344,7 +453,7 @@ private fun WinnerPredictions(
 
         }
     }
-}
+
 
 
 @Composable
@@ -364,29 +473,30 @@ fun Last5Matches(
             ) {
                 val forms = predictions.teams?.home?.league?.form?.toCharArray()
                 val totalMatches =  forms?.take(5)?.size
-                Row {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painter = painterResource(R.drawable.ic_matches),
-                        contentDescription = null
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
                     )
                     Timber.e("LastMatches: ${totalMatches}")
                     SmallSpace()
                     Text(text = stringResource(id = R.string.last_n_matches,totalMatches.toStringOrEmpty()))
                 }
                 SmallSpace()
-                Row {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     SmallFlagIcon(
                         url = predictions.teams?.home?.logo.toStringOrEmpty(),
                         contentDescription = "League",
-                        modifier = Modifier.size(35.dp)
+                        modifier = Modifier.size(30.dp)
                     )
-                    Spacer(modifier = Modifier.padding(4.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = predictions.teams?.home?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.weight(0.5f)
+                        modifier = Modifier.weight(1f)
                     )
-                    Row(modifier = Modifier.weight(0.4f), horizontalArrangement = Arrangement.End) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         val forms = predictions.teams?.home?.league?.form?.toCharArray()
                         forms?.take(5)?.forEach {
                             Last5MatchItem(it)
@@ -394,20 +504,20 @@ fun Last5Matches(
                     }
                 }
                 MinSpace()
-                Row {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     SmallFlagIcon(
                         url = predictions.teams?.away?.logo.toStringOrEmpty(),
                         contentDescription = "League",
-                        modifier = Modifier.size(35.dp)
+                        modifier = Modifier.size(30.dp)
                     )
-                    Spacer(modifier = Modifier.padding(4.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = predictions.teams?.away?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.weight(0.5f)
+                        modifier = Modifier.weight(1f)
 
                     )
-                    Row(modifier = Modifier.weight(0.4f), horizontalArrangement = Arrangement.End) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         val forms = predictions.teams?.away?.league?.form?.toCharArray()
                         forms?.take(5)?.forEach {
                             Last5MatchItem(it)
@@ -445,75 +555,87 @@ fun PredictionLeagueStats(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            Row {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 SmallFlagIcon(
                     url = predictions.league?.logo.toStringOrEmpty(),
                     contentDescription = "League",
-                    modifier = Modifier
-                        .size(35.dp)
-                        .align(alignment = Alignment.CenterVertically)
+                    modifier = Modifier.size(28.dp)
                 )
-                Spacer(modifier = Modifier.padding(4.dp))
-
-                Column {
-                    Text(
-                        text = predictions.league?.name.toStringOrEmpty(),
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                }
-            }
-            MinSpace()
-            HorizontalDivider()
-            SmallSpace()
-            Row(Modifier.align(Alignment.End)) {
-                HeaderItem(title = "PL", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
-                HeaderItem(title = "W", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
-                HeaderItem(title = "D", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
-                HeaderItem(title = "L", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
-                HeaderItem(title = "+/-", modifier = Modifier.defaultMinSize(minWidth = 45.dp))
-                HeaderItem(title = "GD", modifier = Modifier.defaultMinSize(minWidth = 25.dp))
-                HeaderItem(
-                    title = "PTS",
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = 30.dp)
-                        .padding(end = 5.dp)
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = predictions.league?.name.toStringOrEmpty(),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
-            SmallSpace()
+            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(
+                thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HeaderItem(title = "PL", modifier = Modifier.width(28.dp))
+                HeaderItem(title = "W", modifier = Modifier.width(24.dp))
+                HeaderItem(title = "D", modifier = Modifier.width(24.dp))
+                HeaderItem(title = "L", modifier = Modifier.width(24.dp))
+                HeaderItem(title = "+/-", modifier = Modifier.width(45.dp))
+                HeaderItem(title = "GD", modifier = Modifier.width(28.dp))
+                HeaderItem(title = "PTS", modifier = Modifier.width(28.dp))
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            
             predictions.teams?.home?.apply {
-
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    SmallFlagIcon(
-                        modifier = Modifier.size(35.dp),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SmallTeamIcon(
+                        modifier = Modifier.size(28.dp),
                         url = logo.toStringOrEmpty(),
                         contentDescription = "Home"
                     )
-                    MinSpace()
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = name.toStringOrEmpty(),
-                        modifier = Modifier.weight(.3f),
-                        style = MaterialTheme.typography.titleSmall
-
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     league?.let { FullForm(item = it, goalDiff = it.goals, isHome = true) }
                 }
 
             }
-            SmallSpace()
+            Spacer(modifier = Modifier.height(10.dp))
             predictions.teams?.away?.apply {
-
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    SmallFlagIcon(
-                        modifier = Modifier.size(35.dp),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SmallTeamIcon(
+                        modifier = Modifier.size(28.dp),
                         url = logo.toStringOrEmpty(),
-                        contentDescription = "Home"
+                        contentDescription = "Away"
                     )
-                    MinSpace()
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = name.toStringOrEmpty(),
-                        modifier = Modifier.weight(.3f),
-                        style = MaterialTheme.typography.titleSmall
-
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     league?.let { FullForm(item = it, goalDiff = it.goals, isHome = false) }
                 }
@@ -534,40 +656,30 @@ private fun FullForm(
             if (isHome) wins?.home.toIntOrDefault() * 3 + draws?.home.toIntOrDefault() else wins?.away.toIntOrDefault() * 3 + draws?.away.toIntOrDefault()
 
         TableItem(
-            modifier = Modifier
-                .defaultMinSize(minWidth = 25.dp),
-            title = if (isHome) played?.home.toIntOrDefault()
-                .toStringOrEmpty() else played?.away.toIntOrDefault().toStringOrEmpty()
+            modifier = Modifier.width(28.dp),
+            title = if (isHome) played?.home.toIntOrDefault().toStringOrEmpty() else played?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
-            modifier = Modifier
-                .defaultMinSize(minWidth = 25.dp),
-            title = if (isHome) wins?.home.toIntOrDefault()
-                .toStringOrEmpty() else wins?.away.toIntOrDefault().toStringOrEmpty()
+            modifier = Modifier.width(24.dp),
+            title = if (isHome) wins?.home.toIntOrDefault().toStringOrEmpty() else wins?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
-            modifier = Modifier
-                .defaultMinSize(minWidth = 25.dp),
-            title = if (isHome) draws?.home.toIntOrDefault()
-                .toStringOrEmpty() else draws?.away.toIntOrDefault().toStringOrEmpty()
+            modifier = Modifier.width(24.dp),
+            title = if (isHome) draws?.home.toIntOrDefault().toStringOrEmpty() else draws?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
-            modifier = Modifier
-                .defaultMinSize(minWidth = 25.dp),
-            title = if (isHome) loses?.home.toIntOrDefault()
-                .toStringOrEmpty() else loses?.away.toIntOrDefault().toStringOrEmpty()
+            modifier = Modifier.width(24.dp),
+            title = if (isHome) loses?.home.toIntOrDefault().toStringOrEmpty() else loses?.away.toIntOrDefault().toStringOrEmpty()
         )
         TableItem(
-            modifier = Modifier
-                .defaultMinSize(minWidth = 35.dp),
+            modifier = Modifier.width(45.dp),
             title = if (isHome) item.goals?.forX?.total?.home.toStringOrEmpty().plus("-")
                 .plus(item.goals?.against?.total?.home).toStringOrEmpty()
             else item.goals?.forX?.total?.away.toStringOrEmpty().plus("-")
                 .plus(item.goals?.against?.total?.away).toStringOrEmpty()
         )
         TableItem(
-            modifier = Modifier
-                .defaultMinSize(minWidth = 35.dp),
+            modifier = Modifier.width(28.dp),
             title = if (isHome) goalDiff?.forX?.total?.home.toIntOrZero()
                 .minus(goalDiff?.against?.total?.home.toIntOrZero())
                 .toStringOrEmpty() else goalDiff?.forX?.total?.away.toIntOrZero()
@@ -575,11 +687,155 @@ private fun FullForm(
         )
 
         TableItem(
-            modifier = Modifier
-                .defaultMinSize(minWidth = 25.dp)
-                .padding(end = 5.dp),
+            modifier = Modifier.width(28.dp),
             title = points.toStringOrEmpty()
         )
+    }
+}
+
+@Composable
+fun TeamComparison(
+    comparison: FixturePredictions.Response.Comparison,
+    fixtureEventsResult: FixtureDetail.Response?
+) {
+    F11Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "Team Comparison",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            ComparisonRow("Attack", comparison.att?.home, comparison.att?.away)
+            ComparisonRow("Defense", comparison.def?.home, comparison.def?.away)
+            ComparisonRow("Form", comparison.form?.home, comparison.form?.away)
+            ComparisonRow("Goals", comparison.goals?.home, comparison.goals?.away)
+            ComparisonRow("H2H", comparison.h2h?.home, comparison.h2h?.away)
+            ComparisonRow("Total", comparison.total?.home, comparison.total?.away)
+        }
+    }
+}
+
+@Composable
+private fun ComparisonRow(label: String, homeValue: String?, awayValue: String?) {
+    val homePref = homeValue?.replace("%", "")?.toFloatOrNull() ?: 0f
+    val awayPref = awayValue?.replace("%", "")?.toFloatOrNull() ?: 0f
+    val total = if (homePref + awayPref == 0f) 1f else homePref + awayPref
+    val homeWeight = homePref / total
+    
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(text = homeValue ?: "0%", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+            Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = awayValue ?: "0%", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.outlineVariant)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .weight(if (homeWeight > 0f) homeWeight else 0.001f)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .weight(if (1f - homeWeight > 0f) 1f - homeWeight else 0.001f)
+                    .background(MaterialTheme.colorScheme.secondary)
+            )
+        }
+    }
+}
+
+@Composable
+fun H2HHistory(h2hList: List<FixturePredictions.Response.H2h?>) {
+    F11Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp, top = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "H2H History",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            
+            h2hList.take(5).forEachIndexed { index, h2h ->
+                h2h?.let {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = it.league?.name.toStringOrEmpty(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.width(80.dp)
+                        )
+                        
+                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                            Text(
+                                text = it.teams?.home?.name.toStringOrEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                textAlign = TextAlign.End,
+                                modifier = Modifier.weight(1f)
+                            )
+                            
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp)
+                            ) {
+                                val homeScore = it.goals?.home ?: it.score?.fulltime?.home ?: 0
+                                val awayScore = it.goals?.away ?: it.score?.fulltime?.away ?: 0
+                                Text(
+                                    text = "$homeScore - $awayScore",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+
+                            Text(
+                                text = it.teams?.away?.name.toStringOrEmpty(),
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                    if (index < h2hList.take(5).size - 1) {
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                }
+            }
+        }
     }
 }
 

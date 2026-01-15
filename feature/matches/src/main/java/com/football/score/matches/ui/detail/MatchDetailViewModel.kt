@@ -7,17 +7,20 @@ import androidx.navigation.toRoute
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
+import com.football.common.MatchItem
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.shouldNotPollFixture
 import com.football.common.result.Result
-import com.football.data.Param
-import com.football.data.util.MatchItem
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
+import com.football.model.FixtureQuery
+import com.football.model.H2HQuery
+import com.football.model.OddsQuery
+import com.football.model.StandingQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,16 +53,16 @@ class MatchDetailViewModel @Inject constructor(
     fun loadMatchDetails(fixtureId: String) {
         // Ensure no duplicate jobs
         if (pollingJob == null || pollingJob?.isActive == false) {
-            pollingJob = viewModelScope.launch {
+            pollingJob = viewModelScope.launch(Dispatchers.IO) {
                 matchUseCase.getFixtureDetail(
-                        hashMapOf(
-                            Param.ID to fixtureId,
-                            Param.TIMEZONE to ZoneId.systemDefault()
+                        FixtureQuery(
+                            id = fixtureId.toIntOrNull(),
+                            timezone = ZoneId.systemDefault().toString()
                         )
                 ).collectLatest {
                     when (it) {
                         is Result.Error -> {
-
+                            _matchDetail.emit(it)
                         }
 
                         is Result.Loading -> {
@@ -116,6 +119,20 @@ class MatchDetailViewModel @Inject constructor(
         )
     }
 
+    fun logSharePrediction() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.COMMON_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        key = AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.SHARE_PREDICTION
+                    )
+                )
+            )
+        )
+    }
+
     // Stop polling API
     fun stopPolling() {
         pollingJob?.cancel()
@@ -125,10 +142,10 @@ class MatchDetailViewModel @Inject constructor(
     suspend fun getH2HAdUnit() = matchUseCase.getH2hUnit()
 
     fun loadMatchDetailsOnce(fixtureId: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             matchUseCase.getFixtureDetailOnce(
-                hashMapOf(
-                    Param.ID to fixtureId
+                FixtureQuery(
+                    id = fixtureId.toIntOrNull()
                 )
             ).collectLatest {
                 _matchDetail.emit(it)
@@ -142,17 +159,24 @@ class MatchDetailViewModel @Inject constructor(
 
     fun getHead2Head(h2h: String) =
         matchUseCase.getHead2Head(
-            hashMapOf(
-                Param.H2H to h2h, Param.TIMEZONE to ZoneId.systemDefault()
+            H2HQuery(
+                h2h = h2h,
+                timezone = ZoneId.systemDefault().toString()
             )
         )
+
+    fun getOdds(fixtureId: String) = matchUseCase.getOdds(
+        OddsQuery(
+            fixtureId = fixtureId.toInt()
+        )
+    )
 
     fun getPredictions(fixtureId: String) = matchUseCase.getPredictions(fixtureId)
 
     fun getStanding(league: Int, season: Int) = standingUseCase.getStandings(
-        hashMapOf(
-            Param.LEAGUE to league,
-            Param.SEASON to season
+        StandingQuery(
+            leagueId = league,
+            season = season
         )
     )
 

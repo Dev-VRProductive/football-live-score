@@ -34,9 +34,16 @@ data class MatchDetailRoute(
 )
 
 @Serializable
+data class NewsDetailRoute(
+    val articleId: String
+)
+
+@Serializable
 data class WebRoute(
     val url: String,
-    val title: String
+    val title: String,
+    val content: String? = null,
+    val imageUrl: String? = null
 )
 
 @Serializable
@@ -77,15 +84,21 @@ fun NavController.navigateToMatchDetail(
 }
 
 fun NavController.navigateToWebPage(
-    title: String, url: String
+    title: String, url: String, content: String? = null, imageUrl: String? = null
 ) {
     navigate(
         WebRoute(
             url = url,
-            title = title
+            title = title,
+            content = content,
+            imageUrl = imageUrl
         )
     )
 
+}
+
+fun NavController.navigateToNewsDetail(articleId: String) {
+    navigate(NewsDetailRoute(articleId))
 }
 
 fun NavController.navigateToTeamDetail(team: TeamNav?) {

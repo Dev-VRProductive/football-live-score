@@ -2,18 +2,20 @@ package com.football.score.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Entity("following_players")
+@Serializable
 data class Player(
-    @SerializedName("age") val age: Int? = 0,
+    @SerialName("age") val age: Int? = 0,
     @PrimaryKey
-    @SerializedName("id") val id: Int? = 0,
-    @SerializedName("name") val name: String? = "",
-    @SerializedName("number") val number: Int? = null,
-    @SerializedName("photo") val photo: String? = "",
-    @SerializedName("position") val position: String? = "",
-    @SerializedName("synced") val synced: Boolean = false
+    @SerialName("id") val id: Int? = 0,
+    @SerialName("name") val name: String? = "",
+    @SerialName("number") val number: Int? = null,
+    @SerialName("photo") val photo: String? = "",
+    @SerialName("position") val position: String? = "",
+    @SerialName("synced") val synced: Boolean = false
 ) {
     constructor() : this(0, 0, "", 0, "", "", false)
 

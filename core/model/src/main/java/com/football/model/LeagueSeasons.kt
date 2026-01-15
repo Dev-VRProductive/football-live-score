@@ -1,26 +1,30 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
+@Serializable
 data class LeagueSeasons(
-    @SerializedName("errors")
-    val errors: List<Any>,
-    @SerializedName("get")
+    @SerialName("errors")
+    val errors: List<JsonElement>,
+    @SerialName("get")
     val `get`: String,
-    @SerializedName("paging")
+    @SerialName("paging")
     val paging: Paging,
-    @SerializedName("parameters")
-    val parameters: List<Any>,
-    @SerializedName("response")
+    @SerialName("parameters")
+    val parameters: List<JsonElement>,
+    @SerialName("response")
     val response: List<Int>,
-    @SerializedName("results")
+    @SerialName("results")
     val results: Int
 ) {
+@Serializable
     data class Paging(
-        @SerializedName("current")
+        @SerialName("current")
         val current: Int,
-        @SerializedName("total")
+        @SerialName("total")
         val total: Int
     )
 }

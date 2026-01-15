@@ -6,6 +6,11 @@ import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.SearchRoute
 import com.football.model.Fixtures
@@ -53,7 +58,31 @@ fun NavGraphBuilder.matchDetailScreen(
                 uriPattern =
                     "format11://fixture?matchId={matchId}&teamId1={teamId1}&teamId2={teamId2}&team1Name={team1Name}&team2Name={team2Name}&team1Logo={team1Logo}&team2Logo={team2Logo}"
             }
-        )
+        ),
+        enterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { it },
+                animationSpec = tween(300)
+            ) + fadeIn(animationSpec = tween(300))
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { -it / 4 },
+                animationSpec = tween(300)
+            ) + fadeOut(animationSpec = tween(300))
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { -it / 4 },
+                animationSpec = tween(300)
+            ) + fadeIn(animationSpec = tween(300))
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { it },
+                animationSpec = tween(300)
+            ) + fadeOut(animationSpec = tween(300))
+        }
     ) { backStackEntry ->
         backStackEntry.toRoute<MatchDetailRoute>()  // From kotlinx.navigation
         MatchDetailScreen(
@@ -75,7 +104,32 @@ fun NavGraphBuilder.searchScreen(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onBack: () -> Unit
 ) {
-    composable<SearchRoute> { backStackEntry ->
+    composable<SearchRoute>(
+        enterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { it },
+                animationSpec = tween(300)
+            ) + fadeIn(animationSpec = tween(300))
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { -it / 4 },
+                animationSpec = tween(300)
+            ) + fadeOut(animationSpec = tween(300))
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { -it / 4 },
+                animationSpec = tween(300)
+            ) + fadeIn(animationSpec = tween(300))
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { it },
+                animationSpec = tween(300)
+            ) + fadeOut(animationSpec = tween(300))
+        }
+    ) { backStackEntry ->
         SearchScreen(
             onBack = onBack,
             onLeagueClick = onLeagueClick,

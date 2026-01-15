@@ -1,7 +1,7 @@
 @Suppress("DSL_SCOPE_VIOLATION") // TODO: Remove once KTIJ-19369 is fixed
 plugins {
     alias(libs.plugins.football.library)
-    alias(libs.plugins.football.library.jacoco)
+    alias(libs.plugins.football.library.kover)
     id("com.google.devtools.ksp")
 
 
@@ -22,7 +22,8 @@ kotlin {
 dependencies {
     implementation(libs.javax.inject)
     implementation(libs.kotlinx.coroutines.guava)
-    api(project(":core:data"))
+    api(project(":core:common"))
+
     api(project(":core:model"))
     api(project(":core:datastore"))
     implementation(libs.retrofit.core)
@@ -30,5 +31,5 @@ dependencies {
     implementation(libs.androidx.paging.compose)
     api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.gson)
+
 }

@@ -1,13 +1,14 @@
 package com.football.model.remoteConfig
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class SecondaryUrls : ArrayList<SecondaryUrl>()
 
+@Serializable
 data class SecondaryUrl(
-    @SerializedName("url")
+    @SerialName("url")
     val url: String?,
-    @SerializedName("key")
+    @SerialName("key")
     val key: String?,
 )

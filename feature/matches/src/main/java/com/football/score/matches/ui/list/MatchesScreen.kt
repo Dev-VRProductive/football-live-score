@@ -1,6 +1,5 @@
 package com.football.score.matches.ui.list
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -38,11 +38,10 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -76,7 +75,6 @@ import com.football.common.Utils
 import com.football.common.extensions.DrawColor
 import com.football.common.extensions.GreenColor
 import com.football.common.extensions.RedColor
-import com.football.common.extensions.getLocalizedFixtureStatus
 import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
@@ -87,11 +85,15 @@ import com.football.model.Filter
 import com.football.model.Fixtures
 import com.football.model.HideAll
 import com.football.model.League
-import com.football.model.LeagueResponse
+import com.football.model.LeagueHeader
 import com.football.model.ListItem
+import com.football.model.MatchUiModel
 import com.football.model.SignIn
 import com.football.network.BuildConfig
 import com.football.score.app.ads.ui.AdmobAdaptiveInline
+import com.football.score.app.ads.manager.BannerAdManager
+import com.football.score.app.ads.ui.AdmobNative
+import com.football.score.app.ads.manager.NativeAdManager
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.F11Card
@@ -101,15 +103,21 @@ import designsystem.component.LiveChip
 import designsystem.component.MinSpace
 import designsystem.component.NotificationPermissionRequest
 import designsystem.component.ShimmerLoading
+import designsystem.component.SmallFlagIcon
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.launch
-import com.football.model.LeagueHeader
-import com.football.model.MatchUiModel
 import timber.log.Timber
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.graphicsLayer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,12 +171,38 @@ fun MatchesScreen(
         pagerState.scrollToPage(tabIndex)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    val toolbarHeight = 0.dp // No toolbar, just tabs
+    val tabRowHeight = 48.dp
+    val maxScroll = with(LocalDensity.current) { tabRowHeight.toPx() }
+    var scrollOffset by remember { mutableFloatStateOf(0f) }
+
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y
+                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val consumed = newOffset - scrollOffset
+                scrollOffset = newOffset
+                return Offset(0f, consumed)
+            }
+        }
+    }
+
+    val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
+
+    Column(modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)) {
         val items = tabs.map { it.first }
 
-        // ✅ Tab Click updates Pager
-        DynamicTabRow(tabs = items, selectedIndex = tabIndex) { index ->
-            tabIndex = index
+        // ✅ Collapsible Tab Row
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(tabRowHeight * scrollProgress)
+                .graphicsLayer { alpha = scrollProgress }
+        ) {
+            DynamicTabRow(tabs = items, selectedIndex = tabIndex) { index ->
+                tabIndex = index
+            }
         }
 
         // ✅ Pager Scroll updates Tab
@@ -432,46 +466,69 @@ fun FixtureItems(
 
 ) {
     val isClickable = remember { mutableStateOf(true) } // Shared state for all items
+    val context = LocalContext.current
 
 
     var adUnit by remember { mutableStateOf("") }
     var key by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
-
         matchViewModel.getAdListing().collectLatest {
-            if (it != null) {
-                adUnit = it.adUnit.toStringOrEmpty()
+            if (it != null && it.adUnit.isNotEmpty()) {
+                adUnit = it.adUnit
+                BannerAdManager.preloadAd(context, it.adUnit)
             }
         }
     }
-    var hideAll by remember {
-        mutableStateOf(false)
+    
+    LaunchedEffect(Unit) {
+        NativeAdManager.loadAd(context, "ca-app-pub-1480118359142929/6342060374")
     }
-    val collapsedLeagueIds = remember { mutableStateListOf<Int>() }
+    
 
-    val visibleFixtures = remember(fixtures, hideAll, collapsedLeagueIds.size) {
-        if (hideAll) {
-            fixtures.filter { it !is MatchUiModel }
-        } else {
-            val result = mutableListOf<ListItem>()
-            var currentLeagueId = -1
-            var isCollapsed = false
+    LaunchedEffect(Unit) {
+        matchViewModel.getDetailAdListing().collectLatest {
+            if (it != null && it.adUnit.isNotEmpty()) {
+                BannerAdManager.preloadAd(context, it.adUnit, collapsible = false)
+            }
+        }
+    }
 
-            fixtures.forEach { item ->
-                if (item is LeagueHeader) {
-                    currentLeagueId = item.league?.id ?: -1
-                    isCollapsed = collapsedLeagueIds.contains(currentLeagueId)
-                    result.add(item)
-                } else if (item is MatchUiModel) {
-                    if (!isCollapsed) {
-                        result.add(item)
-                    }
-                } else {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            NativeAdManager.clear()
+        }
+    }
+    val collapsedLeagueIds = remember(fixtures) {
+        val initialCollapsed = fixtures.filterIsInstance<LeagueHeader>().filter { !it.isExpanded }.mapNotNull { it.league?.id }
+        mutableStateListOf<Int>().apply { addAll(initialCollapsed) }
+    }
+    
+    val leagueIds = remember(fixtures) { 
+        fixtures.filterIsInstance<LeagueHeader>().mapNotNull { it.league?.id } 
+    }
+    val areAllCollapsed = remember(collapsedLeagueIds.size, leagueIds) {
+        collapsedLeagueIds.containsAll(leagueIds) && leagueIds.isNotEmpty()
+    }
+
+    val visibleFixtures = remember(fixtures, collapsedLeagueIds.size) {
+        val result = mutableListOf<ListItem>()
+        var currentLeagueId = -1
+        var isCollapsed = false
+
+        fixtures.forEach { item ->
+            if (item is LeagueHeader) {
+                currentLeagueId = item.league?.id ?: -1
+                isCollapsed = collapsedLeagueIds.contains(currentLeagueId)
+                result.add(item)
+            } else if (item is MatchUiModel) {
+                if (!isCollapsed) {
                     result.add(item)
                 }
+            } else {
+                result.add(item)
             }
-            result
         }
+        result
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -538,8 +595,16 @@ fun FixtureItems(
                                     is HideAll -> {
                                         HideAll(
                                             modifier = Modifier,
-                                            onTap = { hideAll = !hideAll },
-                                            isHidden = hideAll
+                                            onTap = { 
+                                                if (areAllCollapsed) {
+                                                    collapsedLeagueIds.clear()
+                                                } else {
+                                                    collapsedLeagueIds.clear()
+                                                    collapsedLeagueIds.addAll(leagueIds)
+                                                }
+                                            },
+                                            isHidden = areAllCollapsed,
+                                            count = item.count
                                         )
                                     }
                                     // Handle other types if necessary
@@ -598,15 +663,28 @@ fun FixtureItems(
                                 }
                                 // ... other cases ...
                                 is AdItem -> {
-                                    if (adUnit.isNotEmpty()) {
+                                    if (fixture.adType == 1) {
+                                        AdmobNative(
+                                            adUnit = "ca-app-pub-1480118359142929/6342060374",
+                                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                                        )
+                                    } else if (adUnit.isNotEmpty()) {
                                         AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
                                     }
                                 }
                                 is HideAll -> {
                                      HideAll(
                                             modifier = Modifier,
-                                            onTap = { hideAll = !hideAll },
-                                            isHidden = hideAll
+                                            onTap = { 
+                                                if (areAllCollapsed) {
+                                                    collapsedLeagueIds.clear()
+                                                } else {
+                                                    collapsedLeagueIds.clear()
+                                                    collapsedLeagueIds.addAll(leagueIds)
+                                                }
+                                            },
+                                            isHidden = areAllCollapsed,
+                                            count = fixture.count
                                         )
                                 }
                                 is Filter -> {
@@ -642,7 +720,7 @@ fun FixtureItemsPreview() {
 @Preview
 @Composable
 fun HideAllPreview() {
-    HideAll(modifier = Modifier, onTap = {}, isHidden = false)
+    HideAll(modifier = Modifier, onTap = {}, isHidden = false, count = 10)
 }
 
 /*@OptIn(ExperimentalMaterial3Api::class)
@@ -737,7 +815,7 @@ fun SignInItem(
 
 
 @Composable
-fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean) {
+fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean, count: Int) {
     F11Card(
         modifier = modifier
             .wrapContentWidth()
@@ -748,7 +826,7 @@ fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean)
             }) {
 
         if (isHidden) {
-            Text(text = stringResource(id = R.string.expand_all), modifier = Modifier.padding(5.dp))
+            Text(text = "${stringResource(id = R.string.expand_all)} ($count)", modifier = Modifier.padding(5.dp))
 
         } else {
             Text(text = stringResource(id = R.string.hide_all), modifier = Modifier.padding(5.dp))
@@ -773,73 +851,77 @@ fun LeagueCardGroup(
     F11Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-            .clickable {
-                onToggleExpand()
-            },
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Column {
             // Header Content
-            Box(Modifier.padding(4.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp, horizontal = 8.dp)
+            ) {
+                // Navigation Area: Flag and League Name
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { leagueHeader.league?.let { onLeagueClick(it) } }
                         .padding(8.dp)
-                        .fillMaxWidth()
                 ) {
-                    val painter = rememberAsyncImagePainter(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .decoderFactory(SvgDecoder.Factory())
-                            .data(leagueHeader.league?.flag.toStringOrEmpty())
-                            .error(R.drawable.ic_league_default)
-                            .placeholder(R.drawable.ic_league_default)
-                            .size(Size.ORIGINAL)
-                            .build()
-                    )
-                    Image(
-                        painter = painter,
+                    SmallFlagIcon(
+                        url = leagueHeader.league?.flag.toStringOrEmpty(),
                         contentDescription = "Flag",
-                        modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
+                        modifier = Modifier.size(24.dp)
                     )
-                    Spacer(modifier = Modifier.size(10.dp))
 
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                                append("${leagueHeader.league?.country.toStringOrEmpty()} - ${leagueHeader.league?.name.toStringOrEmpty()}\n")
-                            }
-                            val round = leagueHeader.league?.round.toStringOrEmpty().trim()
-                            if (round.isNotBlank()) {
-                                withStyle(style = SpanStyle(fontWeight = FontWeight.Light)) {
-                                    append(round)
-                                }
-                            }
-                        },
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f),
-                        lineHeight = 14.sp
-                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${leagueHeader.league?.country.toStringOrEmpty()} - ${leagueHeader.league?.name.toStringOrEmpty()}",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        )
+                        val round = leagueHeader.league?.round.toStringOrEmpty().trim()
+                        if (round.isNotBlank()) {
+                            Text(
+                                text = round,
+                                style = TextStyle(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Light,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                )
+                            )
+                        }
+                    }
                 }
 
-                Row(Modifier.align(Alignment.CenterEnd)) {
+                // Toggle Area: Match Count and Arrow
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onToggleExpand() }
+                        .padding(8.dp)
+                ) {
                     if (!isExpanded) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .defaultMinSize(20.dp)
-                                .border(1.dp, shape = CircleShape, color = DrawColor)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
-                                .align(Alignment.CenterVertically)
+                                .padding(end = 4.dp)
+                                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = leagueHeader.matchCount.toString(),
                                 color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.padding(start = 5.dp, end = 5.dp)
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -847,30 +929,42 @@ fun LeagueCardGroup(
                     Icon(
                         imageVector = if (isExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
                         contentDescription = "Expand",
-                        modifier = Modifier
-                            .size(35.dp)
-                            .padding(4.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        modifier = Modifier.size(28.dp),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
             }
 
-            // Divider and Matches (only if Expanded)
+            // Matches (only if Expanded)
             if (isExpanded) {
-                 HorizontalDivider(thickness = 1.dp)
-                 matches.forEach { fixture ->
-                     MatchItem(
+                matches.forEachIndexed { index, fixture ->
+                    if (index == 0) {
+                        HorizontalDivider(
+                            thickness = 0.5.dp,
+                            color = Color.Gray.copy(alpha = 0.2f),
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                    }
+                    MatchItem(
                         fixtureItem = fixture,
                         onFixtureClick = onFixtureClick,
                         teamId = teamId,
                         fixtureType = fixtureType,
                         isClickable = isClickable
                     )
-                 }
+                    if (index < matches.size - 1) {
+                        HorizontalDivider(
+                            thickness = 0.5.dp,
+                            color = Color.Gray.copy(alpha = 0.1f),
+                            modifier = Modifier.padding(horizontal = 40.dp) // Indented divider
+                        )
+                    }
+                }
             }
         }
     }
 }
+
 
 @Composable
 fun MatchItem(
@@ -884,255 +978,198 @@ fun MatchItem(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 4.dp, bottom = 4.dp)
                 .debounceClick(isClickable = isClickable) {
                     onFixtureClick.invoke(fixtureItem.originalData)
-                }) {
-            when (fixtureType) {
-                FixtureType.H2H -> {
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(2.dp)
-                    ) {
+                }
+        ) {
+            if (fixtureType != FixtureType.LISTING) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = date.toDayDateFormatYear().toStringOrEmpty(),
+                        style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Light, color = Color.Gray)
+                    )
+
+                    if (fixtureType != FixtureType.H2H) {
                         Text(
-                            text = date.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                            text = leagueName,
+                            modifier = Modifier.align(Alignment.CenterEnd),
+                            style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Light, color = Color.Gray)
                         )
-
-
-                        Row(
+                    } else {
+                         Row(
                             Modifier.align(Alignment.CenterEnd),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             SmallTeamIcon(
                                 url = leagueLogo,
-                                modifier = Modifier.size(15.dp)
+                                modifier = Modifier.size(12.dp)
                             )
-                            MinSpace()
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = leagueName,
-                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-
+                                style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Light, color = Color.Gray)
                             )
                         }
                     }
-
                 }
-
-                FixtureType.LISTING -> {
-                }
-
-                FixtureType.LEAGUES -> {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp)
-                    ) {
-                        Text(
-                            text = date.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                        )
-                    }
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-                }
-
-                FixtureType.TEAMS -> {
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp)
-                    ) {
-                        Text(
-                            text = date.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                        )
-
-                        Text(
-                            text = leagueName,
-                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-
-                        )
-                    }
-                }
-
-                FixtureType.PLAYERS -> {
-                    HorizontalDivider(modifier = Modifier.fillMaxWidth(), thickness = 2.dp)
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp)
-                    ) {
-                        Text(
-                            text = date.toDayDateFormatYear().toStringOrEmpty(),
-                            modifier = Modifier.align(alignment = Alignment.CenterStart),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-                        )
-
-                        Text(
-                            text = leagueName,
-                            modifier = Modifier.align(alignment = Alignment.CenterEnd),
-                            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
-
-                        )
-                    }
-                }
+                HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), thickness = 0.5.dp, color = Color.DarkGray.copy(alpha = 0.2f))
             }
-
-
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .padding(start = 2.dp, end = 2.dp, top = 3.dp, bottom = 3.dp)
-                    .align(Alignment.CenterHorizontally),
-                horizontalArrangement = Arrangement.Start
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
+                // Status Badge (Fixed Width)
                 Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.4f)
+                    modifier = Modifier.width(40.dp), // Slightly wider to ensure alignment
+                    contentAlignment = Alignment.CenterStart
                 ) {
-
-
-                    Row(
-                        Modifier.align(Alignment.CenterEnd),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-                        Text(
-                            text = homeTeamName,
-                            modifier = Modifier.weight(0.6f),
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.End,
-                            style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
-                                fontWeight = FontWeight.Medium
-                            )
-                        )
-                        Spacer(modifier = Modifier.size(4.dp))
-                        SmallTeamIcon(
-                            url = homeTeamLogo,
-                            contentDescription = "Away",
-                            modifier = Modifier.size(35.dp)
-                        )
-
+                    val displayStatus = when (statusShort.uppercase()) {
+                        "PST" -> "PP"
+                        "CANC" -> "CAN"
+                        "NS", "TBD" -> ""
+                        else -> statusShort.uppercase()
                     }
-                }
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(0.3f),
-                    verticalArrangement = Arrangement.spacedBy((-6).dp)
-                ) {
-                    if (homeTeamScore.isNotEmpty() && awayTeamScore.isNotEmpty()) {
-                        val color = if (teamId != null) {
-                            if (awayTeamScore == homeTeamScore) {
-                                Timber.tag("ColorCheck")
-                                    .d("Match Draw: teamId=$teamId, home=${homeTeamScore}, away=${awayTeamScore}")
-                                DrawColor
-                            } else if (
-                                (teamId.toIntOrDefault() == awayTeamId && awayWinner) ||
-                                (teamId.toIntOrDefault() == homeTeamId && homeWinner)
 
-                            ) {
-                                Timber.tag("ColorCheck")
-                                    .d("Win for teamId=$teamId: home=${homeTeamScore}, away=${awayTeamScore}, teams=${homeTeamName} vs $awayTeamName")
-                                GreenColor
-                            } else {
-                                Timber.tag("ColorCheck")
-                                    .d("Loss for teamId=$teamId: home=${homeTeamScore}, away=${awayTeamScore}, teams=${homeTeamName} vs $awayTeamName")
-                                RedColor
-                            }
-                        } else {
-                            Timber.tag("ColorCheck")
-                                .d("teamId is null, setting color to Transparent")
-                            Color.Transparent
-                        }
-
-
+                    if (displayStatus.isNotEmpty()) {
                         Box(
                             modifier = Modifier
-                                .background(color, RoundedCornerShape(10.dp))
-                                .padding(horizontal = 3.dp)
-                                .align(Alignment.CenterHorizontally)
+                                .size(28.dp)
+                                .background(Color(0xFF333333), CircleShape),
+                            contentAlignment = Alignment.Center
                         ) {
+                            Text(
+                                text = displayStatus,
+                                color = Color.LightGray,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                // Teams and Score/Time Content
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    // Home Team Name
+                    Text(
+                        text = homeTeamName,
+                        modifier = Modifier.weight(1f),
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.End,
+                        maxLines = 2,
+                        lineHeight = 16.sp,
+                        style = TextStyle(
+                            fontWeight = if (homeWinner) FontWeight.Bold else FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.width(6.dp))
+
+                    // Home Team Logo & Red Card
+                    Box(contentAlignment = Alignment.TopEnd) {
+                        SmallTeamIcon(
+                            url = homeTeamLogo,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        if (homeRedCards > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 6.dp, height = 8.dp)
+                                    .offset(x = 4.dp, y = (-4).dp)
+                                    .background(Color.Red, RoundedCornerShape(1.dp))
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Score or Time
+                    Box(
+                        modifier = Modifier.width(62.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val isPostponedOrCancelled = statusShort.uppercase() in listOf("PST", "CANC", "ABD")
+                        val isNotStarted = statusShort.uppercase() in listOf("NS", "TBD")
+                        val shouldShowScore = homeTeamScore.isNotEmpty() && awayTeamScore.isNotEmpty() && !isPostponedOrCancelled && !isNotStarted
+
+                        if (shouldShowScore) {
+                            val backgroundColor = if (teamId != null) {
+                                if (awayTeamScore == homeTeamScore) DrawColor
+                                else if ((teamId.toIntOrDefault() == awayTeamId && awayWinner) || (teamId.toIntOrDefault() == homeTeamId && homeWinner)) GreenColor
+                                else RedColor
+                            } else Color.Transparent
+
                             Text(
                                 text = "${homeTeamScore} - ${awayTeamScore}",
                                 textAlign = TextAlign.Center,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (teamId != null) Color.White else MaterialTheme.colorScheme.primary
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (teamId != null) Color.White else MaterialTheme.colorScheme.primary,
+                                modifier = if (teamId != null) Modifier.background(backgroundColor, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp) else Modifier
+                            )
+                        } else {
+                            Text(
+                                text = if (time.isNotEmpty()) time else statusShort,
+                                textAlign = TextAlign.Center,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                                style = TextStyle(
+                                    textDecoration = if (isPostponedOrCancelled) TextDecoration.LineThrough else TextDecoration.None
+                                )
                             )
                         }
-                    } else {
-
-                        Text(
-                            text = time.toTimeFormat().toStringOrEmpty(),
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                            textAlign = TextAlign.Center,
-
-                            fontSize = 14.sp,
-                            style = TextStyle(
-                                fontWeight = FontWeight.Medium,
-                                textDecoration = if (statusShort == "PST") {
-                                    TextDecoration.LineThrough
-                                } else {
-                                    TextDecoration.None
-                                }
-                            )
-                        )
-
-
                     }
-                    val context = LocalContext.current
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Away Team Logo & Red Card
+                    Box(contentAlignment = Alignment.TopStart) {
+                        SmallTeamIcon(
+                            url = awayTeamLogo,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        if (awayRedCards > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 6.dp, height = 8.dp)
+                                    .offset(x = (-4).dp, y = (-4).dp)
+                                    .background(Color.Red, RoundedCornerShape(1.dp))
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(6.dp))
+
+                    // Away Team Name
                     Text(
-                        text = context.getLocalizedFixtureStatus(statusShort),
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.ExtraLight,
-                        fontSize = 10.sp,
+                        text = awayTeamName,
+                        modifier = Modifier.weight(1f),
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Start,
+                        maxLines = 2,
+                        lineHeight = 16.sp,
+                        style = TextStyle(
+                            fontWeight = if (awayWinner) FontWeight.Bold else FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                 }
-                Box(modifier = Modifier.weight(0.4f)) {
-                    Row(
-                        Modifier.align(Alignment.CenterStart),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SmallTeamIcon(
-                            modifier = Modifier.size(35.dp),
-                            url = awayTeamLogo,
-                            contentDescription = "Home"
-                        )
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Text(
-                            text = awayTeamName,
-                            fontSize = 14.sp,
-                            modifier = Modifier.weight(0.6f),
-                            textAlign = TextAlign.Start,
-                            style = if (fixtureType == FixtureType.LISTING) TextStyle(fontWeight = FontWeight.Light) else TextStyle(
-                                fontWeight = FontWeight.Medium
-                            )
-
-                        )
-
-                    }
-                }
-
-
             }
-
-
         }
     }
 }
+
 
 
 @Preview
@@ -1155,6 +1192,8 @@ fun MatchItemPreview() {
             awayTeamScore = "1",
             awayTeamId = 11,
             awayWinner = false,
+            homeRedCards = 0,
+            awayRedCards = 0,
             leagueName = "Premier League",
             leagueLogo = "",
             originalData = Fixtures.Response(

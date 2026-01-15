@@ -1,81 +1,81 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class Standings(
-    @SerializedName("response")
+    @SerialName("response")
     val response: List<Response?>? = listOf(),
 ) {
     @Serializable
     data class Response(
-        @SerializedName("league")
+        @SerialName("league")
         val league: League? = League()
     ) {
         @Serializable
         data class League(
-            @SerializedName("country")
+            @SerialName("country")
             val country: String? = "",
-            @SerializedName("flag")
+            @SerialName("flag")
             val flag: String? = "",
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int? = 0,
-            @SerializedName("logo")
+            @SerialName("logo")
             val logo: String? = "",
-            @SerializedName("name")
+            @SerialName("name")
             val name: String? = "",
-            @SerializedName("season")
+            @SerialName("season")
             val season: Int? = 0,
-            @SerializedName("standings")
+            @SerialName("standings")
             val standings: List<List<Standing>> = listOf()
         ) {
             @Serializable
             data class Standing(
-                @SerializedName("all")
+                @SerialName("all")
                 val all: All? = All(),
-                @SerializedName("away")
+                @SerialName("away")
                 val away: All? = All(),
-                @SerializedName("description")
+                @SerialName("description")
                 val description: String? = "",
-                @SerializedName("form")
+                @SerialName("form")
                 val form: String? = "",
-                @SerializedName("goalsDiff")
+                @SerialName("goalsDiff")
                 val goalsDiff: Int? = 0,
-                @SerializedName("group")
+                @SerialName("group")
                 val group: String? = "",
-                @SerializedName("home")
+                @SerialName("home")
                 val home: All? = All(),
-                @SerializedName("points")
+                @SerialName("points")
                 val points: Int? = 0,
-                @SerializedName("rank")
+                @SerialName("rank")
                 val rank: Int? = 0,
-                @SerializedName("status")
+                @SerialName("status")
                 val status: String? = "",
-                @SerializedName("team")
+                @SerialName("team")
                 val team: Team? = Team(),
-                @SerializedName("update")
+                @SerialName("update")
                 val update: String? = ""
             ) {
                 @Serializable
                 data class All(
-                    @SerializedName("draw")
+                    @SerialName("draw")
                     val draw: Int? = 0,
-                    @SerializedName("goals")
+                    @SerialName("goals")
                     val goals: Goals? = Goals(),
-                    @SerializedName("lose")
+                    @SerialName("lose")
                     val lose: Int? = 0,
-                    @SerializedName("played")
+                    @SerialName("played")
                     val played: Int? = 0,
-                    @SerializedName("win")
+                    @SerialName("win")
                     val win: Int? = 0
                 ) {
                     @Serializable
                     data class Goals(
-                        @SerializedName("against")
+                        @SerialName("against")
                         val against: Int? = 0,
-                        @SerializedName("for")
+                        @SerialName("for")
                         val forX: Int? = 0
                     )
                 }

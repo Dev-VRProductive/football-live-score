@@ -34,9 +34,9 @@ import com.football.datastore.keys.PreferencesKeys.WIDGET_TYPE
 import com.football.model.FixtureDetail
 import com.football.score.app.MainActivity
 import com.football.score.app.widget.AlarmHelper
-import com.google.gson.Gson
 import designsystem.component.MatchMiniWidgetContent
 import designsystem.component.greenColor
+import kotlinx.serialization.json.Json
 import timber.log.Timber
 
 class MatchAppSmallWidget : GlanceAppWidget() {
@@ -69,7 +69,7 @@ fun SmallContent(context1: Context) {
 
     if (matchId != "Unknown" && widgetType != "Unknown" && matchData != "") {
         fixtureDetailResult = try {
-            val data = Gson().fromJson(matchData, FixtureDetail.Response::class.java)
+            val data = Json { ignoreUnknownKeys = true }.decodeFromString<FixtureDetail.Response>(matchData)
             if (data != null) {
                 Result.Success(data)
 

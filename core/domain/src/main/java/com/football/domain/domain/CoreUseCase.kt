@@ -9,12 +9,20 @@ class CoreUseCase @Inject constructor(
     private val context: Context
 ) {
     fun getLocaleCountry(): String {
-        val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-        val countryCode =
-            tm.networkCountryIso.uppercase(Locale.getDefault()) // Get ISO country code
-        return Locale("", countryCode).displayCountry
-
+        return Locale("", getCountryCode()).displayCountry
     }
 
+    fun getCountryCode(): String {
+        val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+        var countryCode = tm.networkCountryIso
+        if (countryCode.isNullOrEmpty()) {
+            countryCode = tm.simCountryIso
+        }
+        if (countryCode.isNullOrEmpty()) {
+            countryCode = Locale.getDefault().country
+        }
+        return countryCode.uppercase(Locale.getDefault())
+    }
 
+    fun isUserInIndia(): Boolean = getCountryCode() == "IN"
 }

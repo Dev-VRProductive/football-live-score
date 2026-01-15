@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
-import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.network.Dispatcher
 import com.football.common.network.NiaDispatchers
@@ -41,8 +40,8 @@ class LeagueViewModel @Inject constructor(
     private val _favoriteLeagues = MutableStateFlow<Set<String>>(emptySet())
     val favoriteLeagues: StateFlow<Set<String>> = _favoriteLeagues.asStateFlow()
     private val _followingLeagues =
-        MutableStateFlow<List<com.football.score.database.model.League>>(emptyList())
-    val followingLeagues: StateFlow<List<com.football.score.database.model.League>> =
+        MutableStateFlow<List<League>>(emptyList())
+    val followingLeagues: StateFlow<List<League>> =
         _followingLeagues.asStateFlow()
 
     private val _leagues =
@@ -104,7 +103,7 @@ class LeagueViewModel @Inject constructor(
             _favoriteLeagues.value = updatedFavorites // ✅ Ensure UI updates
 
             val updatedFollowing = _followingLeagues.value.toMutableList().apply {
-                add(league.toLeague(true))
+                add(league)
             }
             _followingLeagues.value = updatedFollowing
         }

@@ -8,12 +8,11 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.football.data.AppWidgetKeys
-import com.football.data.Param
-import com.football.data.repository.match.MatchRepository
 import com.football.datastore.keys.PreferencesKeys
+import com.football.domain.repository.MatchRepository
+import com.football.model.FixtureQuery
 import com.football.score.app.widget.ui.MatchAppSmallWidget
 import com.football.score.app.widget.ui.MatchAppWidget
-import com.google.gson.Gson
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.EntryPoint
@@ -22,6 +21,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.time.ZoneId
 
@@ -51,10 +51,11 @@ class MatchUpdateWorker @AssistedInject constructor(
             val widgetType = inputData.getString(AppWidgetKeys.APP_WIDGET_TYPE)
                 ?: return@withContext Result.failure()
 
-            val hashMap = hashMapOf<String, Any>(
-                Param.ID to matchId, Param.TIMEZONE to ZoneId.systemDefault()
+            val query = FixtureQuery(
+                id = matchId.toIntOrNull(),
+                timezone = ZoneId.systemDefault().toString()
             )
-            val apiResponse = appWidgetEntryPoint.getRepository().getWidgetDetail(hashMap).response
+            val apiResponse = appWidgetEntryPoint.getRepository().getWidgetDetail(query).response
             val result = apiResponse?.first()
 
             // Update widget state and UI
@@ -76,7 +77,7 @@ class MatchUpdateWorker @AssistedInject constructor(
                             this[PreferencesKeys.MATCH_ID] = matchId
                             this[PreferencesKeys.WIDGET_TYPE] = widgetType // or dynamic from worker
                             this[PreferencesKeys.MATCH_DATA] =
-                                Gson().toJson(result) // or dynamic from worker
+                                Json { ignoreUnknownKeys = true }.encodeToString(result) // or dynamic from worker
                         }
                     }
                     if (widgetType == "small") {

@@ -5,11 +5,9 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
-import androidx.startup.AppInitializer
 import androidx.work.Configuration
 import com.football.common.LocaleHelper
-import com.football.data.repository.datastore.DataStoreRepository
-import com.football.score.app.ads.appStartup.MobileAdInitializer
+import com.football.domain.repository.DataStoreRepository
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,9 +35,24 @@ class Format11App : Application(), Configuration.Provider {
                 myLang = it
             }
         }
-        AppInitializer.getInstance(this).initializeComponent(MobileAdInitializer::class.java)
 
+        scheduleRemoteConfigWorker()
+    }
 
+    private fun scheduleRemoteConfigWorker() {
+        try {
+            val workRequest = androidx.work.PeriodicWorkRequestBuilder<com.football.data.worker.RemoteConfigWorker>(
+                24, java.util.concurrent.TimeUnit.HOURS
+            ).addTag("PeriodRemoteConfigWorker").build()
+
+            androidx.work.WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "PeriodRemoteConfigWorker",
+                androidx.work.ExistingPeriodicWorkPolicy.REPLACE,
+                workRequest
+            )
+        } catch (e: Exception) {
+            Timber.e(e)
+        }
     }
 
     private fun isDebuggable(): Boolean {

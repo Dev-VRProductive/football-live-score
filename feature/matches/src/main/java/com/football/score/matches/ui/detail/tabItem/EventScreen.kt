@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty

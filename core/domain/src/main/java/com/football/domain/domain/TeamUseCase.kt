@@ -7,14 +7,16 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.football.common.extensions.execute
 import com.football.common.result.Result
-import com.football.data.Param
-import com.football.data.Param.PAGE
-import com.football.data.repository.team.TeamRepository
+import com.football.domain.repository.TeamRepository
+import com.football.model.PlayerQuery
 import com.football.model.PlayerSquad
 import com.football.model.SuggestedTeams
+import com.football.model.TeamQuery
 import com.football.model.TeamStats
 import com.football.model.Teams
+import com.football.model.TransferQuery
 import com.football.model.Transfers
+import com.football.model.TrophyQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
@@ -24,27 +26,40 @@ class TeamUseCase @Inject constructor(
     private val teamRepository: TeamRepository,
 ) {
 
-    fun getTeams(hashMap: HashMap<String, Any>) = flow {
-        mapResponse(hashMap)
+    fun getTeams(query: TeamQuery) = flow {
+        mapResponse(query)
     }.execute()
+
+    fun getTrophies(teamId: String) = flow {
+        mapTrophies(teamId)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<com.football.model.Trophies>>.mapTrophies(
+        teamId: String
+    ) {
+        val response = teamRepository.getTrophies(
+            TrophyQuery(
+                team = teamId.toIntOrNull()
+            )
+        )
+        emit(Result.Success(response))
+    }
 
     fun getCountryTeams(searchQuery: String, country: String?) = flow {
-        val params: HashMap<String, Any> = hashMapOf()
-
-        if (searchQuery.trim().isNotEmpty() && searchQuery.length > 3) {
-            params[Param.SEARCH] = searchQuery // Add search query if not empty
+        val query = if (searchQuery.trim().isNotEmpty() && searchQuery.length > 3) {
+            TeamQuery(search = searchQuery)
         } else {
-            params[Param.COUNTRY] = country ?: "Brazil"
+            TeamQuery(country = country ?: "Brazil")
         }
-        mapResponse(params)
+        mapResponse(query)
     }.execute()
 
-    fun getTeamsById(hashMap: HashMap<String, Any>): Flow<Result<Teams>> = flow {
+    fun getTeamsById(query: TeamQuery): Flow<Result<Teams>> = flow {
         emit(Result.Loading())
         try {
             // Attempt to get leagues from DataStore
             val networkLeagues =
-                teamRepository.getTeams(hashMap)
+                teamRepository.getTeams(query)
             emit(Result.Success(networkLeagues))
         } catch (e: Exception) {
             emit(Result.Error(e))
@@ -69,26 +84,26 @@ class TeamUseCase @Inject constructor(
         ).flow
     }
 
-    private suspend fun FlowCollector<Result.Success<Teams>>.mapResponse(hashMap: HashMap<String, Any>) {
-        val response = teamRepository.getTeams(hashMap)
+    private suspend fun FlowCollector<Result.Success<Teams>>.mapResponse(query: TeamQuery) {
+        val response = teamRepository.getTeams(query)
         emit(Result.Success(response))
     }
 
 
-    fun getTeamStats(hashMap: HashMap<String, Any>) = flow {
-        mapStatsResponse(hashMap)
+    fun getTeamStats(query: TeamQuery) = flow {
+        mapStatsResponse(query)
     }.execute()
 
 
-    private suspend fun FlowCollector<Result.Success<TeamStats>>.mapStatsResponse(hashMap: HashMap<String, Any>) {
-        val response = teamRepository.getTeamStatistics(hashMap)
+    private suspend fun FlowCollector<Result.Success<TeamStats>>.mapStatsResponse(query: TeamQuery) {
+        val response = teamRepository.getTeamStatistics(query)
         emit(Result.Success(response))
     }
 
     suspend fun getTeamCoach(teamId: Int) = teamRepository.getTeamCoachs(teamId)
 
-    fun getTeamTransfers(hashMap: HashMap<String, Any>) = flow {
-        mapTeamTransferResponse(hashMap)
+    fun getTeamTransfers(query: TransferQuery) = flow {
+        mapTeamTransferResponse(query)
     }.execute()
 
     class TeamLeaguesPagingSource(
@@ -98,15 +113,15 @@ class TeamUseCase @Inject constructor(
         private var currentIndex = -1
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Teams.Response> {
             return try {
-                val hashMap = HashMap<String, Any>()
                 currentIndex++
                 val page = params.key ?: 1
+                
+                val query = TeamQuery(
+                    search = if (searchQuery.isNotEmpty()) searchQuery else null,
+                    page = page
+                )
 
-                if (searchQuery.isNotEmpty()) {
-                    hashMap[Param.SEARCH] = searchQuery
-                }
-                hashMap[PAGE] = page
-                val response = teamRepository.getTeams(hashMap)
+                val response = teamRepository.getTeams(query)
                 LoadResult.Page(
                     data = response.response as List<Teams.Response>,
                     prevKey = if (page == 1) null else page - 1,
@@ -127,10 +142,14 @@ class TeamUseCase @Inject constructor(
     }
 
     private suspend fun FlowCollector<Result.Success<Pair<Transfers, PlayerSquad>>>.mapTeamTransferResponse(
-        hashMap: HashMap<String, Any>
+        query: TransferQuery
     ) {
-        val response = teamRepository.getTeamTransfers(hashMap)
-        val squad = teamRepository.getSquads(hashMap)
+        val response = teamRepository.getTeamTransfers(query)
+        // Construct PlayerQuery from TransferQuery (assuming team ID is matching)
+        // TransferQuery has 'team' (Int). PlayerQuery has 'team' (String).
+        val playerQuery = PlayerQuery(teamId = query.team)
+        
+        val squad = teamRepository.getSquads(playerQuery)
 
         response.response?.map { transfers ->
             val player = squad.response.map { player ->

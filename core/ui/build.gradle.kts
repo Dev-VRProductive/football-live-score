@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.football.library)
     alias(libs.plugins.football.library.compose)
-    alias(libs.plugins.football.library.jacoco)
+    alias(libs.plugins.football.library.kover)
 
 
 }
@@ -37,7 +37,7 @@ dependencies {
     implementation(libs.coil.kt.compose)
     implementation(libs.kotlinx.datetime)
     implementation(libs.androidx.compose.material3.adaptive)
-    implementation(libs.androidx.compose.material3)
+    api(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive.layout)
     api(libs.androidx.compose.material.iconsExtended)
     api(libs.androidx.compose.foundation)

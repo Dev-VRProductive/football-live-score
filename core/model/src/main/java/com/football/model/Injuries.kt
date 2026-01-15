@@ -1,26 +1,26 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class Injuries(
-    @SerializedName("response") val response: List<Response?>? = listOf()
+    @SerialName("response") val response: List<Response?>? = listOf()
 ) {
     @Serializable
     data class Response(
-        @SerializedName("fixture") val fixture: Fixture? = Fixture(),
-        @SerializedName("league") val league: League? = League(),
-        @SerializedName("player") val player: Player? = Player(),
-        @SerializedName("team") val team: Team? = Team()
+        @SerialName("fixture") val fixture: Fixture? = Fixture(),
+        @SerialName("league") val league: League? = League(),
+        @SerialName("player") val player: Player? = Player(),
+        @SerialName("team") val team: Team? = Team()
     ) {
         @Serializable
         data class Fixture(
-            @SerializedName("date") val date: String? = "",
-            @SerializedName("id") val id: Int? = 0,
-            @SerializedName("timestamp") val timestamp: Int? = 0,
-            @SerializedName("timezone") val timezone: String? = ""
+            @SerialName("date") val date: String? = "",
+            @SerialName("id") val id: Int? = 0,
+            @SerialName("timestamp") val timestamp: Int? = 0,
+            @SerialName("timezone") val timezone: String? = ""
         )
     }
 }

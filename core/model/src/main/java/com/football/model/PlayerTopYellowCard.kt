@@ -1,232 +1,255 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
+@Serializable
 data class PlayerTopYellowCard(
-    @SerializedName("errors")
-    val errors: List<Any>,
-    @SerializedName("get")
+    @SerialName("errors")
+    val errors: List<JsonElement>,
+    @SerialName("get")
     val `get`: String,
-    @SerializedName("paging")
+    @SerialName("paging")
     val paging: Paging,
-    @SerializedName("parameters")
+    @SerialName("parameters")
     val parameters: Parameters,
-    @SerializedName("response")
+    @SerialName("response")
     val response: List<Response>,
-    @SerializedName("results")
+    @SerialName("results")
     val results: Int
 ) {
+@Serializable
     data class Paging(
-        @SerializedName("current")
+        @SerialName("current")
         val current: Int,
-        @SerializedName("total")
+        @SerialName("total")
         val total: Int
     )
 
+@Serializable
     data class Parameters(
-        @SerializedName("league")
+        @SerialName("league")
         val league: String,
-        @SerializedName("season")
+        @SerialName("season")
         val season: String
     )
 
+@Serializable
     data class Response(
-        @SerializedName("player")
+        @SerialName("player")
         val player: Player,
-        @SerializedName("statistics")
+        @SerialName("statistics")
         val statistics: List<Statistic>
     ) {
+@Serializable
         data class Player(
-            @SerializedName("age")
+            @SerialName("age")
             val age: Int,
-            @SerializedName("birth")
+            @SerialName("birth")
             val birth: Birth,
-            @SerializedName("firstname")
+            @SerialName("firstname")
             val firstname: String,
-            @SerializedName("height")
+            @SerialName("height")
             val height: String,
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int,
-            @SerializedName("injured")
+            @SerialName("injured")
             val injured: Boolean,
-            @SerializedName("lastname")
+            @SerialName("lastname")
             val lastname: String,
-            @SerializedName("name")
+            @SerialName("name")
             val name: String,
-            @SerializedName("nationality")
+            @SerialName("nationality")
             val nationality: String,
-            @SerializedName("photo")
+            @SerialName("photo")
             val photo: String,
-            @SerializedName("weight")
+            @SerialName("weight")
             val weight: String
         ) {
+@Serializable
             data class Birth(
-                @SerializedName("country")
+                @SerialName("country")
                 val country: String,
-                @SerializedName("date")
+                @SerialName("date")
                 val date: String,
-                @SerializedName("place")
+                @SerialName("place")
                 val place: String
             )
         }
 
+@Serializable
         data class Statistic(
-            @SerializedName("cards")
+            @SerialName("cards")
             val cards: Cards,
-            @SerializedName("dribbles")
+            @SerialName("dribbles")
             val dribbles: Dribbles,
-            @SerializedName("duels")
+            @SerialName("duels")
             val duels: Duels,
-            @SerializedName("fouls")
+            @SerialName("fouls")
             val fouls: Fouls,
-            @SerializedName("games")
+            @SerialName("games")
             val games: Games,
-            @SerializedName("goals")
+            @SerialName("goals")
             val goals: Goals,
-            @SerializedName("league")
+            @SerialName("league")
             val league: League,
-            @SerializedName("passes")
+            @SerialName("passes")
             val passes: Passes,
-            @SerializedName("penalty")
+            @SerialName("penalty")
             val penalty: Penalty,
-            @SerializedName("shots")
+            @SerialName("shots")
             val shots: Shots,
-            @SerializedName("substitutes")
+            @SerialName("substitutes")
             val substitutes: Substitutes,
-            @SerializedName("tackles")
+            @SerialName("tackles")
             val tackles: Tackles,
-            @SerializedName("team")
+            @SerialName("team")
             val team: Team
         ) {
+@Serializable
             data class Cards(
-                @SerializedName("red")
+                @SerialName("red")
                 val red: Int,
-                @SerializedName("yellow")
+                @SerialName("yellow")
                 val yellow: Int,
-                @SerializedName("yellowred")
+                @SerialName("yellowred")
                 val yellowred: Int
             )
 
+@Serializable
             data class Dribbles(
-                @SerializedName("attempts")
+                @SerialName("attempts")
                 val attempts: Int,
-                @SerializedName("past")
-                val past: Any,
-                @SerializedName("success")
+                @SerialName("past")
+                val past: JsonElement?,
+                @SerialName("success")
                 val success: Int
             )
 
+@Serializable
             data class Duels(
-                @SerializedName("total")
+                @SerialName("total")
                 val total: Int,
-                @SerializedName("won")
+                @SerialName("won")
                 val won: Int
             )
 
+@Serializable
             data class Fouls(
-                @SerializedName("committed")
+                @SerialName("committed")
                 val committed: Int,
-                @SerializedName("drawn")
+                @SerialName("drawn")
                 val drawn: Int
             )
 
+@Serializable
             data class Games(
-                @SerializedName("appearences")
+                @SerialName("appearences")
                 val appearences: Int,
-                @SerializedName("captain")
+                @SerialName("captain")
                 val captain: Boolean,
-                @SerializedName("lineups")
+                @SerialName("lineups")
                 val lineups: Int,
-                @SerializedName("minutes")
+                @SerialName("minutes")
                 val minutes: Int,
-                @SerializedName("number")
-                val number: Any,
-                @SerializedName("position")
+                @SerialName("number")
+                val number: JsonElement?,
+                @SerialName("position")
                 val position: String,
-                @SerializedName("rating")
-                val rating: String
+                @Serializable(with = StringOrIntSerializer::class)
+                @SerialName("rating")
+                val rating: String?
             )
 
+@Serializable
             data class Goals(
-                @SerializedName("assists")
+                @SerialName("assists")
                 val assists: Int,
-                @SerializedName("conceded")
+                @SerialName("conceded")
                 val conceded: Int,
-                @SerializedName("saves")
-                val saves: Any,
-                @SerializedName("total")
+                @SerialName("saves")
+                val saves: JsonElement?,
+                @SerialName("total")
                 val total: Int
             )
 
+@Serializable
             data class League(
-                @SerializedName("country")
+                @SerialName("country")
                 val country: String,
-                @SerializedName("flag")
+                @SerialName("flag")
                 val flag: String,
-                @SerializedName("id")
+                @SerialName("id")
                 val id: Int,
-                @SerializedName("logo")
+                @SerialName("logo")
                 val logo: String,
-                @SerializedName("name")
+                @SerialName("name")
                 val name: String,
-                @SerializedName("season")
+                @SerialName("season")
                 val season: Int
             )
 
+@Serializable
             data class Passes(
-                @SerializedName("accuracy")
+                @SerialName("accuracy")
                 val accuracy: Int,
-                @SerializedName("key")
+                @SerialName("key")
                 val key: Int,
-                @SerializedName("total")
+                @SerialName("total")
                 val total: Int
             )
 
+@Serializable
             data class Penalty(
-                @SerializedName("commited")
-                val commited: Any,
-                @SerializedName("missed")
+                @SerialName("commited")
+                val commited: JsonElement?,
+                @SerialName("missed")
                 val missed: Int,
-                @SerializedName("saved")
-                val saved: Any,
-                @SerializedName("scored")
+                @SerialName("saved")
+                val saved: JsonElement?,
+                @SerialName("scored")
                 val scored: Int,
-                @SerializedName("won")
-                val won: Any
+                @SerialName("won")
+                val won: JsonElement?
             )
 
+@Serializable
             data class Shots(
-                @SerializedName("on")
+                @SerialName("on")
                 val on: Int,
-                @SerializedName("total")
+                @SerialName("total")
                 val total: Int
             )
 
+@Serializable
             data class Substitutes(
-                @SerializedName("bench")
+                @SerialName("bench")
                 val bench: Int,
-                @SerializedName("in")
+                @SerialName("in")
                 val inX: Int,
-                @SerializedName("out")
+                @SerialName("out")
                 val `out`: Int
             )
 
+@Serializable
             data class Tackles(
-                @SerializedName("blocks")
+                @SerialName("blocks")
                 val blocks: Int,
-                @SerializedName("interceptions")
+                @SerialName("interceptions")
                 val interceptions: Int,
-                @SerializedName("total")
+                @SerialName("total")
                 val total: Int
             )
 
+@Serializable
             data class Team(
-                @SerializedName("id")
+                @SerialName("id")
                 val id: Int,
-                @SerializedName("logo")
+                @SerialName("logo")
                 val logo: String,
-                @SerializedName("name")
+                @SerialName("name")
                 val name: String
             )
         }

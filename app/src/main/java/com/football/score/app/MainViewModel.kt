@@ -1,6 +1,6 @@
 package com.football.score.app
 
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.football.analytics.AnalyticsEvent
@@ -13,8 +13,8 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.AppTheme
 import com.football.common.extensions.recordException
 import com.football.common.extensions.toStringOrEmpty
-import com.football.data.repository.datastore.DataStoreRepository
 import com.football.datastore.keys.PreferencesKeys
+import com.football.domain.repository.DataStoreRepository
 import com.football.score.database.FootKickDatabase
 import com.football.score.database.model.AdUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import androidx.core.net.toUri
 
 @HiltViewModel
 class MainViewModel @Inject constructor(

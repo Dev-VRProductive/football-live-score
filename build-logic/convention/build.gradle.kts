@@ -1,6 +1,3 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
     `kotlin-dsl`
 }
@@ -24,6 +21,7 @@ dependencies {
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.android.tools.common)
     compileOnly(libs.ksp.gradlePlugin)
+    implementation(libs.kotlinx.kover.gradle.plugin)
     implementation(libs.truth)
 }
 
@@ -38,9 +36,9 @@ gradlePlugin {
             id = "football.application"
             implementationClass = "AndroidApplicationConventionPlugin"
         }
-        register("androidApplicationJacoco") {
-            id = "football.application.jacoco"
-            implementationClass = "AndroidApplicationJacocoConventionPlugin"
+        register("androidApplicationKover") {
+            id = "football.application.kover"
+            implementationClass = "AndroidApplicationKoverConventionPlugin"
         }
         register("androidLibraryCompose") {
             id = "football.library.compose"
@@ -54,9 +52,9 @@ gradlePlugin {
             id = "football.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
-        register("androidLibraryJacoco") {
-            id = "football.library.jacoco"
-            implementationClass = "AndroidLibraryJacocoConventionPlugin"
+        register("androidLibraryKover") {
+            id = "football.library.kover"
+            implementationClass = "AndroidLibraryKoverConventionPlugin"
         }
         register("androidTest") {
             id = "football.test"

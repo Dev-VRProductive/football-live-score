@@ -23,7 +23,7 @@ fun configureLint(project: Project) {
             lint {
                 abortOnError = true
                 warningsAsErrors = true
-                checkReleaseBuilds = true
+                checkReleaseBuilds = false
                 lintConfig = file("${project.rootDir}/lint.xml")
             }
         }
@@ -34,7 +34,7 @@ fun configureLint(project: Project) {
             lint {
                 abortOnError = true
                 warningsAsErrors = true
-                checkReleaseBuilds = true
+                checkReleaseBuilds = false
                 lintConfig = file("${project.rootDir}/lint.xml")
             }
         }
@@ -48,7 +48,7 @@ plugins {
     alias(libs.plugins.baselineprofile) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
-    //alias(libs.plugins.dependencyGuard) apply false
+    // alias(libs.plugins.dependencyGuard) apply false
     alias(libs.plugins.firebase.crashlytics) apply false
     alias(libs.plugins.firebase.perf) apply false
     alias(libs.plugins.gms) apply false

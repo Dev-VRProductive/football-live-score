@@ -17,7 +17,6 @@
 package com.football.score.app.di
 
 import android.app.Activity
-import timber.log.Timber
 import android.view.Window
 import androidx.metrics.performance.JankStats
 import androidx.metrics.performance.JankStats.OnFrameListener
@@ -25,6 +24,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
+import timber.log.Timber
 
 @Module
 @InstallIn(ActivityComponent::class)

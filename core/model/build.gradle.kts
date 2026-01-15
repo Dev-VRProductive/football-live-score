@@ -8,7 +8,8 @@ plugins {
 dependencies {
 
     api(libs.kotlinx.datetime)
-    implementation(libs.converter.gson)
-    implementation(libs.retrofit.kotlin.serialization)
+
+    api(libs.retrofit.kotlin.serialization)
+    api(libs.kotlinx.serialization.json)
 
 }

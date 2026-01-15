@@ -8,11 +8,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.extensions.toStringOrEmpty
-import com.football.model.AppConfiguration
-import com.football.model.InAppUpdateConfig
 import com.football.datastore.keys.PreferencesKeys
 import com.football.datastore.keys.PreferencesKeys.isOnboardingDone
 import com.football.datastore.keys.PreferencesKeys.syncWithFirestore
+import com.football.domain.repository.DataStoreRepository
+import com.football.model.AppConfiguration
+import com.football.model.InAppUpdateConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit

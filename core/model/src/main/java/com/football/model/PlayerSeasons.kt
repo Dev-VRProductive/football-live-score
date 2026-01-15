@@ -1,9 +1,11 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class PlayerSeasons(
-    @SerializedName("response")
+    @SerialName("response")
     val response: List<Int?>? = listOf()
 )

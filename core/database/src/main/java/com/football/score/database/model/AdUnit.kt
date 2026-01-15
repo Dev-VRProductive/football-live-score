@@ -2,15 +2,17 @@ package com.football.score.database.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Entity(tableName = "ad_units")
+@Serializable
 data class AdUnit(
-    @SerializedName("adUnit")
+    @SerialName("adUnit")
     val adUnit: String = "", // Important: Initialize the primary key!
     @PrimaryKey
-    @SerializedName("key")
+    @SerialName("key")
     val key: String = "", // Allow null for the new column during migration
-    @SerializedName("secondary_value")
+    @SerialName("secondary_value")
     val secondaryValue: String? = null // Allow null for the new column during migration
 )

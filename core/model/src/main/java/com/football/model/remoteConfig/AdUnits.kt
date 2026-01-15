@@ -1,15 +1,16 @@
 package com.football.model.remoteConfig
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
-class AdUnits : ArrayList<AdUnitsItem>()
 
+@Serializable
 data class AdUnitsItem(
-    @SerializedName("adUnit")
+    @SerialName("adUnit")
     val adUnit: String?,
-    @SerializedName("key")
+    @SerialName("key")
     val key: String?, // H2H_LISTING_AD_UNIT
-    @SerializedName("secondary_value")
+    @SerialName("secondary_value")
     val secondaryValue: String? // 2,4,8
 )

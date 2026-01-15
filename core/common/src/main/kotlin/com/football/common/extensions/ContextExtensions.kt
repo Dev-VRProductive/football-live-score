@@ -83,34 +83,20 @@ fun getImageUriFromDrawable(context: Context, drawableId: Int): Uri? {
 
 fun Context.openGmailForFeedback() {
     try {
-        val appVersion = packageManager.getPackageInfo(packageName, 0).versionName
-        val deviceModel = Build.MODEL
-        val androidVersion = Build.VERSION.RELEASE
-        val packageName = packageName
         val emailSubject = "User Feedback for Format App"
-        val emailBody = getString(
-            R.string.feedback_email_body,
-            appVersion,
-            deviceModel,
-            androidVersion,
-            packageName
-        )
 
         val uriText = "mailto:${getString(R.string.contact_email)}" +
-                "?subject=${Uri.encode(emailSubject)}" +
-                "&body=${Uri.encode(emailBody)}"
+                "?subject=${Uri.encode(emailSubject)}"
 
         val intent = Intent(Intent.ACTION_SENDTO).apply {
             data = uriText.toUri()
             putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.contact_email)))
             putExtra(Intent.EXTRA_SUBJECT, emailSubject)
-            putExtra(Intent.EXTRA_TEXT, emailBody)
         }
 
-        startActivity(Intent.createChooser(intent, "Send Feedback")) // Show chooser (recommended)
+        startActivity(Intent.createChooser(intent, "Send Feedback"))
 
     } catch (e: Exception) {
-        // Handle exceptions (e.g., if no email app is installed)
         Toast.makeText(this, "No email app found", Toast.LENGTH_SHORT).show()
         e.printStackTrace()
     }

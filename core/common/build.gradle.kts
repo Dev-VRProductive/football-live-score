@@ -15,7 +15,7 @@
  */
 plugins {
     alias(libs.plugins.football.library)
-    alias(libs.plugins.football.library.jacoco)
+    alias(libs.plugins.football.library.kover)
     alias(libs.plugins.football.hilt)
     alias(libs.plugins.football.library.compose)
 
@@ -57,7 +57,7 @@ dependencies {
     api(libs.androidx.compose.material.iconsExtended)
     implementation(libs.kotlinx.serialization.json)
     implementation(platform(libs.firebase.bom))
-    implementation(libs.converter.gson)
+
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
     implementation(libs.firebase.crashlytics)

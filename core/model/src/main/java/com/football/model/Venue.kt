@@ -1,16 +1,18 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 
+@Serializable
 data class Venue(
-    @SerializedName("address") val address: String,
-    @SerializedName("capacity") val capacity: Int,
-    @SerializedName("city") val city: String,
-    @SerializedName("country") val country: String,
-    @SerializedName("id") val id: Int,
-    @SerializedName("image") val image: String,
-    @SerializedName("name") val name: String,
-    @SerializedName("surface") val surface: String
+    @SerialName("address") val address: String,
+    @SerialName("capacity") val capacity: Int,
+    @SerialName("city") val city: String,
+    @SerialName("country") val country: String,
+    @SerialName("id") val id: Int,
+    @SerialName("image") val image: String,
+    @SerialName("name") val name: String,
+    @SerialName("surface") val surface: String
 )

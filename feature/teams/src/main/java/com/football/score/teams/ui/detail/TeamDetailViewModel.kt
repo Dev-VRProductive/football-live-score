@@ -13,18 +13,22 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.TeamDetailRoute
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.data.Param
 import com.football.domain.domain.FavoriteUseCase
 import com.football.domain.domain.LeagueUseCase
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.domain.domain.TeamUseCase
+import com.football.model.FixtureQuery
+import com.football.model.LeagueQuery
 import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.model.Player
 import com.football.model.PlayerSquad
+import com.football.model.StandingQuery
 import com.football.model.Team
+import com.football.model.TeamQuery
 import com.football.model.Teams
+import com.football.model.TransferQuery
 import com.football.model.Transfers
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +73,9 @@ class TeamDetailViewModel @Inject constructor(
     val teamDetailInfo = savedStateHandle.toRoute<TeamDetailRoute>()
     private fun loadTeamInfo(teamId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            teamUseCase.getTeamsById(hashMapOf(Param.ID to teamId)).collectLatest {
+            teamUseCase.getTeamsById(
+                TeamQuery(id = teamId.toIntOrNull())
+            ).collectLatest {
                 when (it) {
                     is Result.Success -> {
                         _teamInfo.emit(it.data.response.firstOrNull())
@@ -93,9 +99,9 @@ class TeamDetailViewModel @Inject constructor(
     }
 
     fun getStanding(league: Int, season: Int) = standingUseCase.getStandings(
-        hashMapOf(
-            Param.LEAGUE to league,
-            Param.SEASON to season
+        StandingQuery(
+            leagueId = league,
+            season = season
         )
     )
 
@@ -110,8 +116,8 @@ class TeamDetailViewModel @Inject constructor(
         loadTeamInfo(teamId)
         viewModelScope.launch {
             leagueUseCase.getLeagues(
-                hashMapOf(
-                    Param.TEAM to teamId,
+                LeagueQuery(
+                    teamId = teamId.toIntOrNull()
                 )
             ).collectLatest {
                 when (it) {
@@ -143,20 +149,28 @@ class TeamDetailViewModel @Inject constructor(
     }
 
     fun getMatches(teamId: String): Flow<PagingData<ListItem>> =
-        matchUseCase.getMatches(hashMapOf(Param.TEAM to teamId,Param.TIMEZONE to ZoneId.systemDefault() )).cachedIn(viewModelScope)
+        matchUseCase.getMatches(
+            FixtureQuery(
+                teamId = teamId.toIntOrNull(),
+                timezone = ZoneId.systemDefault().toString()
+            )
+        ).cachedIn(viewModelScope)
+
 
     fun getTeamStats(teamId: String, league: Int, season: Int) = teamUseCase.getTeamStats(
-        hashMapOf(
-            Param.TEAM to teamId,
-            Param.LEAGUE to league,
-            Param.SEASON to season
+        TeamQuery(
+            id = teamId.toIntOrNull(),
+            leagueId = league,
+            season = season
         )
     )
 
 
     fun getTeamTransfers(teamId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            teamUseCase.getTeamTransfers(hashMapOf(Param.TEAM to teamId)).collectLatest {
+            teamUseCase.getTeamTransfers(
+                TransferQuery(team = teamId.toIntOrNull())
+            ).collectLatest {
                 when (it) {
                     is Result.Error -> {
                         _teamTransfers.emit(Result.Error(it.exception))

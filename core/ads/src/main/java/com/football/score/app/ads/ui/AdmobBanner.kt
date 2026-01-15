@@ -24,6 +24,9 @@ import com.unity3d.services.banners.BannerErrorInfo
 import com.unity3d.services.banners.BannerView
 import com.unity3d.services.banners.BannerView.IListener
 import com.unity3d.services.banners.UnityBannerSize
+import com.google.ads.mediation.admob.AdMobAdapter
+import android.os.Bundle
+import com.football.score.app.ads.manager.BannerAdManager
 import timber.log.Timber
 
 
@@ -32,33 +35,83 @@ import timber.log.Timber
 fun AdmobBanner(
     modifier: Modifier = Modifier,
     isDebug: Boolean = false,
-    adUnit: String? = ""
+    adUnit: String? = "",
+    collapsible: Boolean = false
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
-    AndroidView(
-        modifier = modifier
-            .fillMaxWidth(),
-        factory = { context ->
-            // on below line specifying ad view.
-            AdView(context).apply {
-                adUnitId =
-                    if (isDebug) "ca-app-pub-3940256099942544/6300978111" else adUnit.toStringOrEmpty()
-                setAdSize(AdSize.BANNER)
-                lifecycleOwner.lifecycle.addObserver(object : LifecycleEventObserver {
-                    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
-                        when (event) {
-                            Lifecycle.Event.ON_RESUME -> resume()
-                            Lifecycle.Event.ON_PAUSE -> pause()
-                            Lifecycle.Event.ON_DESTROY -> destroy()
-                            else -> {}
-                        }
-                    }
-                })
-                loadAd(AdRequest.Builder().build())
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    val adView = remember(adUnit, collapsible) {
+        if (adUnit.isNullOrEmpty()) return@remember null
+        
+        val cachedAd = BannerAdManager.getAd(context, adUnit, collapsible)
+        cachedAd ?: AdView(context).apply {
+            adUnitId = if (isDebug) "ca-app-pub-3940256099942544/6300978111" else adUnit.toStringOrEmpty()
+            setAdSize(AdSize.BANNER)
+            val builder = AdRequest.Builder()
+            if (collapsible) {
+                val extras = Bundle()
+                extras.putString("collapsible", "bottom")
+                builder.addNetworkExtrasBundle(AdMobAdapter::class.java, extras)
             }
-        }, update = { adView ->
-            adView.loadAd(AdRequest.Builder().build()) // Reload the ad if needed
+            loadAd(builder.build())
         }
+    }
+
+    if (adView != null) {
+        androidx.compose.runtime.DisposableEffect(adView, lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> adView.resume()
+                    Lifecycle.Event.ON_PAUSE -> adView.pause()
+                    Lifecycle.Event.ON_DESTROY -> adView.destroy()
+                    else -> {}
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+            }
+        }
+
+        AndroidView(
+            modifier = modifier.fillMaxWidth(),
+            factory = { adView }
+        )
+    }
+}
+
+@Composable
+fun AdmobBannerDirect(
+    modifier: Modifier = Modifier,
+    adUnit: String,
+    collapsible: Boolean = false
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    val adView = remember(adUnit, collapsible) {
+        BannerAdManager.createFreshAd(context, adUnit, collapsible)
+    }
+
+    androidx.compose.runtime.DisposableEffect(adView, lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> adView.resume()
+                Lifecycle.Event.ON_PAUSE -> adView.pause()
+                Lifecycle.Event.ON_DESTROY -> adView.destroy()
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    AndroidView(
+        modifier = modifier.fillMaxWidth(),
+        factory = { adView }
     )
 }
 

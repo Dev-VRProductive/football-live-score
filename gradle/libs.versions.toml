@@ -5,10 +5,10 @@ androidDesugarJdkLibs = "2.1.5"
 # AGP and tools should be updated together
 androidGradlePlugin = "8.13.2"
 androidTools = "31.13.2"
-androidxActivity = "1.12.1"
+androidxActivity = "1.12.2"
 androidxAppCompat = "1.7.1"
 androidxBrowser = "1.9.0"
-androidxComposeBom = "2025.12.00"
+androidxComposeBom = "2025.12.01"
 androidxCore = "1.17.0"
 androidxCoreSplashscreen = "1.2.0"
 androidxDataStore = "1.2.0"
@@ -19,19 +19,12 @@ androidxMacroBenchmark = "1.4.1"
 androidxMetrics = "1.0.0"
 androidxNavigation = "2.9.6"
 androidxProfileinstaller = "1.4.1"
-androidxTestCore = "1.6.1"
-androidxTestExt = "1.2.1"
-androidxTestRules = "1.6.1"
-androidxTestRunner = "1.6.2"
-androidxTracing = "1.2.0"
-androidxUiAutomator = "2.3.0"
-androidxWork = "2.9.1"
+
 appUpdateKtx = "2.1.0"
 assistedInjectProcessorDagger2 = "0.8.1"
 audienceNetworkSdk = "6.21.0"
 coil = "2.7.0"
 constraintlayout = "2.2.1"
-converterGson = "3.0.0"
 core = "1.10.3"
 datastorePreferences = "1.2.0"
 dependencyGuard = "0.5.0"
@@ -43,14 +36,14 @@ glanceMaterial3 = "1.1.1"
 gmsPlugin = "4.4.4"
 googleOss = "17.3.0"
 googleOssPlugin = "0.10.10"
-gson = "2.13.2"
 hilt = "2.57.2"
 installreferrer = "2.2"
 integrity = "1.6.0"
-kotlin = "2.2.21"
+kotlin = "2.3.0"
 kotlinxCoroutines = "1.10.2"
 kotlinxDatetime = "0.7.1"
 kotlinxSerializationJson = "1.9.0"
+kover = "0.9.4"
 ksp = "2.3.3"
 localbroadcastmanager = "1.1.0"
 lottieCompose = "6.7.1"
@@ -96,6 +89,7 @@ androidx-browser = { group = "androidx.browser", name = "browser", version.ref =
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidxComposeBom" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout" }
+androidx-compose-material = { group = "androidx.compose.material", name = "material" }
 androidx-compose-material3-navigationSuite = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite" }
 androidx-compose-material-iconsExtended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
@@ -132,11 +126,9 @@ androidx-test-espresso-core = { group = "androidx.test.espresso", name = "espres
 androidx-work-runtime-ktx-v281 = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
 app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdateKtx" }
 assisted-inject-processor-dagger2 = { module = "com.squareup.inject:assisted-inject-processor-dagger2", version.ref = "assistedInjectProcessorDagger2" }
-audience-network-sdk = { module = "com.facebook.android:audience-network-sdk", version.ref = "audienceNetworkSdk" }
 coil-kt = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
 coil-kt-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 coil-kt-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
-converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-appcheck-debug = { module = "com.google.firebase:firebase-appcheck-debug" }
 firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
@@ -149,7 +141,6 @@ firebase-performance = { group = "com.google.firebase", name = "firebase-perf" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 google-oss-licenses = { group = "com.google.android.gms", name = "play-services-oss-licenses", version.ref = "googleOss" }
 google-oss-licenses-plugin = { group = "com.google.android.gms", name = "oss-licenses-plugin", version.ref = "googleOssPlugin" }
-gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
@@ -160,6 +151,7 @@ kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib-jdk8", v
 kotlinx-coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "kotlinxCoroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinxDatetime" }
+kotlinx-kover-gradle-plugin = { group = "org.jetbrains.kotlinx", name = "kover-gradle-plugin", version.ref = "kover" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 lint-api = { group = "com.android.tools.lint", name = "lint-api", version.ref = "androidTools" }
 lint-checks = { group = "com.android.tools.lint", name = "lint-checks", version.ref = "androidTools" }
@@ -223,15 +215,16 @@ football-application = { id = "football.application", version = "unspecified" }
 football-application-compose = { id = "football.application.compose", version = "unspecified" }
 football-application-firebase = { id = "football.application.firebase", version = "unspecified" }
 football-application-flavors = { id = "football.application.flavors", version = "unspecified" }
-football-application-jacoco = { id = "football.application.jacoco", version = "unspecified" }
+football-application-kover = { id = "football.application.kover", version = "unspecified" }
 football-feature = { id = "football.feature", version = "unspecified" }
 football-hilt = { id = "football.hilt", version = "unspecified" }
 football-timber = { id = "football.timber", version = "unspecified" }
 football-library = { id = "football.library", version = "unspecified" }
 football-library-compose = { id = "football.library.compose", version = "unspecified" }
-football-library-jacoco = { id = "football.library.jacoco", version = "unspecified" }
+football-library-kover = { id = "football.library.kover", version = "unspecified" }
 football-lint = { id = "football.lint", version = "unspecified" }
 football-room = { id = "football.room", version = "unspecified" }
 football-test = { id = "football.test", version = "unspecified" }
 football-jvm-library = { id = "football.jvm.library", version = "unspecified" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlinx-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

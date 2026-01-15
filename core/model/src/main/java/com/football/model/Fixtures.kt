@@ -1,100 +1,100 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class Fixtures(
-    @SerializedName("response")
+    @SerialName("response")
     val response: List<Response> = emptyList(),
 ) {
 
     @Serializable
     data class Response(
-        @SerializedName("fixture")
+        @SerialName("fixture")
         val fixture: Fixture?,
-        @SerializedName("goals")
+        @SerialName("goals")
         val goals: Goals?,
-        @SerializedName("league")
+        @SerialName("league")
         val league: League?,
-        @SerializedName("score")
+        @SerialName("score")
         val score: Score?,
-        @SerializedName("teams")
+        @SerialName("teams")
         val teams: Teams?
     ) : ListItem {
 
         @Serializable
         data class Fixture(
-            @SerializedName("date")
+            @SerialName("date")
             val date: String?,
-            @SerializedName("id")
+            @SerialName("id")
             val id: Int?,
-            @SerializedName("periods")
+            @SerialName("periods")
             val periods: Periods?,
-            @SerializedName("status")
+            @SerialName("status")
             val status: Status?,
-            @SerializedName("timestamp")
+            @SerialName("timestamp")
             val timestamp: Long?,
-            @SerializedName("timezone")
+            @SerialName("timezone")
             val timezone: String?,
-            @SerializedName("venue")
+            @SerialName("venue")
             val venue: Venue?
         ) {
 
             @Serializable
             data class Periods(
-                @SerializedName("first")
+                @SerialName("first")
                 val first: Int?,
             )
 
             @Serializable
             data class Status(
-                @SerializedName("elapsed")
+                @SerialName("elapsed")
                 val elapsed: Int?,
-                @SerializedName("long")
+                @SerialName("long")
                 val long: String?,
-                @SerializedName("short")
+                @SerialName("short")
                 val short: String?
             )
 
             @Serializable
             data class Venue(
-                @SerializedName("city")
+                @SerialName("city")
                 val city: String?,
-                @SerializedName("id")
+                @SerialName("id")
                 val id: Int?,
-                @SerializedName("name")
+                @SerialName("name")
                 val name: String?
             )
         }
 
         @Serializable
         data class Goals(
-            @SerializedName("away")
+            @SerialName("away")
             val away: Int?,
-            @SerializedName("home")
+            @SerialName("home")
             val home: Int?
         )
 
 
         @Serializable
         data class Score(
-            @SerializedName("extratime")
+            @SerialName("extratime")
             val extratime: Extratime?,
-            @SerializedName("fulltime")
+            @SerialName("fulltime")
             val fulltime: Extratime?,
-            @SerializedName("halftime")
+            @SerialName("halftime")
             val halftime: Extratime?,
-            @SerializedName("penalty")
+            @SerialName("penalty")
             val penalty: Extratime? = null
         ) {
 
             @Serializable
             data class Extratime(
-                @SerializedName("away")
+                @SerialName("away")
                 val away: Int?,
-                @SerializedName("home")
+                @SerialName("home")
                 val home: Int?
             )
 
@@ -103,21 +103,21 @@ data class Fixtures(
 
         @Serializable
         data class Teams(
-            @SerializedName("away")
+            @SerialName("away")
             val away: Away? = null,
-            @SerializedName("home")
+            @SerialName("home")
             val home: Away? = null
         ) {
 
             @Serializable
             data class Away(
-                @SerializedName("id")
+                @SerialName("id")
                 val id: Int?,
-                @SerializedName("logo")
+                @SerialName("logo")
                 val logo: String?,
-                @SerializedName("name")
+                @SerialName("name")
                 val name: String?,
-                @SerializedName("winner")
+                @SerialName("winner")
                 val winner: Boolean?
             )
 
@@ -128,20 +128,20 @@ data class Fixtures(
 
 @Serializable
 data class League(
-    @SerializedName("country")
+    @SerialName("country")
     val country: String? = "",
-    @SerializedName("flag")
+    @SerialName("flag")
     val flag: String? = "",
-    @SerializedName("id")
+    @SerialName("id")
     val id: Int? = 1,
-    @SerializedName("logo")
+    @SerialName("logo")
     val logo: String? = "",
-    @SerializedName("name")
+    @SerialName("name")
     val name: String? = "",
-    @SerializedName("round")
+    @SerialName("round")
     val round: String? = "",
-    @SerializedName("season")
+    @SerialName("season")
     val season: Int? = -1,
-    @SerializedName("type")
+    @SerialName("type")
     val type: String? = "",
 )

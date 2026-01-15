@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
-import com.football.data.repository.datastore.DataStoreRepository
 import com.football.datastore.keys.PreferencesKeys
+import com.football.domain.repository.DataStoreRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

@@ -1,47 +1,47 @@
 package com.football.model
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 
 @Serializable
 data class Player(
-    @SerializedName("grid") val grid: String? = "",
-    @SerializedName("reason") val reason: String? = "",
-    @SerializedName("type") val type: String? = "",
-    @SerializedName("number") var number: Int? = null,
-    @SerializedName("pos") val pos: String? = "",
-    @SerializedName("position") val position: String? = null,
-    @SerializedName("age")
+    @SerialName("grid") val grid: String? = "",
+    @SerialName("reason") val reason: String? = "",
+    @SerialName("type") val type: String? = "",
+    @SerialName("number") var number: Int? = null,
+    @SerialName("pos") val pos: String? = "",
+    @SerialName("position") val position: String? = null,
+    @SerialName("age")
     val age: Int? = 0,
-    @SerializedName("birth")
+    @SerialName("birth")
     val birth: Birth? = Birth(),
-    @SerializedName("firstname")
+    @SerialName("firstname")
     val firstname: String? = "",
-    @SerializedName("height")
+    @SerialName("height")
     val height: String? = "",
-    @SerializedName("id")
+    @SerialName("id")
     val id: Int? = 0,
-    @SerializedName("injured")
+    @SerialName("injured")
     val injured: Boolean? = false,
-    @SerializedName("lastname")
+    @SerialName("lastname")
     val lastname: String? = "",
-    @SerializedName("name")
+    @SerialName("name")
     val name: String? = "",
-    @SerializedName("nationality")
+    @SerialName("nationality")
     val nationality: String? = "",
-    @SerializedName("photo")
+    @SerialName("photo")
     var photo: String? = null,
-    @SerializedName("weight")
+    @SerialName("weight")
     val weight: String? = ""
 ) {
     @Serializable
     data class Birth(
-        @SerializedName("country")
+        @SerialName("country")
         val country: String? = "",
-        @SerializedName("date")
+        @SerialName("date")
         val date: String? = "",
-        @SerializedName("place")
+        @SerialName("place")
         val place: String? = ""
     )
 }

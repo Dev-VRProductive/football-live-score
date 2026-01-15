@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.football.feature)
     alias(libs.plugins.football.library.compose)
-    alias(libs.plugins.football.library.jacoco)
+    alias(libs.plugins.football.library.kover)
 
 
 }
@@ -30,7 +30,7 @@ dependencies {
     ksp(libs.androidx.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-    implementation(libs.gson)
+
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))
     implementation(project(":feature:matches"))
@@ -39,6 +39,7 @@ dependencies {
     implementation(project(":feature:league"))
     implementation(project(":feature:teams"))
     implementation(project(":feature:player"))
+    implementation(project(":feature:news"))
 
     implementation(libs.androidx.paging.runtime)   // Core Paging library
     implementation(libs.androidx.paging.compose)

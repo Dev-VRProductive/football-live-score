@@ -1,16 +1,19 @@
 package com.football.model
 
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class PlayerTeams(
-    @SerializedName("response")
+    @SerialName("response")
     val response: List<Response> = arrayListOf()
 ) {
+@Serializable
     data class Response(
-        @SerializedName("seasons")
+        @SerialName("seasons")
         val seasons: List<Int> = arrayListOf(),
-        @SerializedName("team")
+        @SerialName("team")
         val team: Team? = Team()
     )
 }

@@ -124,7 +124,7 @@
     <string name="favorite_league">Liga favorita</string>
     <string name="favourite_team">Time favorito</string>
     <string name="favourite_player">Jogador favorito</string>
-    <string name="choose_your_team">Escolha seu time favorito para nunca perder atualizações em tempo real</string>
+    <string name="choose_your_team">Escolha seu time favorito %s para nunca perder atualizações em tempo real</string>
     <string name="next">Próximo</string>
     <string name="suggested">Sugerido</string>
     <string name="promotion">Promoção</string>
@@ -207,24 +207,7 @@
     <string name="you_are_almost_there">Você está quase lá</string>
     <string name="skip">Pular</string>
     <string name="share_app_subject">Confira o Format: Seu melhor companheiro para placares ao vivo!</string>
-    <string name="feedback_email_body">
-    Olá, Format&#49;&#49;\n
-    \n
-    Gostaria de compartilhar minha opinião com você:\n
-    \n
-    [Escreva seu feedback aqui]\n
-    \n
-    ---\n
-    Por favor, não remova as informações abaixo para que possamos melhorar sua experiência e suporte.\n
-    \n
-    📱 Versão do aplicativo: %1$s\n
-    📲 Modelo do dispositivo: %2$s\n
-    ⚙️ Versão do Android: %3$s\n
-    📦 Nome do pacote: %4$s\n
-    ---\n
-    \n
-    Obrigado!
-</string>
+
     <string name="app_version">Versão do aplicativo</string>
     <string name="let_go">Let\'s go</string>
     <string name="your_ultimate_football_companion">Seu companheiro de futebol definitivo</string>

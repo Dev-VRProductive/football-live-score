@@ -2,59 +2,59 @@ package com.football.model
 
 
 import com.football.model.Leagues.Response.Country
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class CountryLeagues(
-    @SerializedName("response") var response: List<Leagues.Response?>? = listOf(),
-    @SerializedName("country") val country: Country? = Country(),
+    @SerialName("response") var response: List<Leagues.Response?>? = listOf(),
+    @SerialName("country") val country: Country? = Country(),
 ) : ListItem
 
 @Serializable
 data class Leagues(
-    @SerializedName("response") var response: List<Response?>? = listOf(),
-    @SerializedName("timeStamp") var timeStamp: Long = 0
+    @SerialName("response") var response: List<Response?>? = listOf(),
+    @SerialName("timeStamp") var timeStamp: Long = 0
 ) {
     @Serializable
     data class Response(
-        @SerializedName("country") val country: Country? = Country(),
-        @SerializedName("league") val league: League? = League(),
-        @SerializedName("seasons") val seasons: List<Season?>? = listOf()
+        @SerialName("country") val country: Country? = Country(),
+        @SerialName("league") val league: League? = League(),
+        @SerialName("seasons") val seasons: List<Season?>? = listOf()
     ) : ListItem {
         @Serializable
         data class Country(
-            @SerializedName("code") val code: String? = "",
-            @SerializedName("flag") val flag: String? = "",
-            @SerializedName("name") val name: String? = ""
+            @SerialName("code") val code: String? = "",
+            @SerialName("flag") val flag: String? = "",
+            @SerialName("name") val name: String? = ""
         )
 
         @Serializable
         data class Season(
-            @SerializedName("coverage") val coverage: Coverage? = Coverage(),
-            @SerializedName("current") val current: Boolean? = false,
-            @SerializedName("end") val end: String? = "",
-            @SerializedName("start") val start: String? = "",
-            @SerializedName("year") val year: Int? = 0
+            @SerialName("coverage") val coverage: Coverage? = Coverage(),
+            @SerialName("current") val current: Boolean? = false,
+            @SerialName("end") val end: String? = "",
+            @SerialName("start") val start: String? = "",
+            @SerialName("year") val year: Int? = 0
         ) {
             @Serializable
             data class Coverage(
-                @SerializedName("fixtures") val fixtures: Fixtures? = Fixtures(),
-                @SerializedName("injuries") val injuries: Boolean? = false,
-                @SerializedName("odds") val odds: Boolean? = false,
-                @SerializedName("players") val players: Boolean? = false,
-                @SerializedName("predictions") val predictions: Boolean? = false,
-                @SerializedName("standings") val standings: Boolean? = false,
-                @SerializedName("top_assists") val topAssists: Boolean? = false,
-                @SerializedName("top_cards") val topCards: Boolean? = false,
-                @SerializedName("top_scorers") val topScorers: Boolean? = false
+                @SerialName("fixtures") val fixtures: Fixtures? = Fixtures(),
+                @SerialName("injuries") val injuries: Boolean? = false,
+                @SerialName("odds") val odds: Boolean? = false,
+                @SerialName("players") val players: Boolean? = false,
+                @SerialName("predictions") val predictions: Boolean? = false,
+                @SerialName("standings") val standings: Boolean? = false,
+                @SerialName("top_assists") val topAssists: Boolean? = false,
+                @SerialName("top_cards") val topCards: Boolean? = false,
+                @SerialName("top_scorers") val topScorers: Boolean? = false
             ) {
                 @Serializable
                 data class Fixtures(
-                    @SerializedName("events") val events: Boolean? = false,
-                    @SerializedName("lineups") val lineups: Boolean? = false,
-                    @SerializedName("statistics_fixtures") val statisticsFixtures: Boolean? = false,
-                    @SerializedName("statistics_players") val statisticsPlayers: Boolean? = false
+                    @SerialName("events") val events: Boolean? = false,
+                    @SerialName("lineups") val lineups: Boolean? = false,
+                    @SerialName("statistics_fixtures") val statisticsFixtures: Boolean? = false,
+                    @SerialName("statistics_players") val statisticsPlayers: Boolean? = false
                 )
             }
         }

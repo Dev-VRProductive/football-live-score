@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,7 +55,6 @@ import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import coil.size.Size
 import com.football.common.extensions.DrawColor
-import com.football.common.extensions.toLeague
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.AdItem
@@ -65,6 +63,7 @@ import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.network.BuildConfig
+import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobAdaptiveInline
 import com.football.ui.Error
 import com.football.ui.ErrorType
@@ -188,7 +187,7 @@ fun LeaguesItems(
     modifier: Modifier = Modifier,
     leagues: List<ListItem>,
     onLeagueClick: (League) -> Unit,
-    followingLeagues: List<com.football.score.database.model.League>,
+    followingLeagues: List<League>,
     favoriteLeagues: Set<String>,
     onToggleFavorite: (League, Boolean) -> Unit,
     leagueViewModel: LeagueViewModel = hiltViewModel()
@@ -197,10 +196,12 @@ fun LeaguesItems(
     val scrollState = rememberLazyListState() // Track scrolling
     val expandedItemIndex = remember { mutableStateOf<Int?>(null) } // Track expanded item
 
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         leagueViewModel.getLeaguesAdUnit().collectLatest {
-            if (it != null) {
+            if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit.toStringOrEmpty()
+                BannerAdManager.preloadAd(context, adUnit)
             }
         }
     }
@@ -268,7 +269,7 @@ fun LeaguesItems(
 
 @Composable
 fun FollowingLeaguesHeader(
-    leagues: List<com.football.score.database.model.League> = arrayListOf(),
+    leagues: List<League> = arrayListOf(),
     onLeagueClick: (League) -> Unit,
     onToggleFavorite: (League, Boolean) -> Unit
 ) {
@@ -286,7 +287,7 @@ fun FollowingLeaguesHeader(
                         onLeagueClick = onLeagueClick,
                         onRemoveFavorite = { league ->
                             // Always remove for following list
-                            onToggleFavorite(league.toLeague(), false)
+                            onToggleFavorite(league, false)
                         }
                     )
                 }
@@ -417,9 +418,9 @@ fun CountryLeagues(
 @Composable
 private fun FollowingLeagueItem(
     modifier: Modifier = Modifier,
-    league: com.football.score.database.model.League,
+    league: League,
     onLeagueClick: (League) -> Unit,
-    onRemoveFavorite: (com.football.score.database.model.League) -> Unit
+    onRemoveFavorite: (League) -> Unit
 ) {
     league.apply {
         Column(

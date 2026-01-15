@@ -55,6 +55,23 @@
                     android:pathPrefix="/score/"
                     android:scheme="https" />
             </intent-filter>
+
+            <!-- Website Deep Links -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="www.format11.com" />
+                <data android:host="format11.com" />
+
+                <data android:pathPrefix="/matches/" />
+                <data android:pathPrefix="/leagues/" />
+                <data android:pathPrefix="/teams/" />
+                <data android:pathPrefix="/news/" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -108,10 +125,6 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
-        <provider
-            android:name="androidx.startup.InitializationProvider"
-            android:authorities="${applicationId}.androidx-startup"
-            tools:node="remove" />
         <!-- Set custom default icon. This is used when no icon is set for incoming notification messages.
      See README(https://goo.gl/l4GJaQ) for more. -->
         <meta-data
@@ -137,11 +150,11 @@
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
-            android:exported="false">
+            android:exported="false"
+            tools:node="merge">
             <meta-data
                 android:name="com.football.score.app.ads.appStartup.MobileAdInitializer"
-                android:value="androidx.startup"
-                tools:node="remove" />
+                android:value="androidx.startup" />
 
             <meta-data
                 android:name="com.football.score.app.appStartup.RemoteConfigInitializer"
@@ -164,8 +177,6 @@
             <meta-data
                 android:name="com.football.score.app.appStartup.FirebaseInitializer"
                 android:value="androidx.startup" />
-
-
         </provider>
 
         <provider
@@ -203,10 +214,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/football_score_widget_small_info" />
         </receiver>
-        <meta-data
+        <!--<meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="2456590351518076" />
-
+-->
     </application>
 
 </manifest>
