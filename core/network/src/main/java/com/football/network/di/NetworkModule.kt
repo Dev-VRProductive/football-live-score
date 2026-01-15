@@ -6,6 +6,7 @@ import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.util.DebugLogger
 import com.football.common.Utils
+import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
 import com.football.network.retrofit.endpoint.TOKEN
@@ -82,12 +83,13 @@ internal object NetworkModule {
             Timber.d("API_Logger Request URL: ${request.url}")
             Timber.d("API_Logger Request Method: ${request.method}")
             Timber.d("API_Logger Request Headers: ${request.headers}")
-
+            val appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName
             // Add headers to the request
             val newRequest = request.newBuilder()
                 .addHeader("x-rapidapi-key", apiKey.ifEmpty { TOKEN })
                 .addHeader("x-rapidapi-host", "v3.football.api-sports.io")
-                .addHeader("User-Agent", "PostmanRuntime/7.32.2") // Same as Postman
+                .addHeader("F-App-Version", appVersion.toStringOrEmpty())
+                .addHeader("F-App-Package", "com.football.score.app")
                 //.addHeader("X-Firebase-AppCheck", token)
                 .addHeader("Accept", "application/json")
 
