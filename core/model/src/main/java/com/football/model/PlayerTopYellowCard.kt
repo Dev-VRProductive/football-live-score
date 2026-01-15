@@ -158,8 +158,9 @@ data class PlayerTopYellowCard(
                 val number: JsonElement?,
                 @SerialName("position")
                 val position: String,
+                @Serializable(with = StringOrIntSerializer::class)
                 @SerialName("rating")
-                val rating: String
+                val rating: String?
             )
 
 @Serializable

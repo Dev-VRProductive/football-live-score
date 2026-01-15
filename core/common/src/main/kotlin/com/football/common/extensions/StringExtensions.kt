@@ -62,7 +62,7 @@ fun String.canShowElapsedTime(): Boolean{
     return this in liveMatchesShortTags()
 }
 fun String.shouldShowPredictionsTab(): Boolean {
-    return this == "NS" || this in listOf("1H", "HT", "2H", "ET", "P")
+    return this == "NS" || this in listOf("1H", "HT", "2H", "ET", "P", "BT", "LIVE", "INT", "FT", "AET", "PEN")
 }
 
 fun String.shouldNotPollFixture(): Boolean {

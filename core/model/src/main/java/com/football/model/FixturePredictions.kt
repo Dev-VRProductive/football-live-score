@@ -141,6 +141,7 @@ data class FixturePredictions(
                 data class Status(
                     @SerialName("elapsed")
                     val elapsed: Int? = 0,
+                    @Serializable(with = StringOrIntSerializer::class)
                     @SerialName("extra")
                     val extra: String? = "",
                     @SerialName("long")

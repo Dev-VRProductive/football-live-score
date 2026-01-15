@@ -15,27 +15,27 @@ data class News(
 @Serializable
     data class Data(
         @SerialName("author")
-        val author: String?, // Aayushman Vishwanathan
+        val author: String? = null,
         @SerialName("category")
-        val category: String?, // sports
+        val category: String? = null,
         @SerialName("country")
-        val country: String?, // us
+        val country: String? = null,
         @SerialName("description")
-        val description: String?, // Retired Indian cricketer Ravichandran Ashwin-led Dindigul Dragons (DD) have been shockingly accused of ball tampering by Siechem Madurai Panthers (SMP) following their Tamil Nadu Premier League (TNPL)
+        val description: String? = null,
         @SerialName("image")
-        val image: String?, // https://staticc.sportskeeda.com/editor/2025/06/2d103-17500760377226-1920.jpg
+        val image: String? = null,
         @SerialName("language")
-        val language: String?, // en
+        val language: String? = null,
         @SerialName("published_at")
-        val publishedAt: String?, // 2025-06-16T13:00:18+00:00
+        val publishedAt: String? = null,
         @SerialName("source")
-        val source: String?, // Sportskeeda
+        val source: String? = null,
         @SerialName("title")
-        val title: String?, // Ravichandran Ashwin and co. shockingly accused of ball tampering after SMP vs DD TNPL 2025 match
+        val title: String? = null,
         @SerialName("content")
-        val content: String?,
+        val content: String? = null,
         @SerialName("url")
-        val url: String?, // https://www.sportskeeda.com/cricket/news-ravichandran-ashwin-co-shockingly-accused-ball-tampering-smp-vs-dd-tnpl-2025-match
+        val url: String? = null,
         @SerialName("id")
         val id: String? = null
     )

@@ -118,20 +118,7 @@ class MatchViewModel @Inject constructor(
 
         matchUseCase.getFixtures(query).collectLatest { result ->
             if (result is Result.Success) {
-                val flattenedList = result.data.toList().flatMap { item ->
-                    if (item is LeagueResponse) {
-                        val header = LeagueHeader(
-                            league = item.league,
-                            matchCount = item.leagueFixtures?.size ?: 0
-                        )
-                        val matches = item.leagueFixtures?.map { it.toUiModel() } ?: emptyList()
-                        listOf(header) + matches
-                    } else if (item is Fixtures.Response) {
-                        listOf(item.toUiModel())
-                    } else {
-                        listOf(item)
-                    }
-                }
+                val flattenedList = mapToFlattenedList(result.data)
                 addCacheMatches(date, flattenedList, isLive)
                 send(Result.Success(flattenedList))
             } else {
@@ -141,16 +128,39 @@ class MatchViewModel @Inject constructor(
     }.flowOn(Dispatchers.IO)
 
 
-    fun getMatchesWithPullToRefresh(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> {
+    fun getMatchesWithPullToRefresh(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> = channelFlow {
         val status = if (isLive) liveMatches() else null
         val query = FixtureQuery(
             date = date,
             timezone = ZoneId.systemDefault().toString(),
             status = status
         )
-        return matchUseCase.getFixtures(
-            query
-        )
+        matchUseCase.getFixtures(query).collectLatest { result ->
+            if (result is Result.Success) {
+                val flattenedList = mapToFlattenedList(result.data)
+                addCacheMatches(date, flattenedList, isLive)
+                send(Result.Success(flattenedList))
+            } else {
+                send(result)
+            }
+        }
+    }.flowOn(Dispatchers.IO)
+
+    private fun mapToFlattenedList(data: List<ListItem>): List<ListItem> {
+        return data.flatMap { item ->
+            if (item is LeagueResponse) {
+                val header = LeagueHeader(
+                    league = item.league,
+                    matchCount = item.leagueFixtures?.size ?: 0
+                )
+                val matches = item.leagueFixtures?.map { it.toUiModel() } ?: emptyList()
+                listOf(header) + matches
+            } else if (item is Fixtures.Response) {
+                listOf(item.toUiModel())
+            } else {
+                listOf(item)
+            }
+        }
     }
 
     fun logEventForEnableNotifications() {

@@ -86,8 +86,9 @@ data class FixtureDetail(
             data class Time(
                 @SerialName("elapsed")
                 val elapsed: Int? = 0,
-                @SerialName("extra")
-                val extra: Int? = 0
+            @Serializable(with = StringOrIntSerializer::class)
+            @SerialName("extra")
+            val extra: String? = "0"
             )
         }
 
@@ -122,8 +123,9 @@ data class FixtureDetail(
             data class Status(
                 @SerialName("elapsed")
                 val elapsed: Int? = 0,
+                @Serializable(with = StringOrIntSerializer::class)
                 @SerialName("extra")
-                val extra: Int? = 0,
+                val extra: String? = "0",
                 @SerialName("long")
                 val long: String? = "",
                 @SerialName("short")
@@ -208,6 +210,7 @@ data class FixtureDetail(
                     @SerialName("pos")
                     val pos: String? = "",
                     var photo: String? = "",
+                    @Serializable(with = StringOrIntSerializer::class)
                     var rating: String? = "",
                     var injured: Boolean? = false,
                     var goals: Int? = 0,
@@ -357,6 +360,7 @@ data class FixtureDetail(
                         @SerialName("position")
                         val position: String? = "",
                         @SerialName("rating")
+                        @Serializable(with = StringOrIntSerializer::class)
                         val rating: String? = "",
                         @SerialName("substitute")
                         val substitute: Boolean? = false

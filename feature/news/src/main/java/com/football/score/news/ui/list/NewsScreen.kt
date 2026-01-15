@@ -81,7 +81,7 @@ fun NewsScreen(modifier: Modifier = Modifier, navigateToNews: (String) -> Unit) 
                 if (newsItems.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "Error: ${state.exception.message}",
+                            text = "No news available.",
                         )
                     }
                 }

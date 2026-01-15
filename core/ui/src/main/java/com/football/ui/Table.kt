@@ -117,7 +117,6 @@ fun Form(it: Char, modifier: Modifier = Modifier) {
             style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White, fontSize = 11.sp)
         )
     }
-    Spacer(modifier = Modifier.size(8.dp))
 }
 
 @Composable

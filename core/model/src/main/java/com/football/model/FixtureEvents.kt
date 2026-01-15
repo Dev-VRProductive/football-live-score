@@ -38,8 +38,9 @@ data class FixtureEvents(
         data class Time(
             @SerialName("elapsed")
             val elapsed: Long?,
+            @Serializable(with = StringOrIntSerializer::class)
             @SerialName("extra")
-            val extra: Int?
+            val extra: String?
         )
     }
 }

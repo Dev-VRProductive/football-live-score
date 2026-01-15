@@ -97,6 +97,7 @@ data class PlayerStatistics(
                 val number: Int? = 0,
                 @SerialName("position")
                 val position: String? = "",
+                @Serializable(with = StringOrIntSerializer::class)
                 @SerialName("rating")
                 val rating: String? = ""
             )
