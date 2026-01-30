@@ -13,9 +13,6 @@ plugins {
     alias(libs.plugins.football.application.kover)
     alias(libs.plugins.football.room)
 
-
-
-
 }
 
 
@@ -23,8 +20,8 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 20
-        versionName = "1.4.1"
+        versionCode = 21
+        versionName = "1.4.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
