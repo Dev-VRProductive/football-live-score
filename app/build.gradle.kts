@@ -19,7 +19,7 @@ plugins {
 }
 
 
-android {
+extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
@@ -68,7 +68,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (rootProject.file("keystore.properties").exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
 
         }
         debug {
@@ -156,5 +158,9 @@ afterEvaluate {
     }
 }
 
-
+baselineProfile {
+    warnings {
+        maxAgpVersion = false
+    }
+}
 

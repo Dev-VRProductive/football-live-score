@@ -2,26 +2,43 @@ package com.football.score.matches.ui.detail.tabItem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.FixtureDetail
 import designsystem.component.FootImage
-import com.football.common.R
-import androidx.compose.ui.res.stringResource
 
 @Composable
 fun PlayerStatsScreen(
@@ -30,7 +47,9 @@ fun PlayerStatsScreen(
     team2Id: Int
 ) {
     if (players.isNullOrEmpty()) {
-        Box(modifier = Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp), contentAlignment = Alignment.Center) {
             Text(text = stringResource(R.string.no_stats_found), color = MaterialTheme.colorScheme.onSurface)
         }
         return
@@ -43,7 +62,9 @@ fun PlayerStatsScreen(
     val homeTeam = players.find { it?.team?.id == team1Id }?.team
     val awayTeam = players.find { it?.team?.id == team2Id }?.team
 
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)) {
         // Team Toggle
         Row(
             modifier = Modifier
@@ -96,7 +117,8 @@ fun TeamToggleOption(
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
-    val contentColor = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+    val contentColor =
+        if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
 
     Row(
         modifier = modifier
@@ -136,21 +158,23 @@ fun PlayerStatsHeader() {
     ) {
         Text(
             text = "Player",
-            modifier = Modifier.weight(2.5f).padding(start = 8.dp),
+            modifier = Modifier
+                .weight(3.2f)
+                .padding(start = 8.dp),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.secondary
         )
         // Columns: Rat, Min, G, A, Sh, P, T, Drb
-        StatHeaderCell("Rat", 0.8f)
-        StatHeaderCell("Min", 0.8f)
-        StatHeaderCell("G", 0.6f)
-        StatHeaderCell("A", 0.6f)
-        StatHeaderCell("Sh", 0.6f)
-        StatHeaderCell("P", 0.6f)
-        StatHeaderCell("T", 0.6f)
-        StatHeaderCell("Drb", 0.7f)
-        StatHeaderCell("Dl", 0.7f)
+        StatHeaderCell("Rat", 0.7f)
+        StatHeaderCell("Min", 0.6f)
+        StatHeaderCell("G", 0.5f)
+        StatHeaderCell("A", 0.5f)
+        StatHeaderCell("Sh", 0.5f)
+        StatHeaderCell("P", 0.5f)
+        StatHeaderCell("T", 0.5f)
+        StatHeaderCell("Drb", 0.5f)
+        StatHeaderCell("Dl", 0.5f)
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
@@ -194,12 +218,16 @@ fun PlayerStatRow(item: FixtureDetail.Response.MatchPlayer.PlayerItem) {
     ) {
         // Player Info
         Row(
-            modifier = Modifier.weight(2.5f).padding(start = 8.dp),
+            modifier = Modifier
+                .weight(3.2f)
+                .padding(start = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             FootImage(
                 url = item.player?.photo.toStringOrEmpty(),
-                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(12.dp))
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(RoundedCornerShape(12.dp))
             )
             Spacer(modifier = Modifier.width(8.dp))
             Column {
@@ -207,7 +235,7 @@ fun PlayerStatRow(item: FixtureDetail.Response.MatchPlayer.PlayerItem) {
                     text = item.player?.name.toStringOrEmpty(),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -222,20 +250,23 @@ fun PlayerStatRow(item: FixtureDetail.Response.MatchPlayer.PlayerItem) {
         // Stats
         Text(
             text = if (rating == "N/A" || rating == "") "-" else rating,
-            modifier = Modifier.weight(0.8f).background(ratingColor.copy(alpha = 0.1f), RoundedCornerShape(4.dp)).padding(vertical = 2.dp),
+            modifier = Modifier
+                .weight(0.7f)
+                .background(ratingColor.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
+                .padding(vertical = 2.dp),
             textAlign = TextAlign.Center,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             color = ratingColor
         )
-        StatCell((stats?.games?.minutes ?: 0).toString(), 0.8f)
-        StatCell((stats?.goals?.total ?: 0).toString(), 0.6f) // Goals
-        StatCell((stats?.goals?.assists ?: 0).toString(), 0.6f) // Assists
-        StatCell((stats?.shots?.total ?: 0).toString(), 0.6f) // Shots
-        StatCell((stats?.passes?.total ?: 0).toString(), 0.6f) // Passes
-        StatCell((stats?.tackles?.total ?: 0).toString(), 0.6f) // Tackles
-        StatCell((stats?.dribbles?.success ?: 0).toString(), 0.7f) // Dribbles
-        StatCell((stats?.duels?.won ?: 0).toString(), 0.7f) // Duels Won
+        StatCell((stats?.games?.minutes ?: 0).toString(), 0.6f)
+        StatCell((stats?.goals?.total ?: 0).toString(), 0.5f) // Goals
+        StatCell((stats?.goals?.assists ?: 0).toString(), 0.5f) // Assists
+        StatCell((stats?.shots?.total ?: 0).toString(), 0.5f) // Shots
+        StatCell((stats?.passes?.total ?: 0).toString(), 0.5f) // Passes
+        StatCell((stats?.tackles?.total ?: 0).toString(), 0.5f) // Tackles
+        StatCell((stats?.dribbles?.success ?: 0).toString(), 0.5f) // Dribbles
+        StatCell((stats?.duels?.won ?: 0).toString(), 0.5f) // Duels Won
     }
 }
 

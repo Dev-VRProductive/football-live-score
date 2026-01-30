@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,8 +43,6 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
-
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun LeaguePlayersScreen(
@@ -190,7 +187,7 @@ fun LeaguePlayerItem(
                                 .size(50.dp)
                                 .clip(CircleShape)
                         )
-                        players?.statistics?.firstOrNull()?.games?.number?.let {
+                        players.statistics?.firstOrNull()?.games?.number?.let {
                             Text(
                                 text = it.toStringOrEmpty(), modifier = Modifier
                                     .size(10.dp)
@@ -223,12 +220,12 @@ fun LeaguePlayerItem(
                         Text(text = name.toStringOrEmpty())
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SmallTeamIcon(
-                                url = players?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(),
+                                url = players.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(),
                                 modifier = Modifier.size(20.dp)
                             )
                             MinSpace()
                             Text(
-                                text = players?.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
+                                text = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
 
                                 fontSize = 12.sp
                             )

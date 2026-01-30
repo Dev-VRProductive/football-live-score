@@ -1,5 +1,4 @@
-import com.android.build.api.dsl.CommonExtension
-import com.android.build.gradle.TestExtension
+import com.android.build.api.dsl.TestExtension
 import com.football.convention.configureGradleManagedDevices
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
@@ -12,7 +11,6 @@ class AndroidTestConventionPlugin : Plugin<Project> {
         with(target) {
             with(pluginManager) {
                 apply("com.android.test")
-                apply("org.jetbrains.kotlin.android")
             }
 
             extensions.configure<TestExtension> {
@@ -26,7 +24,7 @@ class AndroidTestConventionPlugin : Plugin<Project> {
 }
 
 private fun Project.configureKotlinAndroid(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: TestExtension,
 ) {
     commonExtension.apply {
         compileSdk = 36

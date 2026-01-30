@@ -29,7 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.football.analytics.AnalyticsEvent
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.FixtureType
 import com.football.common.R
 import com.football.common.extensions.DrawColor
@@ -37,13 +37,11 @@ import com.football.common.extensions.GreenColor
 import com.football.common.extensions.RedColor
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
 import com.football.score.matches.ui.toUiModel

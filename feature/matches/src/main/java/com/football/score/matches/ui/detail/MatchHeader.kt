@@ -1,6 +1,16 @@
 package com.football.score.matches.ui.detail
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
@@ -12,7 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -25,7 +37,6 @@ import androidx.compose.ui.unit.sp
 import com.football.common.R
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.canShowElapsedTime
-import designsystem.component.debounceClick
 import com.football.common.extensions.formatTimeStamp
 import com.football.common.extensions.getLocalizedFixtureStatus
 import com.football.common.extensions.isTimestampToday
@@ -37,20 +48,30 @@ import com.football.ui.LiveStatus
 import com.football.ui.TimerWithFutureTimestamp
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
-
+import designsystem.component.debounceClick
 
 @Composable
 fun MatchHeader(
     matchDetailArgs: MatchDetailRoute,
     matchDetailsResult: Result<FixtureDetail.Response>,
     progress: Float = 1f,
-    onFlagClick: ((TeamNav) -> Unit)?
+    onFlagClick: ((TeamNav) -> Unit)?,
+    onHeightMeasured: ((androidx.compose.ui.unit.Dp) -> Unit)? = null
 ) {
     val matchData = (matchDetailsResult as? Result.Success)?.data
+    val density = LocalDensity.current
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxWidth()
+            .wrapContentHeight()
             .statusBarsPadding()
+            .onGloballyPositioned { coordinates ->
+                if (progress > 0.95f && matchData != null) {
+                    val measuredHeight = with(density) { coordinates.size.height.toDp() }
+                    onHeightMeasured?.invoke(measuredHeight)
+                }
+            }
             .graphicsLayer {
                 alpha = progress
                 translationY = (1f - progress) * -100f
@@ -103,7 +124,9 @@ fun MatchHeader(
             
             // CENTER (Score/Status)
             Column(
-                modifier = Modifier.weight(0.34f).align(Alignment.CenterVertically),
+                modifier = Modifier
+                    .weight(0.34f)
+                    .align(Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
 
@@ -324,7 +347,9 @@ fun MatchHeader(
                     painter = painterResource(id = R.drawable.goal_event),
                     contentDescription = null,
                     tint = Color.White.copy(alpha = 0.6f),
-                    modifier = Modifier.size(14.dp).padding(top = 2.dp)
+                    modifier = Modifier
+                        .size(14.dp)
+                        .padding(top = 2.dp)
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))

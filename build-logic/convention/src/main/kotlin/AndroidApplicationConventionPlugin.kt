@@ -1,5 +1,4 @@
 import com.android.build.api.dsl.ApplicationExtension
-import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import com.football.convention.configureGradleManagedDevices
 import com.football.convention.configurePrintApksTask
@@ -14,7 +13,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         with(target) {
             with(pluginManager) {
                 apply("com.android.application")
-                apply("org.jetbrains.kotlin.android")
                 apply("football.timber")
                 //apply("football.lint")
                 // apply("com.dropbox.dependency-guard")
@@ -35,7 +33,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 }
 
 private fun Project.configureKotlinAndroid(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: ApplicationExtension,
 ) {
     commonExtension.apply {
         compileSdk = 36

@@ -2,6 +2,7 @@ package com.football.score.app.ads.ui
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.os.Bundle
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -14,9 +15,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.football.common.extensions.toStringOrEmpty
+import com.football.score.app.ads.manager.BannerAdManager
+import com.google.ads.mediation.admob.AdMobAdapter
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -24,9 +26,6 @@ import com.unity3d.services.banners.BannerErrorInfo
 import com.unity3d.services.banners.BannerView
 import com.unity3d.services.banners.BannerView.IListener
 import com.unity3d.services.banners.UnityBannerSize
-import com.google.ads.mediation.admob.AdMobAdapter
-import android.os.Bundle
-import com.football.score.app.ads.manager.BannerAdManager
 import timber.log.Timber
 
 

@@ -192,6 +192,16 @@ fun NiaApp(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                val destination = appState.currentTopLevelDestination
+                if (destination != null && adUnit.isNotEmpty()) {
+                    AdmobBanner(
+                        modifier = Modifier.fillMaxWidth(),
+                        isDebug = BuildConfig.DEBUG,
+                        adUnit = adUnit
+                    )
+                }
+            }
         ) { padding ->
             Column(
                 Modifier
@@ -236,39 +246,22 @@ fun NiaApp(
                             matchDateChange = it.toStringOrEmpty()
                         })
                     }
-                    Column(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.TopCenter
-                        ) {
 
-                            NiaNavHost(
-                                appState = appState,
-                                mainNavHostController = mainNavController,
-                                onShowSnackbar = { message, action ->
-                                    snackbarHostState.showSnackbar(
-                                        message = message,
-                                        actionLabel = action,
-                                        duration = Short,
-                                    ) == ActionPerformed
-                                },
-                                matchDateChange = matchDateChange,
-                                currentMatchDate = {
-                                    currentMatch = it
-                                }, uri = deeplink)
-                        }
-                        if (destination != null && adUnit.isNotEmpty()) {
-                            AdmobBanner(
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                isDebug = BuildConfig.DEBUG,
-                                adUnit= adUnit
-                            )
-
-                        }
-                    }
+                    NiaNavHost(
+                        appState = appState,
+                        mainNavHostController = mainNavController,
+                        onShowSnackbar = { message, action ->
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = action,
+                                duration = Short,
+                            ) == ActionPerformed
+                        },
+                        matchDateChange = matchDateChange,
+                        currentMatchDate = {
+                            currentMatch = it
+                        }, uri = deeplink
+                    )
                 }
             }
         }

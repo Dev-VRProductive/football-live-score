@@ -1,17 +1,24 @@
 package com.football.score.league.detail
 
+
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
@@ -22,10 +29,12 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,15 +42,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,6 +67,7 @@ import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.football.common.LeagueSeasonItem
+import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
@@ -74,18 +93,6 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.unit.lerp
-import androidx.compose.ui.graphics.graphicsLayer
-import com.football.common.R
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,8 +127,8 @@ fun LeagueDetailScreen(
         }
     }
 
-    val toolbarHeight = 56.dp
-    val headerHeight = 160.dp
+    val toolbarHeight = 80.dp
+    var headerHeight by remember { mutableStateOf(160.dp) }
     val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
     var scrollOffset by remember { mutableFloatStateOf(0f) }
 
@@ -139,77 +146,108 @@ fun LeagueDetailScreen(
 
     val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
 
-    Column(
-        modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
-                .background(Color(teamColor))
-        ) {
-            LeagueHeaderContent(
-                viewModel = viewModel,
-                progress = scrollProgress
-            )
-
-            FootballTopAppBar(
-                color = if (scrollProgress < 0.5f) Color(teamColor) else Color.Transparent,
-                title = {
-                    // Clean UI - no title in toolbar, tabs provide context
-                },
-                navigationIcon = {
-                    onBack?.let { BackItem(it) }
-                },
-                actions = {
-                    leagueItem?.league?.let { league ->
-                        Row {
-                            SmallSpace()
-                            FavUnFavBtn(
-                                onFollowClick = {
-                                    if (it) {
-                                        viewModel.logFavoriteAction()
-                                        viewModel.addLeagueToFollowing(league)
-                                    } else {
-                                        viewModel.removeLeagueToFollowing(league)
-                                    }
-                                }, modifier = Modifier.align(Alignment.CenterVertically),
-                                isFollowing = isFollowing
-                            )
-                            SmallSpace()
-                        }
-                    }
-                },
-                modifier = modifier.testTag("niaTopAppBar"),
-            )
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            // AdMobBanner remains fixed at the bottom if adUnit is available
+            if (adUnit.isNotEmpty()) {
+                AdmobBanner(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                    isDebug = BuildConfig.DEBUG,
+                    adUnit = adUnit
+                )
+            }
         }
-
-        // League content with tabs
-        Box(
+    ) { padding ->
+        Column(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .padding(padding)
+                .fillMaxSize()
+                .nestedScroll(nestedScrollConnection)
         ) {
-            LeaguePage(
-                viewModel = viewModel,
-                onFixtureClick = onFixtureClick,
-                onPlayerClick = onPlayerClick,
-                onTeamClick = onTeamClick,
-                dominantColor = teamColor
-            )
-        }
-
-        // AdMobBanner remains fixed at the bottom if adUnit is available
-        if (adUnit.isNotEmpty()) {
-            AdmobBanner(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                isDebug = BuildConfig.DEBUG,
-                adUnit = adUnit
-            )
+                    .fillMaxWidth()
+                    .heightIn(min = toolbarHeight)
+                    .then(
+                        if (scrollOffset == 0f) {
+                            Modifier.wrapContentHeight()
+                        } else {
+                            Modifier.height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                        }
+                    )
+                    .background(Color(teamColor))
+                    .clipToBounds()
+            ) {
+                LeagueHeaderContent(
+                    viewModel = viewModel,
+                    progress = scrollProgress,
+                    onHeightMeasured = {
+                        headerHeight = it
+                    }
+                )
+
+                val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
+                val appBarColor = Color(teamColor).copy(alpha = appBarAlpha)
+
+                FootballTopAppBar(
+                    color = appBarColor,
+                    title = {
+                        if (appBarAlpha > 0.5f) {
+                            Text(
+                                text = viewModel.name.toStringOrEmpty(),
+                                color = Color.White.copy(alpha = appBarAlpha),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        onBack?.let { BackItem(it) }
+                    },
+                    actions = {
+                        leagueItem?.league?.let { league ->
+                            Row {
+                                SmallSpace()
+                                FavUnFavBtn(
+                                    onFollowClick = {
+                                        if (it) {
+                                            viewModel.logFavoriteAction()
+                                            viewModel.addLeagueToFollowing(league)
+                                        } else {
+                                            viewModel.removeLeagueToFollowing(league)
+                                        }
+                                    }, modifier = Modifier.align(Alignment.CenterVertically),
+                                    isFollowing = isFollowing
+                                )
+                                SmallSpace()
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .statusBarsPadding()
+                        .testTag("niaTopAppBar"),
+                )
+            }
+
+            // League content with tabs
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                LeaguePage(
+                    viewModel = viewModel,
+                    onFixtureClick = onFixtureClick,
+                    onPlayerClick = onPlayerClick,
+                    onTeamClick = onTeamClick,
+                    dominantColor = teamColor
+                )
+            }
         }
-
-
     }
 }
 
@@ -269,17 +307,26 @@ fun LeagueYearDropdown(
 @Composable
 fun LeagueHeaderContent(
     viewModel: LeagueDetailViewModel,
-    progress: Float
+    progress: Float,
+    onHeightMeasured: ((Dp) -> Unit)? = null
 ) {
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
     val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
     val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
+    val density = LocalDensity.current
 
 
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .onGloballyPositioned { coordinates ->
+                if (progress > 0.95f && leagueItem?.league?.id != null) {
+                    onHeightMeasured?.invoke(with(density) { coordinates.size.height.toDp() })
+                }
+            }
             .graphicsLayer { alpha = progress }
+            .statusBarsPadding()
             .padding(top = 56.dp)
             .padding(horizontal = 60.dp), // Padding on both sides to avoid overlap with back/favorite buttons
         horizontalAlignment = Alignment.CenterHorizontally,

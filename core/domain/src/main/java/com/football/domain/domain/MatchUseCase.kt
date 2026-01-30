@@ -16,8 +16,8 @@ import com.football.common.extensions.stringToIntArraySafe
 import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toIntOrZero
 import com.football.common.extensions.toStringOrEmpty
+import com.football.common.extensions.toTimeFormat
 import com.football.common.result.Result
-import com.football.common.sumIfExist
 import com.football.domain.repository.DataStoreRepository
 import com.football.domain.repository.FavoriteRepository
 import com.football.domain.repository.MatchRepository
@@ -28,16 +28,15 @@ import com.football.model.FixtureDetail.Response.Lineup.StartXI
 import com.football.model.FixtureH2H
 import com.football.model.FixturePredictions
 import com.football.model.FixtureQuery
+import com.football.model.Fixtures
 import com.football.model.H2HQuery
 import com.football.model.HideAll
 import com.football.model.LeagueDateResponse
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
+import com.football.model.MatchUiModel
 import com.football.model.OddsQuery
 import kotlinx.coroutines.Dispatchers
-import com.football.model.MatchUiModel
-import com.football.common.extensions.toTimeFormat
-import com.football.model.Fixtures
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
@@ -45,7 +44,6 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.transform
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -58,34 +56,36 @@ class MatchUseCase @Inject constructor(
 
     private var team1Id: Int = 0
 
-    private val matchStatsSum = hashMapOf<String, Pair<Int, ArrayList<Int>>>()
-
     fun getTeam1Id() = team1Id
+
     fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): HashMap<Int, Pair<Int, ArrayList<Int>>> {
-        if (stats?.isNotEmpty() == true) {
-            stats.forEach {
-                it?.statistics?.forEach { stat ->
-                    stat?.type?.let { stateType ->
-                        stat.value?.let { stateValue ->
-                            val value =
-                                stateValue.replace("%", "").replace(".", "").toIntOrNull() ?: 0
-                            matchStatsSum[stateType] = Pair(
-                                sumIfExist(
-                                    matchStatsSum.map { sum -> sum.key to sum.value.first }.toMap(),
-                                    stateType,
-                                    value
-                                ), matchStatsSum[stateType]?.second ?: arrayListOf()
-                            )
-                            matchStatsSum[stateType]?.second?.add(value)
+        val localStatsMap = hashMapOf<String, Pair<Int, ArrayList<Int>>>()
 
+        if (stats != null && stats.isNotEmpty()) {
+            val tempValuesMap = hashMapOf<String, IntArray>()
+
+            stats.forEachIndexed { index, teamStats ->
+                teamStats?.statistics?.forEach { stat ->
+                    val type = stat?.type
+                    val valueStr = stat?.value
+                    if (type != null && valueStr != null) {
+                        val value = valueStr.replace("%", "").replace(".", "").toIntOrNull() ?: 0
+
+                        if (!tempValuesMap.containsKey(type)) {
+                            tempValuesMap[type] = IntArray(stats.size)
                         }
-
+                        tempValuesMap[type]!![index] = value
                     }
                 }
             }
 
+            tempValuesMap.forEach { (type, values) ->
+                val list = ArrayList<Int>()
+                for (v in values) list.add(v)
+                localStatsMap[type] = Pair(values.sum(), list)
+            }
         }
-        return remapStats(matchStatsSum)
+        return remapStats(localStatsMap)
     }
 
     private fun remapStats(map: HashMap<String, Pair<Int, ArrayList<Int>>>): HashMap<Int, Pair<Int, ArrayList<Int>>> {
@@ -203,16 +203,15 @@ class MatchUseCase @Inject constructor(
                 listItems.add(4, HideAll(hiddenCount))
             }
 
-            matchRepository.getListingAdUnit()
-                .transform { adUnit ->
-                    adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
-                        if (listItems.size > position) {
-                            listItems.add(position, AdItem(1))
-                        }
+            matchRepository.getListingAdUnit().collect { adUnit ->
+                val currentList = ArrayList(listItems)
+                adUnit?.secondaryValue?.stringToIntArraySafe()?.forEach { position ->
+                    if (currentList.size > position) {
+                        currentList.add(position, AdItem(1))
                     }
-                    emit(Result.Success(listItems)) // Emit the final list
                 }
-                .collect { send(it) }
+                send(Result.Success(currentList))
+            }
 
         } catch (e: Exception) {
             Timber.e(e)

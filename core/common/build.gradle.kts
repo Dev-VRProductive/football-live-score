@@ -25,7 +25,7 @@ plugins {
 
 }
 
-android {
+extensions.configure<com.android.build.api.dsl.LibraryExtension> {
     namespace = "com.football.common"
     defaultConfig {
         // resourceConfigurations += listOf("en", "pl", "pt-rBR","es")

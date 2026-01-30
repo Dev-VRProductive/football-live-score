@@ -10,13 +10,18 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
  * Configure Compose-specific options
  */
 internal fun Project.configureAndroidCompose(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
 ) {
     commonExtension.apply {
-        buildFeatures {
-            compose = true
+        if (this is com.android.build.api.dsl.ApplicationExtension) {
+            buildFeatures {
+                compose = true
+            }
+        } else if (this is com.android.build.api.dsl.LibraryExtension) {
+            buildFeatures {
+                compose = true
+            }
         }
-
 
         dependencies {
             val bom = libs.findLibrary("androidx-compose-bom").get()
@@ -27,13 +32,22 @@ internal fun Project.configureAndroidCompose(
             // Screenshot Tests on JVM
             add("testImplementation", libs.findLibrary("robolectric").get())
             add("testImplementation", libs.findLibrary("roborazzi").get())
-            add("implementation","androidx.compose.ui:ui:1.6.0")
+            add("implementation", "androidx.compose.ui:ui:1.6.0")
         }
 
-        testOptions {
-            unitTests {
-                // For Robolectric
-                isIncludeAndroidResources = true
+        if (this is com.android.build.api.dsl.ApplicationExtension) {
+            testOptions {
+                unitTests {
+                    // For Robolectric
+                    isIncludeAndroidResources = true
+                }
+            }
+        } else if (this is com.android.build.api.dsl.LibraryExtension) {
+            testOptions {
+                unitTests {
+                    // For Robolectric
+                    isIncludeAndroidResources = true
+                }
             }
         }
     }
