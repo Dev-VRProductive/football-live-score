@@ -1,6 +1,7 @@
 package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +18,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -44,8 +46,6 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
-
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun LeaguePlayersScreen(
@@ -166,69 +166,85 @@ fun LeaguePlayerItem(
 
     F11Card(Modifier.padding(8.dp)) {
         Column(Modifier.padding(5.dp)) {
-            players?.player?.apply {
+            players?.player?.let { player ->
                 Row(
                     Modifier
                         .fillMaxWidth()
                         .debounceClick {
                             onPlayerClick?.invoke(
                                 PlayerNav(
-                                    id = id.toStringOrEmpty(),
+                                    id = player.id.toStringOrEmpty(),
                                     teamName = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
-                                    logo = photo.toStringOrEmpty(),
-                                    name = name.toStringOrEmpty(),
+                                    logo = player.photo.toStringOrEmpty(),
+                                    name = player.name.toStringOrEmpty(),
                                     colorCode = tabColor.value
                                 )
                             )
                         }
                         .padding(top = 5.dp)) {
-                    Box(modifier = Modifier.size(55.dp)) {
+                    Box(
+                        modifier = Modifier.size(54.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         FootImage(
-                            url = photo.toStringOrEmpty(),
+                            url = player.photo.toStringOrEmpty(),
                             contentDescription = "Photo",
                             modifier = Modifier
-                                .size(50.dp)
+                                .size(52.dp)
                                 .clip(CircleShape)
                         )
-                        players?.statistics?.firstOrNull()?.games?.number?.let {
-                            Text(
-                                text = it.toStringOrEmpty(), modifier = Modifier
-                                    .size(10.dp)
+                        val jerseyNumber = players.statistics?.firstNotNullOfOrNull { it?.games?.number } ?: player.number
+                        jerseyNumber?.let {
+                            Box(
+                                modifier = Modifier
                                     .align(Alignment.BottomEnd)
+                                    .size(18.dp)
                                     .clip(CircleShape)
-                            )
+                                    .background(Color.White)
+                                    .border(1.dp, Color.LightGray, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = it.toStringOrEmpty(),
+                                    color = Color.Black,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
 
-                        if (injured == true) {
-                            Icon(
-                                Icons.Filled.Add,
+                        if (player.injured == true) {
+                            Box(
                                 modifier = Modifier
-                                    .size(10.dp)
-                                    .clip(
-                                        CircleShape
-                                    )
+                                    .align(Alignment.BottomStart)
+                                    .size(18.dp)
+                                    .clip(CircleShape)
                                     .background(Color.White)
-                                    .padding(5.dp)
-
-                                    .align(Alignment.BottomStart),
-                                contentDescription = ""
-                            )
-
-
+                                    .border(1.dp, Color.LightGray, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Filled.Add,
+                                    modifier = Modifier.size(12.dp),
+                                    tint = Color.Red,
+                                    contentDescription = "Injured"
+                                )
+                            }
                         }
 
                     }
                     SmallSpace()
                     Column {
-                        Text(text = name.toStringOrEmpty())
+                        Text(text = player.name.toStringOrEmpty())
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SmallTeamIcon(
-                                url = players?.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(),
+                                url = players.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(),
                                 modifier = Modifier.size(20.dp)
                             )
                             MinSpace()
                             Text(
-                                text = players?.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
+                                text = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
 
                                 fontSize = 12.sp
                             )

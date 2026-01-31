@@ -13,18 +13,15 @@ plugins {
     alias(libs.plugins.football.application.kover)
     alias(libs.plugins.football.room)
 
-
-
-
 }
 
 
-android {
+extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 19
-        versionName = "1.4.0"
+        versionCode = 22
+        versionName = "1.4.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -68,7 +65,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (rootProject.file("keystore.properties").exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
 
         }
         debug {
@@ -156,5 +155,9 @@ afterEvaluate {
     }
 }
 
-
+baselineProfile {
+    warnings {
+        maxAgpVersion = false
+    }
+}
 

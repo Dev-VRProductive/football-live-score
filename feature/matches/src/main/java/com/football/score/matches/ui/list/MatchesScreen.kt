@@ -2,22 +2,21 @@ package com.football.score.matches.ui.list
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
@@ -37,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,28 +47,26 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.rememberAsyncImagePainter
-import coil.decode.SvgDecoder
-import coil.request.ImageRequest
-import coil.size.Size
 import com.football.common.FixtureType
 import com.football.common.R
 import com.football.common.Utils
@@ -78,7 +76,6 @@ import com.football.common.extensions.RedColor
 import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
-import com.football.common.extensions.toTimeFormat
 import com.football.common.result.Result
 import com.football.model.AdItem
 import com.football.model.Filter
@@ -90,17 +87,16 @@ import com.football.model.ListItem
 import com.football.model.MatchUiModel
 import com.football.model.SignIn
 import com.football.network.BuildConfig
-import com.football.score.app.ads.ui.AdmobAdaptiveInline
 import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobNative
 import com.football.score.app.ads.manager.NativeAdManager
+import com.football.score.app.ads.ui.AdmobAdaptiveInline
+import com.football.score.app.ads.ui.AdmobNative
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.DynamicTabRow
 import designsystem.component.LiveChip
-import designsystem.component.MinSpace
 import designsystem.component.NotificationPermissionRequest
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallFlagIcon
@@ -110,14 +106,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.graphics.graphicsLayer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -138,6 +126,18 @@ fun MatchesScreen(
         initialPage = tabIndex,
         pageCount = { tabs.size }
     )
+    var adUnitId by remember { mutableStateOf("") }
+
+    // Prefetch listing ad for maximum performance
+    LaunchedEffect(Unit) {
+        matchViewModel.getAdListing().collectLatest {
+            if (it != null && it.adUnit.isNotEmpty()) {
+                adUnitId = it.adUnit
+                BannerAdManager.preloadAd(context, it.adUnit)
+            }
+        }
+    }
+
     var showPermissionRequest by remember { mutableStateOf(false) }
 
     // Delay the permission request by 1 second
@@ -231,6 +231,17 @@ fun MatchesScreen(
                     )
                 }
             }
+        }
+
+        if (adUnitId.isNotEmpty()) {
+            com.football.score.app.ads.ui.AdmobBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                isDebug = BuildConfig.DEBUG,
+                adUnitId = adUnitId,
+                adaptive = true
+            )
         }
     }
 }

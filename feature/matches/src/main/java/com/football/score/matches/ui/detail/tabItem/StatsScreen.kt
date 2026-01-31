@@ -245,8 +245,14 @@ fun StatsListScreen(
                                 )
 
                                 stats?.forEachIndexed { index, response ->
+                                    val matchStatEntry =
+                                        MatchStats.entries.find { entry -> entry.displayResource == it.key }
+                                    val rawValue =
+                                        response?.statistics?.find { s -> s?.type == matchStatEntry?.key }?.value
                                     val progressValue =
-                                        if (stringResource(it.key).contains("%")) "${it.value.second[index].toStringOrEmpty()}%" else it.value.second[index].toStringOrEmpty()
+                                        rawValue ?: if (stringResource(it.key).contains("%")) "${
+                                            it.value.second[index].toStringOrEmpty()
+                                        }%" else it.value.second[index].toStringOrEmpty()
                                     val isMaxItem = it.value.second.max()
                                     var modifier: Modifier = Modifier
                                         .background(

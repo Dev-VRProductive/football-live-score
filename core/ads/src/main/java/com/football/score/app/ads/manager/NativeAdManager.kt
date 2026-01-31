@@ -1,6 +1,7 @@
 package com.football.score.app.ads.manager
 
 import android.content.Context
+import com.football.score.app.ads.manager.NativeAdManager.MAX_POOL_SIZE
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.nativead.NativeAd

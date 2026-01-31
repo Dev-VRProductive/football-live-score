@@ -7,7 +7,7 @@ plugins {
 
 }
 
-android {
+extensions.configure<com.android.build.api.dsl.LibraryExtension> {
     namespace = "com.football.domain"
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

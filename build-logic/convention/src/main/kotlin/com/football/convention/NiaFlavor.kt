@@ -1,7 +1,6 @@
 package com.football.convention
 
 import com.android.build.api.dsl.ApplicationExtension
-import com.android.build.api.dsl.ApplicationProductFlavor
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.ProductFlavor
 
@@ -20,20 +19,32 @@ enum class NiaFlavor(val dimension: FlavorDimension, val applicationIdSuffix: St
 }
 
 fun configureFlavors(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: CommonExtension,
     flavorConfigurationBlock: ProductFlavor.(flavor: NiaFlavor) -> Unit = {}
 ) {
-    commonExtension.apply {
-        flavorDimensions += FlavorDimension.contentType.name
-        productFlavors {
-            NiaFlavor.values().forEach {
-                create(it.name) {
-                    dimension = it.dimension.name
-                    flavorConfigurationBlock(this, it)
-                    if (this@apply is ApplicationExtension && this is ApplicationProductFlavor) {
+    if (commonExtension is ApplicationExtension) {
+        commonExtension.apply {
+            flavorDimensions += FlavorDimension.contentType.name
+            productFlavors {
+                NiaFlavor.values().forEach {
+                    create(it.name) {
+                        dimension = it.dimension.name
+                        flavorConfigurationBlock(this, it)
                         if (it.applicationIdSuffix != null) {
                             applicationIdSuffix = it.applicationIdSuffix
                         }
+                    }
+                }
+            }
+        }
+    } else if (commonExtension is com.android.build.api.dsl.LibraryExtension) {
+        commonExtension.apply {
+            flavorDimensions += FlavorDimension.contentType.name
+            productFlavors {
+                NiaFlavor.values().forEach {
+                    create(it.name) {
+                        dimension = it.dimension.name
+                        flavorConfigurationBlock(this, it)
                     }
                 }
             }

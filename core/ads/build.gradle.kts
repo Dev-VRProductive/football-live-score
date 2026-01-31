@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.football.hilt)
 }
 
-android {
+extensions.configure<com.android.build.api.dsl.LibraryExtension> {
     namespace = "com.football.score.app.ads"
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -30,6 +30,7 @@ dependencies {
     implementation(libs.androidx.startup.runtime)
     implementation(libs.unity.ads)
     implementation(project(":core:common"))
+    implementation(project(":core:designsystem"))
     implementation(libs.androidx.constraintlayout)
 
 

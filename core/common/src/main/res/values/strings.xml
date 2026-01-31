@@ -252,4 +252,12 @@
     <string name="Big_widget">Big Widget</string>
     <string name="tap_for_more_information">Tap here for more information</string>
     <string name="news" translatable="false">News</string>
+    <string name="ht_score">HT: %1$s - %2$s</string>
+    <string name="venue">Venue</string>
+    <string name="referee">Referee</string>
+    <string name="team_comparison">Team Comparison</string>
+    <string name="h2h_history">H2H History</string>
+    <string name="attack">Attack</string>
+    <string name="defense">Defense</string>
+    <string name="share_prediction">Share Prediction</string>
 </resources>

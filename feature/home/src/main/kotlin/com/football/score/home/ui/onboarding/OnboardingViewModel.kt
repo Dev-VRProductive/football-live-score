@@ -42,7 +42,7 @@ class OnboardingViewModel @Inject constructor(
     private val playerUseCase: PlayerUseCase,
     private val coreUseCase: CoreUseCase,
     private val analyticsHelper: AnalyticsHelper,
-    @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
+    @param:Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val _leagues =

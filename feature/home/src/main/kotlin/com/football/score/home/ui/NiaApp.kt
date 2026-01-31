@@ -128,20 +128,20 @@ fun NiaApp(
                         lastClickTime = currentTime
                     },
                     icon = {
-                        val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                        val iconColor = MaterialTheme.colorScheme.onSurface
                         if (destination.unselectedIcon is ImageVector) {
 
 
                             Icon(
                                 imageVector = destination.unselectedIcon,
-                                contentDescription = "Item",
+                                contentDescription = stringResource(destination.titleTextId),
                                 tint = iconColor
 
                             )
                         } else {
                             Image(
                                 painter = painterResource(destination.unselectedIcon as Int),
-                                contentDescription = "Item",
+                                contentDescription = stringResource(destination.titleTextId),
                                 colorFilter = ColorFilter.tint(iconColor)
 
                             )
@@ -150,17 +150,17 @@ fun NiaApp(
                     },
                     selectedIcon = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                            val iconColor = MaterialTheme.colorScheme.onSurface
                             if (destination.selectedIcon is ImageVector) {
                                 Icon(
                                     imageVector = destination.selectedIcon,
-                                    contentDescription = "Item",
+                                    contentDescription = stringResource(destination.titleTextId),
                                     tint = iconColor
                                 )
                             } else {
                                 Image(
                                     painter = painterResource(destination.selectedIcon as Int),
-                                    contentDescription = "Item",
+                                    contentDescription = stringResource(destination.titleTextId),
                                     colorFilter = ColorFilter.tint(iconColor)
                                 )
 
@@ -169,7 +169,7 @@ fun NiaApp(
                     },
                     label = {
 
-                        val iconColor = if (isDarkMode) Color.White else Color(0xFF1A1C1A)
+                        val iconColor = MaterialTheme.colorScheme.onSurface
                         Text(
                             stringResource(destination.iconTextId),
                             color = iconColor,
@@ -192,6 +192,16 @@ fun NiaApp(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                val destination = appState.currentTopLevelDestination
+                if (destination != null && adUnit.isNotEmpty()) {
+                    AdmobBanner(
+                        modifier = Modifier.fillMaxWidth(),
+                        isDebug = BuildConfig.DEBUG,
+                        adUnitId = adUnit
+                    )
+                }
+            }
         ) { padding ->
             Column(
                 Modifier
@@ -236,39 +246,22 @@ fun NiaApp(
                             matchDateChange = it.toStringOrEmpty()
                         })
                     }
-                    Column(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.TopCenter
-                        ) {
 
-                            NiaNavHost(
-                                appState = appState,
-                                mainNavHostController = mainNavController,
-                                onShowSnackbar = { message, action ->
-                                    snackbarHostState.showSnackbar(
-                                        message = message,
-                                        actionLabel = action,
-                                        duration = Short,
-                                    ) == ActionPerformed
-                                },
-                                matchDateChange = matchDateChange,
-                                currentMatchDate = {
-                                    currentMatch = it
-                                }, uri = deeplink)
-                        }
-                        if (destination != null && adUnit.isNotEmpty()) {
-                            AdmobBanner(
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                isDebug = BuildConfig.DEBUG,
-                                adUnit= adUnit
-                            )
-
-                        }
-                    }
+                    NiaNavHost(
+                        appState = appState,
+                        mainNavHostController = mainNavController,
+                        onShowSnackbar = { message, action ->
+                            snackbarHostState.showSnackbar(
+                                message = message,
+                                actionLabel = action,
+                                duration = Short,
+                            ) == ActionPerformed
+                        },
+                        matchDateChange = matchDateChange,
+                        currentMatchDate = {
+                            currentMatch = it
+                        }, uri = deeplink
+                    )
                 }
             }
         }

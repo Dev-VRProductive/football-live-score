@@ -27,8 +27,8 @@ import javax.inject.Inject
 class LeagueViewModel @Inject constructor(
     private val leagueUseCase: LeagueUseCase,
     private val followingUseCase: FavoriteUseCase,
-    private val analyticsHelper: AnalyticsHelper,
-    @Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
+    analyticsHelper: AnalyticsHelper,
+    @param:Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
     init {

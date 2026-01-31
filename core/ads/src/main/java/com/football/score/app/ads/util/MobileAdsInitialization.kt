@@ -3,6 +3,7 @@ package com.football.score.app.ads.util
 import android.content.Context
 import com.football.common.Utils.logNonFatalException
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 import com.unity3d.ads.UnityAds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,10 +23,9 @@ object MobileAdsInitialization {
                     Timber.tag("MobileAds ").e( "sdk initialized")
                     MobileAds.setAppMuted(true)
                 }
-                /*val testDeviceIds: List<String> = mutableListOf("E488693A3620310A76684E47619D6179")
-                val configuration =
-                    RequestConfiguration.Builder().setTestDeviceIds(testDeviceIds).build()
-                MobileAds.setRequestConfiguration(configuration)*/
+                val configuration = RequestConfiguration.Builder()
+                    .build()
+                MobileAds.setRequestConfiguration(configuration)
             } catch (e: Exception) {
                 logNonFatalException(e)
             }

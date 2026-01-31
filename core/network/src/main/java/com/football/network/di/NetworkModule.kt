@@ -9,12 +9,15 @@ import com.football.common.Utils
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
+import com.football.network.datastore.RemoteUrlRepository
 import com.football.network.retrofit.endpoint.TOKEN
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.runBlocking
 import okhttp3.Cache
 import okhttp3.Call
 import okhttp3.Dns
@@ -27,11 +30,7 @@ import java.io.File
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.runBlocking
 import javax.inject.Singleton
-
-import com.football.network.datastore.RemoteUrlRepository
-import kotlinx.coroutines.flow.firstOrNull
 
 @Module
 @InstallIn(SingletonComponent::class)

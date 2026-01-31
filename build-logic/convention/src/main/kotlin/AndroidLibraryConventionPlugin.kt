@@ -1,6 +1,5 @@
-import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
-import com.android.build.gradle.LibraryExtension
 import com.football.convention.configureFlavors
 import com.football.convention.configureGradleManagedDevices
 import com.football.convention.configurePrintApksTask
@@ -17,14 +16,12 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
         with(target) {
             with(pluginManager) {
                 apply("com.android.library")
-                apply("org.jetbrains.kotlin.android")
                 apply("football.timber")
-                // apply("football.lint")
+                apply("football.lint")
             }
 
             extensions.configure<LibraryExtension> {
                 configureKotlinAndroid(this)
-                defaultConfig.targetSdk = 36
                 configureFlavors(this)
                 configureGradleManagedDevices(this)
             }
@@ -41,7 +38,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 }
 
 private fun Project.configureKotlinAndroid(
-    commonExtension: CommonExtension<*, *, *, *, *, *>,
+    commonExtension: LibraryExtension,
 ) {
     commonExtension.apply {
         compileSdk = 36
@@ -55,6 +52,8 @@ private fun Project.configureKotlinAndroid(
             targetCompatibility = JavaVersion.VERSION_1_8
             isCoreLibraryDesugaringEnabled = true
         }
+
+
 
         dependencies {
             add("coreLibraryDesugaring", "com.android.tools:desugar_jdk_libs:2.1.5")
