@@ -136,25 +136,20 @@ fun TeamDetailScreen(
 
     val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (adUnit.isNotEmpty()) {
-                AdmobBanner(
-                    modifier = Modifier.navigationBarsPadding(),
-                    isDebug = BuildConfig.DEBUG,
-                    adUnit = adUnit
-                )
-            }
+    // Prefetch ad for maximum performance
+    androidx.compose.runtime.LaunchedEffect(adUnit) {
+        if (adUnit.isNotEmpty()) {
+            com.football.score.app.ads.manager.BannerAdManager.preloadAd(context, adUnit)
         }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .nestedScroll(nestedScrollConnection)
-        ) {
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(nestedScrollConnection)
+            ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -249,6 +244,18 @@ fun TeamDetailScreen(
                     dominantColor = teamColor.value
                 )
             }
+        }
+    }
+        
+        if (adUnit.isNotEmpty()) {
+            AdmobBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                isDebug = BuildConfig.DEBUG,
+                adUnitId = adUnit,
+                adaptive = true
+            )
         }
     }
 }

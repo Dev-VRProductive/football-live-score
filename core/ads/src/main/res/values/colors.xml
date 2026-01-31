@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="deep_charcoal">#121212</color>
+    <color name="electric_green">#00E676</color>
+    <color name="slate_gray">#1E1E1E</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="ad_label_bg">#FFCC00</color>
+</resources>

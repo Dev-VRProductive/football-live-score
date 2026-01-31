@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
@@ -125,6 +126,18 @@ fun MatchesScreen(
         initialPage = tabIndex,
         pageCount = { tabs.size }
     )
+    var adUnitId by remember { mutableStateOf("") }
+
+    // Prefetch listing ad for maximum performance
+    LaunchedEffect(Unit) {
+        matchViewModel.getAdListing().collectLatest {
+            if (it != null && it.adUnit.isNotEmpty()) {
+                adUnitId = it.adUnit
+                BannerAdManager.preloadAd(context, it.adUnit)
+            }
+        }
+    }
+
     var showPermissionRequest by remember { mutableStateOf(false) }
 
     // Delay the permission request by 1 second
@@ -218,6 +231,17 @@ fun MatchesScreen(
                     )
                 }
             }
+        }
+
+        if (adUnitId.isNotEmpty()) {
+            com.football.score.app.ads.ui.AdmobBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                isDebug = BuildConfig.DEBUG,
+                adUnitId = adUnitId,
+                adaptive = true
+            )
         }
     }
 }

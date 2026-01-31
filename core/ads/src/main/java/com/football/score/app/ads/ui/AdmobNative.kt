@@ -1,9 +1,21 @@
 package com.football.score.app.ads.ui
 
-import android.view.LayoutInflater
-import android.widget.Button
-import android.widget.ImageView
-import android.widget.TextView
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -11,15 +23,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.football.score.app.ads.R
 import com.football.score.app.ads.manager.NativeAdManager
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.nativead.MediaView
+import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
+import designsystem.component.MinSpace
+import designsystem.component.SmallSpace
 import timber.log.Timber
+import androidx.core.graphics.toColorInt
 
 @Composable
 fun AdmobNative(
@@ -30,6 +53,17 @@ fun AdmobNative(
     var nativeAd by remember(adUnit) { mutableStateOf(NativeAdManager.getAd(context, adUnit)) }
 
     if (nativeAd == null) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+                .background(Color(0xFF1E1E1E), RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            NativeAdShimmer()
+        }
+
         LaunchedEffect(adUnit) {
             val loader = AdLoader.Builder(context, adUnit)
                 .forNativeAd { ad ->
@@ -43,16 +77,9 @@ fun AdmobNative(
                 .build()
             loader.loadAd(AdRequest.Builder().build())
         }
-    }
-
-    if (nativeAd != null) {
-        AndroidView(
-            factory = { ctx ->
-                @Suppress("InflateParams")
-                val adView = LayoutInflater.from(ctx).inflate(R.layout.ad_native, null) as NativeAdView
-                populateNativeAdView(nativeAd!!, adView)
-                adView
-            },
+    } else {
+        NativeAdViewWrapper(
+            nativeAd = nativeAd!!,
             modifier = modifier
         )
 
@@ -64,29 +91,242 @@ fun AdmobNative(
     }
 }
 
-private fun populateNativeAdView(nativeAd: com.google.android.gms.ads.nativead.NativeAd, adView: NativeAdView) {
-    adView.headlineView = adView.findViewById(R.id.ad_headline)
-    adView.bodyView = adView.findViewById(R.id.ad_body)
-    adView.iconView = adView.findViewById(R.id.ad_app_icon)
-    adView.mediaView = adView.findViewById(R.id.ad_media)
-    adView.callToActionView = adView.findViewById(R.id.ad_call_to_action)
+/**
+ * A Jetpack Compose wrapper for NativeAdView that follows Google's best practices.
+ * It uses a single AndroidView to host the NativeAdView and populates it with Compose content.
+ */
+@Composable
+private fun NativeAdViewWrapper(
+    nativeAd: NativeAd,
+    modifier: Modifier = Modifier
+) {
+    AndroidView(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        factory = { context ->
+            val adView = NativeAdView(context)
+            // We use a ComposeView inside the NativeAdView to render our "Excellent" UI
+            val composeView = androidx.compose.ui.platform.ComposeView(context).apply {
+                setContent {
+                    ExcellentNativeAdContent(nativeAd, adView)
+                }
+            }
+            adView.addView(composeView)
+            adView
+        },
+        update = { adView ->
+            adView.setNativeAd(nativeAd)
+        }
+    )
+}
 
-    (adView.headlineView as TextView).text = nativeAd.headline
-    (adView.bodyView as TextView).text = nativeAd.body
-    
-    if (nativeAd.callToAction != null) {
-        (adView.callToActionView as Button).text = nativeAd.callToAction
-        (adView.callToActionView as Button).visibility = android.view.View.VISIBLE
-    } else {
-        (adView.callToActionView as Button).visibility = android.view.View.INVISIBLE
+@Composable
+private fun ExcellentNativeAdContent(
+    nativeAd: NativeAd,
+    adView: NativeAdView
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF1E1E1E), RoundedCornerShape(16.dp))
+            .padding(16.dp)
+    ) {
+        // Source/Label Row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(Color(0xFFFFCC00), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "AD",
+                    color = Color.Black,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            
+            nativeAd.store?.let {
+                Text(
+                    text = it,
+                    color = Color(0xFFB0B0B0),
+                    fontSize = 11.sp
+                )
+            }
+        }
+
+        SmallSpace()
+
+        // Header: Icon + Headline + Body
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            nativeAd.icon?.let { icon ->
+                Box(modifier = Modifier.size(44.dp)) {
+                    AndroidView(
+                        factory = { context ->
+                            val imageView = android.widget.ImageView(context)
+                            adView.iconView = imageView
+                            imageView
+                        },
+                        update = { imageView ->
+                            imageView.setImageDrawable(icon.drawable)
+                        },
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                    )
+                }
+            }
+
+            MinSpace()
+
+            Column(modifier = Modifier.weight(1f)) {
+                AndroidView(
+                    factory = { context ->
+                        val textView = android.widget.TextView(context)
+                        adView.headlineView = textView
+                        textView.setTextColor(android.graphics.Color.WHITE)
+                        textView.textSize = 16f
+                        textView.setTypeface(null, android.graphics.Typeface.BOLD)
+                        textView.maxLines = 1
+                        textView.ellipsize = android.text.TextUtils.TruncateAt.END
+                        textView
+                    },
+                    update = { textView ->
+                        textView.text = nativeAd.headline
+                    }
+                )
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    nativeAd.advertiser?.let { advertiser ->
+                        AndroidView(
+                            factory = { context ->
+                                val textView = android.widget.TextView(context)
+                                adView.advertiserView = textView
+                                textView.setTextColor("#B0B0B0".toColorInt())
+                                textView.textSize = 12f
+                                textView.maxLines = 1
+                                textView
+                            },
+                            update = { textView ->
+                                textView.text = advertiser
+                            }
+                        )
+                    }
+
+                    nativeAd.starRating?.let { rating ->
+                        MinSpace()
+                        Text(
+                            text = "⭐ $rating",
+                            color = Color(0xFFFFCC00),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                nativeAd.body?.let { body ->
+                    AndroidView(
+                        factory = { context ->
+                            val textView = android.widget.TextView(context)
+                            adView.bodyView = textView
+                            textView.setTextColor("#B0B0B0".toColorInt())
+                            textView.textSize = 13f
+                            textView.maxLines = 2
+                            textView.ellipsize = android.text.TextUtils.TruncateAt.END
+                            textView
+                        },
+                        update = { textView ->
+                            textView.text = body
+                        }
+                    )
+                }
+            }
+        }
+
+        SmallSpace()
+
+        // Media Content
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .clip(RoundedCornerShape(8.dp))
+        ) {
+            AndroidView(
+                factory = { context ->
+                    val mediaView = MediaView(context)
+                    adView.mediaView = mediaView
+                    mediaView
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        SmallSpace()
+
+        // CTA Button
+        nativeAd.callToAction?.let { cta ->
+            AndroidView(
+                factory = { context ->
+                    val button = android.widget.Button(context)
+                    adView.callToActionView = button
+                    button.setBackgroundResource(com.football.score.app.ads.R.drawable.bg_cta_button)
+                    button.setTextColor(android.graphics.Color.BLACK)
+                    button.textSize = 14f
+                    button.setTypeface(null, android.graphics.Typeface.BOLD)
+                    button.isAllCaps = true
+                    button
+                },
+                update = { button ->
+                    button.text = cta
+                },
+                modifier = Modifier.fillMaxWidth().height(48.dp)
+            )
+        }
     }
+}
 
-    if (nativeAd.icon != null) {
-        (adView.iconView as ImageView).setImageDrawable(nativeAd.icon?.drawable)
-        (adView.iconView as ImageView).visibility = android.view.View.VISIBLE
-    } else {
-        (adView.iconView as ImageView).visibility = android.view.View.GONE
+@Composable
+fun NativeAdShimmer() {
+    val transition = rememberInfiniteTransition()
+    val translateX by transition.animateFloat(
+        initialValue = 0f, targetValue = 1000f, animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500)
+        )
+    )
+    val colors = listOf(
+        Color(0xFF333333).copy(alpha = 0.6f),
+        Color(0xFF444444).copy(alpha = 0.3f),
+        Color(0xFF333333).copy(alpha = 0.6f)
+    )
+    val brush = Brush.horizontalGradient(
+        colors = colors, startX = translateX, endX = translateX + 500f
+    )
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Box(modifier = Modifier.width(30.dp).height(12.dp).background(brush, RoundedCornerShape(2.dp)))
+        SmallSpace()
+        
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // Icon shimmer
+            Box(modifier = Modifier.size(44.dp).background(brush, RoundedCornerShape(8.dp)))
+            MinSpace()
+            Column {
+                // Headline shimmer
+                Box(modifier = Modifier.width(150.dp).height(16.dp).background(brush, RoundedCornerShape(4.dp)))
+                MinSpace()
+                // Body shimmer
+                Box(modifier = Modifier.fillMaxWidth(0.7f).height(12.dp).background(brush, RoundedCornerShape(4.dp)))
+            }
+        }
+        SmallSpace()
+        // Media shimmer
+        Box(modifier = Modifier.fillMaxWidth().height(180.dp).background(brush, RoundedCornerShape(8.dp)))
+        SmallSpace()
+        // CTA shimmer
+        Box(modifier = Modifier.fillMaxWidth().height(48.dp).background(brush, RoundedCornerShape(12.dp)))
     }
-
-    adView.setNativeAd(nativeAd)
 }

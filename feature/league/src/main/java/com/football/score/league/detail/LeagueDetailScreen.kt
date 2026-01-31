@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +28,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -146,28 +144,20 @@ fun LeagueDetailScreen(
 
     val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            // AdMobBanner remains fixed at the bottom if adUnit is available
-            if (adUnit.isNotEmpty()) {
-                AdmobBanner(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding(),
-                    isDebug = BuildConfig.DEBUG,
-                    adUnit = adUnit
-                )
-            }
+    // Prefetch ad for maximum performance
+    androidx.compose.runtime.LaunchedEffect(adUnit) {
+        if (adUnit.isNotEmpty()) {
+            com.football.score.app.ads.manager.BannerAdManager.preloadAd(context, adUnit)
         }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .nestedScroll(nestedScrollConnection)
-        ) {
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(nestedScrollConnection)
+            ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -247,6 +237,18 @@ fun LeagueDetailScreen(
                     dominantColor = teamColor
                 )
             }
+        }
+    }
+        
+        if (adUnit.isNotEmpty()) {
+            AdmobBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                isDebug = BuildConfig.DEBUG,
+                adUnitId = adUnit,
+                adaptive = true
+            )
         }
     }
 }

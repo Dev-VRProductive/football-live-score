@@ -39,9 +39,6 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
-import com.football.network.BuildConfig
-import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.list.MatchItem
 import com.football.score.matches.ui.toUiModel
@@ -187,17 +184,7 @@ fun TopH2HHeaderItem(
         stringResource(id = R.string.home),
         stringResource(id = R.string.away),
     )
-    var adUnit by remember { mutableStateOf("") }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(Unit) {
-        matchDetailViewModel.getH2HAdUnit().collectLatest {
-            if (it != null && it.adUnit.isNotEmpty()) {
-                adUnit = it.adUnit.toStringOrEmpty()
-                BannerAdManager.preloadAd(context, adUnit)
-            }
-        }
-    }
     Column {
         Row(horizontalArrangement = Arrangement.Center) {
             SegmentedControl(
@@ -331,11 +318,6 @@ fun TopH2HHeaderItem(
 
             }
         }
-        if (adUnit.isNotEmpty()) {
-            AdmobBanner(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
-        }
-
-
     }
 }
 

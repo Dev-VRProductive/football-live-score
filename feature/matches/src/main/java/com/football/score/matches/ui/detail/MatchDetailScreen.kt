@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -32,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -132,34 +131,35 @@ fun MatchDetailScreen(
             viewModel.stopPolling()
         }
     }
-    val scrollOffset = remember { mutableStateOf(0f) }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (adUnit.isNotEmpty()) {
-                AdmobBanner(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding(),
-                    isDebug = BuildConfig.DEBUG,
-                    adUnit = adUnit,
-                    collapsible = true
-                )
-            }
+    // Prefetch ad for maximum performance
+    androidx.compose.runtime.LaunchedEffect(adUnit) {
+        if (adUnit.isNotEmpty()) {
+            com.football.score.app.ads.manager.BannerAdManager.preloadAd(context, adUnit)
         }
-    ) { padding ->
-        FixtureDetailScreen(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
-            onFlagClick = onFlagClick,
-            onBack = onBack,
-            onFixtureClick = onFixtureClick,
-            onPlayerClick = onPlayerClick,
-            onTeam = onTeam
-        )
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f)) {
+            FixtureDetailScreen(
+                modifier = Modifier.fillMaxSize(),
+                onFlagClick = onFlagClick,
+                onBack = onBack,
+                onFixtureClick = onFixtureClick,
+                onPlayerClick = onPlayerClick,
+                onTeam = onTeam
+            )
+        }
+        
+        if (adUnit.isNotEmpty()) {
+            AdmobBanner(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
+                isDebug = BuildConfig.DEBUG,
+                adUnitId = adUnit
+            )
+        }
     }
 }
 

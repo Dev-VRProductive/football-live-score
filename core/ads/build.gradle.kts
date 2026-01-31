@@ -30,6 +30,7 @@ dependencies {
     implementation(libs.androidx.startup.runtime)
     implementation(libs.unity.ads)
     implementation(project(":core:common"))
+    implementation(project(":core:designsystem"))
     implementation(libs.androidx.constraintlayout)
 
 

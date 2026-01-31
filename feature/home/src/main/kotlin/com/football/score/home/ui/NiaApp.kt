@@ -198,7 +198,7 @@ fun NiaApp(
                     AdmobBanner(
                         modifier = Modifier.fillMaxWidth(),
                         isDebug = BuildConfig.DEBUG,
-                        adUnit = adUnit
+                        adUnitId = adUnit
                     )
                 }
             }
