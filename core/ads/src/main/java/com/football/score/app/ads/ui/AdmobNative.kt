@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,7 +60,7 @@ fun AdmobNative(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(8.dp)
-                .background(Color(0xFF1E1E1E), RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -129,7 +132,7 @@ private fun ExcellentNativeAdContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF1E1E1E), RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         // Source/Label Row
@@ -154,7 +157,7 @@ private fun ExcellentNativeAdContent(
             nativeAd.store?.let {
                 Text(
                     text = it,
-                    color = Color(0xFFB0B0B0),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     fontSize = 11.sp
                 )
             }
@@ -183,11 +186,12 @@ private fun ExcellentNativeAdContent(
             MinSpace()
 
             Column(modifier = Modifier.weight(1f)) {
+                val headlineColor = MaterialTheme.colorScheme.onSurface.toArgb()
                 AndroidView(
                     factory = { context ->
                         val textView = android.widget.TextView(context)
                         adView.headlineView = textView
-                        textView.setTextColor(android.graphics.Color.WHITE)
+                        textView.setTextColor(headlineColor)
                         textView.textSize = 16f
                         textView.setTypeface(null, android.graphics.Typeface.BOLD)
                         textView.maxLines = 1
@@ -196,22 +200,25 @@ private fun ExcellentNativeAdContent(
                     },
                     update = { textView ->
                         textView.text = nativeAd.headline
+                        textView.setTextColor(headlineColor)
                     }
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    val secondaryTextColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
                     nativeAd.advertiser?.let { advertiser ->
                         AndroidView(
                             factory = { context ->
                                 val textView = android.widget.TextView(context)
                                 adView.advertiserView = textView
-                                textView.setTextColor("#B0B0B0".toColorInt())
+                                textView.setTextColor(secondaryTextColor)
                                 textView.textSize = 12f
                                 textView.maxLines = 1
                                 textView
                             },
                             update = { textView ->
                                 textView.text = advertiser
+                                textView.setTextColor(secondaryTextColor)
                             }
                         )
                     }
@@ -228,11 +235,12 @@ private fun ExcellentNativeAdContent(
                 }
 
                 nativeAd.body?.let { body ->
+                    val bodyTextColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
                     AndroidView(
                         factory = { context ->
                             val textView = android.widget.TextView(context)
                             adView.bodyView = textView
-                            textView.setTextColor("#B0B0B0".toColorInt())
+                            textView.setTextColor(bodyTextColor)
                             textView.textSize = 13f
                             textView.maxLines = 2
                             textView.ellipsize = android.text.TextUtils.TruncateAt.END
@@ -240,6 +248,7 @@ private fun ExcellentNativeAdContent(
                         },
                         update = { textView ->
                             textView.text = body
+                            textView.setTextColor(bodyTextColor)
                         }
                     )
                 }
@@ -252,7 +261,7 @@ private fun ExcellentNativeAdContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(180.dp)
+                .height(200.dp)
                 .clip(RoundedCornerShape(8.dp))
         ) {
             AndroidView(
@@ -261,7 +270,10 @@ private fun ExcellentNativeAdContent(
                     adView.mediaView = mediaView
                     mediaView
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxSize(),
+                update = { mediaView ->
+                    // Standard update if needed
+                }
             )
         }
 
@@ -297,10 +309,13 @@ fun NativeAdShimmer() {
             animation = tween(durationMillis = 1500)
         )
     )
+    val shimmerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+    val shimmerHighlight = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    
     val colors = listOf(
-        Color(0xFF333333).copy(alpha = 0.6f),
-        Color(0xFF444444).copy(alpha = 0.3f),
-        Color(0xFF333333).copy(alpha = 0.6f)
+        shimmerColor,
+        shimmerHighlight,
+        shimmerColor
     )
     val brush = Brush.horizontalGradient(
         colors = colors, startX = translateX, endX = translateX + 500f
@@ -324,7 +339,7 @@ fun NativeAdShimmer() {
         }
         SmallSpace()
         // Media shimmer
-        Box(modifier = Modifier.fillMaxWidth().height(180.dp).background(brush, RoundedCornerShape(8.dp)))
+        Box(modifier = Modifier.fillMaxWidth().height(200.dp).background(brush, RoundedCornerShape(8.dp)))
         SmallSpace()
         // CTA shimmer
         Box(modifier = Modifier.fillMaxWidth().height(48.dp).background(brush, RoundedCornerShape(12.dp)))

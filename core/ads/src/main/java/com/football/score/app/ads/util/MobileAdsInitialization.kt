@@ -24,7 +24,6 @@ object MobileAdsInitialization {
                     MobileAds.setAppMuted(true)
                 }
                 val configuration = RequestConfiguration.Builder()
-                    .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
                     .build()
                 MobileAds.setRequestConfiguration(configuration)
             } catch (e: Exception) {

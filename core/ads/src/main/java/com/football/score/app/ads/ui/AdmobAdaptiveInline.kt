@@ -16,6 +16,21 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import timber.log.Timber
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import designsystem.component.SmallSpace
 
 @Composable
 @SuppressLint("SetTextI18n")
@@ -25,6 +40,10 @@ fun AdmobAdaptiveInline(
     adUnit: String? = null
 ) {
     val context = LocalContext.current
+    var isAdLoaded by remember { mutableStateOf(false) }
+    var isAdFailed by remember { mutableStateOf(false) }
+
+    if (isAdFailed) return
 
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth()
@@ -58,15 +77,17 @@ fun AdmobAdaptiveInline(
                     override fun onAdLoaded() {
                         Timber.d("Ad loaded successfully: $unitId")
                         BannerAdManager.lastFailureTime.remove(unitId)
+                        isAdLoaded = true
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
                         Timber.e("Ad failed to load: ${error.message} for $unitId")
                         BannerAdManager.lastFailureTime[unitId] = System.currentTimeMillis()
+                        isAdFailed = true
                     }
                 }
 
-                Timber.d("Loading ad for unit ID: $adUnitId with size: $adSize")
+                Timber.d("Loading ad for unit ID: $unitId with size: $adSize")
                 loadAd(AdRequest.Builder().build())
             }
         }
@@ -79,11 +100,76 @@ fun AdmobAdaptiveInline(
             }
         }
 
-        if (adView != null) {
-            AndroidView(
-                modifier = Modifier.fillMaxWidth(),
-                factory = { adView }
-            )
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            if (adView != null) {
+                AndroidView(
+                    modifier = Modifier.fillMaxWidth().height(if (isAdLoaded) Dp.Unspecified else 0.dp),
+                    factory = { adView }
+                )
+            }
+
+            if (!isAdLoaded) {
+                InlineAdShimmer()
+            }
         }
+    }
+}
+
+@Composable
+fun InlineAdShimmer() {
+    val transition = rememberInfiniteTransition(label = "AdShimmer")
+    val translateX by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500, easing = LinearEasing)
+        ),
+        label = "TranslateX"
+    )
+    val colors = listOf(
+        Color(0xFF333333).copy(alpha = 0.6f),
+        Color(0xFF444444).copy(alpha = 0.3f),
+        Color(0xFF333333).copy(alpha = 0.6f)
+    )
+    val brush = Brush.horizontalGradient(
+        colors = colors, startX = translateX, endX = translateX + 500f
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+            .background(Color(0xFF1E1E1E), RoundedCornerShape(12.dp))
+            .padding(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .background(Color(0xFFFFCC00), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "SPONSORED",
+                    color = Color.Black,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        SmallSpace()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(brush)
+        )
     }
 }
