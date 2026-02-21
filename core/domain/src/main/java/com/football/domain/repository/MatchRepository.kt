@@ -19,4 +19,5 @@ interface MatchRepository {
     suspend fun getDetailAdUnit(): Flow<AdUnit?>
     suspend fun getHomeAdUnit(): Flow<AdUnit?>
     suspend fun getOdds(query: com.football.model.OddsQuery): Odds
+    suspend fun getInjuries(query: com.football.model.FixtureQuery): com.football.model.Injuries
 }

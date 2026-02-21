@@ -7,10 +7,12 @@
     <string name="lineup">Escalação</string>
     <string name="table">Tabela</string>
     <string name="stats">Estatísticas</string>
-    <string name="h2h">H2H</string>
+    <string name="h2h">Histórico</string>
+    <string name="preview">Prévia</string>
+    <string name="summary">Resumo</string>
     <string name="rounds">Rodadas</string>
     <string name="events">Eventos</string>
-    <string name="coach">Técnico</string>
+    <string name="coach">Treinador</string>
     <string name="starting_xi">Escalação Inicial</string>
     <string name="substitutes">Reservas</string>
     <string name="overview">Visão Geral</string>

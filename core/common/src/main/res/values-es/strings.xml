@@ -7,7 +7,9 @@
     <string name="lineup">Alineación</string>
     <string name="table">Tabla</string>
     <string name="stats">Estadísticas</string>
-    <string name="h2h">H2H</string>
+    <string name="h2h">Ida y vuelta</string>
+    <string name="preview">Previa</string>
+    <string name="summary">Resumen</string>
     <string name="rounds">Rondas</string>
     <string name="events">Eventos</string>
     <string name="coach">Entrenador</string>

@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GMobiledata
 import androidx.compose.material.icons.filled.SportsBaseball
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -48,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
@@ -64,6 +68,7 @@ import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
+import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
@@ -100,11 +105,13 @@ fun LineUpScreen(
             isRefreshing = false
         }
     }
+    var fixtureData by remember { mutableStateOf<FixtureDetail.Response?>(null) }
     LaunchedEffect(Unit) {
         matchDetailViewModel.matchDetails.collectLatest {
             if (it is Result.Success) {
                 totalRows = it.data.totalGroundRow
                 fixtureLineupResult = Result.Success(it.data.lineups)
+                fixtureData = it.data
             } else if (it is Result.Loading) {
                 fixtureLineupResult = Result.Loading()
             }
@@ -129,7 +136,9 @@ fun LineUpScreen(
                     LineUpListScreen(
                         lineUps = (fixtureLineupResult as Result.Success).data,
                         onPlayerClick = onPlayerClick,
-                        totalRows = totalRows
+                        totalRows = totalRows,
+                        fixtureData = fixtureData,
+                        matchDetailViewModel = matchDetailViewModel
                     )
                 }
             }
@@ -158,15 +167,20 @@ fun LineUpListScreen(
     modifier: Modifier = Modifier,
     lineUps: List<FixtureDetail.Response.Lineup?>?,
     onPlayerClick: (PlayerNav) -> Unit,
-    totalRows: Int = 0
+    totalRows: Int = 0,
+    fixtureData: FixtureDetail.Response?,
+    matchDetailViewModel: MatchDetailViewModel
 ) {
+    val motmId = fixtureData?.let { matchDetailViewModel.getMotmPlayerId(it) }
 
     val showType = mutableListOf(
         stringResource(R.string.season_stats),
         stringResource(R.string.team)
     )
     var selected by remember { mutableStateOf("") }
-    LazyColumn {
+    LazyColumn(
+        contentPadding = PaddingValues(bottom = 100.dp)
+    ) {
 
         item {
             Row {
@@ -207,7 +221,8 @@ fun LineUpListScreen(
                     lineUps,
                     onPlayerClick = onPlayerClick,
                     totalRows,
-                    selected
+                    selected,
+                    motmId = motmId
                 )
             }
         }
@@ -224,52 +239,64 @@ fun LineUpListScreen(
 
         }
         item {
-
-            Column(
-                Modifier
-                    .padding(5.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surface
-                    )
+            F11Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
             ) {
-                Text(
-                    text = stringResource(id = R.string.coach),
-                    textAlign = TextAlign.Left,
-                    color = Color.White,
-                    modifier = Modifier
-                        .background(greenColor)
-                        .padding(8.dp)
-                        .fillMaxWidth(),
-                    style = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                )
-                Row(horizontalArrangement = Arrangement.Center) {
-                    lineUps?.forEachIndexed { index, response ->
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .padding(5.dp)
-                        ) {
-
-                            FootImage(
-                                url = response?.coach?.photo.toStringOrEmpty(),
-                                contentDescription = "Away",
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                ) {
+                    Text(
+                        text = "MANAGERS",
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        lineUps?.forEach { response ->
+                            Column(
                                 modifier = Modifier
-                                    .size(45.dp)
-                                    .clip(CircleShape)
-                                    .align(Alignment.CenterHorizontally)
-                            )
-                            Text(
-                                text = response?.coach?.name.toStringOrEmpty(),
-                                modifier = Modifier
-                                    .padding(
-                                        start = 10.dp, top = 10.dp
+                                    .weight(1f)
+                                    .padding(horizontal = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                FootImage(
+                                    url = response?.coach?.photo.toStringOrEmpty(),
+                                    modifier = Modifier
+                                        .size(56.dp)
+                                        .clip(CircleShape)
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = response?.coach?.name.toStringOrEmpty(),
+                                    style = TextStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp,
+                                        textAlign = TextAlign.Center
                                     )
-                                    .align(Alignment.CenterHorizontally),
-                                style = TextStyle(fontWeight = FontWeight.Normal)
-                            )
+                                )
+                                Text(
+                                    text = response?.team?.name.toStringOrEmpty(),
+                                    style = TextStyle(
+                                        fontWeight = FontWeight.Light,
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
                     }
-
                 }
             }
         }
@@ -305,7 +332,8 @@ fun LineUpListScreen(
                                     player = player,
                                     playerColor = response.team?.colors,
                                     teamName = response.team?.name.toStringOrEmpty(),
-                                    onPlayerClick = onPlayerClick
+                                    onPlayerClick = onPlayerClick,
+                                    motmId = motmId
                                 )
                             }
                         }
@@ -324,7 +352,8 @@ private fun Ground(
     lineUps: List<FixtureDetail.Response.Lineup?>,
     onPlayerClick: (PlayerNav) -> Unit,
     totalRows: Int,
-    selected: String
+    selected: String,
+    motmId: Int? = null
 ) {
 
     Box(
@@ -361,7 +390,8 @@ private fun Ground(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             lineup,
                             onPlayerClick,
-                            selected
+                            selected,
+                            motmId = motmId
                         )
                     }
                 }
@@ -372,7 +402,8 @@ private fun Ground(
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                             lineup,
                             onPlayerClick,
-                            selected
+                            selected,
+                            motmId = motmId
                         )
                     }
                 }
@@ -389,6 +420,7 @@ private fun FirstTeamPositioning(
     lineup: FixtureDetail.Response.Lineup,
     onPlayerClick: (PlayerNav) -> Unit,
     selected: String,
+    motmId: Int? = null
 ) {
     val goalkeeper = lineup.startXI?.firstOrNull { it?.player?.grid == "1:1" }
     MinSpace()
@@ -399,7 +431,8 @@ private fun FirstTeamPositioning(
         teamName = lineup.team?.name.toStringOrEmpty(),
         onPlayerClick = onPlayerClick,
         selected,
-        isGoalKeeper = true
+        isGoalKeeper = true,
+        motmId = motmId
     )
     Space()
     Row(modifier) {
@@ -412,7 +445,8 @@ private fun FirstTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected
+                selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -429,7 +463,8 @@ private fun FirstTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected = selected
+                selected = selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -445,7 +480,8 @@ private fun FirstTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected = selected
+                selected = selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -461,7 +497,8 @@ private fun FirstTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected = selected
+                selected = selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -474,6 +511,7 @@ private fun SecondTeamPositioning(
     lineup: FixtureDetail.Response.Lineup,
     onPlayerClick: (PlayerNav) -> Unit,
     selected: String,
+    motmId: Int? = null
 ) {
     Row(modifier) {
         lineup.startXI?.filter {
@@ -486,7 +524,8 @@ private fun SecondTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected = selected
+                selected = selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -502,7 +541,8 @@ private fun SecondTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected = selected
+                selected = selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -518,7 +558,8 @@ private fun SecondTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected = selected
+                selected = selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -534,7 +575,8 @@ private fun SecondTeamPositioning(
                 playerColor = lineup.team?.colors,
                 teamName = lineup.team?.name.toStringOrEmpty(),
                 onPlayerClick = onPlayerClick,
-                selected = selected
+                selected = selected,
+                motmId = motmId
             )
             SmallSpace()
         }
@@ -548,7 +590,8 @@ private fun SecondTeamPositioning(
         teamName = lineup.team?.name.toStringOrEmpty(),
         onPlayerClick = onPlayerClick,
         selected,
-        isGoalKeeper = true
+        isGoalKeeper = true,
+        motmId = motmId
     )
     MinSpace()
 
@@ -599,7 +642,8 @@ fun PlayerLayout(
     teamName: String?,
     onPlayerClick: (PlayerNav) -> Unit,
     selected: String,
-    isGoalKeeper: Boolean = false
+    isGoalKeeper: Boolean = false,
+    motmId: Int? = null
 
 ) {
     player?.player?.apply {
@@ -781,6 +825,20 @@ fun PlayerLayout(
 
                 }
 
+                if (id == motmId && motmId != null) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "MOTM",
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .size(15.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .padding(2.dp),
+                        tint = Color(0xFFFFD700) // Gold
+                    )
+                }
+
                 if (isCaptain) {
                     Text(
                         text = "C",
@@ -836,7 +894,8 @@ fun PlayerItem(
     player: FixtureDetail.Response.Lineup.Substitute?,
     playerColor: FixtureDetail.Response.Lineup.Team.Colors?,
     onPlayerClick: (PlayerNav) -> Unit,
-    teamName: String?
+    teamName: String?,
+    motmId: Int? = null
 ) {
     player?.let {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
@@ -875,18 +934,32 @@ fun PlayerItem(
                     ),
                 )
 
+                if (player.player?.id == motmId && motmId != null) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "MOTM",
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(15.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .padding(2.dp),
+                        tint = Color(0xFFFFD700)
+                    )
+                }
+
             }
             SmallSpace()
             Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
                 MinSpace()
                 Text(
-                    text = player?.player?.number.toStringOrEmpty(), style = TextStyle(
+                    text = player.player?.number.toStringOrEmpty(), style = TextStyle(
                         fontWeight = FontWeight.Bold, fontSize = 12.sp
                     ), textAlign = TextAlign.Center
                 )
                 MinSpace()
                 Text(
-                    text = player?.player?.name.toStringOrEmpty(), style = TextStyle(
+                    text = player.player?.name.toStringOrEmpty(), style = TextStyle(
                         fontWeight = FontWeight.Light, fontSize = 12.sp
                     ), textAlign = TextAlign.Center
                 )

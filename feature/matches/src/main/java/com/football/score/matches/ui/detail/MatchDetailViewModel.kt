@@ -16,6 +16,7 @@ import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
 import com.football.model.FixtureQuery
 import com.football.model.H2HQuery
+import com.football.model.Odds
 import com.football.model.OddsQuery
 import com.football.model.StandingQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,6 +45,13 @@ class MatchDetailViewModel @Inject constructor(
         MutableStateFlow(Result.Loading())
     val matchDetails: StateFlow<Result<FixtureDetail.Response>> get() = _matchDetail.asStateFlow()
 
+    private var _odds: MutableStateFlow<Result<Odds>> = MutableStateFlow(Result.Loading())
+    val odds: StateFlow<Result<Odds>> get() = _odds.asStateFlow()
+
+    private var _injuries: MutableStateFlow<Result<com.football.model.Injuries>> =
+        MutableStateFlow(Result.Loading())
+    val injuries: StateFlow<Result<com.football.model.Injuries>> get() = _injuries.asStateFlow()
+
     private var _tabs: MutableStateFlow<List<MatchItem>> = MutableStateFlow(arrayListOf())
     val tabs: StateFlow<List<MatchItem>> get() = _tabs.asStateFlow()
     val matchDetail = savedStateHandle.toRoute<MatchDetailRoute>()
@@ -53,6 +61,8 @@ class MatchDetailViewModel @Inject constructor(
     fun loadMatchDetails(fixtureId: String) {
         // Ensure no duplicate jobs
         if (pollingJob == null || pollingJob?.isActive == false) {
+            loadOdds(fixtureId)
+            loadInjuries(fixtureId)
             pollingJob = viewModelScope.launch(Dispatchers.IO) {
                 matchUseCase.getFixtureDetail(
                         FixtureQuery(
@@ -139,9 +149,36 @@ class MatchDetailViewModel @Inject constructor(
         pollingJob = null
     }
 
+    private fun loadOdds(fixtureId: String) {
+        val id = fixtureId.toIntOrNull() ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            matchUseCase.getOdds(
+                OddsQuery(
+                    fixtureId = id
+                )
+            ).collectLatest {
+                _odds.emit(it)
+            }
+        }
+    }
+
+    private fun loadInjuries(fixtureId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            matchUseCase.getInjuries(
+                FixtureQuery(
+                    id = fixtureId.toIntOrNull()
+                )
+            ).collectLatest {
+                _injuries.emit(it)
+            }
+        }
+    }
+
     suspend fun getH2HAdUnit() = matchUseCase.getH2hUnit()
 
     fun loadMatchDetailsOnce(fixtureId: String) {
+        loadOdds(fixtureId)
+        loadInjuries(fixtureId)
         viewModelScope.launch(Dispatchers.IO) {
             matchUseCase.getFixtureDetailOnce(
                 FixtureQuery(
@@ -156,6 +193,14 @@ class MatchDetailViewModel @Inject constructor(
     fun getTeam1() = matchUseCase.getTeam1Id()
     fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?) =
         matchUseCase.getMatchStatSum(stats)
+
+    fun getMotmPlayerId(fixture: FixtureDetail.Response): Int? {
+        val allPlayers = fixture.players?.flatMap { it?.players ?: emptyList() } ?: emptyList()
+        return allPlayers
+            .filter { it?.statistics?.firstOrNull()?.games?.rating != null }
+            .maxByOrNull { it?.statistics?.firstOrNull()?.games?.rating?.toDoubleOrNull() ?: 0.0 }
+            ?.player?.id
+    }
 
     fun getHead2Head(h2h: String) =
         matchUseCase.getHead2Head(

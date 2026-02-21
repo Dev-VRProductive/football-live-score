@@ -354,7 +354,8 @@ private fun FixturePage(
             // viewModel.sendPageSelectedEvent(page)
             when (tabs[page]) {
                 MatchItem.EVENTS -> matchDetailViewModel.logEvent("Events")
-                MatchItem.PREDICTIONS -> matchDetailViewModel.logEvent("Predictions")
+                MatchItem.SUMMARY -> matchDetailViewModel.logEvent("Summary")
+                MatchItem.PREVIEW -> matchDetailViewModel.logEvent("Preview")
                 MatchItem.LINEUP -> matchDetailViewModel.logEvent("LineUp")
                 MatchItem.TABLE -> matchDetailViewModel.logEvent("Table")
                 MatchItem.STATS -> matchDetailViewModel.logEvent("Stats")
@@ -387,8 +388,12 @@ private fun FixturePage(
                             onPlayerClick = onPlayerClick
                         )
 
+                        MatchItem.SUMMARY -> EventScreen(
+                            fixtureId = this,
+                            onPlayerClick = onPlayerClick
+                        )
 
-                        MatchItem.PREDICTIONS -> PredictionScreen(fixtureId = this)
+                        MatchItem.PREVIEW -> PredictionScreen(fixtureId = this)
                         MatchItem.LINEUP -> LineUpScreen(
                             fixtureId = this,
                             onPlayerClick = onPlayerClick
@@ -406,6 +411,7 @@ private fun FixturePage(
                         MatchItem.ODDS -> OddsScreen(fixtureId = this)
                         MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
 
+                        else -> {}
                     }
                 }
             }

@@ -8,6 +8,8 @@
     <string name="table">Tabela</string>
     <string name="stats">Statystyki</string>
     <string name="h2h">H2H</string>
+    <string name="preview">Zapowiedź</string>
+    <string name="summary">Krótki</string>
     <string name="rounds">Rundy</string>
     <string name="events">Wydarzenia</string>
     <string name="coach">Trener</string>

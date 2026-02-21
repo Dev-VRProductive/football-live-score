@@ -123,12 +123,16 @@ class MatchUseCase @Inject constructor(
 
     fun getTabsToBeActive(match: FixtureDetail.Response?): List<MatchItem> {
         val tabs = arrayListOf<MatchItem>()
-        if (match?.fixture?.status?.short?.shouldShowPredictionsTab() == true) {
-            tabs.add(MatchItem.PREDICTIONS)
-        }
-        if (match?.fixture?.status?.short?.shouldShowEventsTab() == true) {
+        val status = match?.fixture?.status?.short.toStringOrEmpty()
+
+        if (status == "NS" || status == "TBD") {
+            tabs.add(MatchItem.PREVIEW)
+        } else if (status in listOf("FT", "AET", "PEN", "ABD", "AWD", "WO")) {
+            tabs.add(MatchItem.SUMMARY)
+        } else if (status in listOf("1H", "HT", "2H", "ET", "P", "BT", "LIVE", "INT")) {
             tabs.add(MatchItem.EVENTS)
         }
+
         if (match?.fixture?.status?.short?.shouldShowLineupTab(match.lineups) == true && !match.lineups.isNullOrEmpty() && !match.lineups?.get(
                 0
             )?.formation.isNullOrBlank()
@@ -555,6 +559,17 @@ class MatchUseCase @Inject constructor(
         query: OddsQuery
     ) {
         val response = matchRepository.getOdds(query)
+        emit(Result.Success(response))
+    }
+
+    fun getInjuries(query: FixtureQuery) = flow {
+        mapInjuries(query)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<com.football.model.Injuries>>.mapInjuries(
+        query: FixtureQuery
+    ) {
+        val response = matchRepository.getInjuries(query)
         emit(Result.Success(response))
     }
 

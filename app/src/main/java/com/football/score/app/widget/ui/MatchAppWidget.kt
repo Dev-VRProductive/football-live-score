@@ -85,12 +85,7 @@ fun Content(context1: Context) {
     if (matchId != "Unknown" && widgetType != "Unknown" && matchData != "") {
         fixtureDetailResult = try {
             val data = Json { ignoreUnknownKeys = true }.decodeFromString<FixtureDetail.Response>(matchData)
-            if (data != null) {
-                Result.Success(data)
-
-            } else {
-                Result.Error(Exception("No Data Found"))
-            }
+            Result.Success(data)
         } catch (e: Exception) {
             Result.Error(Exception("No Data Found"))
 

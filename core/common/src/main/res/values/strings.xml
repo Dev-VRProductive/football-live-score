@@ -9,6 +9,8 @@
     <string name="table">Table</string>
     <string name="stats">Stats</string>
     <string name="h2h">H2H</string>
+    <string name="preview">Preview</string>
+    <string name="summary">Summary</string>
     <string name="rounds">Rounds</string>
     <string name="events">Events</string>
     <string name="coach">Coach</string>

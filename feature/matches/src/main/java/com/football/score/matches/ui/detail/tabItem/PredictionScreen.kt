@@ -53,6 +53,8 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.FixturePredictions
 import com.football.score.matches.ui.detail.MatchDetailViewModel
+import com.football.score.matches.ui.detail.tabItem.component.BettingOddsCard
+import com.football.score.matches.ui.detail.tabItem.component.MatchInfoCard
 import com.football.ui.Form
 import com.football.ui.HeaderItem
 import com.football.ui.ItemError
@@ -168,15 +170,26 @@ fun PredictionsUI(
     fixture: FixtureDetail.Response?,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
+    val oddsResult by matchDetailViewModel.odds.collectAsStateWithLifecycle()
 
     LazyColumn {
-
+        item {
+            fixture?.fixture?.let {
+                MatchInfoCard(fixtureInfo = it)
+            }
+        }
         item {
             predictions.predictions?.let { winnerPreds ->
                 WinnerPredictions(
                     winnerPreds,
                     fixture,
                     onShareClick = { matchDetailViewModel.logSharePrediction() })
+            }
+        }
+        item {
+            if (oddsResult is Result.Success) {
+                val odds = (oddsResult as Result.Success).data
+                BettingOddsCard(odds = odds)
             }
         }
         item {
@@ -346,7 +359,9 @@ private fun WinnerPredictions(
 
             Spacer(modifier = Modifier.height(20.dp))
             HorizontalDivider(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
                 thickness = 0.5.dp,
                 color = MaterialTheme.colorScheme.outlineVariant
             )
@@ -382,7 +397,10 @@ private fun WinnerPredictions(
                     Spacer(modifier = Modifier.height(8.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                            Box(modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(
@@ -393,7 +411,10 @@ private fun WinnerPredictions(
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondary))
+                            Box(modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondary))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(
@@ -721,7 +742,9 @@ private fun ComparisonRow(label: String, homeValue: String?, awayValue: String?)
     val total = if (homePref + awayPref == 0f) 1f else homePref + awayPref
     val homeWeight = homePref / total
     
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    Column(modifier = Modifier
+        .fillMaxWidth()
+        .padding(vertical = 8.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(text = homeValue ?: "0%", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
             Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

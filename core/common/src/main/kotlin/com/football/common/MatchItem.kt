@@ -1,6 +1,8 @@
 package com.football.common
 
 enum class MatchItem(val res: Int) {
+    PREVIEW(R.string.preview),
+    SUMMARY(R.string.summary),
     EVENTS(R.string.events),
     PREDICTIONS(R.string.predictions),
     LINEUP(R.string.lineup),

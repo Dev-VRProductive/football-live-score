@@ -121,7 +121,7 @@ class SearchViewModel @Inject constructor(
                                 _items.emit(Result.Error(Exception("No Data found")))
 
                             } else {
-                                _items.emit(Result.Success(response!!))
+                                _items.emit(Result.Success(response))
                             }
 
                         }

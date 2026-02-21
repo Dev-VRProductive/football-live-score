@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
@@ -30,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -190,58 +191,68 @@ fun MatchesScreen(
 
     val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
 
-    Column(modifier = Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)) {
-        val items = tabs.map { it.first }
-
-        // ✅ Collapsible Tab Row
-        Box(
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            if (adUnitId.isNotEmpty()) {
+                com.football.score.app.ads.ui.AdmobBanner(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding(),
+                    isDebug = BuildConfig.DEBUG,
+                    adUnitId = adUnitId,
+                    adaptive = true
+                )
+            }
+        }
+    ) { padding ->
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(tabRowHeight * scrollProgress)
-                .graphicsLayer { alpha = scrollProgress }
+                .fillMaxSize()
+                .padding(padding)
+                .nestedScroll(nestedScrollConnection)
         ) {
-            DynamicTabRow(tabs = items, selectedIndex = tabIndex) { index ->
-                tabIndex = index
-            }
-        }
+            val items = tabs.map { it.first }
 
-        // ✅ Pager Scroll updates Tab
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            beyondViewportPageCount = 1
-        ) { index ->
-            key(tabs[index].second) {
-                val isToday = Utils.isTodayDate(tabs[index].second)
-                if (isToday) {
-                    TodayMatchListing(
-                        date = tabs[index],
-                        onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick,
-                        matchViewModel = matchViewModel
-                    )
-                } else {
-                    MatchListing(
-                        date = tabs[index],
-                        onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick,
-                        matchViewModel = matchViewModel
-                    )
-                }
-            }
-        }
-
-        if (adUnitId.isNotEmpty()) {
-            com.football.score.app.ads.ui.AdmobBanner(
+            // ✅ Collapsible Tab Row
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding(),
-                isDebug = BuildConfig.DEBUG,
-                adUnitId = adUnitId,
-                adaptive = true
-            )
+                    .height(tabRowHeight * scrollProgress)
+                    .graphicsLayer { alpha = scrollProgress }
+            ) {
+                DynamicTabRow(tabs = items, selectedIndex = tabIndex) { index ->
+                    tabIndex = index
+                }
+            }
+
+            // ✅ Pager Scroll updates Tab
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                beyondViewportPageCount = 1
+            ) { index ->
+                key(tabs[index].second) {
+                    val isToday = Utils.isTodayDate(tabs[index].second)
+                    if (isToday) {
+                        TodayMatchListing(
+                            date = tabs[index],
+                            onFixtureClick = onFixtureClick,
+                            onLeagueClick = onLeagueClick,
+                            matchViewModel = matchViewModel
+                        )
+                    } else {
+                        MatchListing(
+                            date = tabs[index],
+                            onFixtureClick = onFixtureClick,
+                            onLeagueClick = onLeagueClick,
+                            matchViewModel = matchViewModel
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -677,7 +688,9 @@ fun FixtureItems(
                                     if (fixture.adType == 1) {
                                         AdmobNative(
                                             adUnit = "ca-app-pub-1480118359142929/6342060374",
-                                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 8.dp)
                                         )
                                     } else if (adUnit.isNotEmpty()) {
                                         AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
@@ -1027,7 +1040,9 @@ fun MatchItem(
                         }
                     }
                 }
-                HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp), thickness = 0.5.dp, color = Color.DarkGray.copy(alpha = 0.2f))
+                HorizontalDivider(modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp), thickness = 0.5.dp, color = Color.DarkGray.copy(alpha = 0.2f))
             }
 
             Row(
@@ -1126,7 +1141,9 @@ fun MatchItem(
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = if (teamId != null) Color.White else MaterialTheme.colorScheme.primary,
-                                modifier = if (teamId != null) Modifier.background(backgroundColor, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp) else Modifier
+                                modifier = if (teamId != null) Modifier
+                                    .background(backgroundColor, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp) else Modifier
                             )
                         } else {
                             Text(
