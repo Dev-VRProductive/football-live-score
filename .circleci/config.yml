@@ -30,7 +30,7 @@ jobs:
       - image: cimg/android:2024.11.1
     resource_class: large
     environment:
-      GRADLE_OPTS: "-XX:-UseContainerSupport"
+      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
     steps:
       - checkout
       - run:
@@ -49,7 +49,7 @@ jobs:
             echo $GOOGLE_SERVICES_JSON_BASE64 | base64 --decode > app/google-services.json
       - run:
           name: Build project
-          command: ./gradlew clean assembleProdDebug
+          command: ./gradlew assembleProdDebug --no-daemon
       - save_cache:
           paths:
             - ~/.gradle
@@ -69,7 +69,7 @@ jobs:
       - image: cimg/android:2024.11.1
     resource_class: large
     environment:
-      GRADLE_OPTS: "-XX:-UseContainerSupport"
+      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
     steps:
       - checkout
 
