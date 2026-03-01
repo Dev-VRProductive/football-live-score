@@ -40,7 +40,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableState
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -144,38 +151,6 @@ private fun VideoHubContent(
                 .background(MaterialTheme.colorScheme.background)
                 .padding(top = 80.dp) // Space for top tabs
         ) {
-            // Category Chips Row
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(top = 12.dp, bottom = 12.dp)
-                ) {
-                    itemsIndexed(categories) { index, category ->
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                    shape = RoundedCornerShape(20.dp)
-                                )
-                                .clickable {
-                                    coroutineScope.launch {
-                                        // Scroll to category section (+1 because chips are item at index 0)
-                                        listState.animateScrollToItem(index + 1)
-                                    }
-                                }
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                text = category,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
             // Category Sections
             itemsIndexed(categories) { _, category ->
                 val videos = uiState.categories[category] ?: emptyList()
@@ -185,10 +160,10 @@ private fun VideoHubContent(
                         .padding(bottom = 24.dp)
                 ) {
                     Text(
-                        text = category,
-                        style = MaterialTheme.typography.titleLarge,
+                        text = category.uppercase(),
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                     )
                     
                     LazyRow(
@@ -281,6 +256,32 @@ fun ShortPlayerItem(
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Reference to the WebView to control it from Lifecycle events
+    val playerWebView = remember { mutableStateOf<android.webkit.WebView?>(null) }
+
+    DisposableEffect(lifecycleOwner, isSelected, isTabActive) {
+        val observer = LifecycleEventObserver { _, event ->
+            val web = playerWebView.value
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> {
+                    web?.evaluateJavascript("if(player && typeof player.pauseVideo === 'function') { player.pauseVideo(); }", null)
+                }
+                Lifecycle.Event.ON_RESUME -> {
+                    if (isSelected && isTabActive) {
+                        web?.evaluateJavascript("if(player && typeof player.playVideo === 'function') { player.playVideo(); }", null)
+                    }
+                }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            (playerWebView.value as? android.webkit.WebView)?.evaluateJavascript("if(player && typeof player.pauseVideo === 'function') { player.pauseVideo(); }", null)
+        }
+    }
 
     Box(
         modifier = modifier
@@ -290,19 +291,22 @@ fun ShortPlayerItem(
         if (isSelected) {
             AndroidView(
                 factory = { ctx ->
-                    WebView(ctx).apply {
+                    android.webkit.WebView(ctx).apply {
                         setBackgroundColor(android.graphics.Color.BLACK)
                         settings.apply {
                             javaScriptEnabled = true
                             domStorageEnabled = true
                             mediaPlaybackRequiresUserGesture = false
                         }
-                        webChromeClient = object : WebChromeClient() {}
-                        webViewClient = WebViewClient()
+                        webChromeClient = object : android.webkit.WebChromeClient() {}
+                        webViewClient = android.webkit.WebViewClient()
+                        playerWebView.value = this
                     }
                 },
-                update = { webView ->
-                    val currentVideoId = webView.getTag(com.football.score.video.R.id.video_id_tag) as? String
+                update = { view ->
+                    val webView = view as? android.webkit.WebView
+                    playerWebView.value = webView
+                    val currentVideoId = webView?.getTag(com.football.score.video.R.id.video_id_tag) as? String
                     if (currentVideoId != videoId) {
                         val htmlData = """
                         <!DOCTYPE html>
@@ -354,8 +358,8 @@ fun ShortPlayerItem(
                         </body>
                         </html>
                     """.trimIndent()
-                        webView.setTag(com.football.score.video.R.id.video_id_tag, videoId)
-                        webView.loadDataWithBaseURL(
+                        webView?.setTag(com.football.score.video.R.id.video_id_tag, videoId)
+                        webView?.loadDataWithBaseURL(
                             "https://com.football.score.app",
                             htmlData,
                             "text/html",
@@ -366,9 +370,9 @@ fun ShortPlayerItem(
 
                     // Handle pause/play based on tab visibility
                     if (isTabActive) {
-                        webView.evaluateJavascript("if(player && typeof player.playVideo === 'function') { player.playVideo(); }", null)
+                        (view as? android.webkit.WebView)?.evaluateJavascript("if(player && typeof player.playVideo === 'function') { player.playVideo(); }", null)
                     } else {
-                        webView.evaluateJavascript("if(player && typeof player.pauseVideo === 'function') { player.pauseVideo(); }", null)
+                        (view as? android.webkit.WebView)?.evaluateJavascript("if(player && typeof player.pauseVideo === 'function') { player.pauseVideo(); }", null)
                     }
                 },
                 modifier = Modifier.fillMaxSize()
