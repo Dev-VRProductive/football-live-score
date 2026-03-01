@@ -149,7 +149,7 @@ private fun VideoHubContent(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .padding(top = 80.dp) // Space for top tabs
+                .padding(top = 110.dp) // Space for top tabs
         ) {
             // Category Sections
             itemsIndexed(categories) { _, category ->
