@@ -132,9 +132,22 @@ interface RetrofitNiaNetworkApi {
     @GET(value = "odds")
     suspend fun getOdds(@QueryMap map: HashMap<String, Any>): Odds
 
+    @GET(value = "odds/live")
+    suspend fun getOddsLive(@QueryMap map: HashMap<String, Any>): Odds
+
     @GET(value = "trophies")
     suspend fun getTrophies(@QueryMap map: HashMap<String, Any>): Trophies
 
+    @GET(value = "youtube/videos")
+    suspend fun getYouTubeVideos(
+        @Query("type") type: String,
+        @Query("id") id: String,
+        @Query("q") query: String? = null,
+        @Query("shorts") isShorts: Boolean? = null
+    ): List<com.football.model.YoutubeVideo>
+    
+    @GET(value = "youtube/videos?type=hub")
+    suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>>
 }
 
 @Serializable
@@ -256,7 +269,15 @@ class RetrofitNiaNetwork @Inject constructor(
         getNetworkApi().getNewsByArticleId(articleId)
 
     override suspend fun getOdds(query: com.football.model.OddsQuery): Odds = getNetworkApi().getOdds(query.toMap())
+    
+    override suspend fun getOddsLive(query: com.football.model.OddsQuery): Odds = getNetworkApi().getOddsLive(query.toMap())
 
     override suspend fun getTrophies(query: com.football.model.TrophyQuery): Trophies =
         getNetworkApi().getTrophies(query.toMap())
+
+    override suspend fun getYouTubeVideos(type: String, id: String, query: String?, isShorts: Boolean?): List<com.football.model.YoutubeVideo> =
+        getNetworkApi().getYouTubeVideos(type, id, query, isShorts)
+
+    override suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>> =
+        getNetworkApi().getYouTubeVideoHub()
 }

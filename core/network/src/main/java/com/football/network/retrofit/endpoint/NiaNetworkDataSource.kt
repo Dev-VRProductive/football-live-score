@@ -64,6 +64,8 @@ interface NiaNetworkDataSource {
     suspend fun getNewsByArticleId(articleId: String): Result<News.Data>
 
     suspend fun getOdds(query: com.football.model.OddsQuery): Odds
-
+    suspend fun getOddsLive(query: com.football.model.OddsQuery): Odds
     suspend fun getTrophies(query: com.football.model.TrophyQuery): com.football.model.Trophies
+    suspend fun getYouTubeVideos(type: String, id: String, query: String? = null, isShorts: Boolean? = null): List<com.football.model.YoutubeVideo>
+    suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>>
 }

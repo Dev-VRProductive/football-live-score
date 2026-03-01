@@ -14,7 +14,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -60,6 +63,7 @@ import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.home.navigation.NiaNavHost
+import com.football.score.home.navigation.TopLevelDestination
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
@@ -192,9 +196,25 @@ fun NiaApp(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
+            floatingActionButton = {
+                val destination = appState.currentTopLevelDestination
+                if (destination != null && destination != TopLevelDestination.VIDEO) {
+                    FloatingActionButton(
+                        onClick = { appState.navigateToNews() },
+                        containerColor = MaterialTheme.colorScheme.primary, // Using primary for more visibility
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Newspaper,
+                            contentDescription = stringResource(com.football.common.R.string.news),
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+            },
             bottomBar = {
                 val destination = appState.currentTopLevelDestination
-                if (destination != null && adUnit.isNotEmpty()) {
+                if (destination != null && destination != TopLevelDestination.VIDEO && adUnit.isNotEmpty()) {
                     AdmobBanner(
                         modifier = Modifier.fillMaxWidth(),
                         isDebug = BuildConfig.DEBUG,
@@ -218,7 +238,7 @@ fun NiaApp(
                 val destination = appState.currentTopLevelDestination
                 var shouldShowTopAppBar = false
 
-                if (destination != null) {
+                if (destination != null && destination != TopLevelDestination.VIDEO) {
                     shouldShowTopAppBar = true
                     MyTopAppBarWithNavigation(titleTextId = destination.titleTextId, onSearch = {
                         navController.navigateToSearch(it, currentMatch)

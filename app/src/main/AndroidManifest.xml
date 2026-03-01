@@ -5,14 +5,20 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <!-- AD_ID is used solely for advertising (AdMob) and analytics (Mixpanel/Firebase). User opt-out via device settings is respected. -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:ignore="PermissionImpliesUnsupportedChromeOsHardware" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Required for Android 14+: WorkManager uses a Foreground Service for long-running dataSync tasks -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:name=".Format11App"
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -120,6 +126,15 @@
 
 
             </intent-filter>
+            
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="format11"
+                    android:host="video" />
+            </intent-filter>
         </activity>
 
         <meta-data
@@ -214,10 +229,22 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/football_score_widget_small_info" />
         </receiver>
-        <!--<meta-data
+        <!--
+        <meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="2456590351518076" />
--->
+        -->
+
+        <!--
+            Override WorkManager's SystemForegroundService to declare foregroundServiceType.
+            Android 14+ requires all foreground services to declare a foregroundServiceType.
+            WorkManager uses this service for long-running background tasks (dataSync type).
+        -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
     </application>
 
 </manifest>

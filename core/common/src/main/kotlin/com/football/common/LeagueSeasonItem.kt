@@ -11,5 +11,7 @@ enum class LeagueSeasonItem(val res: Int) {
     TOP_RED_CARDS(R.string.top_red_cards),
     PREDICTIONS(R.string.predictions),
     ODDS(R.string.odds),
-    PLAYERS_STATS(R.string.player_stats)
+    PLAYERS_STATS(R.string.player_stats),
+    KNOCKOUT(R.string.knockout),
+    SEASONS(R.string.seasons)
 }

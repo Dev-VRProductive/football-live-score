@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -55,6 +56,7 @@ import com.football.model.FixturePredictions
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.detail.tabItem.component.BettingOddsCard
 import com.football.score.matches.ui.detail.tabItem.component.MatchInfoCard
+import com.football.score.matches.ui.detail.tabItem.component.MatchPollCard
 import com.football.ui.Form
 import com.football.ui.HeaderItem
 import com.football.ui.ItemError
@@ -171,6 +173,7 @@ fun PredictionsUI(
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     val oddsResult by matchDetailViewModel.odds.collectAsStateWithLifecycle()
+    var isPollCompleted by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn {
         item {
@@ -179,11 +182,15 @@ fun PredictionsUI(
             }
         }
         item {
-            predictions.predictions?.let { winnerPreds ->
-                WinnerPredictions(
-                    winnerPreds,
-                    fixture,
-                    onShareClick = { matchDetailViewModel.logSharePrediction() })
+            fixture?.fixture?.let { fixtureInfo ->
+                MatchPollCard(
+                    fixtureInfo = fixtureInfo,
+                    homeTeam = fixture.teams?.home,
+                    awayTeam = fixture.teams?.away,
+                    percentages = predictions.predictions?.percent,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    onVotedOrSkipped = { isPollCompleted = true }
+                )
             }
         }
         item {
@@ -192,6 +199,18 @@ fun PredictionsUI(
                 BettingOddsCard(odds = odds)
             }
         }
+        
+        if (isPollCompleted) {
+            item {
+                predictions.predictions?.let { winnerPreds ->
+                    WinnerPredictions(
+                        winnerPreds,
+                        fixture,
+                        onShareClick = { matchDetailViewModel.logSharePrediction() })
+                }
+            }
+        }
+        
         item {
             Last5Matches(predictions)
         }

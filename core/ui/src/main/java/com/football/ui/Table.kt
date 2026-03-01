@@ -49,15 +49,38 @@ fun HeaderItem(title: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun StatHeaderItem(title: String, modifier: Modifier = Modifier) {
-    HeaderItem(title = title, modifier = Modifier.width(30.dp))
+    HeaderItem(title = title, modifier = Modifier.width(42.dp))
 
 }
 
 @Composable
 fun StatTableItem(title: String, modifier: Modifier = Modifier) {
-    TableItem(title = title, modifier = Modifier.width(30.dp))
+    TableItem(title = title, modifier = Modifier.width(42.dp))
 
 }
+
+@Composable
+fun CompactHeaderItem(title: String, modifier: Modifier = Modifier) {
+    Text(
+        text = title,
+        modifier = modifier.padding(vertical = 4.dp),
+        style = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        textAlign = TextAlign.End
+    )
+}
+
+@Composable
+fun CompactTableItem(title: String, modifier: Modifier = Modifier) {
+    Text(
+        text = title,
+        modifier = modifier.padding(vertical = 4.dp),
+        style = TextStyle(textAlign = TextAlign.End, fontSize = 12.sp),
+        color = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+
 
 @Composable
 fun SegmentedControl(

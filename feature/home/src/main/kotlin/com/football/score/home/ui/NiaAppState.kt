@@ -22,6 +22,7 @@ import com.football.score.league.navigation.navigateToLeague
 import com.football.score.matches.navigation.navigateToMatches
 import com.football.score.more.navigation.navigateToMore
 import com.football.score.news.navigation.navigateToNews
+import com.football.score.video.navigation.navigateToVideoHub
 
 import com.football.ui.TrackDisposableJank
 import kotlinx.coroutines.CoroutineScope
@@ -134,10 +135,20 @@ class NiaAppState(
                 TopLevelDestination.MATCHES -> navController.navigateToMatches(topLevelNavOptions)
                 TopLevelDestination.FAVORITE -> navController.navigateToFavorite(topLevelNavOptions)
                 TopLevelDestination.SETTINGS -> navController.navigateToMore(topLevelNavOptions)
-                TopLevelDestination.NEWS -> navController.navigateToNews(topLevelNavOptions)
+                TopLevelDestination.VIDEO -> navController.navigateToVideoHub(topLevelNavOptions)
             }
         }
 
+    }
+
+    fun navigateToNews() {
+        navController.navigateToNews(navOptions {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        })
     }
 
     fun popupBackStack(topLevelDestination: TopLevelDestination) {

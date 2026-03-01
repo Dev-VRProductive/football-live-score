@@ -78,6 +78,8 @@ import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayerStatsScreen
 import com.football.score.league.detail.tabItem.LeaguePlayersScreen
 import com.football.score.league.detail.tabItem.LeagueTableScreen
+import com.football.score.league.detail.tabItem.LeagueKnockoutBracketScreen
+import com.football.score.league.detail.tabItem.LeagueSeasonsScreen
 import com.football.score.league.detail.tabItem.OddsScreen
 import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
@@ -182,18 +184,19 @@ fun LeagueDetailScreen(
 
                 val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
                 val appBarColor = Color(teamColor).copy(alpha = appBarAlpha)
+                val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
+                val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
 
                 FootballTopAppBar(
                     color = appBarColor,
                     title = {
-                        if (appBarAlpha > 0.5f) {
-                            Text(
-                                text = viewModel.name.toStringOrEmpty(),
-                                color = Color.White.copy(alpha = appBarAlpha),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            )
-                        }
+                        // Always show the season dropdown in the top bar
+                        LeagueYearDropdown(
+                            selectedYear = selectedYear,
+                            seasons = seasons,
+                            fullSeasons = leagueItem?.seasons,
+                            onYearSelected = { viewModel.updateSelectedYear(it) }
+                        )
                     },
                     navigationIcon = {
                         onBack?.let { BackItem(it) }
@@ -254,49 +257,60 @@ fun LeagueDetailScreen(
 }
 
 /**
- * 🔹 Separate Composable for Year Dropdown - Cleaner Code & Better Readability
+ * 🔹 Separate Composable for Year Dropdown - shows two-year format e.g. "2024/2025" but passes
+ * only the actual API year when selected.
  */
 @Composable
 fun LeagueYearDropdown(
     selectedYear: Int?,
     seasons: List<Int>?,
+    fullSeasons: List<com.football.model.Leagues.Response.Season?>? = null,
     onYearSelected: (Int) -> Unit
 ) {
     var leagueExpand by remember { mutableStateOf(false) }
 
-    selectedYear?.let {
-        Box(Modifier.padding(top = 2.dp)) {
-            Row(modifier = Modifier.clickable { leagueExpand = !leagueExpand }) {
+    /** Format a single year int into display string e.g. 2024 -> "2024/2025" */
+    fun formatYear(year: Int): String {
+        val season = fullSeasons?.firstOrNull { it?.year == year }
+        val startY = season?.start?.take(4)?.toIntOrNull()
+        val endY = season?.end?.take(4)?.toIntOrNull()
+        return if (startY != null && endY != null && endY > startY) "$startY/$endY"
+        else year.toString()
+    }
+
+    selectedYear?.let { year ->
+        Box {
+            Row(
+                modifier = Modifier.clickable { leagueExpand = !leagueExpand },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    it.toString(),
-                    modifier = Modifier.align(Alignment.Top),
+                    formatYear(year),
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
-
                 )
                 Spacer(modifier = Modifier.size(4.dp))
                 Image(
                     imageVector = Icons.Outlined.KeyboardArrowDown,
                     colorFilter = ColorFilter.tint(Color.White),
                     contentDescription = stringResource(R.string.season),
-                    modifier = Modifier
-                        .align(Alignment.CenterVertically)
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 )
             }
 
             DropdownMenu(
                 expanded = leagueExpand,
                 onDismissRequest = { leagueExpand = false },
-                modifier = Modifier.width(100.dp)
+                modifier = Modifier.width(130.dp)
             ) {
-                seasons?.forEach { year ->
+                seasons?.forEach { y ->
                     DropdownMenuItem(
                         onClick = {
                             leagueExpand = false
-                            onYearSelected(year)
+                            onYearSelected(y)
                         },
-                        text = { Text(text = year.toString()) },
+                        text = { Text(text = formatYear(y)) },
                         modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary)
                     )
                 }
@@ -313,10 +327,7 @@ fun LeagueHeaderContent(
     onHeightMeasured: ((Dp) -> Unit)? = null
 ) {
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
-    val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
-    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val density = LocalDensity.current
-
 
     Column(
         modifier = Modifier
@@ -330,7 +341,7 @@ fun LeagueHeaderContent(
             .graphicsLayer { alpha = progress }
             .statusBarsPadding()
             .padding(top = 56.dp)
-            .padding(horizontal = 60.dp), // Padding on both sides to avoid overlap with back/favorite buttons
+            .padding(horizontal = 60.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -380,12 +391,17 @@ fun LeagueHeaderContent(
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
-
-                LeagueYearDropdown(
-                    selectedYear = selectedYear,
-                    seasons = seasons,
-                    onYearSelected = { viewModel.updateSelectedYear(it) }
-                )
+                // Country name (e.g. "England", skip "World" for international competitions)
+                val country = leagueItem?.country?.name
+                if (!country.isNullOrEmpty() && country != "World") {
+                    Text(
+                        text = country,
+                        textAlign = TextAlign.Start,
+                        fontSize = 13.sp,
+                        color = Color.White.copy(alpha = 0.75f),
+                        fontWeight = FontWeight.Normal
+                    )
+                }
             }
         }
     }
@@ -456,6 +472,8 @@ fun LeaguePage(
                             LeagueSeasonItem.INJURIES -> InjuriesScreen(onPlayerClick = onPlayerClick)
                             LeagueSeasonItem.PREDICTIONS -> {}
                             LeagueSeasonItem.ODDS -> OddsScreen()
+                            LeagueSeasonItem.KNOCKOUT -> LeagueKnockoutBracketScreen(onFixtureClick = onFixtureClick)
+                            LeagueSeasonItem.SEASONS -> LeagueSeasonsScreen()
                         }
                     }
                 }

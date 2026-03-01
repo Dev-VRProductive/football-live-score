@@ -40,6 +40,7 @@ dependencies {
     implementation(project(":feature:teams"))
     implementation(project(":feature:player"))
     implementation(project(":feature:news"))
+    implementation(project(":feature:video"))
 
     implementation(libs.androidx.paging.runtime)   // Core Paging library
     implementation(libs.androidx.paging.compose)

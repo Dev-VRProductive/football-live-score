@@ -15,6 +15,7 @@ import com.football.data.util.NetworkMonitor
 import com.football.score.home.ui.NiaApp
 import com.football.score.more.navigation.webScreen
 import com.football.score.news.navigation.newsDetailScreen
+import com.football.score.video.navigation.videoDetailScreen
 
 
 @Composable
@@ -48,5 +49,6 @@ fun MainNiaNavHost(
         onWelcomeScreen(navController::navigateToOnboarding, navController::navigateToWebPage)
         webScreen(onBack = navController::onBack)
         newsDetailScreen(onBack = navController::onBack)
+        videoDetailScreen(onBack = navController::onBack)
     }
 }

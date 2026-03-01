@@ -54,6 +54,8 @@ class MatchRepositoryImp @Inject constructor(
     }
 
     override suspend fun getOdds(query: com.football.model.OddsQuery) = networkApi.getOdds(query)
+    
+    override suspend fun getOddsLive(query: com.football.model.OddsQuery) = networkApi.getOddsLive(query)
 
     override suspend fun getInjuries(query: com.football.model.FixtureQuery) =
         networkApi.getInjuries(query)

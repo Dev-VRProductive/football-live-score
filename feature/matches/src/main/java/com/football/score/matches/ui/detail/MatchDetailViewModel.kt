@@ -61,7 +61,6 @@ class MatchDetailViewModel @Inject constructor(
     fun loadMatchDetails(fixtureId: String) {
         // Ensure no duplicate jobs
         if (pollingJob == null || pollingJob?.isActive == false) {
-            loadOdds(fixtureId)
             loadInjuries(fixtureId)
             pollingJob = viewModelScope.launch(Dispatchers.IO) {
                 matchUseCase.getFixtureDetail(
@@ -80,9 +79,12 @@ class MatchDetailViewModel @Inject constructor(
                         }
 
                         is Result.Success -> {
+                            val statusShort = it.data.fixture?.status?.short
+                            loadOdds(fixtureId, statusShort)
+                            
                             _tabs.emit(matchUseCase.getTabsToBeActive(it.data))
                             _matchDetail.emit(it)
-                            if (it.data.fixture?.status?.short?.shouldNotPollFixture() == true) {
+                            if (statusShort?.shouldNotPollFixture() == true) {
                                 stopPolling()
                             }
                         }
@@ -149,14 +151,19 @@ class MatchDetailViewModel @Inject constructor(
         pollingJob = null
     }
 
-    private fun loadOdds(fixtureId: String) {
+    private fun loadOdds(fixtureId: String, status: String?) {
         val id = fixtureId.toIntOrNull() ?: return
         viewModelScope.launch(Dispatchers.IO) {
-            matchUseCase.getOdds(
-                OddsQuery(
-                    fixtureId = id
-                )
-            ).collectLatest {
+            val isLive = status in listOf("1H", "2H", "HT", "ET", "BT", "P", "SUSP", "INT", "LIVE")
+            val oddsQuery = OddsQuery(fixtureId = id)
+            
+            val flow = if (isLive) {
+                matchUseCase.getOddsLive(oddsQuery)
+            } else {
+                matchUseCase.getOdds(oddsQuery)
+            }
+            
+            flow.collectLatest {
                 _odds.emit(it)
             }
         }
@@ -177,7 +184,6 @@ class MatchDetailViewModel @Inject constructor(
     suspend fun getH2HAdUnit() = matchUseCase.getH2hUnit()
 
     fun loadMatchDetailsOnce(fixtureId: String) {
-        loadOdds(fixtureId)
         loadInjuries(fixtureId)
         viewModelScope.launch(Dispatchers.IO) {
             matchUseCase.getFixtureDetailOnce(
@@ -185,6 +191,10 @@ class MatchDetailViewModel @Inject constructor(
                     id = fixtureId.toIntOrNull()
                 )
             ).collectLatest {
+                if (it is Result.Success) {
+                    val statusShort = it.data.fixture?.status?.short
+                    loadOdds(fixtureId, statusShort)
+                }
                 _matchDetail.emit(it)
             }
         }

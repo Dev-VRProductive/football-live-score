@@ -86,6 +86,7 @@ fun EventScreen(
     modifier: Modifier = Modifier,
     fixtureId: String,
     onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -133,6 +134,7 @@ fun EventScreen(
                 } else {
                     FixtureEventList(
                         lineUps = schedule, onPlayerClick = onPlayerClick,
+                        onVideoClick = onVideoClick,
                         matchDetailViewModel = matchDetailViewModel,
                         fixtureData = fixtureData
                     )
@@ -161,6 +163,7 @@ fun FixtureEventList(
     modifier: Modifier = Modifier,
     lineUps: List<FixtureDetail.Response.Event?>?,
     onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     matchDetailViewModel: MatchDetailViewModel,
     fixtureData: FixtureDetail.Response?
 ) {
@@ -186,6 +189,12 @@ fun FixtureEventList(
             }
         }
         item {
+            if (oddsResult is Result.Success) {
+                val odds = (oddsResult as Result.Success).data
+                BettingOddsCard(odds = odds)
+            }
+        }
+        item {
             if (isMatchFinished && motmPlayer != null) {
                 val teamLogo = fixtureData?.players?.find { team ->
                     team?.players?.any { it?.player?.id == motmId } == true
@@ -195,6 +204,20 @@ fun FixtureEventList(
         }
         item {
             TopPlayersCard(matchPlayers = fixtureData?.players)
+        }
+
+        item {
+            if (isMatchFinished && fixtureData?.fixture?.id != null) {
+                val homeTeam = fixtureData?.teams?.home?.name ?: ""
+                val awayTeam = fixtureData?.teams?.away?.name ?: ""
+                if (homeTeam.isNotEmpty() && awayTeam.isNotEmpty()) {
+                    com.football.score.video.ui.MatchHighlightsCarousel(
+                        query = "$homeTeam vs $awayTeam",
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        onVideoClick = onVideoClick
+                    )
+                }
+            }
         }
 
         itemsIndexed(lineUps ?: emptyList()) { index, event ->
@@ -212,13 +235,6 @@ fun FixtureEventList(
             if (injuriesResult is Result.Success) {
                 val injuries = (injuriesResult as Result.Success).data
                 InjuriesCard(injuries = injuries)
-            }
-        }
-
-        item {
-            if (oddsResult is Result.Success) {
-                val odds = (oddsResult as Result.Success).data
-                BettingOddsCard(odds = odds)
             }
         }
     }

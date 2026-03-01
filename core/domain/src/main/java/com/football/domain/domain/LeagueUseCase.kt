@@ -115,11 +115,16 @@ class LeagueUseCase @Inject constructor(
         emit(Result.Success(response))
     }
 
-    private fun getTabsToBeActive(coverage: Leagues.Response.Season.Coverage?): List<LeagueSeasonItem> {
+    private fun getTabsToBeActive(league: com.football.model.League?, coverage: Leagues.Response.Season.Coverage?): List<LeagueSeasonItem> {
         val tabs = arrayListOf<LeagueSeasonItem>()
         if (coverage?.standings == true) {
             tabs.add(LeagueSeasonItem.TABLE)
         }
+        
+        if (league?.type == "Cup") {
+            tabs.add(LeagueSeasonItem.KNOCKOUT)
+        }
+        
         tabs.add(LeagueSeasonItem.FIXTURES)
 
         if (coverage?.players == true) {
@@ -153,6 +158,9 @@ class LeagueUseCase @Inject constructor(
             tabs.add(LeagueSeasonItem.INJURIES)
         }
 
+        // Seasons tab is always shown
+        tabs.add(LeagueSeasonItem.SEASONS)
+
         return tabs
     }
 
@@ -163,7 +171,7 @@ class LeagueUseCase @Inject constructor(
 
             response.data.response?.firstOrNull()?.apply {
                 seasons?.map {
-                    leagueTabs.put(it?.year ?: 0, getTabsToBeActive(coverage = it?.coverage))
+                    leagueTabs.put(it?.year ?: 0, getTabsToBeActive(this.league, coverage = it?.coverage))
                 }
             }
             emit(response)

@@ -39,27 +39,34 @@ data class TeamStats(
             @SerialName("goals")
             val goals: Goals? = Goals(),
             @SerialName("loses")
-            val loses: Goals? = Goals(),
+            val loses: WinLoss? = WinLoss(),
             @SerialName("streak")
             val streak: Streak? = Streak(),
             @SerialName("wins")
-            val wins: Goals? = Goals()
+            val wins: WinLoss? = WinLoss()
         ) {
+            @Serializable
+            data class WinLoss(
+                @SerialName("away")
+                val away: String? = "",
+                @SerialName("home")
+                val home: String? = ""
+            )
+
             @Serializable
             data class Goals(
                 @SerialName("against")
-                val against: Against? = Against(),
+                val against: GoalAgainstFor? = GoalAgainstFor(),
                 @SerialName("for")
-                val forX: Against? = Against()
+                val forX: GoalAgainstFor? = GoalAgainstFor()
             ) {
                 @Serializable
-                data class Against(
+                data class GoalAgainstFor(
                     @SerialName("away")
                     val away: Int? = 0,
                     @SerialName("home")
                     val home: Int? = 0
                 )
-
             }
 
             @Serializable

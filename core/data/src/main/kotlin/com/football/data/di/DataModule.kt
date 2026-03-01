@@ -97,6 +97,11 @@ abstract class DataModule {
         topicRepositoryImp: com.football.data.repository.topic.TopicRepositoryImp
     ): com.football.domain.repository.TopicRepository
 
+    @Binds
+    abstract fun bindVideoRepository(
+        videoRepositoryImp: com.football.data.repository.video.VideoRepositoryImpl
+    ): com.football.data.repository.video.VideoRepository
+
 }
 
 @Module

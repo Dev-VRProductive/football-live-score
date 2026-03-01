@@ -32,14 +32,16 @@ fun NavGraphBuilder.matchesScreen(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
     matchDate: String? = null,
-    currentMatchDate: (String) -> Unit
+    currentMatchDate: (String) -> Unit,
+    onVideoClick: (String) -> Unit = {}
 ) {
     composable<MatchRoute> {
         MatchesScreen(
             onFixtureClick = onFixtureClick,
             onLeagueClick = onLeagueClick,
             matchDate = matchDate,
-            currentMatchDate = currentMatchDate
+            currentMatchDate = currentMatchDate,
+            onVideoClick = onVideoClick
         )
     }
 }
@@ -50,7 +52,8 @@ fun NavGraphBuilder.matchDetailScreen(
     onTeam: (TeamNav) -> Unit,
     onFlagClick: ((TeamNav) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onPlayerClick: (PlayerNav) -> Unit
+    onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {}
 ) {
     composable<MatchDetailRoute>(
         deepLinks = listOf(
@@ -90,6 +93,7 @@ fun NavGraphBuilder.matchDetailScreen(
             onFlagClick = onFlagClick,
             onPlayerClick = onPlayerClick,
             onFixtureClick = onFixtureClick,
+            onVideoClick = onVideoClick,
             onTeam = onTeam,
             // You can pass `args` to the screen if needed
         )

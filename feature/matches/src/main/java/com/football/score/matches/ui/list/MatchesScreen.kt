@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -107,6 +108,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import com.football.score.video.ui.TrendingCarousel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,6 +118,7 @@ fun MatchesScreen(
     onLeagueClick: (League) -> Unit,
     matchDate: String? = null,
     currentMatchDate: (String) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     matchViewModel: MatchViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -214,6 +217,8 @@ fun MatchesScreen(
         ) {
             val items = tabs.map { it.first }
 
+            // Removed Trending Carousel from sticky header
+
             // ✅ Collapsible Tab Row
             Box(
                 modifier = Modifier
@@ -241,6 +246,7 @@ fun MatchesScreen(
                             date = tabs[index],
                             onFixtureClick = onFixtureClick,
                             onLeagueClick = onLeagueClick,
+                            onVideoClick = onVideoClick,
                             matchViewModel = matchViewModel
                         )
                     } else {
@@ -248,6 +254,7 @@ fun MatchesScreen(
                             date = tabs[index],
                             onFixtureClick = onFixtureClick,
                             onLeagueClick = onLeagueClick,
+                            onVideoClick = onVideoClick,
                             matchViewModel = matchViewModel
                         )
                     }
@@ -276,7 +283,8 @@ fun MatchListing(
     date: Pair<String, String>,
     matchViewModel: MatchViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onLeagueClick: (League) -> Unit
+    onLeagueClick: (League) -> Unit,
+    onVideoClick: (String) -> Unit = {}
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
@@ -316,6 +324,7 @@ fun MatchListing(
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         fixtureType = FixtureType.LISTING,
+                        onVideoClick = onVideoClick
                     )
                 } else {
                     MatchError(liveMatch = false, onRetry = onRefresh)
@@ -358,7 +367,8 @@ fun TodayMatchListing(
     date: Pair<String, String>,
     matchViewModel: MatchViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit,
-    onLeagueClick: (League) -> Unit
+    onLeagueClick: (League) -> Unit,
+    onVideoClick: (String) -> Unit = {}
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     var fixtures by remember { mutableStateOf<Result<List<ListItem>>>(Result.Loading()) }
@@ -400,6 +410,7 @@ fun TodayMatchListing(
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         fixtureType = FixtureType.LISTING,
+                        onVideoClick = onVideoClick
                     )
                 } else {
                     MatchError(liveMatch = liveMatch, onRetry = onRefresh)
@@ -483,6 +494,7 @@ fun FixtureItems(
     onFixtureClick: (Fixtures.Response) -> Unit,
     teamId: String? = null,
     onLeagueClick: (League) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     fixtureType: FixtureType,
     matchViewModel: MatchViewModel = hiltViewModel()
 
@@ -635,19 +647,42 @@ fun FixtureItems(
                         }
                     }
                 } else {
+                    val listState = rememberLazyListState()
+                    LaunchedEffect(visibleFixtures.size) {
+                        if (visibleFixtures.isNotEmpty() && fixtureType == FixtureType.LEAGUES) {
+                            listState.scrollToItem(visibleFixtures.size - 1)
+                        }
+                    }
+
                     // Fallback for non-listing types (maintain old behavior if needed, or unify)
                      LazyColumn(
+                        state = listState,
                         horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()
                     ) {
                         itemsIndexed(visibleFixtures, key = { index, item ->
                              when (item) {
                                 is MatchUiModel -> "fixture_${item.id}"
                                 is LeagueHeader -> "header_${item.league?.id}"
+                                is com.football.model.DateHeader -> "date_${item.date}"
                                 is AdItem -> "ad_$index"
                                 else -> index
                             }
                         }) { index, fixture -> 
                              when (fixture) {
+                                is com.football.model.DateHeader -> {
+                                    Text(
+                                        text = fixture.date,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        ),
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                                 is MatchUiModel -> {
                                       F11Card(
                                         modifier = Modifier

@@ -111,6 +111,7 @@ fun MatchDetailScreen(
     onFlagClick: ((TeamNav) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     LaunchedEffect(Unit) {
@@ -147,6 +148,7 @@ fun MatchDetailScreen(
                 onBack = onBack,
                 onFixtureClick = onFixtureClick,
                 onPlayerClick = onPlayerClick,
+                onVideoClick = onVideoClick,
                 onTeam = onTeam
             )
         }
@@ -171,6 +173,7 @@ fun FixtureDetailScreen(
     onBack: (() -> Unit)?,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     onTeam: (TeamNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ){
@@ -248,7 +251,7 @@ fun FixtureDetailScreen(
             )
         }
         if (tabs.value.size > 1) {
-            FixturePage(onPlayerClick, onFixtureClick, onTeam, tabs.value)
+            FixturePage(onPlayerClick, onFixtureClick, onTeam, onVideoClick, tabs.value)
         }
 
     }
@@ -332,6 +335,7 @@ private fun FixturePage(
     onPlayerClick: (PlayerNav) -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onTeam: (TeamNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     tabs: List<MatchItem>,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
@@ -385,12 +389,14 @@ private fun FixturePage(
                     when (tabs[index]) {
                         MatchItem.EVENTS -> EventScreen(
                             fixtureId = this,
-                            onPlayerClick = onPlayerClick
+                            onPlayerClick = onPlayerClick,
+                            onVideoClick = onVideoClick
                         )
 
                         MatchItem.SUMMARY -> EventScreen(
                             fixtureId = this,
-                            onPlayerClick = onPlayerClick
+                            onPlayerClick = onPlayerClick,
+                            onVideoClick = onVideoClick
                         )
 
                         MatchItem.PREVIEW -> PredictionScreen(fixtureId = this)

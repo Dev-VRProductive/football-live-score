@@ -229,26 +229,23 @@ class MatchUseCase @Inject constructor(
     fun getLeaguesMatches(query: FixtureQuery): Flow<Result<List<ListItem>>> =
         channelFlow {
             try {
-                val fixtures = matchRepository.getFixtures(query).response.sortedByDescending {
+                // Sort chronologically (oldest to newest)
+                val fixtures = matchRepository.getFixtures(query).response.sortedBy {
                     it.fixture?.timestamp ?: 0
                 }
 
                 val baseItems = mutableListOf<ListItem>()
 
-                if (query.id != null || query.teamId != null || query.season != null) {
+                if (query.id != null || query.teamId != null) {
                     team1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
                     baseItems.addAll(fixtures.map { it.toMatchUiModel() })
-                } else if (query.leagueId != null) {
+                } else if (query.leagueId != null || query.season != null) {
+                    // Group by date and insert DateHeaders
                     fixtures.groupBy { it.fixture?.date?.toDateFormat() }
                         .forEach { (date, leagueFixtures) ->
-                            baseItems.add(
-                                LeagueDateResponse(
-                                    date = date,
-                                    leagueFixtures = leagueFixtures
-                                )
-                            )
+                            date?.let { baseItems.add(com.football.model.DateHeader(it)) }
+                            baseItems.addAll(leagueFixtures.map { it.toMatchUiModel() })
                         }
-                    baseItems.addAll(fixtures)
                 } else {
                     fixtures.groupBy { it.league }
                         .forEach { (league, leagueFixtures) ->
@@ -559,6 +556,17 @@ class MatchUseCase @Inject constructor(
         query: OddsQuery
     ) {
         val response = matchRepository.getOdds(query)
+        emit(Result.Success(response))
+    }
+
+    fun getOddsLive(query: OddsQuery) = flow {
+        mapOddsLive(query)
+    }.execute()
+
+    private suspend fun FlowCollector<Result.Success<com.football.model.Odds>>.mapOddsLive(
+        query: OddsQuery
+    ) {
+        val response = matchRepository.getOddsLive(query)
         emit(Result.Success(response))
     }
 
