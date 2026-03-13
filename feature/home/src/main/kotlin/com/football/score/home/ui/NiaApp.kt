@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -49,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination
@@ -64,9 +66,11 @@ import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.AdmobBanner
 import com.football.score.home.navigation.NiaNavHost
 import com.football.score.home.navigation.TopLevelDestination
+import androidx.compose.ui.tooling.preview.Preview
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.reflect.KClass
 
@@ -113,43 +117,101 @@ fun NiaApp(
             }
         }
     }
+
+    NiaAppContent(
+        adUnit = adUnit,
+        appState = appState,
+        windowAdaptiveInfo = windowAdaptiveInfo,
+        currentDestination = currentDestination,
+        snackbarHostState = snackbarHostState,
+        showSheet = showSheet,
+        onShowSheetChange = { showSheet = it },
+        matchDateChange = matchDateChange,
+        onMatchDateChange = { matchDateChange = it },
+        currentMatch = currentMatch,
+        onCurrentMatchChange = { currentMatch = it },
+        onNavigateToTopLevel = { destination ->
+            val currentTime = System.currentTimeMillis()
+            if (currentTime - lastClickTime < 500) {
+                appState.popupBackStack(destination)
+            } else {
+                appState.navigateToTopLevelDestination(destination)
+            }
+            lastClickTime = currentTime
+        },
+        onNavigateToNews = { appState.navigateToNews() },
+        onSearch = { query ->
+            navController.navigateToSearch(query, currentMatch)
+            niaAppViewModel.logEventForSearchAction()
+        },
+        onMatchScheduleClick = {
+            showSheet = true
+            niaAppViewModel.logEventForCalenderAction()
+        }
+    ) { padding, shouldShowTopAppBar ->
+        // This lambda holds the actual NavHost content injection
+        NiaNavHost(
+            appState = appState,
+            mainNavHostController = mainNavController,
+            onShowSnackbar = { message, action ->
+                snackbarHostState.showSnackbar(
+                    message = message,
+                    actionLabel = action,
+                    duration = Short,
+                ) == ActionPerformed
+            },
+            matchDateChange = matchDateChange,
+            currentMatchDate = { currentMatch = it },
+            uri = deeplink
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NiaAppContent(
+    adUnit: String,
+    appState: NiaAppState?, // Nullable to easily mock in Previews
+    windowAdaptiveInfo: WindowAdaptiveInfo,
+    currentDestination: NavDestination?,
+    snackbarHostState: SnackbarHostState,
+    showSheet: Boolean,
+    onShowSheetChange: (Boolean) -> Unit,
+    matchDateChange: String,
+    onMatchDateChange: (String) -> Unit,
+    currentMatch: String,
+    onCurrentMatchChange: (String) -> Unit,
+    onNavigateToTopLevel: (TopLevelDestination) -> Unit,
+    onNavigateToNews: () -> Unit,
+    onSearch: (String) -> Unit,
+    onMatchScheduleClick: () -> Unit,
+    content: @Composable (PaddingValues, Boolean) -> Unit // NavHost injection
+) {
+    val topLevelDestinations = TopLevelDestination.entries
+    val currentTopLevelDestination = appState?.currentTopLevelDestination
+
     NiaNavigationSuiteScaffold(
         navigationSuiteItems = {
-            appState.topLevelDestinations.forEach { destination ->
+            topLevelDestinations.forEach { destination ->
                 val selected = currentDestination.isRouteInHierarchy(destination.baseRoute)
 
                 item(
                     selected = selected,
-                    onClick = {
-                        val currentTime = System.currentTimeMillis()
-                        // Check for double tap within 500ms
-                        if (currentTime - lastClickTime < 500) {
-                            appState.popupBackStack(destination)
-                        } else {
-                            appState.navigateToTopLevelDestination(destination)
-
-                        }
-                        lastClickTime = currentTime
-                    },
+                    onClick = { onNavigateToTopLevel(destination) },
                     icon = {
                         val iconColor = MaterialTheme.colorScheme.onSurface
                         if (destination.unselectedIcon is ImageVector) {
-
-
                             Icon(
                                 imageVector = destination.unselectedIcon,
                                 contentDescription = stringResource(destination.titleTextId),
                                 tint = iconColor
-
                             )
                         } else {
                             Image(
                                 painter = painterResource(destination.unselectedIcon as Int),
                                 contentDescription = stringResource(destination.titleTextId),
                                 colorFilter = ColorFilter.tint(iconColor)
-
                             )
-
                         }
                     },
                     selectedIcon = {
@@ -167,12 +229,10 @@ fun NiaApp(
                                     contentDescription = stringResource(destination.titleTextId),
                                     colorFilter = ColorFilter.tint(iconColor)
                                 )
-
                             }
                         }
                     },
                     label = {
-
                         val iconColor = MaterialTheme.colorScheme.onSurface
                         Text(
                             stringResource(destination.iconTextId),
@@ -186,6 +246,7 @@ fun NiaApp(
                 )
             }
         },
+        modifier = Modifier.fillMaxSize(),
         windowAdaptiveInfo = windowAdaptiveInfo,
     ) {
         Scaffold(
@@ -197,10 +258,11 @@ fun NiaApp(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
-                val destination = appState.currentTopLevelDestination
-                if (destination != null && destination != TopLevelDestination.VIDEO) {
+                if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO) {
+                    val bottomPadding = if (currentTopLevelDestination == TopLevelDestination.MATCHES) 90.dp else 16.dp
                     FloatingActionButton(
-                        onClick = { appState.navigateToNews() },
+                        onClick = onNavigateToNews,
+                        modifier = Modifier.padding(bottom = bottomPadding, end = 8.dp),
                         containerColor = MaterialTheme.colorScheme.primary, // Using primary for more visibility
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     ) {
@@ -213,8 +275,7 @@ fun NiaApp(
                 }
             },
             bottomBar = {
-                val destination = appState.currentTopLevelDestination
-                if (destination != null && destination != TopLevelDestination.VIDEO && adUnit.isNotEmpty()) {
+                if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO && adUnit.isNotEmpty()) {
                     AdmobBanner(
                         modifier = Modifier.fillMaxWidth(),
                         isDebug = BuildConfig.DEBUG,
@@ -235,22 +296,17 @@ fun NiaApp(
                     ),
             ) {
                 // Show the top app bar on top level destinations.
-                val destination = appState.currentTopLevelDestination
-                var shouldShowTopAppBar = false
+                val shouldShowTopAppBar = currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO
 
-                if (destination != null && destination != TopLevelDestination.VIDEO) {
-                    shouldShowTopAppBar = true
-                    MyTopAppBarWithNavigation(titleTextId = destination.titleTextId, onSearch = {
-                        navController.navigateToSearch(it, currentMatch)
-                        niaAppViewModel.logEventForSearchAction()
-                    }, onMatchSchedule = {
-                        showSheet = true
-                        niaAppViewModel.logEventForCalenderAction()
-                    })
+                if (shouldShowTopAppBar) {
+                    MyTopAppBarWithNavigation(
+                        titleTextId = currentTopLevelDestination!!.titleTextId,
+                        onSearch = onSearch,
+                        onMatchSchedule = onMatchScheduleClick
+                    )
                 }
 
                 Box(
-                    // Workaround for https://issuetracker.google.com/338478720
                     modifier = Modifier.consumeWindowInsets(
                         if (shouldShowTopAppBar) {
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
@@ -260,37 +316,62 @@ fun NiaApp(
                     ),
                 ) {
                     if (showSheet) {
-                        DatePickerBottomSheet(onDismiss = {
-                            showSheet = false
-                        }, matchDate = {
-                            matchDateChange = it.toStringOrEmpty()
-                        })
+                        DatePickerBottomSheet(
+                            onDismiss = { onShowSheetChange(false) },
+                            matchDate = { onMatchDateChange(it.toStringOrEmpty()) }
+                        )
                     }
 
-                    NiaNavHost(
-                        appState = appState,
-                        mainNavHostController = mainNavController,
-                        onShowSnackbar = { message, action ->
-                            snackbarHostState.showSnackbar(
-                                message = message,
-                                actionLabel = action,
-                                duration = Short,
-                            ) == ActionPerformed
-                        },
-                        matchDateChange = matchDateChange,
-                        currentMatchDate = {
-                            currentMatch = it
-                        }, uri = deeplink
-                    )
+                    // Inject the navigation host / content
+                    content(padding, shouldShowTopAppBar)
                 }
             }
         }
     }
-
 
 }
 
 private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) = this?.hierarchy?.any {
     it.hasRoute(route)
 } == true
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Home Scaffold (Light Mode)", showBackground = true, device = "id:pixel_7_pro")
+@Preview(name = "Home Scaffold (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true, device = "id:pixel_7_pro")
+@Composable
+fun NiaAppPreview() {
+    FootballTheme {
+        NiaAppContent(
+            adUnit = "",
+            appState = null, // Handled safely via nullable architecture
+            windowAdaptiveInfo = currentWindowAdaptiveInfo(),
+            currentDestination = null, // Defaults to nothing selected, perfectly fine for layout Preview
+            snackbarHostState = remember { SnackbarHostState() },
+            showSheet = false,
+            onShowSheetChange = {},
+            matchDateChange = "",
+            onMatchDateChange = {},
+            currentMatch = "",
+            onCurrentMatchChange = {},
+            onNavigateToTopLevel = {},
+            onNavigateToNews = {},
+            onSearch = {},
+            onMatchScheduleClick = {}
+        ) { padding, _ ->
+            // Inject dummy content to simulate the NavHost
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Screen Content Area",
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+        }
+    }
+}
 

@@ -264,7 +264,7 @@ fun BottomTabRow(
     TabRow(
         selectedTabIndex = selectedTabIndex,
         modifier = modifier.height(50.dp),
-        containerColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.primary,
         indicator = { tabPositions ->
             val currentTabWidth = tabPositions[selectedTabIndex].contentWidth

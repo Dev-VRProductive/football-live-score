@@ -77,6 +77,9 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.Space
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -102,7 +105,7 @@ fun EventScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.loadMatchDetailsOnce(fixtureId.toStringOrEmpty())
+            matchDetailViewModel.loadMatchDetailsOnce()
             delay(1000)
             isRefreshing = false
         }
@@ -678,3 +681,19 @@ private fun EventItem(
 }
 
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Event Loading (Light)", showBackground = true)
+@Preview(name = "Event Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun EventScreenLoadingPreview() {
+    FootballTheme {
+        Surface {
+            CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                CircularProgressIndicator()
+            }
+        }
+    }
+}

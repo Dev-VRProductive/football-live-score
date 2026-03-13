@@ -8,7 +8,9 @@ import com.football.data.repository.match.MatchRepositoryImp
 import com.football.data.repository.player.PlayerRepositoryImp
 import com.football.data.repository.standing.StandingsRepositoryImp
 import com.football.data.repository.team.TeamRepositoryImp
+import com.football.data.repository.poll.PollRepositoryImp
 import com.football.data.repository.venue.VenueRepositoryImp
+import com.football.domain.repository.PollRepository
 import com.football.data.util.ConnectivityManagerNetworkMonitor
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneBroadcastMonitor
@@ -101,6 +103,11 @@ abstract class DataModule {
     abstract fun bindVideoRepository(
         videoRepositoryImp: com.football.data.repository.video.VideoRepositoryImpl
     ): com.football.data.repository.video.VideoRepository
+
+    @Binds
+    abstract fun bindPollRepository(
+        pollRepositoryImp: PollRepositoryImp
+    ): PollRepository
 
 }
 

@@ -19,6 +19,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.DrawColor
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ShortStatus(modifier: Modifier = Modifier, title: String) {
@@ -57,4 +60,39 @@ fun LiveStatus(modifier: Modifier = Modifier) {
         contentScale = ContentScale.Crop,
         contentDescription = "Live"
     )
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "ShortStatus FT (Light)", showBackground = true)
+@Preview(name = "ShortStatus FT (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun ShortStatusFTPreview() {
+    FootballTheme {
+        Surface {
+            ShortStatus(title = "FT")
+        }
+    }
+}
+
+@Preview(name = "ShortStatus Live (Light)", showBackground = true)
+@Composable
+fun ShortStatusLivePreview() {
+    FootballTheme {
+        Surface {
+            ShortStatus(title = "live")
+        }
+    }
+}
+
+@Preview(name = "LiveStatus (Light)", showBackground = true)
+@Composable
+fun LiveStatusPreview() {
+    FootballTheme {
+        Surface {
+            LiveStatus(modifier = androidx.compose.ui.Modifier.size(24.dp))
+        }
+    }
 }

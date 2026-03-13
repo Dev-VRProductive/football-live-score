@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,6 +68,9 @@ import designsystem.component.MinSpace
 import designsystem.component.NiaFilterChip
 import designsystem.component.ShimmerLoading
 import designsystem.icon.NiaIcons
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 
 
@@ -367,3 +371,39 @@ fun ListItemCard(
         }
     }
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "ListItemCard (Light)", showBackground = true)
+@Preview(name = "ListItemCard (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun ListItemCardPreview() {
+    FootballTheme {
+        Surface {
+            ListItemCard(
+                logo = null,
+                title = "Manchester United",
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "SearchScreen Loading (Light)", showBackground = true)
+@Preview(name = "SearchScreen Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun SearchLoadingPreview() {
+    FootballTheme {
+        Surface {
+            ShimmerLoading(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(5.dp)
+                    .height(100.dp)
+            )
+        }
+    }
+}
+

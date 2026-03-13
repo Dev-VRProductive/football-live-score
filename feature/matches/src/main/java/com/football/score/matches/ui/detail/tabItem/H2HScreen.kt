@@ -49,6 +49,9 @@ import designsystem.component.CommonPullToRefresh
 import designsystem.component.H2HLoading
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -70,8 +73,8 @@ fun H2HScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.getHead2Head(h2h).collectLatest {
-                fixtureH2HResult = it
+            matchDetailViewModel.getHead2Head(h2h).collectLatest { result ->
+                fixtureH2HResult = result
                 delay(1000)
                 isRefreshing = false
             }
@@ -80,8 +83,8 @@ fun H2HScreen(
 
     LaunchedEffect(h2h) {
         if (fixture != null) {
-            matchDetailViewModel.getHead2Head(h2h).collectLatest {
-                fixtureH2HResult = it
+            matchDetailViewModel.getHead2Head(h2h).collectLatest { result ->
+                fixtureH2HResult = result
             }
         }
 
@@ -322,4 +325,19 @@ fun TopH2HHeaderItem(
 }
 
 
+// ==========================================
+// PREVIEWS
+// ==========================================
 
+@Preview(name = "H2H Loading (Light)", showBackground = true)
+@Preview(name = "H2H Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun H2HLoadingPreview() {
+    FootballTheme {
+        Surface {
+            CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                H2HLoading(modifier = androidx.compose.ui.Modifier.padding(5.dp))
+            }
+        }
+    }
+}

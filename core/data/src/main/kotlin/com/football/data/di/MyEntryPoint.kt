@@ -15,6 +15,7 @@ interface MyEntryPoint {
     fun provideDataStore(): DataStoreRepository
     fun provideFireStore(): FireStoreRepository
     fun provideDataBase(): FootKickDatabase
+    fun provideNiaNetworkDataSource(): com.football.network.retrofit.endpoint.NiaNetworkDataSource
     fun favoriteRepository(): FavoriteRepository
     fun provideJson(): Json
 }

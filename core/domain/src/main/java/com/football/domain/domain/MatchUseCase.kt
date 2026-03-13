@@ -9,9 +9,7 @@ import com.football.common.MatchItem
 import com.football.common.MatchStats
 import com.football.common.extensions.callApiEveryMinute
 import com.football.common.extensions.execute
-import com.football.common.extensions.shouldShowEventsTab
 import com.football.common.extensions.shouldShowLineupTab
-import com.football.common.extensions.shouldShowPredictionsTab
 import com.football.common.extensions.stringToIntArraySafe
 import com.football.common.extensions.toDateFormat
 import com.football.common.extensions.toIntOrZero
@@ -45,13 +43,29 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import timber.log.Timber
+import com.football.domain.repository.PollRepository
+import com.football.model.PollStats
+import com.football.model.DateHeader
+import java.util.LinkedHashMap
 import javax.inject.Inject
 
 class MatchUseCase @Inject constructor(
     private val matchRepository: MatchRepository,
     private val favoriteRepository: FavoriteRepository,
-    private val dataStoreRepository: DataStoreRepository
+    private val dataStoreRepository: DataStoreRepository,
+    private val pollRepository: PollRepository
 ) {
+
+
+    fun getPollVote(fixtureId: Int) = pollRepository.getVote(fixtureId)
+
+    suspend fun savePollVote(fixtureId: Int, vote: String) {
+        pollRepository.saveVote(fixtureId, vote)
+    }
+
+    suspend fun getGlobalPollStats(fixtureId: Int): PollStats {
+        return pollRepository.getGlobalStats(fixtureId)
+    }
 
 
     private var team1Id: Int = 0
@@ -90,7 +104,7 @@ class MatchUseCase @Inject constructor(
 
     private fun remapStats(map: HashMap<String, Pair<Int, ArrayList<Int>>>): HashMap<Int, Pair<Int, ArrayList<Int>>> {
 
-        val temp: java.util.LinkedHashMap<Int, Pair<Int, ArrayList<Int>>> = linkedMapOf()
+        val temp: LinkedHashMap<Int, Pair<Int, ArrayList<Int>>> = linkedMapOf()
         MatchStats.entries.forEach { matchStats ->
             if (map.contains(matchStats.key)) {
                 temp.put(
@@ -243,7 +257,7 @@ class MatchUseCase @Inject constructor(
                     // Group by date and insert DateHeaders
                     fixtures.groupBy { it.fixture?.date?.toDateFormat() }
                         .forEach { (date, leagueFixtures) ->
-                            date?.let { baseItems.add(com.football.model.DateHeader(it)) }
+                            date?.let { baseItems.add(DateHeader(it)) }
                             baseItems.addAll(leagueFixtures.map { it.toMatchUiModel() })
                         }
                 } else {
@@ -364,9 +378,9 @@ class MatchUseCase @Inject constructor(
                 val player = players?.firstOrNull { player ->
                     player?.team?.id == lineup?.team?.id
                 }
-                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players, player?.team)
+                lineup?.startXI = mapLineupPlayers(lineup.startXI, player?.players, player?.team)
                 lineup?.substitutes =
-                    mapSubsPlayers(lineup?.substitutes, player?.players, player?.team)
+                    mapSubsPlayers(lineup.substitutes, player?.players, player?.team)
 
             }
 
@@ -405,9 +419,9 @@ class MatchUseCase @Inject constructor(
                 val player = players?.firstOrNull { player ->
                     player?.team?.id == lineup?.team?.id
                 }
-                lineup?.startXI = mapLineupPlayers(lineup?.startXI, player?.players, player?.team)
+                lineup?.startXI = mapLineupPlayers(lineup.startXI, player?.players, player?.team)
                 lineup?.substitutes =
-                    mapSubsPlayers(lineup?.substitutes, player?.players, player?.team)
+                    mapSubsPlayers(lineup.substitutes, player?.players, player?.team)
             }
 
             this.events?.forEach { event ->

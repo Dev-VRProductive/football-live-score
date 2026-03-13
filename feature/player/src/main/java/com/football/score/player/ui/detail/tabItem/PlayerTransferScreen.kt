@@ -44,6 +44,9 @@ import designsystem.component.BaseLayout
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -256,6 +259,23 @@ fun TeamPlayerTransferItem(
                     textAlign = TextAlign.Center,
                     fontSize = 13.sp
                 )
+            }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "PlayerTransfer Loading (Light)", showBackground = true)
+@Preview(name = "PlayerTransfer Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PlayerTransferLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                androidx.compose.material3.CircularProgressIndicator()
             }
         }
     }

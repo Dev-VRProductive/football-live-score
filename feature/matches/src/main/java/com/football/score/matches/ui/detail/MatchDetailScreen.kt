@@ -89,6 +89,7 @@ import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
 import com.football.score.matches.ui.detail.tabItem.TableScreen
 import com.football.ui.DevicePreviews
+import androidx.compose.ui.tooling.preview.Preview
 import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootImage
@@ -97,6 +98,7 @@ import designsystem.component.MatchMiniWidgetContentPreview
 import designsystem.component.MatchWidgetContentPreview
 import designsystem.component.MinSpace
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -114,9 +116,6 @@ fun MatchDetailScreen(
     onVideoClick: (String) -> Unit = {},
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(Unit) {
-        viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
-    }
     var adUnit by remember { mutableStateOf("") }
     val context = LocalContext.current
     LaunchedEffect(Unit) {
@@ -127,16 +126,11 @@ fun MatchDetailScreen(
             }
         }
     }
-    DisposableEffect(Unit) {
-        onDispose {
-            viewModel.stopPolling()
-        }
-    }
 
-    // Prefetch ad for maximum performance
-    androidx.compose.runtime.LaunchedEffect(adUnit) {
+
+    LaunchedEffect(adUnit) {
         if (adUnit.isNotEmpty()) {
-            com.football.score.app.ads.manager.BannerAdManager.preloadAd(context, adUnit)
+            BannerAdManager.preloadAd(context, adUnit)
         }
     }
 
@@ -610,3 +604,25 @@ fun WidgetSizeOptionsWidget(
     }
 }
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Match Detail - Loading (Light)", showBackground = true)
+@Preview(name = "Match Detail - Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun MatchDetailLoadingPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background
+        ) {
+            designsystem.component.ShimmerLoading(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .height(80.dp)
+            )
+        }
+    }
+}

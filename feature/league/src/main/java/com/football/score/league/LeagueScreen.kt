@@ -80,6 +80,7 @@ import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import androidx.compose.ui.tooling.preview.Preview
 
 
 @Composable
@@ -90,13 +91,41 @@ internal fun LeagueScreen(
 ) {
     val followingLeagues by leagueViewModel.followingLeagues.collectAsStateWithLifecycle()
     val favoriteLeagues by leagueViewModel.favoriteLeagues.collectAsStateWithLifecycle()
-
     var leagueByCountry by remember { mutableStateOf(false) }
+    val leaguesResult by leagueViewModel.leagues.collectAsStateWithLifecycle()
 
-    val leaguesResult = leagueViewModel.leagues.collectAsStateWithLifecycle()
+    LeagueScreenContent(
+        modifier = modifier,
+        followingLeagues = followingLeagues,
+        favoriteLeagues = favoriteLeagues,
+        leagueByCountry = leagueByCountry,
+        onLeagueByCountryChange = { leagueByCountry = it },
+        leaguesResult = leaguesResult,
+        onLeagueClick = onLeagueClick,
+        onRetry = { leagueViewModel.fetchLeagues() },
+        onToggleFavorite = { league, isFav ->
+            if (isFav) {
+                leagueViewModel.addLeagueToFollowing(league)
+            } else {
+                leagueViewModel.removeLeagueFromFollowing(league)
+            }
+        }
+    )
+}
 
-
-    Column {
+@Composable
+internal fun LeagueScreenContent(
+    modifier: Modifier = Modifier,
+    followingLeagues: List<League>,
+    favoriteLeagues: Set<String>,
+    leagueByCountry: Boolean,
+    onLeagueByCountryChange: (Boolean) -> Unit,
+    leaguesResult: Result<Pair<List<ListItem>, List<ListItem>>>,
+    onLeagueClick: (League) -> Unit,
+    onRetry: () -> Unit,
+    onToggleFavorite: (League, Boolean) -> Unit
+) {
+    Column(modifier = modifier) {
         Row(Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.primaryContainer)) {
@@ -106,9 +135,9 @@ internal fun LeagueScreen(
                     .wrapContentWidth()
                     .wrapContentHeight()
                     .padding(start = 5.dp),
-                selected = leagueByCountry == false,
+                selected = !leagueByCountry,
                 onSelectedChange = {
-                    leagueByCountry = false
+                    onLeagueByCountryChange(false)
                 }) {
                 Text(
                     text = stringResource(com.football.common.R.string.league),
@@ -120,9 +149,9 @@ internal fun LeagueScreen(
                     .wrapContentWidth()
                     .wrapContentHeight()
                     .padding(start = 5.dp),
-                selected = leagueByCountry == true,
+                selected = leagueByCountry,
                 onSelectedChange = {
-                    leagueByCountry = true
+                    onLeagueByCountryChange(true)
                 }) {
                 Text(
                     text = stringResource(com.football.common.R.string.country),
@@ -131,14 +160,13 @@ internal fun LeagueScreen(
             }
         }
         BaseLayout {
-            when (leaguesResult.value) {
+            when (leaguesResult) {
                 is Result.Error -> {
                     Error(
                         errorType = ErrorType.COMMON,
-                        throwable = (leaguesResult.value as Result.Error).exception,
-                        onRetry = {
-                            leagueViewModel.fetchLeagues()
-                        })
+                        throwable = leaguesResult.exception,
+                        onRetry = onRetry
+                    )
                 }
 
                 is Result.Loading -> {
@@ -150,34 +178,27 @@ internal fun LeagueScreen(
                 }
 
                 is Result.Success -> {
-                    val items =
-                        (leaguesResult.value as Result.Success<Pair<List<ListItem>, List<ListItem>>>).data
+                    val items = leaguesResult.data
                     if (items.first.isEmpty()) {
                         Error(errorType = ErrorType.COMMON)
                     } else {
-                        val items = if (leagueByCountry) {
+                        val activeItems = if (leagueByCountry) {
                             items.first
                         } else {
                             items.second
                         }
                         LeaguesItems(
-                            leagues = items,
+                            leagues = activeItems,
                             onLeagueClick = onLeagueClick,
                             followingLeagues = followingLeagues,
                             favoriteLeagues = favoriteLeagues,
-                            onToggleFavorite = { league, isFav ->
-                                if (isFav) {
-                                    leagueViewModel.addLeagueToFollowing(league)
-                                } else {
-                                    leagueViewModel.removeLeagueFromFollowing(league)
-                                }
-                            }
+                            onToggleFavorite = onToggleFavorite,
+                            leagueViewModel = null // Suppress ViewModel initialization in UI node
                         )
                     }
                 }
             }
         }
-
     }
 }
 
@@ -190,15 +211,15 @@ fun LeaguesItems(
     followingLeagues: List<League>,
     favoriteLeagues: Set<String>,
     onToggleFavorite: (League, Boolean) -> Unit,
-    leagueViewModel: LeagueViewModel = hiltViewModel()
+    leagueViewModel: LeagueViewModel? = null // Made nullable for Previews
 ) {
     var adUnit by remember { mutableStateOf("") }
     val scrollState = rememberLazyListState() // Track scrolling
     val expandedItemIndex = remember { mutableStateOf<Int?>(null) } // Track expanded item
 
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        leagueViewModel.getLeaguesAdUnit().collectLatest {
+    LaunchedEffect(leagueViewModel) {
+        leagueViewModel?.getLeaguesAdUnit()?.collectLatest {
             if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit.toStringOrEmpty()
                 BannerAdManager.preloadAd(context, adUnit)
@@ -518,6 +539,96 @@ fun LeagueItem(
                     isFollowing = isFollowing // Ensure recomposition happens
                 )
             }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+val mockLeague1 = League(
+    id = 39,
+    name = "Premier League",
+    country = "England",
+    logo = "https://media.api-sports.io/football/leagues/39.png",
+    flag = "https://media.api-sports.io/flags/gb.svg"
+)
+
+val mockLeague2 = League(
+    id = 140,
+    name = "La Liga",
+    country = "Spain",
+    logo = "https://media.api-sports.io/football/leagues/140.png",
+    flag = "https://media.api-sports.io/flags/es.svg"
+)
+
+val mockResponseLeagues = listOf(
+    Leagues.Response(league = mockLeague1, country = null, seasons = null),
+    Leagues.Response(league = mockLeague2, country = null, seasons = null)
+)
+
+val mockSuccessResult = Result.Success(
+    Pair<List<ListItem>, List<ListItem>>(
+        mockResponseLeagues, // Country-wise
+        mockResponseLeagues  // Global/League-wise
+    )
+)
+
+@Preview(name = "Light Mode", showBackground = true)
+@Preview(name = "Dark Mode", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeagueScreenPreview() {
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            LeagueScreenContent(
+                followingLeagues = listOf(mockLeague1),
+                favoriteLeagues = setOf("39"),
+                leagueByCountry = false,
+                onLeagueByCountryChange = {},
+                leaguesResult = mockSuccessResult,
+                onLeagueClick = {},
+                onRetry = {},
+                onToggleFavorite = { _, _ -> }
+            )
+        }
+    }
+}
+
+@Preview(name = "Loading State")
+@Composable
+fun LeagueScreenLoadingPreview() {
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            LeagueScreenContent(
+                followingLeagues = emptyList(),
+                favoriteLeagues = emptySet(),
+                leagueByCountry = false,
+                onLeagueByCountryChange = {},
+                leaguesResult = Result.Loading(),
+                onLeagueClick = {},
+                onRetry = {},
+                onToggleFavorite = { _, _ -> }
+            )
+        }
+    }
+}
+
+@Preview(name = "Error State")
+@Composable
+fun LeagueScreenErrorPreview() {
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            LeagueScreenContent(
+                followingLeagues = emptyList(),
+                favoriteLeagues = emptySet(),
+                leagueByCountry = false,
+                onLeagueByCountryChange = {},
+                leaguesResult = Result.Error(Exception("Network error")),
+                onLeagueClick = {},
+                onRetry = {},
+                onToggleFavorite = { _, _ -> }
+            )
         }
     }
 }

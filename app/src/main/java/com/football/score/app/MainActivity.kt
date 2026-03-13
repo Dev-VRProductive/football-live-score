@@ -21,6 +21,7 @@ import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -341,7 +342,7 @@ class MainActivity : ComponentActivity() {
                             }
                             if (isOnboardingDone != null) {
                                 MainNiaNavHost(
-                                    modifier = Modifier,
+                                    modifier = Modifier.padding(padding0).fillMaxSize(),
                                     isDarkMode = themeSettings.isDarkTheme,
                                     networkMonitor = networkMonitor,
                                     windowSizeClass = calculateWindowSizeClass(this@MainActivity),
@@ -354,7 +355,6 @@ class MainActivity : ComponentActivity() {
                                     },
                                     startDestination = if (isOnboardingDone == true) HOME else WELCOME,
                                     deeplinkUri = deepLinkUri.value
-                                    //startDestination = HOME
                                 )
                             }
                         }

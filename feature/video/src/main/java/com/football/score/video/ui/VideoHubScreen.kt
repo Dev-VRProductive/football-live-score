@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,10 +68,6 @@ fun VideoHubScreen(
     videoViewModel: VideoViewModel = hiltViewModel(key = "VideoHubViewModel"),
     onVideoClick: (String) -> Unit
 ) {
-    val tabs = listOf(stringResource(R.string.video), stringResource(R.string.shorts))
-    val pagerState = rememberPagerState(pageCount = { tabs.size })
-    val coroutineScope = rememberCoroutineScope()
-
     val shortsUiState by videoViewModel.shortsUiState.collectAsStateWithLifecycle()
     val hubUiState by videoViewModel.hubUiState.collectAsStateWithLifecycle()
 
@@ -78,11 +76,28 @@ fun VideoHubScreen(
         videoViewModel.fetchVideoHub()
     }
 
+    VideoHubScreenContent(
+        shortsUiState = shortsUiState,
+        hubUiState = hubUiState,
+        onVideoClick = onVideoClick
+    )
+}
+
+@Composable
+fun VideoHubScreenContent(
+    shortsUiState: VideoUiState,
+    hubUiState: HubUiState,
+    onVideoClick: (String) -> Unit
+) {
+    val tabs = listOf(stringResource(R.string.video), stringResource(R.string.shorts))
+    val pagerState = rememberPagerState(pageCount = { tabs.size })
+    val coroutineScope = rememberCoroutineScope()
+
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 1
+            beyondViewportPageCount = 0
         ) { index ->
             when (index) {
                 0 -> {
@@ -109,7 +124,7 @@ fun VideoHubScreen(
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
                 .padding(top = 16.dp),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             tabs.forEachIndexed { index, title ->
@@ -139,59 +154,118 @@ private fun VideoHubContent(
     onVideoClick: (String) -> Unit
 ) {
     val listState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
+    rememberCoroutineScope()
 
-    if (uiState is HubUiState.Success) {
-        val categories = uiState.categories.keys.toList()
-        
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(top = 110.dp) // Space for top tabs
-        ) {
-            // Category Sections
-            itemsIndexed(categories) { _, category ->
-                val videos = uiState.categories[category] ?: emptyList()
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp)
-                ) {
-                    Text(
-                        text = category.uppercase(),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                    )
-                    
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    AnimatedContent(
+        targetState = uiState,
+        label = "HubStateAnimation",
+        modifier = Modifier.fillMaxSize()
+    ) { state ->
+        when (state) {
+            is HubUiState.Loading -> {
+                VideoHubLoadingSkeleton()
+            }
+            is HubUiState.Success -> {
+                val categories = state.categories.filter { it.value.isNotEmpty() }.keys.toList()
+                if (categories.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(text = "No videos available at the moment.", color = Color.White)
+                    }
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(top = 110.dp) // Space for top tabs
                     ) {
-                        items(videos) { video ->
-                            YoutubePlayerComponent(
-                                video = video,
-                                modifier = Modifier.width(300.dp),
-                                onVideoClick = onVideoClick
-                            )
+                        // Category Sections
+                        itemsIndexed(
+                            items = categories,
+                            key = { _, category -> category } // Use category name as key
+                        ) { _, category ->
+                            val videos = state.categories[category] ?: emptyList()
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 24.dp)
+                            ) {
+                                Text(
+                                    text = category.uppercase(),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                                )
+                                
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    items(
+                                        items = videos,
+                                        key = { it.videoId } // Use videoId as key for efficient recomposition
+                                    ) { video ->
+                                        YoutubePlayerComponent(
+                                            video = video,
+                                            modifier = Modifier.width(260.dp),
+                                            onVideoClick = onVideoClick
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
-    } else if (uiState is HubUiState.Loading) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
-        }
-    } else if (uiState is HubUiState.Error) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = uiState.message, color = MaterialTheme.colorScheme.error)
+            is HubUiState.Error -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(text = state.message, color = MaterialTheme.colorScheme.error)
+                }
+            }
         }
     }
 }
 
+@Composable
+fun VideoHubLoadingSkeleton() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .padding(top = 110.dp)
+    ) {
+        repeat(5) { // Show 3 fake category rows
+            Column(modifier = Modifier.padding(bottom = 24.dp)) {
+                // Fake Header
+                Box(
+                    modifier = Modifier
+                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                        .height(20.dp)
+                        .width(150.dp)
+                        .background(Color.DarkGray.copy(alpha = 0.5f), shape = MaterialTheme.shapes.small)
+                )
+                
+                // Fake Horizontal List
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    repeat(2) { // 2 items visible on screen usually
+                        Box(
+                            modifier = Modifier
+                                .width(260.dp)
+                                .aspectRatio(16f / 9f)
+                                .background(Color.DarkGray.copy(alpha = 0.5f), shape = MaterialTheme.shapes.medium)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
 @Composable
 private fun ShortsFeed(
     uiState: VideoUiState,
@@ -259,18 +333,28 @@ fun ShortPlayerItem(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // Reference to the WebView to control it from Lifecycle events
-    val playerWebView = remember { mutableStateOf<android.webkit.WebView?>(null) }
+    val playerWebView = remember { mutableStateOf<WebView?>(null) }
 
-    DisposableEffect(lifecycleOwner, isSelected, isTabActive) {
+    // Aggressive playback control
+    LaunchedEffect(isSelected, isTabActive) {
+        val web = playerWebView.value
+        if (!isSelected || !isTabActive) {
+            web?.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
+        } else {
+            web?.evaluateJavascript("if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }", null)
+        }
+    }
+
+    DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             val web = playerWebView.value
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
-                    web?.evaluateJavascript("if(player && typeof player.pauseVideo === 'function') { player.pauseVideo(); }", null)
+                    web?.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
                 }
                 Lifecycle.Event.ON_RESUME -> {
                     if (isSelected && isTabActive) {
-                        web?.evaluateJavascript("if(player && typeof player.playVideo === 'function') { player.playVideo(); }", null)
+                        web?.evaluateJavascript("if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }", null)
                     }
                 }
                 else -> {}
@@ -279,7 +363,7 @@ fun ShortPlayerItem(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            (playerWebView.value as? android.webkit.WebView)?.evaluateJavascript("if(player && typeof player.pauseVideo === 'function') { player.pauseVideo(); }", null)
+            playerWebView.value?.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
         }
     }
 
@@ -288,23 +372,23 @@ fun ShortPlayerItem(
             .fillMaxSize()
             .background(Color.Black)
     ) {
-        if (isSelected) {
+        if (isSelected && isTabActive) {
             AndroidView(
                 factory = { ctx ->
-                    android.webkit.WebView(ctx).apply {
+                    WebView(ctx).apply {
                         setBackgroundColor(android.graphics.Color.BLACK)
                         settings.apply {
                             javaScriptEnabled = true
                             domStorageEnabled = true
                             mediaPlaybackRequiresUserGesture = false
                         }
-                        webChromeClient = object : android.webkit.WebChromeClient() {}
-                        webViewClient = android.webkit.WebViewClient()
+                        webChromeClient = object : WebChromeClient() {}
+                        webViewClient = WebViewClient()
                         playerWebView.value = this
                     }
                 },
                 update = { view ->
-                    val webView = view as? android.webkit.WebView
+                    val webView = view as? WebView
                     playerWebView.value = webView
                     val currentVideoId = webView?.getTag(com.football.score.video.R.id.video_id_tag) as? String
                     if (currentVideoId != videoId) {
@@ -349,7 +433,12 @@ fun ShortPlayerItem(
                               },
                               events: {
                                 'onReady': function(event) { 
+                                    window.player = event.target;
                                     event.target.playVideo(); 
+                                },
+                                'onStateChange': function(event) {
+                                  // Sync window.player on any state change just in case
+                                  window.player = event.target;
                                 }
                               }
                             });
@@ -368,11 +457,12 @@ fun ShortPlayerItem(
                         )
                     }
 
-                    // Handle pause/play based on tab visibility
-                    if (isTabActive) {
-                        (view as? android.webkit.WebView)?.evaluateJavascript("if(player && typeof player.playVideo === 'function') { player.playVideo(); }", null)
+                    // Playback is primarily handled by the LaunchedEffect/DisposableEffect
+                    // but we keep this as a secondary sync point
+                    if (isTabActive && isSelected) {
+                        (view as? WebView)?.evaluateJavascript("if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }", null)
                     } else {
-                        (view as? android.webkit.WebView)?.evaluateJavascript("if(player && typeof player.pauseVideo === 'function') { player.pauseVideo(); }", null)
+                        (view as? WebView)?.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
                     }
                 },
                 modifier = Modifier.fillMaxSize()
@@ -395,7 +485,71 @@ fun ShortPlayerItem(
 @Composable
 fun VideoHubScreenPreview() {
     MaterialTheme {
-        VideoHubScreen(
+        VideoHubScreenContent(
+            shortsUiState = VideoUiState.Loading,
+            hubUiState = HubUiState.Loading,
+            onVideoClick = {}
+        )
+    }
+}
+
+// --- Comprehensive Previews for VideoHubContent ---
+
+private val sampleCategories = mapOf(
+    "Latest Highlights" to listOf(
+        YoutubeVideo("1", "Amazing Goal", "https://example.com/thumb1.jpg", "2024-03-01", "Highlight 1"),
+        YoutubeVideo("2", "Great Save", "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg", "2024-03-01", "Highlight 2")
+    ),
+    "Premier League" to listOf(
+        YoutubeVideo("3", "Match Recap", "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg", "2024-03-01", "PL 1")
+    )
+)
+
+@Preview(name = "Light Mode - Success", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark Mode - Success", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun VideoHubContentSuccessPreview() {
+    MaterialTheme {
+        VideoHubContent(
+            uiState = HubUiState.Success(sampleCategories),
+            onVideoClick = {}
+        )
+    }
+}
+
+@Preview(name = "Light Mode - Loading", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark Mode - Loading", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun VideoHubContentLoadingPreview() {
+    MaterialTheme {
+        VideoHubContent(
+            uiState = HubUiState.Loading,
+            onVideoClick = {}
+        )
+    }
+}
+
+@Preview(name = "Light Mode - Error", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark Mode - Error", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun VideoHubContentErrorPreview() {
+    MaterialTheme {
+        VideoHubContent(
+            uiState = HubUiState.Error("Network calculation failed."),
+            onVideoClick = {}
+        )
+    }
+}
+
+@Preview(name = "Light Mode - Empty", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Dark Mode - Empty", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun VideoHubContentEmptyPreview() {
+    MaterialTheme {
+        VideoHubContent(
+            uiState = HubUiState.Success(
+                mapOf("Empty League" to emptyList()) 
+            ),
             onVideoClick = {}
         )
     }

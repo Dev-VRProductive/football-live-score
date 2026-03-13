@@ -17,6 +17,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.LaunchedEffect
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
+import com.football.analytics.LocalAnalyticsHelper
+
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun VideoDetailScreen(
@@ -24,9 +30,19 @@ fun VideoDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val analyticsHelper = LocalAnalyticsHelper.current
+    
+    LaunchedEffect(videoId) {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "video|$videoId"))
+            )
+        )
+    }
+
     BackHandler {
         onBack()
     }
@@ -128,5 +144,23 @@ fun VideoDetailScreen(
             },
             modifier = Modifier.fillMaxSize()
         )
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Video Detail (Light Mode)", showBackground = true)
+@Preview(name = "Video Detail (Dark Mode)", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun VideoDetailScreenPreview() {
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
+            VideoDetailScreen(
+                videoId = "dQw4w9WgXcQ", // Dummy YouTube ID
+                onBack = {},
+            )
+        }
     }
 }

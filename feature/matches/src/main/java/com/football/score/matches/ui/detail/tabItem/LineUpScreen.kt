@@ -100,7 +100,7 @@ fun LineUpScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.loadMatchDetailsOnce(fixtureId.toStringOrEmpty())
+            matchDetailViewModel.loadMatchDetailsOnce()
             delay(1000)
             isRefreshing = false
         }

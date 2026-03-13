@@ -14,6 +14,8 @@ import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
+import com.football.model.PollStats
+import com.football.model.PollVoteRequest
 import com.football.model.Standings
 import com.football.model.SuggestedPlayers
 import com.football.model.SuggestedTeams
@@ -148,6 +150,15 @@ interface RetrofitNiaNetworkApi {
     
     @GET(value = "youtube/videos?type=hub")
     suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>>
+
+    @GET(value = "poll/stats")
+    suspend fun getPollStats(@Query("fixtureId") fixtureId: Int): PollStats
+
+    @retrofit2.http.POST(value = "poll/vote")
+    suspend fun submitVote(@retrofit2.http.Body request: PollVoteRequest): com.football.model.PollVoteRequest
+
+    @GET(value = "ads")
+    suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig
 }
 
 @Serializable
@@ -280,4 +291,13 @@ class RetrofitNiaNetwork @Inject constructor(
 
     override suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>> =
         getNetworkApi().getYouTubeVideoHub()
+
+    override suspend fun getPollStats(fixtureId: Int): com.football.model.PollStats =
+        getNetworkApi().getPollStats(fixtureId)
+
+    override suspend fun submitVote(request: com.football.model.PollVoteRequest): com.football.model.PollVoteRequest =
+        getNetworkApi().submitVote(request)
+
+    override suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig =
+        getNetworkApi().getAdsConfig()
 }

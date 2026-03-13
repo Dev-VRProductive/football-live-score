@@ -29,6 +29,9 @@ import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import designsystem.component.TeamMatchesLoading
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun TeamMatchesScreen(
@@ -101,3 +104,21 @@ private fun MatchError() {
         )
     }
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "TeamMatches Loading (Light)", showBackground = true)
+@Preview(name = "TeamMatches Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TeamMatchesLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                Loading()
+            }
+        }
+    }
+}
+

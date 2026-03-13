@@ -49,6 +49,9 @@ import com.football.ui.TimerWithFutureTimestamp
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun MatchHeader(
@@ -368,6 +371,27 @@ fun MatchHeader(
                     }
                 }
             }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "MatchHeader Loading (Light)", showBackground = true)
+@Preview(name = "MatchHeader Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun MatchHeaderLoadingPreview() {
+    FootballTheme {
+        Surface {
+            // Show just a loading indicator as MatchHeader needs complex args
+            CircularProgressIndicator(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxWidth()
+                    .height(80.dp)
+                    .padding(24.dp)
+            )
         }
     }
 }

@@ -94,6 +94,9 @@ data class AnalyticsEvent(
             const val APP_WIDGET= " app_widget"
             const val APP_WIDGET_SELECTED = "app_widget_selected"
             const val SHARE_PREDICTION = "share_prediction"
+            const val OPEN_NEWS = "open_news"
+            const val OPEN_VIDEO = "open_video"
+            const val OPEN_SHORT = "open_short"
 
         }
     }
@@ -124,6 +127,9 @@ data class AnalyticsEvent(
             const val PLAYER_STATS = "player_stats"
             const val ODDS = "odds"
             const val TROPHIES = "trophies"
+            const val NEWS = "news"
+            const val VIDEOS = "videos"
+            const val SHORTS = "shorts"
         }
     }
 }

@@ -80,10 +80,13 @@ import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
+import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.debounceClick
 import designsystem.icon.NiaIcons
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -420,4 +423,42 @@ fun getBitmapFromAsyncImage(imageUrl: String): Bitmap? {
     }
 
     return bitmap
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Team Detail Loading (Light)", showBackground = true)
+@Preview(name = "Team Detail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TeamDetailLoadingPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .background(androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer)
+                ) {
+                    Text(
+                        text = "Manchester United",
+                        color = androidx.compose.ui.graphics.Color.White,
+                        style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                designsystem.component.ShimmerLoading(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp)
+                        .height(44.dp)
+                )
+            }
+        }
+    }
 }

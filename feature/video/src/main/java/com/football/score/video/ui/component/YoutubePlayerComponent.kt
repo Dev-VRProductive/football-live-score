@@ -20,9 +20,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -43,62 +47,117 @@ fun YoutubePlayerComponent(
     modifier: Modifier = Modifier,
     onVideoClick: (String) -> Unit = {}
 ) {
-        val context = LocalContext.current
+    val context = LocalContext.current
+    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (isPressed) 0.95f else 1f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 150),
+        label = "ThumbnailPressScale"
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 9f)
+            .background(Color.Black, shape = MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.medium)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .animateContentSize()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(color = Color.White),
+                onClick = { onVideoClick(video.videoId) }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        AsyncImage(
+            model = ImageRequest.Builder(context)
+                .data(video.thumbnailUrl)
+                .crossfade(true)
+                .build(),
+            contentDescription = video.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Play Button Overlay
         Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .background(Color.Black)
-                .clickable { onVideoClick(video.videoId) },
+            modifier = Modifier
+                .size(42.dp)
+                .background(Color.Black.copy(alpha = 0.5f), shape = CircleShape)
+                .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(video.thumbnailUrl)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = video.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = "Play",
+                tint = Color.White,
+                modifier = Modifier.size(28.dp)
             )
-
-            // Play Button Overlay
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .background(Color.Black.copy(alpha = 0.5f), shape = CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = "Play",
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-
-            // Title Overlay at the Bottom
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomStart)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))
-                        )
-                    )
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    text = video.title,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    fontWeight = FontWeight.Medium
-                )
-            }
         }
-    // WebView logic removed to enforce full-screen VideoDetail navigation
+
+        // Title Overlay at the Bottom
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomStart)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Black.copy(alpha = 0.4f), Color.Black.copy(alpha = 0.8f))
+                    )
+                )
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = video.title,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+// --- Previews ---
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Light Mode - Standard", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@androidx.compose.ui.tooling.preview.Preview(name = "Dark Mode - Standard", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@androidx.compose.ui.tooling.preview.PreviewFontScale
+@Composable
+fun YoutubePlayerComponentPreview() {
+    MaterialTheme {
+        YoutubePlayerComponent(
+            video = YoutubeVideo(
+                videoId = "123",
+                title = "Amazing Champions League Goal by Messi vs Bayern Munich 2015",
+                thumbnailUrl = "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
+                publishedAt = "2024-03-01",
+                channelTitle = "Sports Highlight"
+            ),
+            modifier = Modifier.width(300.dp)
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Short Title", showBackground = true)
+@Composable
+fun YoutubePlayerComponentShortTitlePreview() {
+    MaterialTheme {
+        YoutubePlayerComponent(
+            video = YoutubeVideo(
+                videoId = "123",
+                title = "Short Title",
+                thumbnailUrl = "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
+                publishedAt = "2024-03-01",
+                channelTitle = "Sports"
+            ),
+            modifier = Modifier.width(260.dp)
+        )
+    }
 }

@@ -17,6 +17,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.formatTimeStamp
 import designsystem.component.MinSpace
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -83,3 +86,27 @@ fun getTimeDifference(futureTimestamp: Long, timeZone: String): String {
     // Format the difference
     return String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "TimerCountdown (Light)", showBackground = true)
+@Preview(name = "TimerCountdown (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TimerWithFutureTimestampPreview() {
+    FootballTheme {
+        Surface {
+            Column(
+                modifier = Modifier,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(text = "20:00", fontWeight = FontWeight.Light, color = Color.White, textAlign = TextAlign.Center)
+                MinSpace()
+                Text(text = "01:30:00", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+

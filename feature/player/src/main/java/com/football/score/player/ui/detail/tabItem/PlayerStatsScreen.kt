@@ -52,6 +52,9 @@ import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
 
 @Composable
@@ -362,5 +365,32 @@ private fun PlayerLeagueOption(
             )
         }
 
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "PlayerStats Loading (Light)", showBackground = true)
+@Preview(name = "PlayerStats Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PlayerStatsLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                androidx.compose.material3.CircularProgressIndicator()
+            }
+        }
+    }
+}
+
+@Preview(name = "SimpleStatRow", showBackground = true)
+@Composable
+fun SimpleStatRowPreview() {
+    FootballTheme {
+        Surface {
+            SimpleStatRow(label = "Goals", value = "12")
+        }
     }
 }

@@ -18,8 +18,21 @@ class MatchRepositoryImp @Inject constructor(
     private val footKickDatabase: FootKickDatabase
 ) : MatchRepository {
 
-    override suspend fun getFixtures(query: com.football.model.FixtureQuery) =
-        networkApi.getFixtures(query)
+    private val fixtureCache = java.util.concurrent.ConcurrentHashMap<com.football.model.FixtureQuery, Pair<com.football.model.Fixtures, Long>>()
+    private val CACHE_TTL_MS = 30_000L
+
+    override suspend fun getFixtures(query: com.football.model.FixtureQuery): com.football.model.Fixtures {
+        val cached = fixtureCache[query]
+        val currentTime = System.currentTimeMillis()
+        
+        if (cached != null && (currentTime - cached.second) < CACHE_TTL_MS) {
+            return cached.first
+        }
+        
+        val result = networkApi.getFixtures(query)
+        fixtureCache[query] = Pair(result, currentTime)
+        return result
+    }
 
     override suspend fun getFixtureDetail(query: com.football.model.FixtureQuery): FixtureDetail =
         networkApi.getFixtureDetail(query)
@@ -64,5 +77,16 @@ class MatchRepositoryImp @Inject constructor(
 private fun DbAdUnit.toDomain() = AdUnit(
     adUnit = adUnit,
     key = key,
-    secondaryValue = secondaryValue
+    adType = adType,
+    refreshRate = refreshRate,
+    secondaryValue = secondaryValue,
+    mediators = mediators?.map { m ->
+        com.football.model.AdMediator(
+            id = m.id ?: "",
+            unitId = m.unit_id,
+            role = m.role,
+            priority = m.priority,
+            isBidding = m.is_bidding
+        )
+    } ?: emptyList()
 )

@@ -33,6 +33,9 @@ import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.ShimmerLoading
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -466,3 +469,23 @@ private fun LeagueMatchError(throwable: Throwable? = Exception(), onRetry: () ->
         throwable = throwable
     )
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "LeagueMatches Loading (Light)", showBackground = true)
+@Preview(name = "LeagueMatches Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeagueMatchesLoadingPreview() {
+    FootballTheme {
+        Surface {
+            CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                ShimmerLoading(
+                    modifier = androidx.compose.ui.Modifier.padding(5.dp)
+                )
+            }
+        }
+    }
+}
+

@@ -264,18 +264,7 @@ fun MatchesScreen(
     }
 }
 
-@Preview
-@Composable
-fun MatchesScreenPreview() {
-    MatchesScreen(
-        modifier = Modifier,
-        onFixtureClick = {},
-        onLeagueClick = {},
-        matchDate = "2022-10-10",
-        currentMatchDate = {},
-        matchViewModel = hiltViewModel()
-    )
-}
+// Removed MatchesScreenPreview due to unhoisted ViewModel. Previews focus on the stateless Content variants.
 
 
 @Composable
@@ -308,6 +297,25 @@ fun MatchListing(
         }
     }
 
+    MatchListingContent(
+        fixtures = fixtures,
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        onFixtureClick = onFixtureClick,
+        onLeagueClick = onLeagueClick,
+        onVideoClick = onVideoClick
+    )
+}
+
+@Composable
+fun MatchListingContent(
+    fixtures: Result<List<ListItem>>,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onLeagueClick: (League) -> Unit,
+    onVideoClick: (String) -> Unit = {}
+) {
     CommonPullToRefresh(isRefreshing, onRefresh) {
         when (fixtures) {
             is Result.Error -> MatchError(
@@ -324,7 +332,8 @@ fun MatchListing(
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         fixtureType = FixtureType.LISTING,
-                        onVideoClick = onVideoClick
+                        onVideoClick = onVideoClick,
+                        matchViewModel = null
                     )
                 } else {
                     MatchError(liveMatch = false, onRetry = onRefresh)
@@ -342,24 +351,94 @@ fun MatchListing(
 
     }
 
-
 }
 
-@Preview
+val mockLeague = League(
+    id = 140,
+    name = "La Liga",
+    country = "Spain",
+    logo = "https://media.api-sports.io/football/leagues/140.png",
+    flag = "https://media.api-sports.io/flags/es.svg"
+)
+
+val mockLeagueHeader = LeagueHeader(
+    league = mockLeague,
+    matchCount = 1,
+    isExpanded = true
+)
+
+val mockMatchUiModel = MatchUiModel(
+    id = 12345,
+    date = "2023-10-28T16:15:00+00:00",
+    status = "Match Finished",
+    statusShort = "FT",
+    time = "18:15",
+    homeTeamName = "Barcelona",
+    homeTeamLogo = "https://media.api-sports.io/football/teams/529.png",
+    homeTeamScore = "1",
+    homeTeamId = 529,
+    homeWinner = false,
+    awayTeamName = "Real Madrid",
+    awayTeamLogo = "https://media.api-sports.io/football/teams/541.png",
+    awayTeamScore = "2",
+    awayTeamId = 541,
+    awayWinner = true,
+    homeRedCards = 0,
+    awayRedCards = 0,
+    leagueName = "La Liga",
+    leagueLogo = "https://media.api-sports.io/football/leagues/140.png",
+    originalData = Fixtures.Response(null, null, null, null, null)
+)
+
+val mockFixturesList = listOf(mockLeagueHeader, mockMatchUiModel)
+
+@Preview(name = "Light Mode", showBackground = true)
+@Preview(name = "Dark Mode", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
 fun MatchListingPreview() {
-    MatchListing(
-        date = Pair("Today", "2022-10-10"),
-        matchViewModel = hiltViewModel(),
-        onFixtureClick = {},
-        onLeagueClick = {}
-    )
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            MatchListingContent(
+                fixtures = Result.Success(mockFixturesList),
+                isRefreshing = false,
+                onRefresh = {},
+                onFixtureClick = {},
+                onLeagueClick = {}
+            )
+        }
+    }
 }
 
-@Preview
+@Preview(name = "Loading State")
 @Composable
-fun MatchErrorPreview() {
-    MatchError(liveMatch = false, onRetry = {})
+fun MatchListingLoadingPreview() {
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            MatchListingContent(
+                fixtures = Result.Loading(),
+                isRefreshing = false,
+                onRefresh = {},
+                onFixtureClick = {},
+                onLeagueClick = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Error State")
+@Composable
+fun MatchListingErrorPreview() {
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            MatchListingContent(
+                fixtures = Result.Error(Exception("Network error")),
+                isRefreshing = false,
+                onRefresh = {},
+                onFixtureClick = {},
+                onLeagueClick = {}
+            )
+        }
+    }
 }
 
 @Composable
@@ -394,6 +473,31 @@ fun TodayMatchListing(
         }
     }
 
+    TodayMatchListingContent(
+        date = date,
+        fixtures = fixtures,
+        liveMatch = liveMatch,
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        onFixtureClick = onFixtureClick,
+        onLeagueClick = onLeagueClick,
+        onVideoClick = onVideoClick,
+        onToggleLive = { matchViewModel.toggleLive() }
+    )
+}
+
+@Composable
+fun TodayMatchListingContent(
+    date: Pair<String, String>,
+    fixtures: Result<List<ListItem>>,
+    liveMatch: Boolean,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    onFixtureClick: (Fixtures.Response) -> Unit,
+    onLeagueClick: (League) -> Unit,
+    onVideoClick: (String) -> Unit = {},
+    onToggleLive: () -> Unit
+) {
     CommonPullToRefresh(isRefreshing, onRefresh) {
         when (fixtures) {
             is Result.Error -> MatchError(
@@ -410,7 +514,8 @@ fun TodayMatchListing(
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         fixtureType = FixtureType.LISTING,
-                        onVideoClick = onVideoClick
+                        onVideoClick = onVideoClick,
+                        matchViewModel = null
                     )
                 } else {
                     MatchError(liveMatch = liveMatch, onRetry = onRefresh)
@@ -434,9 +539,8 @@ fun TodayMatchListing(
                         .align(Alignment.BottomEnd)
                         .offset(y = (-20).dp, x = (-30).dp),
                     selected = liveMatch,
-                    onSelectedChange = {
-                        matchViewModel.toggleLive()
-                    }, leadingIcon = {
+                    onSelectedChange = { onToggleLive() },
+                    leadingIcon = {
                         Image(
                             painter = painterResource(R.drawable.ic_live_ball),
                             contentDescription = "Live",
@@ -455,22 +559,26 @@ fun TodayMatchListing(
             }
         }
     }
-
-
 }
 
-@Preview
+@Preview(name = "Today Match Listing (Light Mode)")
+@Preview(name = "Today Match Listing (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun TodayMatchListingPreview() {
-    TodayMatchListing(
-        date = Pair(
-            first = "Today",
-            second = "2023-10-21"
-        ),
-        matchViewModel = hiltViewModel(),
-        onFixtureClick = {},
-        onLeagueClick = {}
-    )
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            TodayMatchListingContent(
+                date = Pair("Today", "2023-10-21"),
+                fixtures = Result.Success(mockFixturesList),
+                liveMatch = true,
+                isRefreshing = false,
+                onRefresh = {},
+                onFixtureClick = {},
+                onLeagueClick = {},
+                onToggleLive = {}
+            )
+        }
+    }
 }
 
 @Composable
@@ -496,7 +604,7 @@ fun FixtureItems(
     onLeagueClick: (League) -> Unit,
     onVideoClick: (String) -> Unit = {},
     fixtureType: FixtureType,
-    matchViewModel: MatchViewModel = hiltViewModel()
+    matchViewModel: MatchViewModel? = null
 
 ) {
     val isClickable = remember { mutableStateOf(true) } // Shared state for all items
@@ -506,7 +614,7 @@ fun FixtureItems(
     var adUnit by remember { mutableStateOf("") }
     var key by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
-        matchViewModel.getAdListing().collectLatest {
+        matchViewModel?.getAdListing()?.collectLatest {
             if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit
                 BannerAdManager.preloadAd(context, it.adUnit)
@@ -520,7 +628,7 @@ fun FixtureItems(
     
 
     LaunchedEffect(Unit) {
-        matchViewModel.getDetailAdListing().collectLatest {
+        matchViewModel?.getDetailAdListing()?.collectLatest {
             if (it != null && it.adUnit.isNotEmpty()) {
                 BannerAdManager.preloadAd(context, it.adUnit, collapsible = false)
             }
@@ -762,18 +870,21 @@ fun FixtureItems(
 
 }
 
-@Preview
+@Preview(name = "Fixture Items (Light Mode)")
+@Preview(name = "Fixture Items (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun FixtureItemsPreview() {
-    FixtureItems(
-        modifier = Modifier,
-        fixtures = listOf(),
-        onFixtureClick = {},
-        teamId = "123",
-        onLeagueClick = {},
-        fixtureType = FixtureType.LISTING,
-        matchViewModel = hiltViewModel()
-    )
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            FixtureItems(
+                fixtures = mockFixturesList,
+                onFixtureClick = {},
+                onLeagueClick = {},
+                fixtureType = FixtureType.LISTING,
+                matchViewModel = null // Using the nullable fix
+            )
+        }
+    }
 }
 
 @Preview

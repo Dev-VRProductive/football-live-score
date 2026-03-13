@@ -126,21 +126,49 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun adUnitSetup() {
-        val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
-        val adUnitsObj = myEntryPoint.provideJson().decodeFromString<List<AdUnitsItem>>(adUnits)
-        Timber.tag(TAG).d("AdUnits-> ${adUnitsObj}")
+        try {
+            val adsConfig = myEntryPoint.provideNiaNetworkDataSource().getAdsConfig()
+            Timber.tag(TAG).d("AdUnits from Centralized API -> $adsConfig")
 
-        adUnitsObj.forEach {
-            Timber.tag(TAG)
-                .d("Ad-Units-> ${it.key.toStringOrEmpty()}  ${it.adUnit.toStringOrEmpty()}")
+            adsConfig.placements.values.forEach { placement ->
+                // Map network mediators to database mediators
+                val dbMediators = placement.mediators.map { m ->
+                    com.football.score.database.model.AdMediator(
+                        id = m.id,
+                        mediator_name = m.mediator_name,
+                        unit_id = m.unit_id,
+                        role = m.role,
+                        priority = m.priority,
+                        is_bidding = m.is_bidding
+                    )
+                }
 
-            myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
-                AdUnit(
-                    adUnit = it.adUnit.toStringOrEmpty(),
-                    key = it.key.toStringOrEmpty(),
-                    secondaryValue = it.secondaryValue
+                myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
+                    AdUnit(
+                        key = placement.key,
+                        adUnit = placement.mediators.firstOrNull { it.role == "PRIMARY" }?.unit_id ?: "",
+                        adType = placement.ad_type,
+                        refreshRate = placement.refresh_rate,
+                        mediators = dbMediators
+                    )
                 )
-            )
+            }
+        } catch (e: Exception) {
+            Timber.e(e, "Failed to sync AdUnits from Centralized API")
+            // Fallback to Firebase for legacy support if needed, or just log
+            val adUnits = Firebase.remoteConfig.getString(AD_UNITS)
+            if (adUnits.isNotEmpty() && adUnits != "[]") {
+                val adUnitsObj = myEntryPoint.provideJson().decodeFromString<List<AdUnitsItem>>(adUnits)
+                adUnitsObj.forEach {
+                    myEntryPoint.provideDataBase().adUnitDao().insertAdUnit(
+                        AdUnit(
+                            adUnit = it.adUnit.toStringOrEmpty(),
+                            key = it.key.toStringOrEmpty(),
+                            secondaryValue = it.secondaryValue
+                        )
+                    )
+                }
+            }
         }
     }
 

@@ -27,6 +27,9 @@ import com.football.score.league.detail.LeagueDetailViewModel
 import designsystem.F11Card
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallTeamIcon
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -241,3 +244,23 @@ private fun CoverageBadges(coverage: Leagues.Response.Season.Coverage?) {
         }
     }
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "LeagueSeasons Loading (Light)", showBackground = true)
+@Preview(name = "LeagueSeasons Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeagueSeasonsLoadingPreview() {
+    FootballTheme {
+        Surface {
+            ShimmerLoading(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            )
+        }
+    }
+}
+

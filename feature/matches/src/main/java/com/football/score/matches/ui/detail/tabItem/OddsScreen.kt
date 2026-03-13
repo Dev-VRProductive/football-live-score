@@ -54,8 +54,8 @@ fun OddsScreen(
         isRefreshing = true
         coroutineScope.launch {
             oddsResult = Result.Loading()
-            matchDetailViewModel.getOdds(fixtureId).collectLatest {
-                oddsResult = it
+            matchDetailViewModel.getOdds(fixtureId).collectLatest { result ->
+                oddsResult = result
             }
             delay(1000)
             isRefreshing = false

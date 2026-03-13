@@ -46,6 +46,9 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun LeaguePlayersScreen(
@@ -259,4 +262,19 @@ fun LeaguePlayerItem(
     }
 
 
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "LeaguePlayers Loading (Light)", showBackground = true)
+@Preview(name = "LeaguePlayers Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeaguePlayersLoadingPreview() {
+    FootballTheme {
+        Surface {
+            ShowLoading()
+        }
+    }
 }

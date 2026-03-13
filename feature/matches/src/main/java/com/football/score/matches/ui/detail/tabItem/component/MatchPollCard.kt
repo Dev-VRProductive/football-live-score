@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -31,15 +34,32 @@ fun MatchPollCard(
     homeTeam: FixtureDetail.Response.Teams.Away?,
     awayTeam: FixtureDetail.Response.Teams.Away?,
     percentages: FixturePredictions.Response.Predictions.Percent?,
+    savedVote: String? = null,
+    globalStats: com.football.model.PollStats? = null,
     modifier: Modifier = Modifier,
+    onVoteClicked: (String) -> Unit,
     onVotedOrSkipped: () -> Unit
 ) {
-    var hasVoted by rememberSaveable { mutableStateOf(false) }
-    var selectedVote by rememberSaveable { mutableStateOf("") }
+    var hasVoted by remember(savedVote) { mutableStateOf(savedVote != null) }
+    var selectedVote by remember(savedVote) { mutableStateOf(savedVote ?: "") }
 
-    val homePercent = percentages?.home?.replace("%", "")?.toFloatOrNull() ?: 33f
-    val drawPercent = percentages?.draw?.replace("%", "")?.toFloatOrNull() ?: 34f
-    val awayPercent = percentages?.away?.replace("%", "")?.toFloatOrNull() ?: 33f
+    val homePercent = if (globalStats != null && globalStats.total > 0) {
+        (globalStats.home.toFloat() / globalStats.total * 100).coerceIn(0f, 100f)
+    } else {
+        percentages?.home?.replace("%", "")?.toFloatOrNull() ?: 33f
+    }
+
+    val drawPercent = if (globalStats != null && globalStats.total > 0) {
+        (globalStats.draw.toFloat() / globalStats.total * 100).coerceIn(0f, 100f)
+    } else {
+        percentages?.draw?.replace("%", "")?.toFloatOrNull() ?: 34f
+    }
+
+    val awayPercent = if (globalStats != null && globalStats.total > 0) {
+        (globalStats.away.toFloat() / globalStats.total * 100).coerceIn(0f, 100f)
+    } else {
+        percentages?.away?.replace("%", "")?.toFloatOrNull() ?: 33f
+    }
 
     F11Card(
         modifier = modifier
@@ -71,6 +91,8 @@ fun MatchPollCard(
                     ) {
                         selectedVote = "HOME"
                         hasVoted = true
+                        onVoteClicked("HOME")
+                        onVotedOrSkipped()
                     }
                     PollButton(
                         text = "X\nDraw",
@@ -78,6 +100,8 @@ fun MatchPollCard(
                     ) {
                         selectedVote = "DRAW"
                         hasVoted = true
+                        onVoteClicked("DRAW")
+                        onVotedOrSkipped()
                     }
                     PollButton(
                         text = "2\n${awayTeam?.name.toStringOrEmpty()}",
@@ -85,6 +109,7 @@ fun MatchPollCard(
                     ) {
                         selectedVote = "AWAY"
                         hasVoted = true
+                        onVoteClicked("AWAY")
                         onVotedOrSkipped()
                     }
                 }
@@ -99,6 +124,7 @@ fun MatchPollCard(
                         .clickable {
                             hasVoted = true
                             selectedVote = "SKIP"
+                            onVoteClicked("SKIP")
                             onVotedOrSkipped()
                         }
                         .padding(8.dp)
@@ -183,12 +209,30 @@ private fun PollResultBar(
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
             )
-            Text(
-                text = "${animatedPercent.toInt()}%",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Your Vote",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                Text(
+                    text = "${animatedPercent.toInt()}%",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
         Spacer(modifier = Modifier.height(6.dp))
         Box(

@@ -8,11 +8,33 @@ import kotlinx.serialization.Serializable
 @Entity(tableName = "ad_units")
 @Serializable
 data class AdUnit(
-    @SerialName("adUnit")
-    val adUnit: String = "", // Important: Initialize the primary key!
     @PrimaryKey
     @SerialName("key")
-    val key: String = "", // Allow null for the new column during migration
+    @androidx.room.ColumnInfo(name = "key")
+    val key: String,
+    @SerialName("adUnit")
+    @androidx.room.ColumnInfo(name = "ad_unit")
+    val adUnit: String = "",
+    @SerialName("ad_type")
+    @androidx.room.ColumnInfo(name = "ad_type")
+    val adType: String = "BANNER",
+    @SerialName("refresh_rate")
+    @androidx.room.ColumnInfo(name = "refresh_rate")
+    val refreshRate: Int = 0,
     @SerialName("secondary_value")
-    val secondaryValue: String? = null // Allow null for the new column during migration
+    @androidx.room.ColumnInfo(name = "secondary_value")
+    val secondaryValue: String? = null,
+    @SerialName("mediators")
+    @androidx.room.ColumnInfo(name = "mediators")
+    val mediators: List<AdMediator>? = emptyList()
+)
+
+@Serializable
+data class AdMediator(
+    val id: String?,
+    val mediator_name: String?,
+    val unit_id: String,
+    val role: String,
+    val priority: Int,
+    val is_bidding: Boolean
 )

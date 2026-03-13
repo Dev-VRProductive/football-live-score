@@ -92,7 +92,9 @@ import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -489,3 +491,50 @@ fun LeaguePage(
 }
 
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "LeagueDetail Loading (Light)", showBackground = true)
+@Preview(name = "LeagueDetail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeagueDetailLoadingPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Simulate league header
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .background(androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer)
+                )
+                // Simulate tab loading
+                ShimmerLoading(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp)
+                        .height(44.dp)
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "League Year Dropdown", showBackground = true)
+@Composable
+fun LeagueYearDropdownPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface {
+            LeagueYearDropdown(
+                selectedYear = 2024,
+                seasons = listOf(2024, 2023, 2022),
+                fullSeasons = null,
+                onYearSelected = {}
+            )
+        }
+    }
+}

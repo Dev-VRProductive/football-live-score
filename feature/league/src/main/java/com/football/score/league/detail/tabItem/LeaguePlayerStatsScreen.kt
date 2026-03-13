@@ -31,6 +31,9 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallRoundIcon
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun LeaguePlayerStatsScreen(
@@ -137,6 +140,23 @@ fun LeaguePlayerStatsScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "LeaguePlayerStats Loading (Light)", showBackground = true)
+@Preview(name = "LeaguePlayerStats Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeaguePlayerStatsLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                androidx.compose.material3.CircularProgressIndicator()
             }
         }
     }

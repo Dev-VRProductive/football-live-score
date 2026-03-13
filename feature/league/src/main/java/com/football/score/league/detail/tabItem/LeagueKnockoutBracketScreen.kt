@@ -30,6 +30,9 @@ import com.football.score.league.detail.LeagueDetailViewModel
 import designsystem.component.ShimmerLoading
 import com.football.common.extensions.toStringOrEmpty
 import designsystem.component.SmallTeamIcon
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.flow.collectLatest
@@ -373,3 +376,19 @@ private fun calculateDateRange(matches: List<com.football.model.MatchUiModel>): 
     return if (start == end) start else "$start - $end"
 }
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "KnockoutBracket Loading (Light)", showBackground = true)
+@Preview(name = "KnockoutBracket Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeagueKnockoutBracketLoadingPreview() {
+    FootballTheme {
+        Surface {
+            ShimmerLoading(
+                modifier = androidx.compose.ui.Modifier.fillMaxSize()
+            )
+        }
+    }
+}

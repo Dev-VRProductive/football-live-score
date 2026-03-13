@@ -68,6 +68,14 @@ import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.StatsLoading
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.football.common.extensions.standingFormColor
+import designsystem.theme.GoalColor
+import designsystem.theme.YellowCardColor
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -236,7 +244,7 @@ fun TeamStatsList(modifier: Modifier = Modifier, response: TeamStats.Response) {
             PenaltySummary(response.penalty)
         }
         item {
-            FailedToScore(response.failedToScore)
+            FailedToScore(response)
         }
         item {
             GoalDistribution(response.goals)
@@ -339,52 +347,36 @@ private fun CleanSheetSection(response: TeamStats.Response) {
                 MinSpace()
                 Text(
                     text = stringResource(id = R.string.cleansheet),
+                    fontWeight = FontWeight.Bold
                 )
             }
             MinSpace()
             HorizontalDivider()
             SmallSpace()
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.align(Alignment.CenterStart)) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_venue_icon),
-                        contentDescription = "Home"
-                    )
-                    MinSpace()
-                    Text(
-                        text = stringResource(id = R.string.home),
-                        modifier = Modifier.padding(start = 5.dp),
-                        fontSize = 14.sp
-                    )
-                }
-                Row(Modifier.align(Alignment.CenterEnd)) {
-                    Text(
-                        text = response.cleanSheet?.home.toStringOrEmpty(),
-                        modifier = Modifier.padding(start = 5.dp), fontSize = 12.sp
-                    )
-                }
-            }
-
-            Box(modifier = Modifier.fillMaxWidth()) {
-
-                Row(Modifier.align(Alignment.CenterStart)) {
-                    Icon(
-                        imageVector = Icons.Filled.FlightTakeoff,
-                        contentDescription = "Away"
-                    )
-                    MinSpace()
-                    Text(
-                        text = stringResource(id = R.string.away),
-                        modifier = Modifier.padding(start = 5.dp),
-                        fontSize = 14.sp
-                    )
-                }
-                Row(Modifier.align(Alignment.CenterEnd)) {
-                    Text(
-                        text = response.cleanSheet?.away.toStringOrEmpty(),
-                        modifier = Modifier.padding(start = 5.dp), fontSize = 12.sp
-                    )
-                }
+            
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                val cleanSheet = response.cleanSheet ?: return@F11Card
+                StatRatioChart(
+                    label = "Home",
+                    value = cleanSheet.home ?: 0,
+                    total = response.fixtures?.played?.home ?: 0,
+                    color = GoalColor
+                )
+                StatRatioChart(
+                    label = "Away",
+                    value = cleanSheet.away ?: 0,
+                    total = response.fixtures?.played?.away ?: 0,
+                    color = GoalColor
+                )
+                StatRatioChart(
+                    label = "Total",
+                    value = cleanSheet.total ?: 0,
+                    total = response.fixtures?.played?.total ?: 0,
+                    color = GoalColor
+                )
             }
         }
     }
@@ -472,37 +464,59 @@ private fun Goals(points: Int, response: TeamStats.Response) {
             MinSpace()
             HorizontalDivider()
             SmallSpace()
-            Row(Modifier.align(Alignment.End)) {
-                Text(text = stringResource(R.string.home), fontSize = 12.sp)
-                MinSpace()
-                Text(text = stringResource(R.string.away), fontSize = 12.sp)
-            }
+            GoalStatRow(
+                label = stringResource(id = R.string.goals_for),
+                homeValue = response.goals?.forX?.total?.home.toIntOrZero(),
+                awayValue = response.goals?.forX?.total?.away.toIntOrZero(),
+                color = GoalColor
+            )
+            SmallSpace()
+            GoalStatRow(
+                label = stringResource(id = R.string.goals_against),
+                homeValue = response.goals?.against?.total?.home.toIntOrZero(),
+                awayValue = response.goals?.against?.total?.away.toIntOrZero(),
+                color = RedColor
+            )
+        }
+    }
+}
 
-
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.align(Alignment.CenterStart)) {
-                    Text(
-                        text = stringResource(id = R.string.goals_for),
-                        modifier = Modifier.padding(start = 5.dp),
-                        fontSize = 14.sp
-                    )
-                }
-                Row(Modifier.align(Alignment.CenterEnd)) {
-                    GoalForm(item = response.fixtures, goalDiff = response.goals, isHome = true)
-                }
+@Composable
+private fun GoalStatRow(
+    label: String,
+    homeValue: Int,
+    awayValue: Int,
+    color: Color
+) {
+    val total = (homeValue + awayValue).coerceAtLeast(1).toFloat()
+    val homeRatio = homeValue / total
+    
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = label, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface)
+            Row {
+                Text(text = homeValue.toString(), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(text = " / ", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = awayValue.toString(), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
-            Box(modifier = Modifier.fillMaxWidth()) {
-                Row(Modifier.align(Alignment.CenterStart)) {
-                    Text(
-                        text = stringResource(id = R.string.goals_against),
-                        modifier = Modifier.padding(start = 5.dp),
-                        fontSize = 14.sp
-                    )
-                }
-                Row(Modifier.align(Alignment.CenterEnd)) {
-                    GoalForm(item = response.fixtures, goalDiff = response.goals, isHome = true)
-                }
-            }
+        }
+        MinSpace()
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(homeRatio)
+                    .height(8.dp)
+                    .background(color, RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp))
+            )
         }
     }
 }
@@ -741,26 +755,46 @@ fun TeamForm(form: String?) {
             .fillMaxWidth()
             .padding(5.dp)
     ) {
-        Column(Modifier.padding(10.dp)) {
+        Column(Modifier.padding(15.dp)) {
             Text(
                 text = stringResource(id = R.string.form),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium
             )
             MinSpace()
-            HorizontalDivider()
+            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
             SmallSpace()
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
                 items(form.toList()) { char ->
-                    Box(modifier = Modifier.padding(2.dp)) {
-                        Form(it = char, modifier = Modifier.size(24.dp))
-                    }
+                    ModernFormChip(it = char)
                 }
             }
         }
+    }
+}
+
+@Composable
+fun ModernFormChip(it: Char) {
+    Box(
+        modifier = Modifier
+            .padding(4.dp)
+            .size(28.dp)
+            .background(it.standingFormColor(), RoundedCornerShape(6.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = it.toString(),
+            textAlign = TextAlign.Center,
+            style = TextStyle(
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+                fontSize = 12.sp
+            )
+        )
     }
 }
 
@@ -856,8 +890,8 @@ fun PenaltySummary(penalty: TeamStats.Response.Penalty?) {
 }
 
 @Composable
-fun FailedToScore(failedToScore: TeamStats.CleanSheet?) {
-    if (failedToScore == null) return
+fun FailedToScore(response: TeamStats.Response) {
+    val failedToScore = response.failedToScore ?: return
     F11Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -872,10 +906,28 @@ fun FailedToScore(failedToScore: TeamStats.CleanSheet?) {
             MinSpace()
             HorizontalDivider()
             SmallSpace()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                StatValueItem("Home", failedToScore.home)
-                StatValueItem("Away", failedToScore.away)
-                StatValueItem("Total", failedToScore.total)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                StatRatioChart(
+                    label = "Home",
+                    value = failedToScore.home ?: 0,
+                    total = response.fixtures?.played?.home ?: 0,
+                    color = RedColor
+                )
+                StatRatioChart(
+                    label = "Away",
+                    value = failedToScore.away ?: 0,
+                    total = response.fixtures?.played?.away ?: 0,
+                    color = RedColor
+                )
+                StatRatioChart(
+                    label = "Total",
+                    value = failedToScore.total ?: 0,
+                    total = response.fixtures?.played?.total ?: 0,
+                    color = RedColor
+                )
             }
         }
     }
@@ -906,7 +958,7 @@ fun GoalDistribution(goals: TeamStats.Response.Goals?) {
             MinSpace()
             HorizontalDivider()
             SmallSpace()
-            DistributionTable(goals.forX?.minute)
+            DistributionChart(goals.forX?.minute, color = GoalColor)
         }
     }
 }
@@ -928,13 +980,116 @@ fun CardDistribution(cards: TeamStats.Response.Cards?) {
             MinSpace()
             HorizontalDivider()
             SmallSpace()
-            DistributionTable(cards.yellow)
+            DistributionChart(cards.yellow, color = YellowCardColor)
         }
     }
 }
 
 @Composable
+fun DistributionChart(minute: TeamStats.Minute?, color: Color) {
+    if (minute == null) return
+    val segments = listOf(
+        "0-15" to (minute.x015?.total ?: 0),
+        "16-30" to (minute.x1630?.total ?: 0),
+        "31-45" to (minute.x3145?.total ?: 0),
+        "46-60" to (minute.x4660?.total ?: 0),
+        "61-75" to (minute.x6175?.total ?: 0),
+        "76-90" to (minute.x7690?.total ?: 0),
+        "91-105" to (minute.x91105?.total ?: 0)
+    ).filter { it.second > 0 }
+
+    if (segments.isEmpty()) {
+        Text(
+            text = "No data available",
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        return
+    }
+
+    val maxVal = segments.maxOf { it.second }.toFloat()
+
+    Column(Modifier.padding(vertical = 8.dp)) {
+        segments.forEach { (label, count) ->
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = label,
+                    modifier = Modifier.width(50.dp),
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(8.dp)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(if (maxVal > 0) count / maxVal else 0.1f)
+                            .height(8.dp)
+                            .background(color, RoundedCornerShape(4.dp))
+                    )
+                }
+                
+                Text(
+                    text = count.toString(),
+                    modifier = Modifier.padding(start = 8.dp).width(20.dp),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.End,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun StatRatioChart(label: String, value: Int, total: Int, color: Color) {
+    val percentage = if (total > 0) (value.toFloat() / total.toFloat()) else 0f
+    
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(8.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(60.dp)) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                val strokeWidth = 6.dp.toPx()
+                drawArc(
+                    color = color.copy(alpha = 0.15f),
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                )
+                drawArc(
+                    color = color,
+                    startAngle = -90f,
+                    sweepAngle = 360f * percentage,
+                    useCenter = false,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = strokeWidth, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                )
+            }
+            Text(
+                text = "${(percentage * 100).toInt()}%",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        SmallSpace()
+        Text(text = label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = "$value/$total", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
 fun DistributionTable(minute: TeamStats.Minute?) {
+    // Legacy mapping kept for backward compatibility if needed, but and replaced by DistributionChart in primary UI.
     if (minute == null) return
     val segments = listOf(
         "0-15" to minute.x015,
@@ -959,6 +1114,25 @@ fun DistributionTable(minute: TeamStats.Minute?) {
                     Text(data.total.toString(), fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
                     Text(data.percentage ?: "0%", fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
                 }
+            }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "TeamStats Loading (Light)", showBackground = true)
+@Preview(name = "TeamStats Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TeamStatsLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                StatsLoading(
+                    modifier = androidx.compose.ui.Modifier.padding(5.dp)
+                )
             }
         }
     }

@@ -23,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
+import designsystem.theme.FootballTheme
 
 @Composable
 fun ShimmerLoading(
@@ -336,6 +339,38 @@ fun StatsLoading(
                     )
             )
             MinSpace()
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "ShimmerLoading (Light)", showBackground = true)
+@Preview(name = "ShimmerLoading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@androidx.compose.runtime.Composable
+fun ShimmerLoadingPreview() {
+    FootballTheme {
+        Surface {
+            ShimmerLoading(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            )
+        }
+    }
+}
+
+@Preview(name = "H2HLoading (Light)", showBackground = true)
+@Preview(name = "H2HLoading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@androidx.compose.runtime.Composable
+fun H2HLoadingComponentPreview() {
+    FootballTheme {
+        Surface {
+            H2HLoading(
+                modifier = androidx.compose.ui.Modifier.padding(5.dp)
+            )
         }
     }
 }

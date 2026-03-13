@@ -264,6 +264,7 @@
     <string name="attack">Attack</string>
     <string name="defense">Defense</string>
     <string name="share_prediction">Share Prediction</string>
-    <string name="video" translatable="false">Video</string>
+    <string name="video" translatable="false">Videos</string>
     <string name="shorts" translatable="false">Shorts</string>
+    <string name="attribution_data_sync_label">Data Synchronization</string>
 </resources>

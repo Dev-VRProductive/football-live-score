@@ -37,6 +37,9 @@ import designsystem.F11Card
 import designsystem.component.MinSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -142,4 +145,24 @@ private fun FavoriteTeamItem(
     }
 
 
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "FavoritesTeam Empty (Light)", showBackground = true)
+@Preview(name = "FavoritesTeam Empty (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun FavoritesTeamPreview() {
+    FootballTheme {
+        Surface {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Error(
+                    modifier = Modifier.align(Alignment.Center),
+                    errorType = ErrorType.FOLLOWING
+                )
+            }
+        }
+    }
 }

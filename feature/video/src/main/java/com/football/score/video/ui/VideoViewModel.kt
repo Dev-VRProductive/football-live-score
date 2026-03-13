@@ -2,6 +2,9 @@ package com.football.score.video.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
+import com.football.analytics.AnalyticsHelper
 import com.football.data.repository.video.VideoRepository
 import com.football.model.YoutubeVideo
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,7 +28,8 @@ sealed interface HubUiState {
 
 @HiltViewModel
 class VideoViewModel @Inject constructor(
-    private val videoRepository: VideoRepository
+    private val videoRepository: VideoRepository,
+    private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<VideoUiState>(VideoUiState.Loading)
@@ -81,6 +85,14 @@ class VideoViewModel @Inject constructor(
 
         viewModelScope.launch {
             _shortsUiState.value = VideoUiState.Loading
+
+            analyticsHelper.logEvent(
+                AnalyticsEvent(
+                    AnalyticsEvent.Types.SCREEN_TAB,
+                    listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "shorts"))
+                )
+            )
+
             videoRepository.getVideos(type, id, query, isShorts = true)
                 .catch { e ->
                     currentShortsType = null
@@ -107,6 +119,14 @@ class VideoViewModel @Inject constructor(
 
         viewModelScope.launch {
             _hubUiState.value = HubUiState.Loading
+
+            analyticsHelper.logEvent(
+                AnalyticsEvent(
+                    AnalyticsEvent.Types.SCREEN_TAB,
+                    listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "video_hub"))
+                )
+            )
+
             videoRepository.getVideoHub()
                 .catch { e ->
                     _hubUiState.value = HubUiState.Error(e.message ?: "Unknown Error")

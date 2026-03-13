@@ -54,6 +54,9 @@ import designsystem.component.NiaChip
 import designsystem.component.Space
 import designsystem.component.SplitHubButton
 import designsystem.component.SplitOutlinedButton
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
@@ -246,4 +249,30 @@ fun TeamsPage(onboardingViewModel: OnboardingViewModel) {
 @Composable
 fun PlayersPage() {
     OnboardingPlayerScreen()
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "OnboardingPageIndicator (Light)", showBackground = true)
+@Preview(name = "OnboardingPageIndicator (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PageIndicatorPreview() {
+    FootballTheme {
+        Surface {
+            PageIndicator(pageCount = 3, currentPage = 0)
+        }
+    }
+}
+
+@Preview(name = "OnboardingLeaguesPage (Light)", showBackground = true)
+@Preview(name = "OnboardingLeaguesPage (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeaguesPagePreview() {
+    FootballTheme {
+        Surface {
+            LeaguesPage()
+        }
+    }
 }

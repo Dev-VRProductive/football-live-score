@@ -206,10 +206,10 @@ fun NiaNavigationSuiteScaffold(
             ).run(navigationSuiteItems)
         },
         layoutType = layoutType,
-        containerColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = MaterialTheme.colorScheme.surface,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationBarContentColor = MaterialTheme.colorScheme.onPrimary,
-            navigationBarContainerColor = MaterialTheme.colorScheme.onPrimary,
+            navigationBarContentColor = MaterialTheme.colorScheme.onSurface,
+            navigationBarContainerColor = MaterialTheme.colorScheme.surface,
             navigationRailContainerColor = Color.Transparent,
         ),
         modifier = modifier,
@@ -333,7 +333,7 @@ fun NiaNavigationRailPreview() {
  */
 object NiaNavigationDefaults {
     @Composable
-    fun navigationContentColor() = MaterialTheme.colorScheme.onPrimary
+    fun navigationContentColor() = MaterialTheme.colorScheme.onSurface
 
     @Composable
     fun navigationSelectedItemColor() = MaterialTheme.colorScheme.onPrimaryContainer

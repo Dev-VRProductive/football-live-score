@@ -34,6 +34,9 @@ import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.TableLoading
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -165,3 +168,19 @@ private fun SquadError(throwable: Throwable? = Exception(), onRetry: () -> Unit)
         throwable = throwable
     )
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "TeamTable Loading (Light)", showBackground = true)
+@Preview(name = "TeamTable Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TeamTableLoadingPreview() {
+    FootballTheme {
+        Surface {
+            TableLoading(modifier = androidx.compose.ui.Modifier.padding(5.dp))
+        }
+    }
+}
+
