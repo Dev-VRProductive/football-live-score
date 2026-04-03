@@ -39,14 +39,17 @@ internal object NetworkModule {
     @Provides
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
-        return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+        return HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+        }
     }
 
     @Provides
     @Singleton
     fun provideOkHttpClient(
         @ApplicationContext context: Context,
-        remoteUrlRepository: RemoteUrlRepository
+        remoteUrlRepository: RemoteUrlRepository,
+        loggingInterceptor: HttpLoggingInterceptor
     ): OkHttpClient {
         val ipv4Dns = object : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
@@ -54,18 +57,22 @@ internal object NetworkModule {
             }
         }
 
+        val cacheSize = 10L * 1024L * 1024L // 10 MB for API
+        val cache = Cache(File(context.cacheDir, "http_cache"), cacheSize)
+
         // Fetch API Key once during initialization
         val dynamicApiKey = runBlocking {
             remoteUrlRepository.getString("API_FOOTBALL_API_KEY").firstOrNull() ?: ""
         }
 
         return OkHttpClient().newBuilder()
-            .addInterceptor(AppCheckInterceptor(context, dynamicApiKey)) // Pass cached key
-            .connectTimeout(10000L, TimeUnit.MILLISECONDS)
-            .readTimeout(10000L, TimeUnit.MILLISECONDS)
-            .writeTimeout(10000L, TimeUnit.MILLISECONDS)
-            .dns(ipv4Dns) // Force IPv4
-
+            .cache(cache)
+            .addInterceptor(AppCheckInterceptor(context, dynamicApiKey))
+            .addInterceptor(loggingInterceptor)
+            .connectTimeout(15L, TimeUnit.SECONDS)
+            .readTimeout(15L, TimeUnit.SECONDS)
+            .writeTimeout(15L, TimeUnit.SECONDS)
+            .dns(ipv4Dns)
             .build()
     }
 
@@ -104,20 +111,16 @@ internal object NetworkModule {
 
     @Provides
     @Singleton
-    fun okHttpCallFactory(@ApplicationContext context: Context): Call.Factory = trace("NiaOkHttpClient") {
+    fun okHttpCallFactory(
+        @ApplicationContext context: Context,
+        loggingInterceptor: HttpLoggingInterceptor
+    ): Call.Factory = trace("NiaOkHttpClient") {
         val cacheSize = 50L * 1024L * 1024L // 50 MB
         val cache = Cache(File(context.cacheDir, "image_cache"), cacheSize)
 
         OkHttpClient.Builder()
             .cache(cache)
-            .addInterceptor(
-                HttpLoggingInterceptor()
-                    .apply {
-                        if (BuildConfig.DEBUG) {
-                            setLevel(HttpLoggingInterceptor.Level.BODY)
-                        }
-                    },
-            )
+            .addInterceptor(loggingInterceptor)
             .build()
     }
 

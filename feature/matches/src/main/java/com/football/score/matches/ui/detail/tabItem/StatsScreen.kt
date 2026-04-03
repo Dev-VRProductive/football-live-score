@@ -31,7 +31,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.score.matches.ui.detail.MatchDetailViewModel

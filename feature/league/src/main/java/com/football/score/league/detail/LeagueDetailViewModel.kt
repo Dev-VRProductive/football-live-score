@@ -22,6 +22,7 @@ import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.PlayerQuery
 import com.football.model.PlayerStatistics
+import com.football.model.MatchUiModel
 import com.football.model.StandingQuery
 import com.football.model.TopPlayerStats
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -118,6 +119,23 @@ class LeagueDetailViewModel @Inject constructor(
                 season = season.toIntOrNull()
             )
         )
+
+    private val _knockoutBracketState = MutableStateFlow<Result<List<Pair<String, List<Pair<MatchUiModel?, Int?>>>>>>(Result.Loading())
+    val knockoutBracketState: StateFlow<Result<List<Pair<String, List<Pair<MatchUiModel?, Int?>>>>>> get() = _knockoutBracketState
+
+    fun loadKnockoutBracket(leagueId: String, season: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            _knockoutBracketState.value = Result.Loading()
+            matchesUseCase.getKnockoutBracketFixtures(
+                FixtureQuery(
+                    leagueId = leagueId.toIntOrNull(),
+                    season = season.toIntOrNull()
+                )
+            ).collectLatest {
+                _knockoutBracketState.value = it
+            }
+        }
+    }
 
     fun getLeaguePlayers(
         leagueId: Int?,

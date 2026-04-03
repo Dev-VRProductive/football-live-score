@@ -266,5 +266,6 @@
     <string name="share_prediction">Share Prediction</string>
     <string name="video" translatable="false">Videos</string>
     <string name="shorts" translatable="false">Shorts</string>
+    <string name="match_highlights">Match Highlights</string>
     <string name="attribution_data_sync_label">Data Synchronization</string>
 </resources>

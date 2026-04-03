@@ -27,6 +27,8 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,7 +74,7 @@ import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.FormatAd
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayerStatsScreen
@@ -110,14 +112,16 @@ fun LeagueDetailScreen(
 
     val isFollowing by viewModel.isLeagueFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
-    var adUnit by remember { mutableStateOf("") }
+    var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
     val context= LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getDetailAdUnit().collectLatest {
-            if (it != null && it.adUnit.isNotEmpty()) {
-                adUnit = it.adUnit.toStringOrEmpty()
-                BannerAdManager.preloadAd(context, adUnit)
+            if (it != null) {
+                adUnit = it
+                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(it.adUnit)) {
+                    BannerAdManager.preloadAd(context, it.adUnit)
+                }
             }
         }
     }
@@ -148,12 +152,7 @@ fun LeagueDetailScreen(
 
     val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
 
-    // Prefetch ad for maximum performance
-    androidx.compose.runtime.LaunchedEffect(adUnit) {
-        if (adUnit.isNotEmpty()) {
-            com.football.score.app.ads.manager.BannerAdManager.preloadAd(context, adUnit)
-        }
-    }
+
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.weight(1f)) {
@@ -192,16 +191,31 @@ fun LeagueDetailScreen(
                 FootballTopAppBar(
                     color = appBarColor,
                     title = {
-                        // Always show the season dropdown in the top bar
-                        LeagueYearDropdown(
-                            selectedYear = selectedYear,
-                            seasons = seasons,
-                            fullSeasons = leagueItem?.seasons,
-                            onYearSelected = { viewModel.updateSelectedYear(it) }
-                        )
+                        // Title is empty because we move the dropdown to navigationIcon for tight alignment
                     },
                     navigationIcon = {
-                        onBack?.let { BackItem(it) }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = 4.dp)
+                        ) {
+                            onBack?.let { backFunc ->
+                                IconButton(onClick = backFunc) {
+                                    Icon(
+                                        imageVector = designsystem.icon.NiaIcons.ArrowBack,
+                                        contentDescription = "Back",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                            
+                            LeagueYearDropdown(
+                                selectedYear = selectedYear,
+                                seasons = seasons,
+                                fullSeasons = leagueItem?.seasons,
+                                onYearSelected = { viewModel.updateSelectedYear(it) }
+                            )
+                        }
                     },
                     actions = {
                         leagueItem?.league?.let { league ->
@@ -245,14 +259,13 @@ fun LeagueDetailScreen(
         }
     }
         
-        if (adUnit.isNotEmpty()) {
-            AdmobBanner(
+        if (adUnit != null) {
+            FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                isDebug = BuildConfig.DEBUG,
-                adUnitId = adUnit,
-                adaptive = true
+                
+                adUnit = adUnit
             )
         }
     }
@@ -472,8 +485,6 @@ fun LeaguePage(
                             LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
                             LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
                             LeagueSeasonItem.INJURIES -> InjuriesScreen(onPlayerClick = onPlayerClick)
-                            LeagueSeasonItem.PREDICTIONS -> {}
-                            LeagueSeasonItem.ODDS -> OddsScreen()
                             LeagueSeasonItem.KNOCKOUT -> LeagueKnockoutBracketScreen(onFixtureClick = onFixtureClick)
                             LeagueSeasonItem.SEASONS -> LeagueSeasonsScreen()
                         }

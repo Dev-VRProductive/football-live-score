@@ -63,7 +63,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.FormatAd
 import com.football.score.home.navigation.NiaNavHost
 import com.football.score.home.navigation.TopLevelDestination
 import androidx.compose.ui.tooling.preview.Preview
@@ -106,14 +106,16 @@ fun NiaApp(
     var showSheet by remember { mutableStateOf(false) }
     var matchDateChange by remember { mutableStateOf("") }
     var currentMatch by remember { mutableStateOf("") }
-    var adUnit by remember { mutableStateOf("") }
+    var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {
         niaAppViewModel.getHomeAdUnit().collectLatest {
-            if (it != null && it.adUnit.isNotEmpty()) {
-                adUnit = it.adUnit.toStringOrEmpty()
-                BannerAdManager.preloadAd(context, adUnit)
+            if (it != null) {
+                adUnit = it
+                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(it.adUnit)) {
+                    BannerAdManager.preloadAd(context, it.adUnit)
+                }
             }
         }
     }
@@ -170,7 +172,7 @@ fun NiaApp(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NiaAppContent(
-    adUnit: String,
+    adUnit: com.football.model.AdUnit?,
     appState: NiaAppState?, // Nullable to easily mock in Previews
     windowAdaptiveInfo: WindowAdaptiveInfo,
     currentDestination: NavDestination?,
@@ -275,11 +277,10 @@ fun NiaAppContent(
                 }
             },
             bottomBar = {
-                if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO && adUnit.isNotEmpty()) {
-                    AdmobBanner(
+                if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO && adUnit != null) {
+                    FormatAd(
                         modifier = Modifier.fillMaxWidth(),
-                        isDebug = BuildConfig.DEBUG,
-                        adUnitId = adUnit
+                        adUnit = adUnit
                     )
                 }
             }
@@ -345,7 +346,7 @@ private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) = this?.hierarc
 fun NiaAppPreview() {
     FootballTheme {
         NiaAppContent(
-            adUnit = "",
+            adUnit = null,
             appState = null, // Handled safely via nullable architecture
             windowAdaptiveInfo = currentWindowAdaptiveInfo(),
             currentDestination = null, // Defaults to nothing selected, perfectly fine for layout Preview

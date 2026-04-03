@@ -81,6 +81,22 @@ fun String.toCustomDateFormat(): String = try {
     ""
 }
 
+fun String.toKnockoutDisplayDate(): String = try {
+    val formatter = java.time.format.DateTimeFormatter.ISO_DATE_TIME
+    val zonedDateTime = java.time.ZonedDateTime.parse(this, formatter)
+    zonedDateTime.format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", java.util.Locale.ENGLISH))
+} catch (e: Exception) {
+    ""
+}
+
+fun String.toKnockoutDisplayTime(): String = try {
+    val formatter = java.time.format.DateTimeFormatter.ISO_DATE_TIME
+    val zonedDateTime = java.time.ZonedDateTime.parse(this, formatter)
+    zonedDateTime.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH)).lowercase()
+} catch (e: Exception) {
+    ""
+}
+
 fun Long.toKickoffMessage(): String {
     val instant = Instant.ofEpochSecond(this)
     val zonedDateTime = instant.atZone(ZoneId.systemDefault())

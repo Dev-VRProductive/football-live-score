@@ -42,6 +42,8 @@ data class AnalyticsEvent(
             const val COMMON_ACTION = "f11_common_action"
             const val ENABLE_NOTIFICATIONS = "f11_enable_notifications"
             const val F11_REFERRAL = "f11_install_referrer_received"
+            const val VIDEO_ACTION = "f11_video_action"
+            const val POLL_ACTION = "f11_poll_action"
 
         }
     }
@@ -72,6 +74,10 @@ data class AnalyticsEvent(
             const val UTM_MEDIUM = "utm_medium"
             const val UTM_CAMPAIGN = "utm_campaign"
             const val PIN_MATCH= "pin_match"
+            const val VIDEO_ID = "video_id"
+            const val VIDEO_TITLE = "video_title"
+            const val POLL_ID = "poll_id"
+            const val VOTE_OPTION = "vote_option"
 
         }
     }
@@ -94,9 +100,13 @@ data class AnalyticsEvent(
             const val APP_WIDGET= " app_widget"
             const val APP_WIDGET_SELECTED = "app_widget_selected"
             const val SHARE_PREDICTION = "share_prediction"
-            const val OPEN_NEWS = "open_news"
-            const val OPEN_VIDEO = "open_video"
-            const val OPEN_SHORT = "open_short"
+            const val VIDEO_PLAY = "video_play"
+            const val VIDEO_PAUSE = "video_pause"
+            const val VIDEO_COMPLETE = "video_complete"
+            const val VIDEO_ERROR = "video_error"
+            const val POLL_VOTE = "poll_vote"
+            const val POLL_SKIP = "poll_skip"
+            const val POLL_VIEW = "poll_view"
 
         }
     }

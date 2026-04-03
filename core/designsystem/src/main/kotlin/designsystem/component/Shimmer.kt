@@ -41,8 +41,8 @@ fun ShimmerLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        items(20) {
+    Column {
+        repeat(20) {
             Box(
                 modifier = modifier
                     .fillMaxSize()
@@ -71,39 +71,37 @@ fun TableLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
+    Column {
+        Column {
+            MinSpace()
 
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(100.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                    Box(
-                        modifier = modifier
-                            .width(70.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopEnd)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = modifier
+                        .width(100.dp)
+                        .height(30.dp)
+                        .align(Alignment.TopStart)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
+                Box(
+                    modifier = modifier
+                        .width(70.dp)
+                        .height(30.dp)
+                        .align(Alignment.TopEnd)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
             }
+            SmallSpace()
         }
-        items(1) {
+        repeat(1) {
             Box(
                 modifier = modifier
                     .fillMaxWidth()
@@ -133,28 +131,26 @@ fun H2HLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
+    Column {
+        Column {
+            MinSpace()
 
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(100.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = modifier
+                        .width(100.dp)
+                        .height(30.dp)
+                        .align(Alignment.TopStart)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
             }
+            SmallSpace()
         }
-        items(1) {
+        repeat(1) {
             Box(
                 modifier = modifier
                     .fillMaxWidth()
@@ -184,8 +180,8 @@ fun PredictionLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        items(3) {
+    Column {
+        repeat(3) {
             Box(
                 modifier = modifier
                     .fillMaxSize()
@@ -232,28 +228,26 @@ fun TeamMatchesLoading(
 fun SquadShimmerItem(
     modifier: Modifier, colors: List<Color>, translateX: Float
 ) {
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(40.dp)
-                            .height(10.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
+    Column {
+        Column {
+            MinSpace()
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = modifier
+                        .width(40.dp)
+                        .height(10.dp)
+                        .align(Alignment.TopStart)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
             }
+            SmallSpace()
         }
 
-        items(2) {
+        repeat(2) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -264,6 +258,7 @@ fun SquadShimmerItem(
                     modifier = modifier
                         .fillMaxWidth()
                         .height(50.dp)
+                        .weight(1f)
                         .background(
                             brush = Brush.horizontalGradient(
                                 colors = colors, startX = translateX, endX = translateX + 500f
@@ -274,15 +269,14 @@ fun SquadShimmerItem(
                     modifier = modifier
                         .fillMaxWidth()
                         .height(50.dp)
+                        .weight(1f)
                         .background(
                             brush = Brush.horizontalGradient(
                                 colors = colors, startX = translateX, endX = translateX + 500f
                             ), RoundedCornerShape(4.dp)
                         )
                 )
-
             }
-
             MinSpace()
         }
     }
@@ -326,9 +320,8 @@ fun StatsLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-
-        items(5) {
+    Column {
+        repeat(5) {
             Box(
                 modifier = modifier
                     .fillMaxWidth()

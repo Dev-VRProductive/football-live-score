@@ -69,6 +69,7 @@ import com.football.data.util.TimeZoneMonitor
 import com.football.model.AppSetting
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.InterstitialAdManager
+import com.football.score.app.ads.util.AdConfig
 import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.app.widget.reciever.ScoreSmallWidgetReceiver
 import com.football.score.app.widget.reciever.ScoreWidgetReceiver
@@ -284,7 +285,7 @@ class MainActivity : ComponentActivity() {
                     if (it != null) {
                         InterstitialAdManager.loadAd(
                             this@MainActivity,
-                            BuildConfig.DEBUG,
+                            AdConfig.isDebug,
                             it.adUnit
                         )
 

@@ -69,7 +69,7 @@ fun YoutubePlayerComponent(
             .animateContentSize()
             .clickable(
                 interactionSource = interactionSource,
-                indication = androidx.compose.material3.ripple(color = Color.White),
+                indication = androidx.compose.material3.ripple(color = MaterialTheme.colorScheme.primary),
                 onClick = { onVideoClick(video.videoId) }
             ),
         contentAlignment = Alignment.Center
@@ -131,33 +131,37 @@ fun YoutubePlayerComponent(
 @androidx.compose.ui.tooling.preview.PreviewFontScale
 @Composable
 fun YoutubePlayerComponentPreview() {
-    MaterialTheme {
-        YoutubePlayerComponent(
-            video = YoutubeVideo(
-                videoId = "123",
-                title = "Amazing Champions League Goal by Messi vs Bayern Munich 2015",
-                thumbnailUrl = "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
-                publishedAt = "2024-03-01",
-                channelTitle = "Sports Highlight"
-            ),
-            modifier = Modifier.width(300.dp)
-        )
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface {
+            YoutubePlayerComponent(
+                video = YoutubeVideo(
+                    videoId = "123",
+                    title = "Amazing Champions League Goal by Messi vs Bayern Munich 2015",
+                    thumbnailUrl = "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
+                    publishedAt = "2024-03-01",
+                    channelTitle = "Sports Highlight"
+                ),
+                modifier = Modifier.width(300.dp).padding(16.dp)
+            )
+        }
     }
 }
 
 @androidx.compose.ui.tooling.preview.Preview(name = "Short Title", showBackground = true)
 @Composable
 fun YoutubePlayerComponentShortTitlePreview() {
-    MaterialTheme {
-        YoutubePlayerComponent(
-            video = YoutubeVideo(
-                videoId = "123",
-                title = "Short Title",
-                thumbnailUrl = "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
-                publishedAt = "2024-03-01",
-                channelTitle = "Sports"
-            ),
-            modifier = Modifier.width(260.dp)
-        )
+    designsystem.theme.FootballTheme {
+        androidx.compose.material3.Surface {
+            YoutubePlayerComponent(
+                video = YoutubeVideo(
+                    videoId = "123",
+                    title = "Short Title",
+                    thumbnailUrl = "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
+                    publishedAt = "2024-03-01",
+                    channelTitle = "Sports"
+                ),
+                modifier = Modifier.width(260.dp).padding(16.dp)
+            )
+        }
     }
 }

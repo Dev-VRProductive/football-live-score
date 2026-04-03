@@ -15,6 +15,7 @@ data class NetworkAdPlacement(
     val ad_type: String,
     val refresh_rate: Int,
     val updated_at: Long,
+    val secondary_value: String? = null,
     val mediators: List<NetworkAdMediator>
 )
 

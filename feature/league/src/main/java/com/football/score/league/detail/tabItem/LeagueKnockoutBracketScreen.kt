@@ -1,28 +1,35 @@
 package com.football.score.league.detail.tabItem
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.tooling.preview.Preview
+import designsystem.F11Card
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.model.Fixtures
@@ -31,38 +38,33 @@ import designsystem.component.ShimmerLoading
 import com.football.common.extensions.toStringOrEmpty
 import designsystem.component.SmallTeamIcon
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
-import java.text.SimpleDateFormat
-import java.util.*
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import com.football.common.extensions.toKnockoutDisplayDate
+import com.football.common.extensions.toKnockoutDisplayTime
 
 /** Height of one base match slot. All geometry derives from this. */
-private val CARD_SLOT_HEIGHT: Dp = 120.dp
+private val CARD_SLOT_HEIGHT: Dp = 134.dp
 /** Width of each round column (match card area). */
-private val COLUMN_WIDTH: Dp = 200.dp
-/** Gap between round column and connector. */
-private val CONNECTOR_WIDTH: Dp = 48.dp
+private val COLUMN_WIDTH: Dp = 280.dp
+/** Gap between rounds in the pager. */
+private val PAGE_SPACING: Dp = 16.dp
 /** Vertical padding top/bottom. */
 private val BRACKET_PADDING: Dp = 16.dp
 /** Card height (must be < CARD_SLOT_HEIGHT). */
-private val CARD_HEIGHT: Dp = 96.dp
+private val CARD_HEIGHT: Dp = 110.dp
 
 @Composable
 fun LeagueKnockoutBracketScreen(
     viewModel: LeagueDetailViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit = {}
 ) {
-    var fixturesResult by remember { androidx.compose.runtime.mutableStateOf<com.football.common.result.Result<List<com.football.model.ListItem>>>(com.football.common.result.Result.Loading()) }
-    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
+    val fixturesResult by viewModel.knockoutBracketState.collectAsStateWithLifecycle()
+    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle<Int?>(null)
     val season = selectedYear.toStringOrEmpty()
 
     LaunchedEffect(season) {
         if (season.isNotEmpty()) {
-            fixturesResult = com.football.common.result.Result.Loading()
-            viewModel.getMatches(leagueId = viewModel.leagueId, season = season).collectLatest {
-                fixturesResult = it
-            }
+            viewModel.loadKnockoutBracket(leagueId = viewModel.leagueId, season = season)
         }
     }
 
@@ -71,131 +73,357 @@ fun LeagueKnockoutBracketScreen(
         return
     }
 
-    val extractedFixtures = (fixturesResult as? com.football.common.result.Result.Success)?.data ?: emptyList()
+    val finalRoundsLayout = (fixturesResult as? com.football.common.result.Result.Success)?.data ?: emptyList()
 
-    // Filter fixtures for Knockout rounds
-    val knockoutFixtures = remember(extractedFixtures) {
-        val allFixtures = extractedFixtures.filterIsInstance<com.football.model.MatchUiModel>()
-        allFixtures.filter {
-            val round = it.originalData.league?.round.orEmpty()
-            round.contains("Final", ignoreCase = true) ||
-            round.contains("Round of 16", ignoreCase = true) ||
-            round.contains("Quarter-final", ignoreCase = true) ||
-            round.contains("Semi-final", ignoreCase = true)
-        }
-    }
-
-    if (knockoutFixtures.isEmpty()) {
+    if (finalRoundsLayout.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text("No knockout data available", color = Color.Gray)
         }
         return
     }
 
-    // Grouping into rounds
-    val roundsLayout = remember(knockoutFixtures) {
-        val groupedByRound = knockoutFixtures.groupBy {
-            val rawRound = it.originalData.league?.round.orEmpty()
-            when {
-                rawRound.contains("Final", ignoreCase = true) && !rawRound.contains("Quarter", ignoreCase = true) && !rawRound.contains("Semi", ignoreCase = true) -> "Final"
-                rawRound.contains("Semi", ignoreCase = true) -> "Semi-finals"
-                rawRound.contains("Quarter", ignoreCase = true) -> "Quarter-finals"
-                rawRound.contains("Round of 16", ignoreCase = true) -> "Round of 16"
-                else -> rawRound
+    val pagerState = androidx.compose.foundation.pager.rememberPagerState { finalRoundsLayout.size }
+    val coroutineScope = rememberCoroutineScope()
+    
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Tab-like Round selections (Synchronized with Pager)
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp, horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            itemsIndexed(finalRoundsLayout) { index, roundPair ->
+                RoundChip(
+                    text = roundPair.first,
+                    isSelected = pagerState.currentPage == index,
+                    onClick = {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(index)
+                        }
+                    }
+                )
             }
         }
-        val roundOrder = listOf("Round of 16", "Quarter-finals", "Semi-finals", "Final")
-        roundOrder.mapNotNull { roundName ->
-            groupedByRound[roundName]?.let { roundName to it }
+
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 40.dp),
+            pageSpacing = PAGE_SPACING,
+            beyondViewportPageCount = 2,
+            verticalAlignment = Alignment.Top
+        ) { pageIndex ->
+            val roundPair = finalRoundsLayout[pageIndex]
+            val roundName = roundPair.first
+            val roundMatches = roundPair.second
+            
+            val isWinnerRound = roundName.lowercase().contains("winner")
+            val isFinal = (roundName.lowercase().contains("final") && !roundName.lowercase().contains("quarter") && !roundName.lowercase().contains("semi")) || isWinnerRound
+            
+            val firstSingleRoundIndex = finalRoundsLayout.indexOfFirst { it.second.size == 1 }.takeIf { it != -1 } ?: (finalRoundsLayout.size - 1)
+            
+            // Focus Factor calculation (compatible with older Compose versions)
+            val pageOffsetFraction = pagerState.currentPageOffsetFraction
+            val distance = kotlin.math.abs(pagerState.currentPage - pageIndex + pageOffsetFraction)
+            val focusFactor = (1.0f - (distance * 0.4f)).coerceIn(0.6f, 1.0f)
+
+            // Step logic remains but is throttled by focusFactor to "collapse" unfocused rounds
+            val step = 1 shl pageIndex.coerceAtMost(firstSingleRoundIndex)
+            val animatedSlotHeight = CARD_SLOT_HEIGHT * step * focusFactor
+
+            Column(
+                modifier = Modifier
+                    .width(COLUMN_WIDTH)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                val currentCardHeight = if (isFinal || isWinnerRound) CARD_HEIGHT * 1.5f else CARD_HEIGHT
+                val initialOffset = (animatedSlotHeight / 2) - (currentCardHeight / 2)
+                
+                Spacer(modifier = Modifier.height(initialOffset))
+
+                roundMatches.forEachIndexed { matchIndex, matchPair ->
+                    val match = matchPair.first
+                    
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(currentCardHeight)
+                    ) {
+                        // Drawing connectors from WITHIN the page to stay precisely aligned
+                        if (pageIndex < finalRoundsLayout.size - 1) {
+                            val nextDistance = kotlin.math.abs(pagerState.currentPage - (pageIndex + 1) + pageOffsetFraction)
+                            val nextFocusFactor = (1.0f - (nextDistance * 0.4f)).coerceIn(0.6f, 1.0f)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .drawConnectorLinesOnPage(
+                                        isUpper = matchIndex % 2 == 0,
+                                        isSingle = roundMatches.size == 1,
+                                        focusFactor = focusFactor,
+                                        nextFocusFactor = nextFocusFactor,
+                                        step = step,
+                                        totalHeight = currentCardHeight
+                                    )
+                            )
+                        }
+
+                        if (isWinnerRound) {
+                            KnockoutWinnerCard(match = match, cardHeight = currentCardHeight)
+                        } else if (roundName == "Final") {
+                            KnockoutFinalCard(
+                                match = match,
+                                onClick = { match?.let { onFixtureClick(it.originalData) } }
+                            )
+                        } else {
+                            KnockoutMatchCard(
+                                match = match,
+                                onClick = { match?.let { onFixtureClick(it.originalData) } }
+                            )
+                        }
+                    }
+                    
+                    if (matchIndex < roundMatches.size - 1) {
+                        Spacer(modifier = Modifier.height(animatedSlotHeight - currentCardHeight))
+                    }
+                }
+            }
         }
     }
+}
 
-    // The first round sets the base slot count. All subsequent rounds have fewer slots.
-    // Total bracket height = baseSlots * CARD_SLOT_HEIGHT
-    val baseSlotCount = roundsLayout.firstOrNull()?.second?.size ?: 1
-    val totalBracketHeight = CARD_SLOT_HEIGHT * baseSlotCount + BRACKET_PADDING * 2
+private fun Modifier.drawConnectorLinesOnPage(
+    isUpper: Boolean,
+    isSingle: Boolean,
+    focusFactor: Float,
+    nextFocusFactor: Float,
+    step: Int,
+    totalHeight: androidx.compose.ui.unit.Dp
+): Modifier = this.drawBehind {
+    val color = Color(0xFF3F51B5).copy(alpha = 0.6f)
+    val strokeWidth = 1.5.dp.toPx()
+    val w = size.width
+    val h = size.height
+    
+    val slotPx = CARD_SLOT_HEIGHT.toPx() * step * focusFactor
+    
+    // Start point is middle-right of current card
+    val startX = w
+    val startY = h / 2
+    
+    // Gap in Pager coordinate space (page gap + spacing to touch the next card center)
+    val endX = w + 42.dp.toPx() 
+    
+    if (isSingle) {
+        drawLine(color, start = androidx.compose.ui.geometry.Offset(startX, startY), end = androidx.compose.ui.geometry.Offset(endX, startY), strokeWidth = strokeWidth)
+    } else {
+        val midX = startX + 12.dp.toPx()
+        val nextCenterY = if (isUpper) startY + (slotPx / 2) else startY - (slotPx / 2)
+        
+        drawLine(color, start = androidx.compose.ui.geometry.Offset(startX, startY), end = androidx.compose.ui.geometry.Offset(midX, startY), strokeWidth = strokeWidth)
+        drawLine(color, start = androidx.compose.ui.geometry.Offset(midX, startY), end = androidx.compose.ui.geometry.Offset(midX, nextCenterY), strokeWidth = strokeWidth)
+        drawLine(color, start = androidx.compose.ui.geometry.Offset(midX, nextCenterY), end = androidx.compose.ui.geometry.Offset(endX, nextCenterY), strokeWidth = strokeWidth)
+    }
+}
 
-    val hScroll = rememberScrollState()
-    val vScroll = rememberScrollState()
+// Replaced by drawConnectorLinesOnPage for dynamic scaling
 
-    Box(
+@Composable
+fun RoundChip(
+    text: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.height(38.dp)
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = text,
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+            )
+        }
+    }
+}
+
+@Composable
+fun KnockoutFinalCard(
+    match: com.football.model.MatchUiModel?,
+    onClick: () -> Unit
+) {
+    androidx.compose.material3.Surface(
         modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(vScroll)
-            .horizontalScroll(hScroll)
+            .width(COLUMN_WIDTH)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    TeamResultRowCompact(
+                        logo = match?.homeTeamLogo ?: "",
+                        name = match?.homeTeamName ?: "TBD",
+                        isWinner = match?.homeWinner ?: false
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    TeamResultRowCompact(
+                        logo = match?.awayTeamLogo ?: "",
+                        name = match?.awayTeamName ?: "TBD",
+                        isWinner = match?.awayWinner ?: false
+                    )
+                }
+
+                // Trophy and Result
+                Column(
+                    modifier = Modifier.padding(start = 16.dp),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.EmojiEvents,
+                        contentDescription = null,
+                        tint = Color(0xFFFFD700),
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    if (match?.statusShort == "FT" || match?.statusShort == "AET" || match?.statusShort == "PEN") {
+                        Text(
+                            text = "${match.homeTeamScore} - ${match.awayTeamScore}",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    } else {
+                        Text(
+                            text = match?.originalData?.fixture?.date?.toKnockoutDisplayDate() ?: "TBD",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // Venue Info
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = match?.originalData?.fixture?.venue?.name ?: "TBD",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    fontSize = 11.sp
+                )
+                Text(
+                    text = match?.originalData?.fixture?.venue?.city ?: "",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                    fontSize = 11.sp
+                )
+            }
+        }
+    }
+}
+
+// FinalTeamSlot removed and replaced by TeamResultRowCompact
+
+@Composable
+fun KnockoutMatchCard(
+    match: com.football.model.MatchUiModel?,
+    onClick: () -> Unit
+) {
+    androidx.compose.material3.Surface(
+        modifier = Modifier
+            .width(COLUMN_WIDTH)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+        shadowElevation = 2.dp,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
     ) {
         Row(
             modifier = Modifier
-                .height(totalBracketHeight)
-                .padding(vertical = BRACKET_PADDING, horizontal = 8.dp),
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.Top
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            roundsLayout.forEachIndexed { columnIndex, (roundName, matches) ->
-                // Each match in this round occupies (baseSlotCount / matches.size) base slots
-                val slotsPerMatch = baseSlotCount / matches.size.coerceAtLeast(1)
-                val slotHeight = CARD_SLOT_HEIGHT * slotsPerMatch
+            Column(modifier = Modifier.weight(1f)) {
+                // Team names on the left
+                TeamResultRowCompact(
+                    logo = match?.homeTeamLogo ?: "",
+                    name = match?.homeTeamName ?: "TBD",
+                    isWinner = match?.homeWinner ?: false
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                TeamResultRowCompact(
+                    logo = match?.awayTeamLogo ?: "",
+                    name = match?.awayTeamName ?: "TBD",
+                    isWinner = match?.awayWinner ?: false
+                )
+            }
 
-                // Round column
-                Column(
-                    modifier = Modifier
-                        .width(COLUMN_WIDTH)
-                        .fillMaxHeight()
-                ) {
-                    // Round header
-                    val dateRange = calculateDateRange(matches)
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    ) {
-                        Text(
-                            text = roundName,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            fontSize = 16.sp
-                        )
-                        if (dateRange.isNotEmpty()) {
-                            Text(
-                                text = dateRange,
-                                color = Color.Gray,
-                                fontSize = 11.sp,
-                                modifier = Modifier.padding(top = 2.dp)
-                            )
-                        }
-                    }
+            // Divider and Match Info on the right
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(40.dp)
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f))
+            )
 
-                    // Match cards — each centred within its slot
-                    matches.forEach { match ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(slotHeight),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            KnockoutMatchCard(
-                                match = match,
-                                cardHeight = CARD_HEIGHT,
-                                onClick = { onFixtureClick(match.originalData) }
-                            )
-                        }
-                    }
-                }
-
-                // Connector between this round and the next
-                if (columnIndex < roundsLayout.size - 1) {
-                    val nextMatches = roundsLayout[columnIndex + 1].second
-                    BracketConnector(
-                        matchCount = matches.size,
-                        nextMatchCount = nextMatches.size,
-                        slotsPerMatch = slotsPerMatch,
-                        baseSlotHeight = CARD_SLOT_HEIGHT,
-                        totalHeight = totalBracketHeight - BRACKET_PADDING * 2,
-                        connectorWidth = CONNECTOR_WIDTH,
-                        cardHeight = CARD_HEIGHT,
-                        // Header offset: approximate the header area (round label + date)
-                        headerOffset = 48.dp
+            Column(
+                modifier = Modifier
+                    .padding(start = 12.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                if (match?.statusShort == "FT" || match?.statusShort == "AET" || match?.statusShort == "PEN") {
+                    Text(
+                        text = "${match.homeTeamScore} - ${match.awayTeamScore}",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                    Text(
+                        text = match.statusShort,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                } else {
+                    Text(
+                        text = match?.originalData?.fixture?.date?.toKnockoutDisplayDate() ?: "-",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = match?.originalData?.fixture?.date?.toKnockoutDisplayTime() ?: "",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        fontSize = 11.sp
                     )
                 }
             }
@@ -204,177 +432,83 @@ fun LeagueKnockoutBracketScreen(
 }
 
 @Composable
-fun BracketConnector(
-    matchCount: Int,
-    nextMatchCount: Int,
-    slotsPerMatch: Int,
-    baseSlotHeight: Dp,
-    totalHeight: Dp,
-    connectorWidth: Dp,
-    cardHeight: Dp,
-    headerOffset: Dp
+private fun TeamResultRowCompact(
+    logo: String,
+    name: String,
+    isWinner: Boolean
 ) {
-    val slotHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) { (baseSlotHeight * slotsPerMatch).toPx() }
-    val cardHalfPx = with(androidx.compose.ui.platform.LocalDensity.current) { (cardHeight / 2).toPx() }
-    val headerOffsetPx = with(androidx.compose.ui.platform.LocalDensity.current) { headerOffset.toPx() }
-    val halfWidthPx = with(androidx.compose.ui.platform.LocalDensity.current) { connectorWidth.toPx() / 2f }
-
-    Canvas(
-        modifier = Modifier
-            .width(connectorWidth)
-            .height(totalHeight)
-    ) {
-        val strokeWidth = 2.dp.toPx()
-        val lineColor = Color.DarkGray
-
-        for (i in 0 until matchCount) {
-            // Y-centre of card in this round (within this canvas which has no header by design)
-            val cardCentreY = headerOffsetPx + i * slotHeightPx + slotHeightPx / 2f
-
-            // Horizontal stub from card edge to half connector width
-            drawLine(
-                color = lineColor,
-                start = Offset(0f, cardCentreY),
-                end = Offset(halfWidthPx, cardCentreY),
-                strokeWidth = strokeWidth
-            )
-
-            // Every pair of matches connects to one next-round match
-            if (i % 2 == 0 && i + 1 < matchCount) {
-                val partnerCentreY = headerOffsetPx + (i + 1) * slotHeightPx + slotHeightPx / 2f
-                val midY = (cardCentreY + partnerCentreY) / 2f
-
-                // Vertical bar connecting the two pair members
-                drawLine(
-                    color = lineColor,
-                    start = Offset(halfWidthPx, cardCentreY),
-                    end = Offset(halfWidthPx, partnerCentreY),
-                    strokeWidth = strokeWidth
-                )
-
-                // Horizontal stub from midpoint to right edge (next round)
-                drawLine(
-                    color = lineColor,
-                    start = Offset(halfWidthPx, midY),
-                    end = Offset(size.width, midY),
-                    strokeWidth = strokeWidth
-                )
-            } else if (matchCount == 1) {
-                // Single match (e.g. Final) — just draw a straight line across
-                drawLine(
-                    color = lineColor,
-                    start = Offset(halfWidthPx, cardCentreY),
-                    end = Offset(size.width, cardCentreY),
-                    strokeWidth = strokeWidth
-                )
-            }
-        }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SmallTeamIcon(url = logo, modifier = Modifier.size(22.dp))
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = name,
+            color = if (isWinner) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 13.sp,
+            fontWeight = if (isWinner) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
     }
 }
+
+// TeamResultRow replaced by TeamResultRowCompact
 
 @Composable
-fun KnockoutMatchCard(
-    match: com.football.model.MatchUiModel,
-    cardHeight: Dp = CARD_HEIGHT,
-    onClick: () -> Unit
+fun KnockoutWinnerCard(
+    match: com.football.model.MatchUiModel?,
+    cardHeight: androidx.compose.ui.unit.Dp = CARD_HEIGHT
 ) {
-    Column(
+    F11Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(cardHeight)
-            .background(Color(0xFF282828), RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.SpaceEvenly
+            .height(cardHeight),
+        shape = RoundedCornerShape(12.dp)
     ) {
-        // Status header
-        val headerText = when (match.statusShort) {
-            "FT", "AET", "PEN" -> "FT"
-            "NS", "TBD" -> match.date
-            else -> "${match.time}'"
-        }
-        Text(
-            text = headerText,
-            color = Color.Gray,
-            fontSize = 11.sp
-        )
-
-        // Home team row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                SmallTeamIcon(
-                    url = match.homeTeamLogo,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .padding(end = 6.dp)
-                )
+            Icon(
+                imageVector = Icons.Default.EmojiEvents,
+                contentDescription = null,
+                tint = Color(0xFFFFD700),
+                modifier = Modifier.size(48.dp)
+            )
+            
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = "CHAMPIONS",
+                color = Color(0xFFFFD700),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Black
+            )
+
+            val winnerName = if (match?.homeWinner == true) match.homeTeamName else if (match?.awayWinner == true) match.awayTeamName else "TBD"
+            val winnerLogo = if (match?.homeWinner == true) match.homeTeamLogo else if (match?.awayWinner == true) match.awayTeamLogo else ""
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SmallTeamIcon(url = winnerLogo, modifier = Modifier.size(32.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = if (match.homeTeamName.isBlank() || match.homeTeamName == "?") "TBD" else match.homeTeamName,
-                    color = Color.White,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    fontWeight = if (match.homeWinner) FontWeight.Bold else FontWeight.Normal
+                    text = winnerName,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    lineHeight = 18.sp
                 )
             }
-            Text(
-                text = match.homeTeamScore,
-                color = if (match.homeWinner) Color.White else Color.Gray,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
-            )
-        }
-
-        // Away team row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                SmallTeamIcon(
-                    url = match.awayTeamLogo,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .padding(end = 6.dp)
-                )
-                Text(
-                    text = if (match.awayTeamName.isBlank() || match.awayTeamName == "?") "TBD" else match.awayTeamName,
-                    color = Color.White,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    fontWeight = if (match.awayWinner) FontWeight.Bold else FontWeight.Normal
-                )
-            }
-            Text(
-                text = match.awayTeamScore,
-                color = if (match.awayWinner) Color.White else Color.Gray,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
-            )
         }
     }
 }
 
-private fun calculateDateRange(matches: List<com.football.model.MatchUiModel>): String {
-    if (matches.isEmpty()) return ""
-    val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.getDefault())
-    val outputSdf = SimpleDateFormat("d MMM", Locale.getDefault())
-
-    val dates = matches.mapNotNull {
-        try { sdf.parse(it.originalData.fixture?.date ?: "") } catch (e: Exception) { null }
-    }.sorted()
-
-    if (dates.isEmpty()) return ""
-
-    val start = outputSdf.format(dates.first())
-    val end = outputSdf.format(dates.last())
-
-    return if (start == end) start else "$start - $end"
-}
 
 // ==========================================
 // PREVIEWS

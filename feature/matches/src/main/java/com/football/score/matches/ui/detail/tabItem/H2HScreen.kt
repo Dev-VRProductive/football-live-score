@@ -154,12 +154,17 @@ fun H2HListScreen(
             header.header?.let { TopH2HHeaderItem(it) }
         }
         items(lineUps) { lineUp ->
-            MatchItem(
-                lineUp.toUiModel(),
-                onFixtureClick = onFixtureClick,
-                fixtureType = FixtureType.H2H,
-                isClickable = isClickable
-            )
+            F11Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                MatchItem(
+                    lineUp.toUiModel(),
+                    onFixtureClick = onFixtureClick,
+                    fixtureType = FixtureType.H2H
+                )
+            }
         }
 
     }

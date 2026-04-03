@@ -33,6 +33,6 @@ interface NiaNetworkDataSource {
     suspend fun getYouTubeVideos(type: String, id: String, query: String? = null, isShorts: Boolean? = null): List<com.football.model.YoutubeVideo>
     suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>>
     suspend fun getPollStats(fixtureId: Int): PollStats
-    suspend fun submitVote(request: PollVoteRequest): PollVoteRequest
+    suspend fun submitVote(request: PollVoteRequest): retrofit2.Response<Unit>
     suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig
 }

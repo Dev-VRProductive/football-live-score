@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,11 +35,14 @@ fun MatchPollCard(
     homeTeam: FixtureDetail.Response.Teams.Away?,
     awayTeam: FixtureDetail.Response.Teams.Away?,
     percentages: FixturePredictions.Response.Predictions.Percent?,
+    advice: String? = null,
     savedVote: String? = null,
     globalStats: com.football.model.PollStats? = null,
     modifier: Modifier = Modifier,
     onVoteClicked: (String) -> Unit,
-    onVotedOrSkipped: () -> Unit
+    onVotedOrSkipped: () -> Unit,
+    isLocked: Boolean = false,
+    onUnlockClicked: () -> Unit = {}
 ) {
     var hasVoted by remember(savedVote) { mutableStateOf(savedVote != null) }
     var selectedVote by remember(savedVote) { mutableStateOf(savedVote ?: "") }
@@ -46,19 +50,19 @@ fun MatchPollCard(
     val homePercent = if (globalStats != null && globalStats.total > 0) {
         (globalStats.home.toFloat() / globalStats.total * 100).coerceIn(0f, 100f)
     } else {
-        percentages?.home?.replace("%", "")?.toFloatOrNull() ?: 33f
+        0f
     }
 
     val drawPercent = if (globalStats != null && globalStats.total > 0) {
         (globalStats.draw.toFloat() / globalStats.total * 100).coerceIn(0f, 100f)
     } else {
-        percentages?.draw?.replace("%", "")?.toFloatOrNull() ?: 34f
+        0f
     }
 
     val awayPercent = if (globalStats != null && globalStats.total > 0) {
         (globalStats.away.toFloat() / globalStats.total * 100).coerceIn(0f, 100f)
     } else {
-        percentages?.away?.replace("%", "")?.toFloatOrNull() ?: 33f
+        0f
     }
 
     F11Card(
@@ -131,25 +135,144 @@ fun MatchPollCard(
                 )
             } else {
                 // Show Results
-                PollResultBar(
-                    label = homeTeam?.name.toStringOrEmpty(),
-                    percent = homePercent,
-                    isSelected = selectedVote == "HOME"
-                )
-                SmallSpace()
-                PollResultBar(
-                    label = "Draw",
-                    percent = drawPercent,
-                    isSelected = selectedVote == "DRAW"
-                )
-                SmallSpace()
-                PollResultBar(
-                    label = awayTeam?.name.toStringOrEmpty(),
-                    percent = awayPercent,
-                    isSelected = selectedVote == "AWAY"
-                )
+                if (globalStats != null && globalStats.total > 0) {
+                    PollResultBar(
+                        label = homeTeam?.name.toStringOrEmpty(),
+                        percent = homePercent,
+                        isSelected = selectedVote == "HOME"
+                    )
+                    SmallSpace()
+                    PollResultBar(
+                        label = "Draw",
+                        percent = drawPercent,
+                        isSelected = selectedVote == "DRAW"
+                    )
+                    SmallSpace()
+                    PollResultBar(
+                        label = awayTeam?.name.toStringOrEmpty(),
+                        percent = awayPercent,
+                        isSelected = selectedVote == "AWAY"
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No votes yet",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                // Match Prediction (AI Insight)
+                if (isLocked) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f))
+                            .clickable { onUnlockClicked() }
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "Prediction Locked",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Watch a quick ad to unlock expert advice",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            designsystem.component.SplitHubButton(
+                                onClick = onUnlockClicked,
+                                text = {
+                                    Text(
+                                        text = "Watch Ad to Unlock",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = Color.White
+                                    )
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    percentages?.let { pred ->
+                        Spacer(modifier = Modifier.height(24.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f))
+                                .padding(16.dp)
+                        ) {
+                            Column {
+                                Text(
+                                    text = "Format Match Prediction",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    PredictionStat(label = "Home", value = pred.home ?: "0%")
+                                    PredictionStat(label = "Draw", value = pred.draw ?: "0%")
+                                    PredictionStat(label = "Away", value = pred.away ?: "0%")
+                                }
+
+                                // Prediction Advice
+                                advice?.let { text ->
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Text(
+                                        text = "Expert Advice",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = text,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun PredictionStat(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+        )
     }
 }
 

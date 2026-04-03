@@ -155,7 +155,7 @@ interface RetrofitNiaNetworkApi {
     suspend fun getPollStats(@Query("fixtureId") fixtureId: Int): PollStats
 
     @retrofit2.http.POST(value = "poll/vote")
-    suspend fun submitVote(@retrofit2.http.Body request: PollVoteRequest): com.football.model.PollVoteRequest
+    suspend fun submitVote(@retrofit2.http.Body request: PollVoteRequest): retrofit2.Response<Unit>
 
     @GET(value = "ads")
     suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig
@@ -183,13 +183,9 @@ class RetrofitNiaNetwork @Inject constructor(
         val currentApi = networkApi // Local variable to avoid multiple volatile reads
 
         if (currentApi != null && currentBaseUrl == getCurrentBaseUrl()) { // Check both API and URL
-            Timber.d("API_Logger BaseUrl: ${currentBaseUrl}")
-
             return currentApi
         }
         currentBaseUrl = getCurrentBaseUrl()
-        Timber.d("API_Logger BaseUrl: ${currentBaseUrl}")
-
         val retrofit = Retrofit.Builder()
             .baseUrl(currentBaseUrl!!)
             .addCallAdapterFactory(ResultCallAdapterFactory())
@@ -295,7 +291,7 @@ class RetrofitNiaNetwork @Inject constructor(
     override suspend fun getPollStats(fixtureId: Int): com.football.model.PollStats =
         getNetworkApi().getPollStats(fixtureId)
 
-    override suspend fun submitVote(request: com.football.model.PollVoteRequest): com.football.model.PollVoteRequest =
+    override suspend fun submitVote(request: com.football.model.PollVoteRequest): retrofit2.Response<Unit> =
         getNetworkApi().submitVote(request)
 
     override suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig =

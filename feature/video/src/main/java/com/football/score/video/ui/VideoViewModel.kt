@@ -8,21 +8,28 @@ import com.football.analytics.AnalyticsHelper
 import com.football.data.repository.video.VideoRepository
 import com.football.model.YoutubeVideo
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
+
+sealed class ShortsItem {
+    data class Video(val video: YoutubeVideo) : ShortsItem()
+    data class Ad(val adUnit: com.football.model.AdUnit) : ShortsItem()
+}
 
 sealed interface VideoUiState {
     data object Loading : VideoUiState
-    data class Success(val videos: List<YoutubeVideo>) : VideoUiState
+    data class Success(val items: List<ShortsItem>) : VideoUiState
     data class Error(val message: String) : VideoUiState
 }
 
 sealed interface HubUiState {
     data object Loading : HubUiState
-    data class Success(val categories: Map<String, List<YoutubeVideo>>) : HubUiState
+    data class Success(val categories: Map<String, List<ShortsItem>>) : HubUiState
     data class Error(val message: String) : HubUiState
 }
 
@@ -58,7 +65,7 @@ class VideoViewModel @Inject constructor(
                 }
                 .collect { videos ->
                     if (videos.isNotEmpty()) {
-                        _uiState.value = VideoUiState.Success(videos)
+                        _uiState.value = VideoUiState.Success(videos.map { ShortsItem.Video(it) })
                     } else {
                         // Reset on error so we can retry later
                         currentType = null
@@ -74,6 +81,7 @@ class VideoViewModel @Inject constructor(
 
     private var currentShortsType: String? = null
     private var currentShortsId: String? = null
+    private val _shortsAdUnit = MutableStateFlow<com.football.model.AdUnit?>(null)
 
     fun fetchShorts(type: String, id: String, query: String? = null) {
         if (currentShortsType == type && currentShortsId == id && (_shortsUiState.value is VideoUiState.Success || _shortsUiState.value is VideoUiState.Loading)) {
@@ -85,6 +93,13 @@ class VideoViewModel @Inject constructor(
 
         viewModelScope.launch {
             _shortsUiState.value = VideoUiState.Loading
+
+            // Fetch ad unit first or in parallel
+            launch {
+                videoRepository.getShortsAdUnit().collect {
+                    _shortsAdUnit.value = it
+                }
+            }
 
             analyticsHelper.logEvent(
                 AnalyticsEvent(
@@ -101,7 +116,10 @@ class VideoViewModel @Inject constructor(
                 }
                 .collect { videos ->
                     if (videos.isNotEmpty()) {
-                        _shortsUiState.value = VideoUiState.Success(videos)
+                        val items = withContext(Dispatchers.Default) {
+                            insertAds(videos)
+                        }
+                        _shortsUiState.value = VideoUiState.Success(items)
                     } else {
                         currentShortsType = null
                         currentShortsId = null
@@ -109,6 +127,20 @@ class VideoViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    private fun insertAds(videos: List<YoutubeVideo>): List<ShortsItem> {
+        val items = mutableListOf<ShortsItem>()
+        val adUnit = _shortsAdUnit.value
+        
+        videos.forEachIndexed { index, video ->
+            items.add(ShortsItem.Video(video))
+            // Insert ad every 5th item
+            if (adUnit != null && (index + 1) % 5 == 0 && index != videos.lastIndex) {
+                 items.add(ShortsItem.Ad(adUnit))
+            }
+        }
+        return items
     }
 
     private val _hubUiState = MutableStateFlow<HubUiState>(HubUiState.Loading)
@@ -133,11 +165,53 @@ class VideoViewModel @Inject constructor(
                 }
                 .collect { categories ->
                     if (categories.isNotEmpty()) {
-                        _hubUiState.value = HubUiState.Success(categories)
+                        val mappedCategories = withContext(Dispatchers.Default) {
+                            categories.mapValues { entry ->
+                                entry.value.map { ShortsItem.Video(it) }
+                            }
+                        }
+                        _hubUiState.value = HubUiState.Success(mappedCategories)
                     } else {
                         _hubUiState.value = HubUiState.Error("No videos found")
                     }
                 }
         }
+    }
+
+    fun logVideoClicked(video: YoutubeVideo) {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.VIDEO_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, "video_clicked"),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VIDEO_ID, video.videoId),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VIDEO_TITLE, video.title)
+                )
+            )
+        )
+    }
+
+    fun logVideoPlayback(videoId: String, title: String, action: String) {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.VIDEO_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, action),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VIDEO_ID, videoId),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VIDEO_TITLE, title)
+                )
+            )
+        )
+    }
+
+    fun logEvent(type: String, extras: List<AnalyticsEvent.Param> = emptyList()) {
+        analyticsHelper.logEvent(AnalyticsEvent(type, extras))
+    }
+
+    fun logScreenEvent(screenName: String) {
+        logEvent(
+            AnalyticsEvent.Types.SCREEN_VIEW,
+            listOf(AnalyticsEvent.Param(SCREEN_NAME, screenName))
+        )
     }
 }

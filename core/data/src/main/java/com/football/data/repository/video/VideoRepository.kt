@@ -1,5 +1,6 @@
 package com.football.data.repository.video
 
+import com.football.model.AdUnit
 import com.football.model.YoutubeVideo
 import kotlinx.coroutines.flow.Flow
 
@@ -16,4 +17,9 @@ interface VideoRepository {
      * Fetches categorized YouTube videos for the Video Hub.
      */
     fun getVideoHub(): Flow<Map<String, List<YoutubeVideo>>>
+
+    /**
+     * Fetches the ad unit for Video Shorts.
+     */
+    fun getShortsAdUnit(): Flow<AdUnit?>
 }

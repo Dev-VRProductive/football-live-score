@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
@@ -118,7 +120,10 @@ class MatchViewModel @Inject constructor(
 
         matchUseCase.getFixtures(query).collectLatest { result ->
             if (result is Result.Success) {
-                val flattenedList = mapToFlattenedList(result.data)
+                // Moving heavy mapping to Default as it is CPU bound
+                val flattenedList = withContext(Dispatchers.Default) {
+                    mapToFlattenedList(result.data)
+                }
                 addCacheMatches(date, flattenedList, isLive)
                 send(Result.Success(flattenedList))
             } else {
@@ -137,7 +142,9 @@ class MatchViewModel @Inject constructor(
         )
         matchUseCase.getFixtures(query).collectLatest { result ->
             if (result is Result.Success) {
-                val flattenedList = mapToFlattenedList(result.data)
+                val flattenedList = withContext(Dispatchers.Default) {
+                    mapToFlattenedList(result.data)
+                }
                 addCacheMatches(date, flattenedList, isLive)
                 send(Result.Success(flattenedList))
             } else {
@@ -164,18 +171,18 @@ class MatchViewModel @Inject constructor(
     }
 
     fun logEventForEnableNotifications() {
-
-        viewModelScope.launch(Dispatchers.IO) {
-            matchUseCase.isNotificationEventTriggered().collectLatest {
-                if (!it){
-                    analyticsHelper.logEvent(
-                        AnalyticsEvent(
-                            AnalyticsEvent.Types.ENABLE_NOTIFICATIONS,
-                            listOf()
-                        )
+        viewModelScope.launch {
+            // Using firstOrNull() ensures we only check the state once per trigger,
+            // avoiding long-running collectors that could leak or waste CPU cycles.
+            val alreadyTriggered = matchUseCase.isNotificationEventTriggered().firstOrNull() ?: true
+            if (!alreadyTriggered) {
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        AnalyticsEvent.Types.ENABLE_NOTIFICATIONS,
+                        listOf()
                     )
-                    matchUseCase.notificationEventTriggered()
-                }
+                )
+                matchUseCase.notificationEventTriggered()
             }
         }
     }

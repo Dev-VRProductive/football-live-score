@@ -10,8 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.football.model.YoutubeVideo
-import com.football.score.video.ui.component.YoutubePlayerComponent
+import com.football.score.video.ui.component.YoutubePlayerView
 import designsystem.theme.FootballTheme
+import com.football.analytics.LocalAnalyticsHelper
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
+import androidx.compose.runtime.LaunchedEffect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -20,24 +24,48 @@ fun VideoBottomSheet(
     onDismissRequest: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val analyticsHelper = LocalAnalyticsHelper.current
+
+    LaunchedEffect(videoId) {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "video_bottom_sheet|$videoId"))
+            )
+        )
+    }
+
+    // Track playback events via JS bridge
+    val logPlayback = { action: String ->
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.VIDEO_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, action),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VIDEO_ID, videoId),
+                )
+            )
+        )
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         modifier = Modifier.fillMaxHeight(0.6f) 
     ) {
-        // Construct a placeholder YoutubeVideo with just the ID parsed from the deep link
-        val placeholderVideo = YoutubeVideo(
+        YoutubePlayerView(
             videoId = videoId,
-            title = "Trending Highlight",
-            thumbnailUrl = "https://img.youtube.com/vi/$videoId/hqdefault.jpg",
-            publishedAt = "",
-            channelTitle = ""
-        )
-        
-        YoutubePlayerComponent(
-            video = placeholderVideo,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f/9f),
+            onPlayerStateChange = { state ->
+                when (state) {
+                    1 -> logPlayback(AnalyticsEvent.Action.VIDEO_PLAY)
+                    2 -> logPlayback(AnalyticsEvent.Action.VIDEO_PAUSE)
+                    0 -> logPlayback(AnalyticsEvent.Action.VIDEO_COMPLETE)
+                }
+            },
+            onPlayerError = { _ ->
+                logPlayback(AnalyticsEvent.Action.VIDEO_ERROR)
+            }
         )
     }
 }

@@ -222,7 +222,9 @@ fun LeaguesItems(
         leagueViewModel?.getLeaguesAdUnit()?.collectLatest {
             if (it != null && it.adUnit.isNotEmpty()) {
                 adUnit = it.adUnit.toStringOrEmpty()
-                BannerAdManager.preloadAd(context, adUnit)
+                if (BannerAdManager.needsPreload(adUnit)) {
+                    BannerAdManager.preloadAd(context, adUnit)
+                }
             }
         }
     }
@@ -279,7 +281,7 @@ fun LeaguesItems(
 
                 is AdItem -> {
                     if (adUnit.isNotEmpty()) {
-                        AdmobAdaptiveInline(isDebug = BuildConfig.DEBUG, adUnit = adUnit)
+                        AdmobAdaptiveInline( adUnit = adUnit)
                     }
                 }
             }

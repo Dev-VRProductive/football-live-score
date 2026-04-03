@@ -7,15 +7,16 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.appopen.AppOpenAd
+import com.football.score.app.ads.util.AdConfig
 
 object AppOpenAdManager {
 
     private var appOpenAd: AppOpenAd? = null
     private var isShowingAd = false
 
-    private var isDebug = true
+    private var isDebug = AdConfig.isDebug
 
-    fun loadAd(context: Context,isDebuggable: Boolean,) {
+    fun loadAd(context: Context,isDebuggable: Boolean = AdConfig.isDebug,) {
         if (appOpenAd != null) return
         this.isDebug=isDebuggable
         val adRequest = AdRequest.Builder().build()

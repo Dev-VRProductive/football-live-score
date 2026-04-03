@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -18,10 +21,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -165,100 +170,176 @@ fun LeaguePlayerItem(
     onPlayerClick: ((PlayerNav) -> Unit)? = null,
     viewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
-    var tabColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
+    val tabColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
+    val tabColorVal = remember(tabColor.value) { Color(tabColor.value.toLong().or(0xFF000000)) }
+    val player = players?.player
+    val statistic = players?.statistics?.firstOrNull()
+    val jerseyNumberVal = remember(players) {
+        val num = players?.statistics?.firstNotNullOfOrNull { it?.games?.number } ?: player?.number
+        if (num != null && num > 0) num else null
+    }
+    val ratingString = statistic?.games?.rating ?: ""
+    val ratingValue = ratingString.toDoubleOrNull() ?: 0.0
+    val ratingColor = when {
+        ratingValue >= 7.5 -> Color(0xFF4CAF50) // Green
+        ratingValue >= 6.5 -> Color(0xFFFFA000) // Orange
+        ratingValue > 0.0 -> Color(0xFFF44336)  // Red
+        else -> Color.Gray
+    }
 
-    F11Card(Modifier.padding(8.dp)) {
-        Column(Modifier.padding(5.dp)) {
-            players?.player?.let { player ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .debounceClick {
-                            onPlayerClick?.invoke(
-                                PlayerNav(
-                                    id = player.id.toStringOrEmpty(),
-                                    teamName = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
-                                    logo = player.photo.toStringOrEmpty(),
-                                    name = player.name.toStringOrEmpty(),
-                                    colorCode = tabColor.value
-                                )
-                            )
-                        }
-                        .padding(top = 5.dp)) {
+    val positionLabel = remember(statistic?.games?.position) {
+        when (statistic?.games?.position?.lowercase()) {
+            "goalkeeper" -> "Goalkeeper"
+            "defender" -> "Defender"
+            "midfielder" -> "Midfielder"
+            "attacker" -> "Attacker"
+            "forward" -> "Forward"
+            else -> statistic?.games?.position.toStringOrEmpty()
+        }
+    }
+
+    F11Card(
+        modifier = Modifier
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .fillMaxWidth()
+            .debounceClick {
+                player?.let {
+                    onPlayerClick?.invoke(
+                        PlayerNav(
+                            id = it.id.toStringOrEmpty(),
+                            teamName = statistic?.team?.name.toStringOrEmpty(),
+                            logo = it.photo.toStringOrEmpty(),
+                            name = it.name.toStringOrEmpty(),
+                            colorCode = tabColor.value
+                        )
+                    )
+                }
+            }
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(14.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Player Profile Image Section
+            Box(
+                modifier = Modifier.size(62.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                FootImage(
+                    url = player?.photo.toStringOrEmpty(),
+                    contentDescription = "Photo",
+                    modifier = Modifier
+                        .size(58.dp)
+                        .clip(CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                )
+
+                if (jerseyNumberVal != null) {
                     Box(
-                        modifier = Modifier.size(54.dp),
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(tabColorVal)
+                            .border(1.5.dp, Color.White, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        FootImage(
-                            url = player.photo.toStringOrEmpty(),
-                            contentDescription = "Photo",
-                            modifier = Modifier
-                                .size(52.dp)
-                                .clip(CircleShape)
+                        Text(
+                            text = jerseyNumberVal.toStringOrEmpty(),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black,
+                            textAlign = TextAlign.Center
                         )
-                        val jerseyNumber = players.statistics?.firstNotNullOfOrNull { it?.games?.number } ?: player.number
-                        jerseyNumber?.let {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .size(18.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.White)
-                                    .border(1.dp, Color.LightGray, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = it.toStringOrEmpty(),
-                                    color = Color.Black,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-
-                        if (player.injured == true) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .size(18.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.White)
-                                    .border(1.dp, Color.LightGray, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Filled.Add,
-                                    modifier = Modifier.size(12.dp),
-                                    tint = Color.Red,
-                                    contentDescription = "Injured"
-                                )
-                            }
-                        }
-
                     }
-                    SmallSpace()
-                    Column {
-                        Text(text = player.name.toStringOrEmpty())
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            SmallTeamIcon(
-                                url = players.statistics?.firstOrNull()?.team?.logo.toStringOrEmpty(),
-                                modifier = Modifier.size(20.dp)
-                            )
-                            MinSpace()
-                            Text(
-                                text = players.statistics?.firstOrNull()?.team?.name.toStringOrEmpty(),
+                }
 
-                                fontSize = 12.sp
-                            )
-                        }
+                if (player?.injured == true) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .size(20.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .border(1.dp, Color.Red.copy(alpha = 0.3f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.Add,
+                            modifier = Modifier.size(14.dp),
+                            tint = Color.Red,
+                            contentDescription = "Injured"
+                        )
                     }
                 }
             }
 
+            Spacer(modifier = Modifier.width(18.dp))
 
+            // Information Center Section
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = player?.name.toStringOrEmpty(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+
+                if (positionLabel.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = positionLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .background(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+                            )
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SmallTeamIcon(
+                        url = statistic?.team?.logo.toStringOrEmpty(),
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = statistic?.team?.name.toStringOrEmpty(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                    )
+                }
+            }
+
+            // Rating Badge (Right-aligned)
+            if (ratingString.isNotEmpty() && ratingValue > 0.0) {
+                Spacer(modifier = Modifier.width(12.dp))
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(ratingColor.copy(alpha = 0.12f))
+                        .border(1.5.dp, ratingColor.copy(alpha = 0.6f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = ratingString,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = ratingColor
+                    )
+                }
+            }
         }
-
     }
 
 

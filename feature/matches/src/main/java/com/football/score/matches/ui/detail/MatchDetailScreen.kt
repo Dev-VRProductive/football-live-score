@@ -36,7 +36,6 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -79,11 +78,10 @@ import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.FormatAd
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen
 import com.football.score.matches.ui.detail.tabItem.LineUpScreen
-import com.football.score.matches.ui.detail.tabItem.OddsScreen
 import com.football.score.matches.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
@@ -116,23 +114,20 @@ fun MatchDetailScreen(
     onVideoClick: (String) -> Unit = {},
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
-    var adUnit by remember { mutableStateOf("") }
+    var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getAdUnit().collectLatest {
-            if (it != null && it.adUnit.isNotEmpty()) {
-                adUnit = it.adUnit
-                BannerAdManager.preloadAd(context, adUnit, collapsible = true)
+            if (it != null) {
+                adUnit = it
+                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(it.adUnit, collapsible = true)) {
+                    BannerAdManager.preloadAd(context, it.adUnit, collapsible = true)
+                }
             }
         }
     }
 
 
-    LaunchedEffect(adUnit) {
-        if (adUnit.isNotEmpty()) {
-            BannerAdManager.preloadAd(context, adUnit)
-        }
-    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.weight(1f)) {
@@ -147,13 +142,13 @@ fun MatchDetailScreen(
             )
         }
         
-        if (adUnit.isNotEmpty()) {
-            AdmobBanner(
+        if (adUnit != null) {
+            FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                isDebug = BuildConfig.DEBUG,
-                adUnitId = adUnit
+                
+                adUnit = adUnit
             )
         }
     }
@@ -357,7 +352,6 @@ private fun FixturePage(
                 MatchItem.LINEUP -> matchDetailViewModel.logEvent("LineUp")
                 MatchItem.TABLE -> matchDetailViewModel.logEvent("Table")
                 MatchItem.STATS -> matchDetailViewModel.logEvent("Stats")
-                MatchItem.ODDS -> matchDetailViewModel.logEvent("Odds")
                 MatchItem.H2H -> matchDetailViewModel.logEvent("H2H")
 
                 else -> {}
@@ -390,6 +384,7 @@ private fun FixturePage(
                         MatchItem.SUMMARY -> EventScreen(
                             fixtureId = this,
                             onPlayerClick = onPlayerClick,
+                            showEvents = false,
                             onVideoClick = onVideoClick
                         )
 
@@ -408,10 +403,8 @@ private fun FixturePage(
                             team1Id = matchDetailViewModel.matchDetail.teamId1.toIntOrDefault(),
                             team2Id = matchDetailViewModel.matchDetail.teamId2.toIntOrDefault()
                         )
-                        MatchItem.ODDS -> OddsScreen(fixtureId = this)
                         MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
 
-                        else -> {}
                     }
                 }
             }

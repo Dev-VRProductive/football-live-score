@@ -3,6 +3,7 @@ package com.football.score.app.ads.manager
 import android.app.Activity
 import android.content.Context
 import com.football.common.extensions.toStringOrEmpty
+import com.football.score.app.ads.util.AdConfig
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -16,8 +17,8 @@ object InterstitialAdManager {
     private var displayCounter = 0
     private const val DISPLAY_THRESHOLD = 7 // show ad every 7 navigations
     private var adUnit: String? = null
-    private var isDebug = true
-    fun loadAd(context: Context, isDebuggable: Boolean, adUnit: String?) {
+    private var isDebug = AdConfig.isDebug
+    fun loadAd(context: Context, isDebuggable: Boolean = AdConfig.isDebug, adUnit: String?) {
         this.adUnit = adUnit
         val adRequest = AdRequest.Builder().build()
         isDebug = isDebuggable

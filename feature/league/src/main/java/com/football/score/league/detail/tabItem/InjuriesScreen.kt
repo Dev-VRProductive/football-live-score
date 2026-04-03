@@ -123,7 +123,7 @@ private fun InjuriesError(throwable: Throwable? = Exception(), onRetry: () -> Un
 }
 
 @Composable
-fun InjuryListing(
+fun InjuryListing(          
     modifier: Modifier = Modifier,
     injuries: List<Injuries.Response?>?,
     onPlayerClick: (PlayerNav) -> Unit

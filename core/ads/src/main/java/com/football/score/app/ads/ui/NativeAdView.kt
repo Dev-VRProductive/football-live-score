@@ -3,11 +3,13 @@ package com.football.score.app.ads.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.football.score.app.ads.manager.NativeAdManager
+import com.football.score.app.ads.util.AdConfig
 import com.google.android.gms.ads.nativead.NativeAdView
 import timber.log.Timber
 
@@ -15,7 +17,8 @@ import timber.log.Timber
 fun NativeAdView(
     modifier: Modifier = Modifier,
     adUnitId: String,
-    isDebug: Boolean = false
+    isDebug: Boolean = AdConfig.isDebug,
+    onAdFailed: (() -> Unit)? = null
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val finalAdUnitId = if (isDebug) "ca-app-pub-3940256099942544/2247696110" else adUnitId
@@ -43,5 +46,8 @@ fun NativeAdView(
     } else {
         // Fallback or loading state
         Timber.d("NativeAdView: No ad available in pool for $finalAdUnitId")
+        LaunchedEffect(finalAdUnitId) {
+             onAdFailed?.invoke()
+        }
     }
 }

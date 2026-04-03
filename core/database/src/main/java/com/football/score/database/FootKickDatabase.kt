@@ -16,7 +16,7 @@ import com.football.score.database.model.Team
 
 @Database(
     entities = [Player::class, Team::class, League::class, AdUnit::class, MatchPoll::class],
-    version = 9,
+    version = 8,
     exportSchema = false,
 )
 @androidx.room.TypeConverters(com.football.score.database.util.MediatorsConverter::class)

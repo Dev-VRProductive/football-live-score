@@ -25,12 +25,14 @@ import com.football.model.Leagues
 import com.football.model.Standings
 import com.football.score.league.detail.LeagueDetailViewModel
 import designsystem.F11Card
-import designsystem.component.ShimmerLoading
+import designsystem.component.TeamMatchesLoading
 import designsystem.component.SmallTeamIcon
 import designsystem.theme.FootballTheme
 import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /**
  * Seasons tab for the League Detail screen.
@@ -48,47 +50,66 @@ fun LeagueSeasonsScreen(
     // Map: year -> (winner, runnerUp) once loaded
     val seasonWinners = remember { mutableStateMapOf<Int, Pair<Standings.Response.League.Standing?, Standings.Response.League.Standing?>?>() }
 
-    // Load standings for the last 5 seasons that have standings coverage
-    val seasonsWithStandings = remember(seasons) {
-        seasons
-            .filter { it?.coverage?.standings == true }
-            .sortedByDescending { it?.year }
-            .take(5)
-    }
 
-    LaunchedEffect(seasonsWithStandings) {
-        seasonsWithStandings.forEach { season ->
-            val year = season?.year ?: return@forEach
-            if (!seasonWinners.containsKey(year)) {
-                seasonWinners[year] = null // mark loading
-                viewModel.getStanding(viewModel.leagueId, year.toString()).collectLatest { result ->
-                    if (result is com.football.common.result.Result.Success) {
-                        val flat = result.data.response
-                            ?.flatMap { it?.league?.standings.orEmpty() }
-                            ?.flatten()
-                            ?.sortedBy { it.rank }
-                        seasonWinners[year] = Pair(
-                            flat?.firstOrNull { it.rank == 1 },
-                            flat?.firstOrNull { it.rank == 2 }
-                        )
-                    }
-                }
+
+    if (leagueItem == null) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            repeat(5) {
+                TeamMatchesLoading(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(110.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                )
             }
         }
+        return
     }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = Modifier.fillMaxSize()
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val sorted = seasons.sortedByDescending { it?.year }
         items(sorted) { season ->
             season ?: return@items
+            val year = season.year ?: return@items
+            
+            LaunchedEffect(year) {
+                if (season.coverage?.standings == true && seasonWinners[year] == null) {
+                    viewModel.getStanding(viewModel.leagueId, year.toString()).collectLatest { result ->
+                        when (result) {
+                            is com.football.common.result.Result.Success -> {
+                                val flat = result.data.response
+                                    ?.flatMap { it?.league?.standings.orEmpty() }
+                                    ?.flatten()
+                                    ?.sortedBy { it.rank }
+                                seasonWinners[year] = Pair(
+                                    flat?.firstOrNull { it.rank == 1 },
+                                    flat?.firstOrNull { it.rank == 2 }
+                                )
+                            }
+                            is com.football.common.result.Result.Error -> {
+                                // Stop shimmering on error by setting non-null result
+                                seasonWinners[year] = Pair(null, null)
+                            }
+                            else -> {
+                                // Handle loading or other states if necessary
+                            }
+                        }
+                    }
+                }
+            }
+
             SeasonRow(
                 season = season,
-                winnerPair = seasonWinners[season.year ?: 0]
+                winnerPair = seasonWinners[year]
             )
         }
     }
@@ -174,7 +195,7 @@ private fun SeasonRow(
             } else if (season.coverage?.standings == true) {
                 // Standings available but loading
                 Spacer(Modifier.height(8.dp))
-                ShimmerLoading(Modifier.fillMaxWidth().height(36.dp))
+                TeamMatchesLoading(Modifier.fillMaxWidth().height(36.dp))
             }
 
             // Coverage badges
@@ -255,7 +276,7 @@ private fun CoverageBadges(coverage: Leagues.Response.Season.Coverage?) {
 fun LeagueSeasonsLoadingPreview() {
     FootballTheme {
         Surface {
-            ShimmerLoading(
+            TeamMatchesLoading(
                 modifier = androidx.compose.ui.Modifier
                     .fillMaxWidth()
                     .height(200.dp)

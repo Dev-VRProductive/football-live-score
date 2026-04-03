@@ -1,16 +1,22 @@
 package com.football.data.repository.poll
 
+import android.content.Context
+import android.os.Build
+import com.football.common.extensions.getAndroidId
 import com.football.domain.repository.PollRepository
 import com.football.model.PollStats
 import com.football.model.PollVoteRequest
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.score.database.FootKickDatabase
 import com.football.score.database.model.MatchPoll
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
+import java.util.Locale
 import javax.inject.Inject
 
 class PollRepositoryImp @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val database: FootKickDatabase,
     private val networkDataSource: NiaNetworkDataSource
 ) : PollRepository {
@@ -25,7 +31,21 @@ class PollRepositoryImp @Inject constructor(
         )
         // Send to Worker API
         try {
-            networkDataSource.submitVote(PollVoteRequest(fixtureId, vote))
+            val deviceId = getAndroidId(context) ?: "unknown_device"
+            val deviceModel = Build.MODEL
+            val deviceBrand = Build.BRAND
+            val location = Locale.getDefault().country
+            
+            networkDataSource.submitVote(
+                PollVoteRequest(
+                    fixtureId = fixtureId,
+                    vote = vote,
+                    deviceId = deviceId,
+                    deviceModel = deviceModel,
+                    deviceBrand = deviceBrand,
+                    location = location
+                )
+            )
         } catch (e: Exception) {
             e.printStackTrace()
         }

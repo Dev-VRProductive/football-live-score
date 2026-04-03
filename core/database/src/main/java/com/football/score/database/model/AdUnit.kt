@@ -1,5 +1,6 @@
 package com.football.score.database.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import kotlinx.serialization.SerialName
@@ -10,22 +11,22 @@ import kotlinx.serialization.Serializable
 data class AdUnit(
     @PrimaryKey
     @SerialName("key")
-    @androidx.room.ColumnInfo(name = "key")
+    @ColumnInfo(name = "key")
     val key: String,
     @SerialName("adUnit")
-    @androidx.room.ColumnInfo(name = "ad_unit")
+    @ColumnInfo(name = "adUnit", defaultValue = "")
     val adUnit: String = "",
     @SerialName("ad_type")
-    @androidx.room.ColumnInfo(name = "ad_type")
+    @ColumnInfo(name = "ad_type", defaultValue = "BANNER")
     val adType: String = "BANNER",
     @SerialName("refresh_rate")
-    @androidx.room.ColumnInfo(name = "refresh_rate")
+    @ColumnInfo(name = "refresh_rate", defaultValue = "0")
     val refreshRate: Int = 0,
     @SerialName("secondary_value")
-    @androidx.room.ColumnInfo(name = "secondary_value")
+    @ColumnInfo(name = "secondaryValue")
     val secondaryValue: String? = null,
     @SerialName("mediators")
-    @androidx.room.ColumnInfo(name = "mediators")
+    @ColumnInfo(name = "mediators")
     val mediators: List<AdMediator>? = emptyList()
 )
 

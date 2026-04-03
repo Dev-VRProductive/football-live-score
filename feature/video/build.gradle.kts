@@ -22,9 +22,11 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     ksp(libs.androidx.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.play.services.ads)
 
     implementation(project(":core:ui"))
     implementation(project(":core:model"))
+    implementation(project(":core:ads"))
     implementation(project(":core:data"))
     implementation(project(":core:common"))
     implementation(project(":core:analytics"))

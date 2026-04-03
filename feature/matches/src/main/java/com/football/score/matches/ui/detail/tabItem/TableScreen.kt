@@ -468,12 +468,12 @@ private fun TeamInfo(
 private fun LeagueHeader(league: Standings.Response.League?) {
     Row(modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp)) {
         // Use flag if available, fallback to league logo (e.g. World tournaments)
-        val iconUrl = if (!league?.flag.isNullOrEmpty()) league?.flag.toStringOrEmpty()
+        val iconUrl = if (!league?.flag.isNullOrEmpty()) league.flag.toStringOrEmpty()
                       else league?.logo.toStringOrEmpty()
         SmallTeamIcon(url = iconUrl, modifier = Modifier.size(25.dp))
         SmallSpace()
-        val countryLabel = if (!league?.country.isNullOrEmpty() && league?.country != "World")
-            " • ${league?.country}" else ""
+        val countryLabel = if (!league?.country.isNullOrEmpty() && league.country != "World")
+            " • ${league.country}" else ""
         Text(
             text = "${league?.name.toStringOrEmpty()}$countryLabel • ${league?.season.toStringOrEmpty()}",
             modifier = Modifier.align(Alignment.CenterVertically),

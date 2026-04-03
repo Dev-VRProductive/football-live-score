@@ -61,8 +61,8 @@ fun LeagueMatchesScreen(
     LaunchedEffect(season) {
         if (season.isNotEmpty()) {
             fixtures = Result.Loading()
-            viewModel.getMatches(leagueId = viewModel.leagueId, season = season).collectLatest {
-                fixtures = it
+            viewModel.getMatches(leagueId = viewModel.leagueId, season = season).collectLatest { result ->
+                fixtures = result
             }
         }
     }
@@ -71,8 +71,8 @@ fun LeagueMatchesScreen(
         coroutineScope.launch {
             if (season.isNotEmpty()) {
                 viewModel.getMatches(leagueId = viewModel.leagueId, season = season)
-                    .collectLatest {
-                        fixtures = it
+                    .collectLatest { result ->
+                        fixtures = result
                         delay(1000)
                         isRefreshing = false
                     }
@@ -179,7 +179,6 @@ private fun LeagueMatchList(
     items: List<ListItem>,
     onFixtureClick: (Fixtures.Response) -> Unit
 ) {
-    val isClickable = remember { mutableStateOf(true) }
     val listState = rememberLazyListState()
 
     // Group consecutive matches under their date header
@@ -243,8 +242,7 @@ private fun LeagueMatchList(
                         MatchItem(
                             fixtureItem = match,
                             onFixtureClick = onFixtureClick,
-                            fixtureType = FixtureType.LISTING,
-                            isClickable = isClickable
+                            fixtureType = FixtureType.LISTING
                         )
                         if (index < group.matches.lastIndex) {
                             HorizontalDivider(

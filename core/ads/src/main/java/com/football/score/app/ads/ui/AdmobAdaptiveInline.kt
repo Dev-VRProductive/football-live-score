@@ -1,6 +1,7 @@
 package com.football.score.app.ads.ui
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.football.score.app.ads.manager.BannerAdManager
+import com.football.score.app.ads.util.AdConfig
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -36,8 +38,9 @@ import designsystem.component.SmallSpace
 @SuppressLint("SetTextI18n")
 fun AdmobAdaptiveInline(
     modifier: Modifier = Modifier,
-    isDebug: Boolean = true,
-    adUnit: String? = null
+    isDebug: Boolean = AdConfig.isDebug,
+    adUnit: String? = null,
+    onAdFailed: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var isAdLoaded by remember { mutableStateOf(false) }
@@ -58,12 +61,16 @@ fun AdmobAdaptiveInline(
             val unitId = if (isDebug) {
                 "ca-app-pub-3940256099942544/9214589741" // Test ad unit
             } else {
-                adUnit ?: return@remember null
+                adUnit ?: run {
+                    onAdFailed?.invoke()
+                    return@remember null
+                }
             }
 
             val lastFail = BannerAdManager.lastFailureTime[unitId] ?: 0L
             if ((System.currentTimeMillis() - lastFail) < BannerAdManager.RETRY_DELAY_MS) {
                 Timber.d("AdmobAdaptiveInline: Skipping load for $unitId due to backoff")
+                onAdFailed?.invoke()
                 return@remember null
             }
 
@@ -84,6 +91,7 @@ fun AdmobAdaptiveInline(
                         Timber.e("Ad failed to load: ${error.message} for $unitId")
                         BannerAdManager.lastFailureTime[unitId] = System.currentTimeMillis()
                         isAdFailed = true
+                        onAdFailed?.invoke()
                     }
                 }
 
@@ -100,18 +108,30 @@ fun AdmobAdaptiveInline(
             }
         }
 
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            if (adView != null) {
-                AndroidView(
-                    modifier = Modifier.fillMaxWidth().height(if (isAdLoaded) Dp.Unspecified else 0.dp),
-                    factory = { adView }
-                )
-            }
-
-            if (!isAdLoaded) {
+        // Use Crossfade for a premium transition between shimmer and loaded ad
+        Crossfade(
+            targetState = isAdLoaded,
+            animationSpec = tween(durationMillis = 500),
+            label = "AdTransition"
+        ) { loaded ->
+            if (loaded && adView != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxWidth(),
+                        factory = { 
+                            // Ensure it's removed from any previous parent if re-used
+                            (adView.parent as? android.view.ViewGroup)?.removeView(adView)
+                            adView 
+                        }
+                    )
+                }
+            } else if (!isAdFailed) {
+                // Reserve space with shimmer to prevent layout jumping
                 InlineAdShimmer()
             }
         }

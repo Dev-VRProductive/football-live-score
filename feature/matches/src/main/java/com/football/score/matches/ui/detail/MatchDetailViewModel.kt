@@ -8,6 +8,7 @@ import com.football.analytics.AnalyticsHelper
 import com.football.common.MatchItem
 import com.football.common.result.Result
 import com.football.common.extensions.toIntOrDefault
+import com.football.common.extensions.shouldShowEventsTab
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
@@ -26,13 +27,18 @@ import com.football.model.H2HQuery
 import com.football.model.Injuries
 import com.football.model.PollStats
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -60,6 +66,11 @@ class MatchDetailViewModel @Inject constructor(
     private val _tabs = MutableStateFlow<List<MatchItem>>(emptyList())
     val tabs = _tabs.asStateFlow()
 
+    private val _isPredictionUnlocked = MutableStateFlow(false)
+    val isPredictionUnlocked = _isPredictionUnlocked.asStateFlow()
+
+    private var rewardedAdModel: com.football.model.AdUnit? = null
+
     private val _predictions = MutableStateFlow<Result<FixturePredictions>>(Result.Loading())
     val predictions: StateFlow<Result<FixturePredictions>> = _predictions.asStateFlow()
 
@@ -69,6 +80,9 @@ class MatchDetailViewModel @Inject constructor(
     private val _injuries = MutableStateFlow<Result<Injuries>>(Result.Loading())
     val injuries: StateFlow<Result<Injuries>> = _injuries.asStateFlow()
 
+    private val _h2h = MutableStateFlow<Result<FixtureH2H>>(Result.Loading())
+    val h2h: StateFlow<Result<FixtureH2H>> = _h2h.asStateFlow()
+
     init {
         loadMatchDetailsOnce()
         loadUserVote()
@@ -76,6 +90,26 @@ class MatchDetailViewModel @Inject constructor(
         loadPredictions()
         loadOdds()
         loadInjuries()
+        loadH2H()
+        preloadRewardedAd()
+    }
+
+    private fun preloadRewardedAd() {
+        viewModelScope.launch {
+            matchUseCase.getRewardedAdUnit().collectLatest { adUnit ->
+                rewardedAdModel = adUnit
+            }
+        }
+    }
+
+    fun loadRewardedAd(context: android.content.Context) {
+        viewModelScope.launch {
+            com.football.score.app.ads.manager.RewardedAdManager.loadAd(context, adUnit = rewardedAdModel)
+        }
+    }
+
+    fun handleRewardEarned() {
+        _isPredictionUnlocked.value = true
     }
 
     suspend fun getAdUnit() = matchUseCase.getDetailAdUnit()
@@ -106,10 +140,6 @@ class MatchDetailViewModel @Inject constructor(
         return matchUseCase.getOdds(OddsQuery(fixtureId = fixtureId.toIntOrDefault()))
     }
 
-    fun getHead2Head(h2h: String): Flow<Result<FixtureH2H>> {
-        return matchUseCase.getHead2Head(H2HQuery(h2h = h2h))
-    }
-
     private fun loadInjuries() {
         viewModelScope.launch {
             matchUseCase.getInjuries(FixtureQuery(id = matchDetail.matchId.toIntOrNull()))
@@ -117,6 +147,38 @@ class MatchDetailViewModel @Inject constructor(
                     _injuries.value = result
                 }
         }
+    }
+
+    private fun loadH2H() {
+        viewModelScope.launch {
+            val teams = matchDetail.matchId.split("-")
+            if (teams.size == 2) {
+                matchUseCase.getHead2Head(H2HQuery(h2h = matchDetail.matchId))
+                    .collectLatest { result ->
+                        _h2h.value = result
+                    }
+            } else {
+                // Safer approach: use flatMapLatest to switch to H2H flow only when matchDetails succeeds
+                matchDetails
+                    .filterIsInstance<Result.Success<FixtureDetail.Response>>()
+                    .flatMapLatest { result ->
+                        val homeId = result.data.teams?.home?.id
+                        val awayId = result.data.teams?.away?.id
+                        if (homeId != null && awayId != null) {
+                            matchUseCase.getHead2Head(H2HQuery(h2h = "$homeId-$awayId"))
+                        } else {
+                            flow { emit(Result.Error(Exception("Missing team IDs for H2H"))) }
+                        }
+                    }
+                    .collectLatest { h2hResult ->
+                        _h2h.value = h2hResult
+                    }
+            }
+        }
+    }
+
+    fun getHead2Head(h2h: String): Flow<Result<FixtureH2H>> {
+        return matchUseCase.getHead2Head(H2HQuery(h2h = h2h))
     }
 
     fun loadMatchDetailsOnce() {
@@ -140,10 +202,17 @@ class MatchDetailViewModel @Inject constructor(
     }
 
     private fun updateTabs(detail: FixtureDetail.Response) {
-        val availableTabs = mutableListOf(MatchItem.SUMMARY)
+        val status = detail.fixture?.status?.short ?: ""
+        val availableTabs = mutableListOf<MatchItem>()
+        
+        if (status.shouldShowEventsTab()) {
+            availableTabs.add(MatchItem.SUMMARY)
+        } else {
+            availableTabs.add(MatchItem.PREVIEW)
+        }
+
         if (detail.events?.isNotEmpty() == true) availableTabs.add(MatchItem.EVENTS)
         if (detail.lineups?.isNotEmpty() == true) availableTabs.add(MatchItem.LINEUP)
-        availableTabs.add(MatchItem.PREVIEW)
         if (detail.statistics?.isNotEmpty() == true) availableTabs.add(MatchItem.STATS)
         availableTabs.add(MatchItem.TABLE)
         availableTabs.add(MatchItem.H2H)
@@ -185,7 +254,56 @@ class MatchDetailViewModel @Inject constructor(
     }
 
     fun logEvent(name: String) {
-        analyticsHelper.logEvent(AnalyticsEvent(AnalyticsEvent.Types.SCREEN_VIEW, listOf(AnalyticsEvent.Param("tab_name", name))))
+        analyticsHelper.logEvent(AnalyticsEvent(AnalyticsEvent.Types.SCREEN_VIEW, listOf(AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.SCREEN_NAME, name))))
+    }
+
+    fun logPollView() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.POLL_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, AnalyticsEvent.Action.POLL_VIEW),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId)
+                )
+            )
+        )
+    }
+
+    fun logPollVote(option: String) {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.POLL_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, AnalyticsEvent.Action.POLL_VOTE),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VOTE_OPTION, option)
+                )
+            )
+        )
+    }
+
+    fun logPollSkip() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.POLL_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, AnalyticsEvent.Action.POLL_SKIP),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId)
+                )
+            )
+        )
+    }
+
+    fun logPollUnlockClicked() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.POLL_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, "poll_prediction_unlock_clicked"),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId)
+                )
+            )
+        )
     }
 
     fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): Map<Int, Pair<Int, List<Int>>> {

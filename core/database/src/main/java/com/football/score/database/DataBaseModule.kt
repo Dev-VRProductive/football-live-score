@@ -19,14 +19,14 @@ object DatabaseModule {
     ): FootKickDatabase = Room.databaseBuilder(
         context,
         FootKickDatabase::class.java,
-        "footkick-database",
-    ).addMigrations(MIGRATION_7_8, MIGRATION_8_9)
-        .build()
-
-    @Provides
-    fun providesFavoriteLeagueDao(
-        database: FootKickDatabase,
-    ) = database.leagueDao()
+        "football-score-database",
+    ).addMigrations(
+        DatabaseMigrations.MIGRATION_4_5,
+        DatabaseMigrations.MIGRATION_5_6,
+        DatabaseMigrations.MIGRATION_6_7,
+        DatabaseMigrations.MIGRATION_7_8
+    )
+    .fallbackToDestructiveMigration(false).build()
 
     @Provides
     fun providesFollowingPlayerDao(

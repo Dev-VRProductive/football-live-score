@@ -92,7 +92,6 @@ fun SearchScreen(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     var isActive by remember { mutableStateOf(true) }
-    val isClickable = remember { mutableStateOf(true) } // Shared state for all items
     var showSheet by remember { mutableStateOf(false) }
 
     var selectedHint by remember { mutableStateOf("") }
@@ -287,7 +286,7 @@ fun SearchScreen(
                                             )
 
                                             is Fixtures.Response -> MatchItem(
-                                                item.toUiModel(), onFixtureClick, isClickable = isClickable, fixtureType = FixtureType.TEAMS
+                                                item.toUiModel(), onFixtureClick, fixtureType = FixtureType.TEAMS
                                             )
                                         }
                                     }

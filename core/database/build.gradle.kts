@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.football.hilt)
     alias(libs.plugins.football.room)
     id("kotlin-parcelize")
-
+    id("kotlinx-serialization")
 }
 
 extensions.configure<com.android.build.api.dsl.LibraryExtension> {
