@@ -1,0 +1,811 @@
+Calculating task graph as no cached configuration is available for tasks: assembleProdDebug
+> Task :build-logic:convention:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:convention:compileKotlin UP-TO-DATE
+> Task :build-logic:convention:compileJava NO-SOURCE
+> Task :build-logic:convention:pluginDescriptors UP-TO-DATE
+> Task :build-logic:convention:processResources UP-TO-DATE
+> Task :build-logic:convention:classes UP-TO-DATE
+> Task :build-logic:convention:jar UP-TO-DATE
+
+> Configure project :app
+WARNING: The option setting 'android.disallowKotlinSourceSets=false' is experimental.
+The current default is 'true'.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preProdDebugBuild UP-TO-DATE
+> Task :app:mergeProdDebugNativeDebugMetadata NO-SOURCE
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:compileKotlin UP-TO-DATE
+> Task :core:model:compileJava NO-SOURCE
+> Task :core:model:processResources NO-SOURCE
+> Task :core:model:classes UP-TO-DATE
+> Task :core:model:jar UP-TO-DATE
+> Task :app:generateProdDebugResources UP-TO-DATE
+> Task :app:injectCrashlyticsMappingFileIdProdDebug UP-TO-DATE
+> Task :app:injectCrashlyticsVersionControlInfoProdDebug UP-TO-DATE
+> Task :app:processProdDebugGoogleServices UP-TO-DATE
+> Task :app:prodDebugOssDependencyTask UP-TO-DATE
+> Task :app:prodDebugOssLicensesTask UP-TO-DATE
+> Task :app:packageProdDebugResources UP-TO-DATE
+> Task :core:ads:preBuild UP-TO-DATE
+> Task :core:ads:preProdDebugBuild UP-TO-DATE
+> Task :core:ads:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:analytics:preBuild UP-TO-DATE
+> Task :core:analytics:preProdDebugBuild UP-TO-DATE
+> Task :core:analytics:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:common:preBuild UP-TO-DATE
+> Task :core:common:preProdDebugBuild UP-TO-DATE
+> Task :core:common:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:data:preBuild UP-TO-DATE
+> Task :core:data:preProdDebugBuild UP-TO-DATE
+> Task :core:data:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:database:preBuild UP-TO-DATE
+> Task :core:database:preProdDebugBuild UP-TO-DATE
+> Task :core:database:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:datastore:preBuild UP-TO-DATE
+> Task :core:datastore:preProdDebugBuild UP-TO-DATE
+> Task :core:datastore:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preProdDebugBuild UP-TO-DATE
+> Task :core:designsystem:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:domain:preBuild UP-TO-DATE
+> Task :core:domain:preProdDebugBuild UP-TO-DATE
+> Task :core:domain:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:network:preBuild UP-TO-DATE
+> Task :core:network:preProdDebugBuild UP-TO-DATE
+> Task :core:network:processProdDebugNavigationResources UP-TO-DATE
+> Task :core:ui:preBuild UP-TO-DATE
+> Task :core:ui:preProdDebugBuild UP-TO-DATE
+> Task :core:ui:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:favorites:preBuild UP-TO-DATE
+> Task :feature:favorites:preProdDebugBuild UP-TO-DATE
+> Task :feature:favorites:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:home:preBuild UP-TO-DATE
+> Task :feature:home:preProdDebugBuild UP-TO-DATE
+> Task :feature:home:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:league:preBuild UP-TO-DATE
+> Task :feature:league:preProdDebugBuild UP-TO-DATE
+> Task :feature:league:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:matches:preBuild UP-TO-DATE
+> Task :feature:matches:preProdDebugBuild UP-TO-DATE
+> Task :feature:matches:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:more:preBuild UP-TO-DATE
+> Task :feature:more:preProdDebugBuild UP-TO-DATE
+> Task :feature:more:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:news:preBuild UP-TO-DATE
+> Task :feature:news:preProdDebugBuild UP-TO-DATE
+> Task :feature:news:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:player:preBuild UP-TO-DATE
+> Task :feature:player:preProdDebugBuild UP-TO-DATE
+> Task :feature:player:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:teams:preBuild UP-TO-DATE
+> Task :feature:teams:preProdDebugBuild UP-TO-DATE
+> Task :feature:teams:processProdDebugNavigationResources UP-TO-DATE
+> Task :feature:video:preBuild UP-TO-DATE
+> Task :feature:video:preProdDebugBuild UP-TO-DATE
+> Task :feature:video:processProdDebugNavigationResources UP-TO-DATE
+> Task :app:processProdDebugNavigationResources UP-TO-DATE
+> Task :app:parseProdDebugLocalResources UP-TO-DATE
+> Task :app:generateProdDebugRFile UP-TO-DATE
+> Task :core:ads:generateProdDebugResources UP-TO-DATE
+> Task :core:ads:packageProdDebugResources UP-TO-DATE
+> Task :core:ads:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:ads:generateProdDebugRFile UP-TO-DATE
+> Task :core:common:generateProdDebugResources UP-TO-DATE
+> Task :core:common:packageProdDebugResources UP-TO-DATE
+> Task :core:common:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:common:generateProdDebugRFile UP-TO-DATE
+> Task :core:database:generateProdDebugResources UP-TO-DATE
+> Task :core:database:packageProdDebugResources UP-TO-DATE
+> Task :core:database:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:database:generateProdDebugRFile UP-TO-DATE
+> Task :core:database:kspProdDebugKotlin UP-TO-DATE
+> Task :core:database:compileProdDebugKotlin UP-TO-DATE
+> Task :core:database:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:database:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :core:database:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :core:database:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:common:kspProdDebugKotlin UP-TO-DATE
+> Task :core:common:compileProdDebugKotlin UP-TO-DATE
+> Task :core:common:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:common:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :core:database:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:common:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :core:common:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:designsystem:generateProdDebugResources UP-TO-DATE
+> Task :core:designsystem:packageProdDebugResources UP-TO-DATE
+> Task :core:designsystem:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:designsystem:generateProdDebugRFile UP-TO-DATE
+> Task :core:designsystem:compileProdDebugKotlin UP-TO-DATE
+> Task :core:designsystem:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:designsystem:compileProdDebugJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:ads:kspProdDebugKotlin UP-TO-DATE
+> Task :core:ads:compileProdDebugKotlin UP-TO-DATE
+> Task :core:ads:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:ads:compileProdDebugJavaWithJavac NO-SOURCE
+> Task :core:common:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:designsystem:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:ads:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :core:ads:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:analytics:generateProdDebugResources UP-TO-DATE
+> Task :core:analytics:packageProdDebugResources UP-TO-DATE
+> Task :core:analytics:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:analytics:generateProdDebugRFile UP-TO-DATE
+> Task :core:analytics:kspProdDebugKotlin UP-TO-DATE
+> Task :core:analytics:compileProdDebugKotlin UP-TO-DATE
+> Task :core:analytics:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:analytics:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :core:analytics:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :core:analytics:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:data:generateProdDebugResources UP-TO-DATE
+> Task :core:data:packageProdDebugResources UP-TO-DATE
+> Task :core:data:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:data:generateProdDebugRFile UP-TO-DATE
+> Task :core:datastore:generateProdDebugResources UP-TO-DATE
+> Task :core:datastore:packageProdDebugResources UP-TO-DATE
+> Task :core:datastore:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:datastore:generateProdDebugRFile UP-TO-DATE
+> Task :core:datastore:kspProdDebugKotlin UP-TO-DATE
+> Task :core:datastore:compileProdDebugKotlin UP-TO-DATE
+> Task :core:datastore:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:datastore:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :core:datastore:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :core:datastore:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:domain:generateProdDebugResources UP-TO-DATE
+> Task :core:domain:packageProdDebugResources UP-TO-DATE
+> Task :core:domain:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:domain:generateProdDebugRFile UP-TO-DATE
+> Task :core:domain:kspProdDebugKotlin SKIPPED
+> Task :core:domain:compileProdDebugKotlin UP-TO-DATE
+> Task :core:domain:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:domain:compileProdDebugJavaWithJavac NO-SOURCE
+> Task :core:domain:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:network:generateProdDebugResources UP-TO-DATE
+> Task :core:network:packageProdDebugResources UP-TO-DATE
+> Task :core:network:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:network:generateProdDebugRFile UP-TO-DATE
+> Task :core:network:generateProdDebugBuildConfig UP-TO-DATE
+> Task :core:network:kspProdDebugKotlin UP-TO-DATE
+> Task :core:network:compileProdDebugKotlin UP-TO-DATE
+> Task :core:network:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:network:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :core:network:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :core:network:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:data:kspProdDebugKotlin UP-TO-DATE
+> Task :core:data:compileProdDebugKotlin UP-TO-DATE
+> Task :core:data:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:data:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :core:datastore:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:domain:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:network:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:data:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :core:data:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :core:ui:generateProdDebugResources UP-TO-DATE
+> Task :core:ui:packageProdDebugResources UP-TO-DATE
+> Task :core:ui:parseProdDebugLocalResources UP-TO-DATE
+> Task :core:ui:generateProdDebugRFile UP-TO-DATE
+> Task :core:ui:compileProdDebugKotlin UP-TO-DATE
+> Task :core:ui:javaPreCompileProdDebug UP-TO-DATE
+> Task :core:ui:compileProdDebugJavaWithJavac NO-SOURCE
+> Task :core:ui:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:home:generateProdDebugResources UP-TO-DATE
+> Task :feature:home:packageProdDebugResources UP-TO-DATE
+> Task :feature:home:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:home:generateProdDebugRFile UP-TO-DATE
+> Task :core:ads:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:analytics:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:data:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :core:ui:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:favorites:generateProdDebugResources UP-TO-DATE
+> Task :feature:favorites:packageProdDebugResources UP-TO-DATE
+> Task :feature:favorites:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:favorites:generateProdDebugRFile UP-TO-DATE
+> Task :feature:favorites:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:favorites:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:favorites:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:favorites:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:favorites:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:favorites:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:favorites:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:league:generateProdDebugResources UP-TO-DATE
+> Task :feature:league:packageProdDebugResources UP-TO-DATE
+> Task :feature:league:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:league:generateProdDebugRFile UP-TO-DATE
+> Task :feature:matches:generateProdDebugResources UP-TO-DATE
+> Task :feature:matches:packageProdDebugResources UP-TO-DATE
+> Task :feature:matches:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:matches:generateProdDebugRFile UP-TO-DATE
+> Task :feature:video:generateProdDebugResources UP-TO-DATE
+> Task :feature:video:packageProdDebugResources UP-TO-DATE
+> Task :feature:video:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:video:generateProdDebugRFile UP-TO-DATE
+> Task :feature:video:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:matches:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:league:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:more:generateProdDebugResources UP-TO-DATE
+> Task :feature:more:packageProdDebugResources UP-TO-DATE
+> Task :feature:more:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:more:generateProdDebugRFile UP-TO-DATE
+> Task :feature:more:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:more:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:more:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:more:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:more:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:more:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:news:generateProdDebugResources UP-TO-DATE
+> Task :feature:news:packageProdDebugResources UP-TO-DATE
+> Task :feature:news:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:news:generateProdDebugRFile UP-TO-DATE
+> Task :feature:more:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:news:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:news:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:news:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:news:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:news:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:news:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:player:generateProdDebugResources UP-TO-DATE
+> Task :feature:player:packageProdDebugResources UP-TO-DATE
+> Task :feature:player:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:player:generateProdDebugRFile UP-TO-DATE
+> Task :feature:player:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:teams:generateProdDebugResources UP-TO-DATE
+> Task :feature:teams:packageProdDebugResources UP-TO-DATE
+> Task :feature:teams:parseProdDebugLocalResources UP-TO-DATE
+> Task :feature:teams:generateProdDebugRFile UP-TO-DATE
+> Task :feature:teams:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:home:javaPreCompileProdDebug UP-TO-DATE
+> Task :feature:news:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :app:javaPreCompileProdDebug UP-TO-DATE
+> Task :app:generateProdDebugAssets UP-TO-DATE
+> Task :core:ads:generateProdDebugAssets UP-TO-DATE
+> Task :core:ads:mergeProdDebugAssets UP-TO-DATE
+> Task :core:analytics:generateProdDebugAssets UP-TO-DATE
+> Task :core:analytics:mergeProdDebugAssets UP-TO-DATE
+> Task :core:common:generateProdDebugAssets UP-TO-DATE
+> Task :core:common:mergeProdDebugAssets UP-TO-DATE
+> Task :core:data:generateProdDebugAssets UP-TO-DATE
+> Task :core:data:mergeProdDebugAssets UP-TO-DATE
+> Task :core:database:generateProdDebugAssets UP-TO-DATE
+> Task :core:database:mergeProdDebugAssets UP-TO-DATE
+> Task :core:datastore:generateProdDebugAssets UP-TO-DATE
+> Task :core:datastore:mergeProdDebugAssets UP-TO-DATE
+> Task :core:designsystem:generateProdDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeProdDebugAssets UP-TO-DATE
+> Task :core:domain:generateProdDebugAssets UP-TO-DATE
+> Task :core:domain:mergeProdDebugAssets UP-TO-DATE
+> Task :core:network:generateProdDebugAssets UP-TO-DATE
+> Task :core:network:mergeProdDebugAssets UP-TO-DATE
+> Task :core:ui:generateProdDebugAssets UP-TO-DATE
+> Task :core:ui:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:favorites:generateProdDebugAssets UP-TO-DATE
+> Task :feature:favorites:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:home:generateProdDebugAssets UP-TO-DATE
+> Task :feature:home:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:league:generateProdDebugAssets UP-TO-DATE
+> Task :feature:league:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:matches:generateProdDebugAssets UP-TO-DATE
+> Task :feature:matches:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:more:generateProdDebugAssets UP-TO-DATE
+> Task :feature:more:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:news:generateProdDebugAssets UP-TO-DATE
+> Task :feature:news:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:player:generateProdDebugAssets UP-TO-DATE
+> Task :feature:player:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:teams:generateProdDebugAssets UP-TO-DATE
+> Task :feature:teams:mergeProdDebugAssets UP-TO-DATE
+> Task :feature:video:generateProdDebugAssets UP-TO-DATE
+> Task :feature:video:mergeProdDebugAssets UP-TO-DATE
+> Task :app:mergeProdDebugAssets UP-TO-DATE
+> Task :app:compressProdDebugAssets UP-TO-DATE
+> Task :app:l8DexDesugarLibProdDebug FROM-CACHE
+> Task :app:checkProdDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarProdDebugFileDependencies FROM-CACHE
+> Task :app:mergeExtDexProdDebug FROM-CACHE
+> Task :feature:video:kspProdDebugKotlin
+> Task :core:data:processProdDebugJavaRes UP-TO-DATE
+> Task :core:data:createFullJarProdDebug UP-TO-DATE
+> Task :core:domain:processProdDebugJavaRes UP-TO-DATE
+> Task :core:domain:createFullJarProdDebug UP-TO-DATE
+> Task :core:ui:processProdDebugJavaRes UP-TO-DATE
+> Task :core:ui:createFullJarProdDebug UP-TO-DATE
+> Task :core:common:processProdDebugJavaRes UP-TO-DATE
+> Task :core:common:createFullJarProdDebug UP-TO-DATE
+> Task :feature:news:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:news:createFullJarProdDebug UP-TO-DATE
+> Task :core:designsystem:processProdDebugJavaRes UP-TO-DATE
+> Task :core:designsystem:createFullJarProdDebug UP-TO-DATE
+> Task :core:network:processProdDebugJavaRes UP-TO-DATE
+> Task :core:network:createFullJarProdDebug UP-TO-DATE
+> Task :core:datastore:processProdDebugJavaRes UP-TO-DATE
+> Task :core:datastore:createFullJarProdDebug UP-TO-DATE
+> Task :core:analytics:processProdDebugJavaRes UP-TO-DATE
+> Task :core:analytics:createFullJarProdDebug UP-TO-DATE
+> Task :core:ads:processProdDebugJavaRes UP-TO-DATE
+> Task :core:ads:createFullJarProdDebug UP-TO-DATE
+> Task :core:database:processProdDebugJavaRes UP-TO-DATE
+> Task :core:database:createFullJarProdDebug UP-TO-DATE
+> Task :feature:more:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:more:createFullJarProdDebug UP-TO-DATE
+> Task :feature:favorites:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:favorites:createFullJarProdDebug UP-TO-DATE
+> Task :core:ads:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:analytics:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:common:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:data:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:database:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:datastore:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:designsystem:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:domain:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:network:writeProdDebugAarMetadata UP-TO-DATE
+> Task :core:ui:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:favorites:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:home:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:league:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:matches:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:more:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:news:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:player:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:teams:writeProdDebugAarMetadata UP-TO-DATE
+> Task :feature:video:writeProdDebugAarMetadata UP-TO-DATE
+> Task :app:checkProdDebugAarMetadata UP-TO-DATE
+> Task :app:compileProdDebugNavigationResources UP-TO-DATE
+> Task :app:mapProdDebugSourceSetPaths UP-TO-DATE
+> Task :app:mergeProdDebugResources UP-TO-DATE
+> Task :app:createProdDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:ads:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:ads:processProdDebugManifest UP-TO-DATE
+> Task :core:analytics:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:analytics:processProdDebugManifest UP-TO-DATE
+> Task :core:common:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:common:processProdDebugManifest UP-TO-DATE
+> Task :core:data:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:data:processProdDebugManifest UP-TO-DATE
+> Task :core:database:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:database:processProdDebugManifest UP-TO-DATE
+> Task :core:datastore:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:datastore:processProdDebugManifest UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:designsystem:processProdDebugManifest UP-TO-DATE
+> Task :core:domain:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:domain:processProdDebugManifest UP-TO-DATE
+> Task :core:network:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:network:processProdDebugManifest UP-TO-DATE
+> Task :core:ui:extractDeepLinksProdDebug UP-TO-DATE
+> Task :core:ui:processProdDebugManifest UP-TO-DATE
+> Task :feature:favorites:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:favorites:processProdDebugManifest UP-TO-DATE
+> Task :feature:home:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:home:processProdDebugManifest UP-TO-DATE
+> Task :feature:league:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:league:processProdDebugManifest UP-TO-DATE
+> Task :feature:matches:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:matches:processProdDebugManifest UP-TO-DATE
+> Task :feature:more:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:more:processProdDebugManifest UP-TO-DATE
+> Task :feature:news:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:news:processProdDebugManifest UP-TO-DATE
+> Task :feature:player:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:player:processProdDebugManifest UP-TO-DATE
+> Task :feature:teams:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:teams:processProdDebugManifest UP-TO-DATE
+> Task :feature:video:extractDeepLinksProdDebug UP-TO-DATE
+> Task :feature:video:processProdDebugManifest UP-TO-DATE
+> Task :app:processProdDebugMainManifest FROM-CACHE
+> Task :app:processProdDebugManifest FROM-CACHE
+> Task :app:processProdDebugManifestForPackage FROM-CACHE
+> Task :core:ads:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:analytics:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:common:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:data:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:database:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:datastore:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:designsystem:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:domain:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:network:compileProdDebugLibraryResources UP-TO-DATE
+> Task :core:ui:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:favorites:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:home:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:league:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:matches:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:more:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:news:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:player:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:teams:compileProdDebugLibraryResources UP-TO-DATE
+> Task :feature:video:compileProdDebugLibraryResources UP-TO-DATE
+> Task :app:processProdDebugResources FROM-CACHE
+> Task :app:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:ads:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:ads:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:ads:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:analytics:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:analytics:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:analytics:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:common:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:common:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:common:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:data:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:data:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:data:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:database:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:database:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:database:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:datastore:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:datastore:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:datastore:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:designsystem:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:designsystem:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:domain:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:domain:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:domain:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:network:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:network:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:network:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:ui:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :core:ui:mergeProdDebugNativeLibs NO-SOURCE
+> Task :core:ui:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:favorites:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:favorites:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:favorites:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:home:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:home:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:home:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:league:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:league:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:league:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:matches:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:matches:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:matches:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:more:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:more:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:more:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:news:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:news:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:news:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:player:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:player:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:player:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:teams:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:teams:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:teams:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :feature:video:mergeProdDebugJniLibFolders UP-TO-DATE
+> Task :feature:video:mergeProdDebugNativeLibs NO-SOURCE
+> Task :feature:video:copyProdDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeProdDebugNativeLibs UP-TO-DATE
+> Task :app:stripProdDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningProdDebug UP-TO-DATE
+> Task :app:writeProdDebugAppMetadata UP-TO-DATE
+> Task :app:writeProdDebugSigningConfigVersions
+> Task :core:ads:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:ads:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:ads:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:ads:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:ads:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:ads:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:ads:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:ads:prepareLintJarForPublish UP-TO-DATE
+> Task :core:ads:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:ads:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:ads:syncProdDebugLibJars UP-TO-DATE
+> Task :core:ads:bundleProdDebugAar UP-TO-DATE
+> Task :core:ads:assembleProdDebug UP-TO-DATE
+> Task :core:analytics:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:analytics:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:analytics:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:analytics:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:analytics:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:analytics:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:analytics:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:analytics:prepareLintJarForPublish UP-TO-DATE
+> Task :core:analytics:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:analytics:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:analytics:syncProdDebugLibJars UP-TO-DATE
+> Task :core:analytics:bundleProdDebugAar UP-TO-DATE
+> Task :core:analytics:assembleProdDebug UP-TO-DATE
+> Task :core:common:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:common:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:common:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:common:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:common:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:common:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:common:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:common:prepareLintJarForPublish UP-TO-DATE
+> Task :core:common:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:common:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:common:syncProdDebugLibJars UP-TO-DATE
+> Task :core:common:bundleProdDebugAar UP-TO-DATE
+> Task :core:common:assembleProdDebug UP-TO-DATE
+> Task :core:data:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:data:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:data:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:data:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:data:extractProdDebugAnnotations
+> Task :core:data:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:data:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:data:prepareLintJarForPublish UP-TO-DATE
+> Task :core:data:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:data:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:data:syncProdDebugLibJars UP-TO-DATE
+> Task :core:data:bundleProdDebugAar UP-TO-DATE
+> Task :core:data:assembleProdDebug UP-TO-DATE
+> Task :core:database:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:database:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:database:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:database:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:database:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:database:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:database:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:database:prepareLintJarForPublish UP-TO-DATE
+> Task :core:database:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:database:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:database:syncProdDebugLibJars UP-TO-DATE
+> Task :core:database:bundleProdDebugAar UP-TO-DATE
+> Task :core:database:assembleProdDebug UP-TO-DATE
+> Task :core:datastore:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:datastore:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:datastore:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:datastore:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:datastore:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:datastore:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:datastore:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:datastore:prepareLintJarForPublish UP-TO-DATE
+> Task :core:datastore:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:datastore:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:datastore:syncProdDebugLibJars UP-TO-DATE
+> Task :core:datastore:bundleProdDebugAar UP-TO-DATE
+> Task :core:datastore:assembleProdDebug UP-TO-DATE
+> Task :core:designsystem:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:designsystem:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:designsystem:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:designsystem:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:designsystem:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:designsystem:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:designsystem:prepareLintJarForPublish UP-TO-DATE
+> Task :core:designsystem:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:designsystem:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:designsystem:syncProdDebugLibJars UP-TO-DATE
+> Task :core:designsystem:bundleProdDebugAar UP-TO-DATE
+> Task :core:designsystem:assembleProdDebug UP-TO-DATE
+> Task :core:domain:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:domain:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:domain:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:domain:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:domain:extractProdDebugAnnotations
+> Task :core:domain:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:domain:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:domain:prepareLintJarForPublish UP-TO-DATE
+> Task :core:domain:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:domain:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:domain:syncProdDebugLibJars
+> Task :core:domain:bundleProdDebugAar
+> Task :core:domain:assembleProdDebug
+> Task :core:network:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:network:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:network:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:network:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:network:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:network:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:network:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:network:prepareLintJarForPublish UP-TO-DATE
+> Task :core:network:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:network:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:network:syncProdDebugLibJars UP-TO-DATE
+> Task :core:network:bundleProdDebugAar UP-TO-DATE
+> Task :core:network:assembleProdDebug UP-TO-DATE
+> Task :core:ui:checkProdDebugAarMetadata UP-TO-DATE
+> Task :core:ui:stripProdDebugDebugSymbols NO-SOURCE
+> Task :core:ui:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:ui:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :core:ui:extractProdDebugAnnotations UP-TO-DATE
+> Task :core:ui:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :core:ui:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :core:ui:prepareLintJarForPublish UP-TO-DATE
+> Task :core:ui:prepareProdDebugArtProfile UP-TO-DATE
+> Task :core:ui:mergeProdDebugJavaResource UP-TO-DATE
+> Task :core:ui:syncProdDebugLibJars UP-TO-DATE
+> Task :core:ui:bundleProdDebugAar UP-TO-DATE
+> Task :core:ui:assembleProdDebug UP-TO-DATE
+> Task :feature:favorites:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:favorites:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:favorites:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:favorites:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:favorites:extractProdDebugAnnotations
+> Task :feature:favorites:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:favorites:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:favorites:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:favorites:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:favorites:mergeProdDebugJavaResource UP-TO-DATE
+> Task :feature:favorites:syncProdDebugLibJars UP-TO-DATE
+> Task :feature:favorites:bundleProdDebugAar UP-TO-DATE
+> Task :feature:favorites:assembleProdDebug UP-TO-DATE
+> Task :feature:home:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:home:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:home:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:home:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:home:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:home:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:league:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:league:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:league:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:league:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:league:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:league:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:matches:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:matches:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:matches:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:matches:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:matches:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:matches:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:more:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:more:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:more:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:more:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:more:extractProdDebugAnnotations
+> Task :feature:more:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:more:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:more:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:more:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:more:mergeProdDebugJavaResource UP-TO-DATE
+> Task :feature:more:syncProdDebugLibJars UP-TO-DATE
+> Task :feature:more:bundleProdDebugAar UP-TO-DATE
+> Task :feature:more:assembleProdDebug UP-TO-DATE
+> Task :feature:news:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:news:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:news:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:news:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:news:extractProdDebugAnnotations
+> Task :feature:news:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:news:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:news:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:news:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:news:mergeProdDebugJavaResource UP-TO-DATE
+> Task :feature:news:syncProdDebugLibJars UP-TO-DATE
+> Task :feature:news:bundleProdDebugAar UP-TO-DATE
+> Task :feature:news:assembleProdDebug UP-TO-DATE
+> Task :feature:player:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:player:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:player:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:player:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:player:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:player:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:teams:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:teams:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:teams:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:teams:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:teams:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:teams:prepareProdDebugArtProfile UP-TO-DATE
+> Task :feature:video:checkProdDebugAarMetadata UP-TO-DATE
+> Task :feature:video:stripProdDebugDebugSymbols NO-SOURCE
+> Task :feature:video:copyProdDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:video:extractDeepLinksForAarProdDebug UP-TO-DATE
+> Task :feature:video:extractProdDebugAnnotations
+> Task :feature:video:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:video:prepareProdDebugArtProfile UP-TO-DATE
+
+> Task :feature:video:compileProdDebugKotlin
+w: file:///Users/dipesh.saini/AndroidStudioProjects/FootKick/feature/video/src/main/java/com/football/score/video/ui/VideoHubScreen.kt:68:38 'fun <reified VM : ViewModel> hiltViewModel(viewModelStoreOwner: ViewModelStoreOwner = ..., key: String? = ...): VM' is deprecated. Moved to package: androidx.hilt.lifecycle.viewmodel.compose.
+w: file:///Users/dipesh.saini/AndroidStudioProjects/FootKick/feature/video/src/main/java/com/football/score/video/ui/VideoHubScreen.kt:391:40 No cast needed.
+w: file:///Users/dipesh.saini/AndroidStudioProjects/FootKick/feature/video/src/main/java/com/football/score/video/ui/VideoHubScreen.kt:463:31 No cast needed.
+w: file:///Users/dipesh.saini/AndroidStudioProjects/FootKick/feature/video/src/main/java/com/football/score/video/ui/VideoHubScreen.kt:465:31 No cast needed.
+
+> Task :feature:video:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:video:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:video:mergeProdDebugJavaResource UP-TO-DATE
+> Task :feature:video:transformProdDebugClassesWithAsm
+> Task :feature:video:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:video:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:video:bundleLibCompileToJarProdDebug
+> Task :feature:video:bundleLibRuntimeToJarProdDebug
+> Task :feature:video:syncProdDebugLibJars
+> Task :feature:matches:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:matches:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:matches:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:matches:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:matches:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:league:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:league:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:league:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:matches:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:league:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:league:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:player:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:player:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:player:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:player:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:player:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:teams:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:teams:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:teams:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:teams:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:teams:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :feature:home:kspProdDebugKotlin UP-TO-DATE
+> Task :feature:home:compileProdDebugKotlin UP-TO-DATE
+> Task :feature:home:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:league:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:player:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:teams:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:home:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :feature:home:bundleLibCompileToJarProdDebug UP-TO-DATE
+> Task :app:kspProdDebugKotlin UP-TO-DATE
+> Task :app:compileProdDebugKotlin UP-TO-DATE
+> Task :app:compileProdDebugJavaWithJavac UP-TO-DATE
+> Task :feature:home:bundleLibRuntimeToJarProdDebug UP-TO-DATE
+> Task :feature:home:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:home:createFullJarProdDebug UP-TO-DATE
+> Task :feature:matches:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:matches:createFullJarProdDebug UP-TO-DATE
+> Task :feature:league:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:league:createFullJarProdDebug UP-TO-DATE
+> Task :feature:teams:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:teams:createFullJarProdDebug UP-TO-DATE
+> Task :feature:player:processProdDebugJavaRes UP-TO-DATE
+> Task :feature:player:createFullJarProdDebug UP-TO-DATE
+> Task :feature:video:createFullJarProdDebug
+> Task :app:hiltSyncProdDebug UP-TO-DATE
+> Task :app:processProdDebugJavaRes UP-TO-DATE
+> Task :app:mergeProdDebugJavaResource UP-TO-DATE
+> Task :feature:home:extractProdDebugAnnotations
+> Task :app:hiltAggregateDepsProdDebug UP-TO-DATE
+> Task :app:hiltJavaCompileProdDebug UP-TO-DATE
+> Task :app:transformProdDebugClassesWithAsm UP-TO-DATE
+> Task :app:dexBuilderProdDebug
+> Task :feature:home:mergeProdDebugGeneratedProguardFiles
+> Task :feature:home:mergeProdDebugConsumerProguardFiles
+> Task :feature:home:mergeProdDebugJavaResource
+> Task :feature:league:extractProdDebugAnnotations
+> Task :app:mergeProjectDexProdDebug
+> Task :feature:home:syncProdDebugLibJars
+> Task :feature:home:bundleProdDebugAar
+> Task :feature:home:assembleProdDebug
+> Task :feature:league:mergeProdDebugGeneratedProguardFiles
+> Task :feature:league:mergeProdDebugConsumerProguardFiles
+> Task :feature:league:mergeProdDebugJavaResource
+> Task :feature:matches:extractProdDebugAnnotations
+> Task :feature:league:syncProdDebugLibJars
+> Task :feature:league:bundleProdDebugAar
+> Task :feature:league:assembleProdDebug
+> Task :feature:matches:mergeProdDebugGeneratedProguardFiles UP-TO-DATE
+> Task :feature:matches:mergeProdDebugConsumerProguardFiles UP-TO-DATE
+> Task :feature:matches:mergeProdDebugJavaResource UP-TO-DATE
+> Task :feature:matches:syncProdDebugLibJars
+> Task :feature:matches:bundleProdDebugAar
+> Task :feature:matches:assembleProdDebug
+> Task :feature:player:extractProdDebugAnnotations
+> Task :feature:player:mergeProdDebugGeneratedProguardFiles
+> Task :feature:player:mergeProdDebugConsumerProguardFiles
+> Task :feature:player:mergeProdDebugJavaResource
+> Task :feature:teams:extractProdDebugAnnotations
+> Task :feature:player:syncProdDebugLibJars
+> Task :feature:player:bundleProdDebugAar
+> Task :feature:player:assembleProdDebug
+> Task :feature:teams:mergeProdDebugGeneratedProguardFiles
+> Task :feature:teams:mergeProdDebugConsumerProguardFiles
+> Task :feature:teams:mergeProdDebugJavaResource
+> Task :feature:video:bundleProdDebugAar
+> Task :feature:teams:syncProdDebugLibJars
+> Task :feature:teams:bundleProdDebugAar
+> Task :feature:teams:assembleProdDebug
+> Task :feature:video:assembleProdDebug
+> Task :app:mergeProdDebugGlobalSynthetics FROM-CACHE
+> Task :app:mergeLibDexProdDebug
+> Task :app:packageProdDebug
+> Task :app:createProdDebugApkListingFileRedirect
+> Task :app:assembleProdDebug
+
+[Incubating] Problems report is available at: file:///Users/dipesh.saini/AndroidStudioProjects/FootKick/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 12s
+653 actionable tasks: 49 executed, 8 from cache, 596 up-to-date
+Configuration cache entry discarded because incompatible task was found: 'task `:app:prodDebugOssLicensesTask` of type `com.google.android.gms.oss.licenses.plugin.LicensesTask`'.
