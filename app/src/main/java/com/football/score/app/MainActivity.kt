@@ -21,6 +21,7 @@ import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -68,6 +69,7 @@ import com.football.data.util.TimeZoneMonitor
 import com.football.model.AppSetting
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.InterstitialAdManager
+import com.football.score.app.ads.util.AdConfig
 import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.app.widget.reciever.ScoreSmallWidgetReceiver
 import com.football.score.app.widget.reciever.ScoreWidgetReceiver
@@ -283,7 +285,7 @@ class MainActivity : ComponentActivity() {
                     if (it != null) {
                         InterstitialAdManager.loadAd(
                             this@MainActivity,
-                            BuildConfig.DEBUG,
+                            AdConfig.isDebug,
                             it.adUnit
                         )
 
@@ -341,7 +343,7 @@ class MainActivity : ComponentActivity() {
                             }
                             if (isOnboardingDone != null) {
                                 MainNiaNavHost(
-                                    modifier = Modifier,
+                                    modifier = Modifier.padding(padding0).fillMaxSize(),
                                     isDarkMode = themeSettings.isDarkTheme,
                                     networkMonitor = networkMonitor,
                                     windowSizeClass = calculateWindowSizeClass(this@MainActivity),
@@ -354,7 +356,6 @@ class MainActivity : ComponentActivity() {
                                     },
                                     startDestination = if (isOnboardingDone == true) HOME else WELCOME,
                                     deeplinkUri = deepLinkUri.value
-                                    //startDestination = HOME
                                 )
                             }
                         }

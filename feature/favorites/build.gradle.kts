@@ -7,7 +7,7 @@ plugins {
 }
 
 extensions.configure<com.android.build.api.dsl.LibraryExtension> {
-    namespace = "com.football.score.news"
+    namespace = "com.football.score.favorites"
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

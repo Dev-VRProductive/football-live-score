@@ -30,6 +30,9 @@ import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.Space
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -140,3 +143,21 @@ fun TrophiesListScreen(
         }
     }
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "PlayerTrophies Loading (Light)", showBackground = true)
+@Preview(name = "PlayerTrophies Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PlayerTrophiesLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                androidx.compose.material3.CircularProgressIndicator()
+            }
+        }
+    }
+}
+

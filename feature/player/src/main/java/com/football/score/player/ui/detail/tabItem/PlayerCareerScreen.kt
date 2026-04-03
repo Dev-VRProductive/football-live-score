@@ -35,6 +35,9 @@ import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -93,6 +96,22 @@ fun PlayerCareerScreen(
     }
 }
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "PlayerCareer Loading (Light)", showBackground = true)
+@Preview(name = "PlayerCareer Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PlayerCareerLoadingPreview() {
+    FootballTheme {
+        Surface {
+            CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                CircularProgressIndicator()
+            }
+        }
+    }
+}
 @Composable
 private fun CareerError(throwable: Throwable? = null, onRetry: () -> Unit = {}) {
     ItemError(

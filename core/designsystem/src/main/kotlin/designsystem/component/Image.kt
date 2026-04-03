@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import coil.ImageLoader
@@ -181,4 +183,50 @@ fun SmallFlagIcon(url: String, contentDescription: String?, modifier: Modifier =
             .clip(CircleShape),
         contentScale = ContentScale.Crop
     )
+}
+
+// ==========================================
+// PREVIEWS FOR IMAGE COMPONENTS
+// ==========================================
+
+@Preview(name = "FootImage (Light)", showBackground = true)
+@Preview(name = "FootImage (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun FootImagePreview() {
+    designsystem.theme.FootballTheme {
+        Surface {
+            FootImage(
+                url = "https://media.api-sports.io/football/leagues/39.png",
+                modifier = Modifier.size(60.dp),
+                contentDescription = "league logo"
+            )
+        }
+    }
+}
+
+@Preview(name = "SmallTeamIcon", showBackground = true)
+@Composable
+fun SmallTeamIconPreview() {
+    designsystem.theme.FootballTheme {
+        Surface {
+            SmallTeamIcon(
+                url = "https://media.api-sports.io/football/teams/33.png",
+                modifier = Modifier.size(40.dp)
+            )
+        }
+    }
+}
+
+@Preview(name = "RoundedIcon", showBackground = true)
+@Composable
+fun RoundedIconPreview() {
+    designsystem.theme.FootballTheme {
+        Surface {
+            RoundedIcon(
+                imageVector = designsystem.icon.NiaIcons.Add,
+                contentDescription = "Add",
+                size = 40
+            )
+        }
+    }
 }

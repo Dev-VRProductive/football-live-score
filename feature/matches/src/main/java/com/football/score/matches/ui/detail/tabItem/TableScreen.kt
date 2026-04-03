@@ -221,7 +221,7 @@ fun TableListing(
             }
         }
         item {
-            standing?.firstOrNull { standingResponse ->
+            standing?.forEach { standingResponse ->
                 if (standingResponse?.league?.standings?.size.toIntOrDefault() > 1) {
                     standingResponse?.league?.standings?.forEach { standingList ->
                         Column {
@@ -229,10 +229,12 @@ fun TableListing(
                                 modifier = Modifier
                                     .fillMaxWidth().padding(bottom = 4.dp),
                                 shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-
-                                ) {
+                            ) {
                                 Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
-                                    RankHeader(standingList.firstOrNull()?.group.toStringOrEmpty())
+                                    RankHeader(
+                                        rank = standingList.firstOrNull()?.group.toStringOrEmpty(),
+                                        update = standingList.firstOrNull()?.update
+                                    )
                                     TopHeader(selectedOption, standingTypeSelected)
                                     standingList.forEach {
                                         TeamInfo(
@@ -244,23 +246,17 @@ fun TableListing(
                                             teamId = teamId
                                         )
                                     }
-
-
                                 }
                             }
                             SmallSpace()
                         }
-
-
                     }
                 } else {
-
                     F11Card(
                         modifier = Modifier
                             .fillMaxWidth().padding(bottom = 4.dp),
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-
-                        ) {
+                    ) {
                         Column(Modifier.background(MaterialTheme.colorScheme.onPrimary)) {
                             LeagueHeader(standingResponse?.league)
                             TopHeader(selectedOption, standingTypeSelected)
@@ -275,47 +271,55 @@ fun TableListing(
                                         teamId = teamId
                                     )
                                 }
-
-
                             }
-
                         }
                     }
                 }
-                true
             }
-
-
         }
-/*
+
+        // Description legend — show unique promotion/relegation descriptions
         item {
-            Row(Modifier.padding(5.dp)) {
-                "up".toTableStatus()?.apply {
-                    Icon(
-                        first,
-                        tint = second,
-                        contentDescription = "",
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
+            val allDescriptions = standing
+                ?.flatMap { it?.league?.standings.orEmpty() }
+                ?.flatten()
+                ?.mapNotNull { it.description }
+                ?.distinct()
+                ?.filter { it.isNotBlank() }
+                .orEmpty()
+            if (allDescriptions.isNotEmpty()) {
+                Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                    allDescriptions.forEach { desc ->
+                        val statusKey = when {
+                            desc.contains("Relegat", ignoreCase = true) -> "down"
+                            desc.contains("Promot", ignoreCase = true) -> "up"
+                            else -> null
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(vertical = 2.dp)
+                        ) {
+                            statusKey?.let {
+                                val icon = it.toTableStatus()
+                                icon?.apply {
+                                    Icon(
+                                        first,
+                                        tint = second,
+                                        contentDescription = "",
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            } ?: Box(Modifier.size(18.dp))
+                            Text(
+                                text = desc,
+                                modifier = Modifier.padding(start = 4.dp),
+                                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Light)
+                            )
+                        }
+                    }
                 }
-                MinSpace()
-                Text(stringResource(R.string.promotion))
-
-                SmallSpace()
-                "down".toTableStatus()?.apply {
-                    Icon(
-                        first,
-                        tint = second,
-                        contentDescription = "",
-                        modifier = Modifier.align(Alignment.CenterVertically)
-                    )
-                }
-                MinSpace()
-                Text(stringResource(R.string.relegation))
             }
-        }*/
-
-
+        }
     }
 }
 
@@ -438,13 +442,17 @@ private fun TeamInfo(
 
             stringResource(R.string.form) -> {
                 val forms = item.form?.toCharArray()
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .padding(end = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     forms?.forEach {
                         Form(
                             it,
                             modifier = Modifier
                                 .size(20.dp)
-                                .align(Alignment.CenterVertically)
                                 .clip(CircleShape)
                         )
                     }
@@ -459,29 +467,49 @@ private fun TeamInfo(
 @Composable
 private fun LeagueHeader(league: Standings.Response.League?) {
     Row(modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp)) {
-        SmallTeamIcon(url = league?.flag.toStringOrEmpty(), modifier = Modifier.size(25.dp))
+        // Use flag if available, fallback to league logo (e.g. World tournaments)
+        val iconUrl = if (!league?.flag.isNullOrEmpty()) league.flag.toStringOrEmpty()
+                      else league?.logo.toStringOrEmpty()
+        SmallTeamIcon(url = iconUrl, modifier = Modifier.size(25.dp))
         SmallSpace()
+        val countryLabel = if (!league?.country.isNullOrEmpty() && league.country != "World")
+            " • ${league.country}" else ""
         Text(
-            text = "${league?.name.toStringOrEmpty()}, ${league?.season.toStringOrEmpty()}",
+            text = "${league?.name.toStringOrEmpty()}$countryLabel • ${league?.season.toStringOrEmpty()}",
             modifier = Modifier.align(Alignment.CenterVertically),
             style = TextStyle(fontWeight = FontWeight.Light, fontSize = 14.sp)
         )
     }
-
-
 }
 
 @Composable
-private fun RankHeader(rank: String) {
-    Row(modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 10.dp)) {
+private fun RankHeader(rank: String, update: String? = null) {
+    Row(
+        modifier = Modifier.padding(start = 10.dp, top = 10.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Text(
             text = rank,
-            modifier = Modifier.align(Alignment.CenterVertically),
             style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp)
         )
     }
-
-
+    if (!update.isNullOrEmpty()) {
+        val formatted = try {
+            val date = update.substring(0, 10) // "2024-07-17"
+            val parts = date.split("-")
+            val months = listOf("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")
+            val m = parts[1].toIntOrNull()?.let { months.getOrNull(it - 1) } ?: parts[1]
+            "Updated: ${parts[2]} $m ${parts[0]}"
+        } catch (e: Exception) { "" }
+        if (formatted.isNotEmpty()) {
+            Text(
+                text = formatted,
+                modifier = Modifier.padding(start = 10.dp, bottom = 6.dp),
+                style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Light,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+            )
+        }
+    }
 }
 
 @Composable

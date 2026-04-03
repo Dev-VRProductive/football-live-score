@@ -31,7 +31,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.score.matches.ui.detail.MatchDetailViewModel
@@ -40,6 +39,9 @@ import com.football.score.matches.ui.detail.tabItem.component.StatComparisonRow
 import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -63,7 +65,7 @@ fun StatsScreen(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.loadMatchDetailsOnce(fixtureId.toStringOrEmpty())
+            matchDetailViewModel.loadMatchDetailsOnce()
             delay(1000)
             isRefreshing = false
         }
@@ -166,14 +168,14 @@ fun StatsListScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    statSumkey.forEach { (resId, data) ->
+                    for ((resId: Int, data: Pair<Int, List<Int>>) in statSumkey) {
                         val title = stringResource(resId)
-                        val total = data.first
-                        val values = data.second
+                        val total: Int = data.first
+                        val values: List<Int> = data.second
 
                         if (values.size >= 2) {
-                            val homeVal = values[0]
-                            val awayVal = values[1]
+                            val homeVal: Int = values[0]
+                            val awayVal: Int = values[1]
 
                             val isPercentage = title.contains("%") ||
                                     resId == R.string.ball_possession ||
@@ -201,4 +203,19 @@ fun StatsListScreen(
     }
 }
 
+// ==========================================
+// PREVIEWS
+// ==========================================
 
+@Preview(name = "Stats Loading (Light)", showBackground = true)
+@Preview(name = "Stats Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun StatsScreenLoadingPreview() {
+    FootballTheme {
+        Surface {
+            CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                CircularProgressIndicator()
+            }
+        }
+    }
+}

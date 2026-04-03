@@ -229,7 +229,7 @@ class SearchViewModel @Inject constructor(
                     }
 
                     is Result.Success<*> -> {
-                        _items.emit(it)
+                        _items.emit(it as Result<List<ListItem?>>)
 
                         val ii = it as Result.Success<List<ListItem>>
                         matchItems.clear()

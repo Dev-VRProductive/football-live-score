@@ -45,6 +45,9 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -120,7 +123,7 @@ private fun InjuriesError(throwable: Throwable? = Exception(), onRetry: () -> Un
 }
 
 @Composable
-fun InjuryListing(
+fun InjuryListing(          
     modifier: Modifier = Modifier,
     injuries: List<Injuries.Response?>?,
     onPlayerClick: (PlayerNav) -> Unit
@@ -206,6 +209,33 @@ fun InjuryItem(
                     }
                 }
             }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Injuries Loading (Light)", showBackground = true)
+@Preview(name = "Injuries Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun InjuriesLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                androidx.compose.material3.CircularProgressIndicator()
+            }
+        }
+    }
+}
+
+@Preview(name = "InjuryItem", showBackground = true)
+@Composable
+fun InjuryItemPreview() {
+    FootballTheme {
+        Surface {
+            InjuryItem()
         }
     }
 }

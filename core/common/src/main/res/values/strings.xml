@@ -41,6 +41,8 @@
     <string name="top_red_cards">Top Red Cards</string>
     <string name="injuries">Injuries</string>
     <string name="odds">Odds</string>
+    <string name="knockout">Knockout</string>
+    <string name="seasons">Seasons</string>
     <string name="search">Search</string>
     <string name="games_played">Games Played</string>
     <string name="wins">Wins</string>
@@ -262,4 +264,8 @@
     <string name="attack">Attack</string>
     <string name="defense">Defense</string>
     <string name="share_prediction">Share Prediction</string>
+    <string name="video" translatable="false">Videos</string>
+    <string name="shorts" translatable="false">Shorts</string>
+    <string name="match_highlights">Match Highlights</string>
+    <string name="attribution_data_sync_label">Data Synchronization</string>
 </resources>

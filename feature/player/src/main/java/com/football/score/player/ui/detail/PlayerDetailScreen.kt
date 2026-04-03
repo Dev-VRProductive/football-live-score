@@ -66,7 +66,7 @@ import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.FormatAd
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
@@ -77,7 +77,9 @@ import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,14 +100,16 @@ fun PlayerDetailScreen(
     val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
     var leagueExpand by remember { mutableStateOf(false) }
     var profileInfo by remember { mutableStateOf<PlayerStatistics.Response?>(null) }
-    var adUnit by remember { mutableStateOf("") }
+    var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
     val context= LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getAdListing().collectLatest {
-            if (it != null && it.adUnit.isNotEmpty()) {
-                adUnit = it.adUnit.toStringOrEmpty()
-                BannerAdManager.preloadAd(context, adUnit)
+            if (it != null) {
+                adUnit = it
+                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(it.adUnit)) {
+                    BannerAdManager.preloadAd(context, it.adUnit.toStringOrEmpty())
+                }
             }
         }
     }
@@ -156,8 +160,8 @@ fun PlayerDetailScreen(
 
     // Prefetch ad for maximum performance
     androidx.compose.runtime.LaunchedEffect(adUnit) {
-        if (adUnit.isNotEmpty()) {
-            BannerAdManager.preloadAd(context, adUnit)
+        if (adUnit != null && adUnit!!.adUnit.isNotEmpty() && BannerAdManager.needsPreload(adUnit!!.adUnit)) {
+            BannerAdManager.preloadAd(context, adUnit!!.adUnit)
         }
     }
 
@@ -248,14 +252,13 @@ fun PlayerDetailScreen(
         }
     }
         
-        if (adUnit.isNotEmpty()) {
-            AdmobBanner(
+        if (adUnit != null) {
+            FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                isDebug = BuildConfig.DEBUG,
-                adUnitId = adUnit,
-                adaptive = true
+                
+                adUnit = adUnit
             )
         }
     }
@@ -402,3 +405,33 @@ fun PlayerPage(
 }
 
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Player Detail Loading (Light)", showBackground = true)
+@Preview(name = "Player Detail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PlayerDetailLoadingPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .background(androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer)
+                )
+                designsystem.component.ShimmerLoading(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp)
+                        .height(44.dp)
+                )
+            }
+        }
+    }
+}

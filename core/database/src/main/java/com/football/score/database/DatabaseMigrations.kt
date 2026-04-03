@@ -104,4 +104,16 @@ object DatabaseMigrations {
             db.execSQL("ALTER TABLE `following_teams_new` RENAME TO `following_teams`")
         }
     }
+    val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `match_polls` (`fixtureId` INTEGER NOT NULL, `vote` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, PRIMARY KEY(`fixtureId`))"
+            )
+            db.execSQL("ALTER TABLE ad_units ADD COLUMN ad_type TEXT NOT NULL DEFAULT 'BANNER'")
+            db.execSQL("ALTER TABLE ad_units ADD COLUMN refresh_rate INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE ad_units ADD COLUMN mediators TEXT")
+            db.execSQL("ALTER TABLE ad_units ADD COLUMN secondaryValue TEXT")
+        }
+    }
+
 }

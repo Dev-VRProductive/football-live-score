@@ -30,14 +30,22 @@ jobs:
       - image: cimg/android:2024.11.1
     resource_class: large
     environment:
-      GRADLE_OPTS: "-XX:-UseContainerSupport"
+      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
     steps:
       - checkout
+      - restore_cache:
+          keys:
+            - v1-sdk-36-{{ checksum "app/build.gradle.kts" }}
+            - v1-sdk-36-
       - run:
           name: Install Git and Android SDK 36
           command: |
-            yes | sdkmanager --licenses || true
-            yes | sdkmanager "platforms;android-36" "build-tools;35.0.0" || true
+            if [ ! -d "/home/circleci/android-sdk/platforms/android-36" ]; then
+              yes | sdkmanager --licenses || true
+              yes | sdkmanager "platforms;android-36" "build-tools;35.0.0" || true
+            else
+              echo "SDK 36 already installed from cache"
+            fi
 
       - restore_cache:
           keys:
@@ -47,9 +55,15 @@ jobs:
           name: Decode Google Services
           command: |
             echo $GOOGLE_SERVICES_JSON_BASE64 | base64 --decode > app/google-services.json
+      - save_cache:
+          paths:
+            - /home/circleci/android-sdk/platforms/android-36
+            - /home/circleci/android-sdk/build-tools/35.0.0
+            - /home/circleci/android-sdk/licenses
+          key: v1-sdk-36-{{ checksum "app/build.gradle.kts" }}
       - run:
           name: Build project
-          command: ./gradlew clean assembleProdDebug
+          command: ./gradlew assembleProdDebug --no-daemon
       - save_cache:
           paths:
             - ~/.gradle
@@ -69,15 +83,23 @@ jobs:
       - image: cimg/android:2024.11.1
     resource_class: large
     environment:
-      GRADLE_OPTS: "-XX:-UseContainerSupport"
+      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
     steps:
       - checkout
 
+      - restore_cache:
+          keys:
+            - v1-sdk-36-{{ checksum "app/build.gradle.kts" }}
+            - v1-sdk-36-
       - run:
           name: Install Git and Android SDK 36
           command: |
-            yes | sdkmanager --licenses || true
-            yes | sdkmanager "platforms;android-36" "build-tools;35.0.0" || true
+            if [ ! -d "/home/circleci/android-sdk/platforms/android-36" ]; then
+              yes | sdkmanager --licenses || true
+              yes | sdkmanager "platforms;android-36" "build-tools;35.0.0" || true
+            else
+              echo "SDK 36 already installed from cache"
+            fi
 
       - restore_cache:
           keys:
@@ -89,9 +111,15 @@ jobs:
             echo $GOOGLE_SERVICES_JSON_BASE64 | base64 --decode > app/google-services.json
             mkdir -p app/keystore
             echo $KEYSTORE_BASE64 | base64 --decode > app/keystore/format11.jks
+      - save_cache:
+          paths:
+            - /home/circleci/android-sdk/platforms/android-36
+            - /home/circleci/android-sdk/build-tools/35.0.0
+            - /home/circleci/android-sdk/licenses
+          key: v1-sdk-36-{{ checksum "app/build.gradle.kts" }}
       - run:
           name: Build project
-          command: ./gradlew clean assembleProdRelease --no-daemon
+          command: ./gradlew assembleProdRelease --no-daemon
       - save_cache:
           paths:
             - ~/.gradle

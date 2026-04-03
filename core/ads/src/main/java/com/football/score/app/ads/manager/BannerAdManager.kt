@@ -8,14 +8,61 @@ import com.google.ads.mediation.admob.AdMobAdapter
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.football.score.app.ads.util.AdConfig
 import timber.log.Timber
 
 object BannerAdManager {
     private const val MAX_POOL_SIZE = 3
+    private const val STALE_AD_TIMEOUT_MS = 4 * 60 * 60 * 1000L // 4 hours
     private val adCache = mutableMapOf<String, ArrayDeque<AdView>>()
+    private val adTimestamps = mutableMapOf<String, ArrayDeque<Long>>()
     internal val lastFailureTime = mutableMapOf<String, Long>()
     private val loadingState = mutableMapOf<String, Boolean>()
     internal const val RETRY_DELAY_MS = 10000L // 10 seconds backoff on failure
+
+    /**
+     * Check if the pool actually needs more ads before triggering a network request.
+     * Returns true only if the pool is below capacity and we're not in a backoff period.
+     */
+    fun needsPreload(adUnitId: String, collapsible: Boolean = false): Boolean {
+        val cacheKey = if (collapsible) "${adUnitId}_collapsible" else adUnitId
+        return synchronized(this) {
+            val lastFail = lastFailureTime[cacheKey] ?: 0L
+            val isBackingOff = (System.currentTimeMillis() - lastFail) < RETRY_DELAY_MS
+            val queue = adCache[cacheKey]
+            val currentSize = queue?.size ?: 0
+            val isLoading = loadingState[cacheKey] == true
+            !isBackingOff && !isLoading && currentSize < MAX_POOL_SIZE
+        }
+    }
+
+    /**
+     * Evict ads that have been sitting in the pool unused for too long.
+     * Prevents memory bloat from holding stale AdView instances.
+     */
+    fun evictStaleAds() {
+        synchronized(this) {
+            val now = System.currentTimeMillis()
+            val keysToClean = mutableListOf<String>()
+            adTimestamps.forEach { (key, timestamps) ->
+                val queue = adCache[key] ?: return@forEach
+                while (timestamps.isNotEmpty() && queue.isNotEmpty()) {
+                    if (now - timestamps.first() > STALE_AD_TIMEOUT_MS) {
+                        timestamps.removeFirst()
+                        queue.removeFirst().destroy()
+                        Timber.d("BannerAdManager: Evicted stale ad for $key")
+                    } else {
+                        break
+                    }
+                }
+                if (queue.isEmpty()) keysToClean.add(key)
+            }
+            keysToClean.forEach {
+                adCache.remove(it)
+                adTimestamps.remove(it)
+            }
+        }
+    }
 
     fun getAdaptiveSize(context: Context): AdSize {
         val displayMetrics = context.resources.displayMetrics
@@ -51,7 +98,14 @@ object BannerAdManager {
 
         try {
             val adView = AdView(context.applicationContext)
-            adView.adUnitId = adUnitId
+            // If in debug mode, substitute for test unit ID to ensure fill
+            val effectiveUnitId = if (AdConfig.isDebug) {
+                if (collapsible) "ca-app-pub-3940256099942544/2014213617" // Test collapsible id
+                else "ca-app-pub-3940256099942544/6300978111" // Standard test id
+            } else {
+                adUnitId
+            }
+            adView.adUnitId = effectiveUnitId
             adView.setAdSize(getAdaptiveSize(context))
 
             adView.adListener = object : com.google.android.gms.ads.AdListener() {
@@ -62,6 +116,8 @@ object BannerAdManager {
                         lastFailureTime.remove(cacheKey)
                         val currentQueue = adCache.getOrPut(cacheKey) { ArrayDeque() }
                         currentQueue.add(adView)
+                        val timestamps = adTimestamps.getOrPut(cacheKey) { ArrayDeque() }
+                        timestamps.add(System.currentTimeMillis())
                         Timber.d("BannerAdManager: Ad Loaded for $cacheKey. New Pool size: ${currentQueue.size}")
                     }
                     // Try to load more if pool isn't full
@@ -102,6 +158,10 @@ object BannerAdManager {
         val cacheKey = if (collapsible) "${adUnitId}_collapsible" else adUnitId
         val ad = synchronized(this) {
             val queue = adCache[cacheKey]
+            val ts = adTimestamps[cacheKey]
+            if (queue?.isNotEmpty() == true) {
+                ts?.removeFirstOrNull()
+            }
             queue?.removeFirstOrNull()
         }
         
@@ -116,7 +176,13 @@ object BannerAdManager {
 
     fun createFreshAd(context: Context, adUnitId: String, collapsible: Boolean = false): AdView {
         val adView = AdView(context)
-        adView.adUnitId = adUnitId
+        val effectiveUnitId = if (AdConfig.isDebug) {
+            if (collapsible) "ca-app-pub-3940256099942544/2014213617" 
+            else "ca-app-pub-3940256099942544/6300978111"
+        } else {
+            adUnitId
+        }
+        adView.adUnitId = effectiveUnitId
         adView.setAdSize(getAdaptiveSize(context))
 
         adView.loadAd(buildRequest(collapsible))
@@ -129,6 +195,7 @@ object BannerAdManager {
                 queue.forEach { it.destroy() }
             }
             adCache.clear()
+            adTimestamps.clear()
             loadingState.clear()
             lastFailureTime.clear()
         }

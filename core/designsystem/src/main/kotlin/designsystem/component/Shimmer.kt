@@ -23,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
+import designsystem.theme.FootballTheme
 
 @Composable
 fun ShimmerLoading(
@@ -38,8 +41,8 @@ fun ShimmerLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        items(20) {
+    Column {
+        repeat(20) {
             Box(
                 modifier = modifier
                     .fillMaxSize()
@@ -68,39 +71,37 @@ fun TableLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
+    Column {
+        Column {
+            MinSpace()
 
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(100.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                    Box(
-                        modifier = modifier
-                            .width(70.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopEnd)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = modifier
+                        .width(100.dp)
+                        .height(30.dp)
+                        .align(Alignment.TopStart)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
+                Box(
+                    modifier = modifier
+                        .width(70.dp)
+                        .height(30.dp)
+                        .align(Alignment.TopEnd)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
             }
+            SmallSpace()
         }
-        items(1) {
+        repeat(1) {
             Box(
                 modifier = modifier
                     .fillMaxWidth()
@@ -130,28 +131,26 @@ fun H2HLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
+    Column {
+        Column {
+            MinSpace()
 
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(100.dp)
-                            .height(30.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = modifier
+                        .width(100.dp)
+                        .height(30.dp)
+                        .align(Alignment.TopStart)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
             }
+            SmallSpace()
         }
-        items(1) {
+        repeat(1) {
             Box(
                 modifier = modifier
                     .fillMaxWidth()
@@ -181,8 +180,8 @@ fun PredictionLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-        items(3) {
+    Column {
+        repeat(3) {
             Box(
                 modifier = modifier
                     .fillMaxSize()
@@ -229,28 +228,26 @@ fun TeamMatchesLoading(
 fun SquadShimmerItem(
     modifier: Modifier, colors: List<Color>, translateX: Float
 ) {
-    LazyColumn {
-        item {
-            Column {
-                MinSpace()
-                Box(Modifier.fillMaxWidth()) {
-                    Box(
-                        modifier = modifier
-                            .width(40.dp)
-                            .height(10.dp)
-                            .align(Alignment.TopStart)
-                            .background(
-                                brush = Brush.horizontalGradient(
-                                    colors = colors, startX = translateX, endX = translateX + 500f
-                                ), RoundedCornerShape(4.dp)
-                            )
-                    )
-                }
-                SmallSpace()
+    Column {
+        Column {
+            MinSpace()
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = modifier
+                        .width(40.dp)
+                        .height(10.dp)
+                        .align(Alignment.TopStart)
+                        .background(
+                            brush = Brush.horizontalGradient(
+                                colors = colors, startX = translateX, endX = translateX + 500f
+                            ), RoundedCornerShape(4.dp)
+                        )
+                )
             }
+            SmallSpace()
         }
 
-        items(2) {
+        repeat(2) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -261,6 +258,7 @@ fun SquadShimmerItem(
                     modifier = modifier
                         .fillMaxWidth()
                         .height(50.dp)
+                        .weight(1f)
                         .background(
                             brush = Brush.horizontalGradient(
                                 colors = colors, startX = translateX, endX = translateX + 500f
@@ -271,15 +269,14 @@ fun SquadShimmerItem(
                     modifier = modifier
                         .fillMaxWidth()
                         .height(50.dp)
+                        .weight(1f)
                         .background(
                             brush = Brush.horizontalGradient(
                                 colors = colors, startX = translateX, endX = translateX + 500f
                             ), RoundedCornerShape(4.dp)
                         )
                 )
-
             }
-
             MinSpace()
         }
     }
@@ -323,9 +320,8 @@ fun StatsLoading(
             animation = tween(durationMillis = 1500)
         )
     )
-    LazyColumn {
-
-        items(5) {
+    Column {
+        repeat(5) {
             Box(
                 modifier = modifier
                     .fillMaxWidth()
@@ -336,6 +332,38 @@ fun StatsLoading(
                     )
             )
             MinSpace()
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "ShimmerLoading (Light)", showBackground = true)
+@Preview(name = "ShimmerLoading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@androidx.compose.runtime.Composable
+fun ShimmerLoadingPreview() {
+    FootballTheme {
+        Surface {
+            ShimmerLoading(
+                modifier = androidx.compose.ui.Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            )
+        }
+    }
+}
+
+@Preview(name = "H2HLoading (Light)", showBackground = true)
+@Preview(name = "H2HLoading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@androidx.compose.runtime.Composable
+fun H2HLoadingComponentPreview() {
+    FootballTheme {
+        Surface {
+            H2HLoading(
+                modifier = androidx.compose.ui.Modifier.padding(5.dp)
+            )
         }
     }
 }

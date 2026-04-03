@@ -36,7 +36,6 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -79,16 +78,16 @@ import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.FormatAd
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen
 import com.football.score.matches.ui.detail.tabItem.LineUpScreen
-import com.football.score.matches.ui.detail.tabItem.OddsScreen
 import com.football.score.matches.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
 import com.football.score.matches.ui.detail.tabItem.TableScreen
 import com.football.ui.DevicePreviews
+import androidx.compose.ui.tooling.preview.Preview
 import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootImage
@@ -97,6 +96,7 @@ import designsystem.component.MatchMiniWidgetContentPreview
 import designsystem.component.MatchWidgetContentPreview
 import designsystem.component.MinSpace
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -111,33 +111,23 @@ fun MatchDetailScreen(
     onFlagClick: ((TeamNav) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
-    LaunchedEffect(Unit) {
-        viewModel.loadMatchDetails(viewModel.matchDetail.matchId)
-    }
-    var adUnit by remember { mutableStateOf("") }
+    var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getAdUnit().collectLatest {
-            if (it != null && it.adUnit.isNotEmpty()) {
-                adUnit = it.adUnit
-                BannerAdManager.preloadAd(context, adUnit, collapsible = true)
+            if (it != null) {
+                adUnit = it
+                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(it.adUnit, collapsible = true)) {
+                    BannerAdManager.preloadAd(context, it.adUnit, collapsible = true)
+                }
             }
         }
     }
-    DisposableEffect(Unit) {
-        onDispose {
-            viewModel.stopPolling()
-        }
-    }
 
-    // Prefetch ad for maximum performance
-    androidx.compose.runtime.LaunchedEffect(adUnit) {
-        if (adUnit.isNotEmpty()) {
-            com.football.score.app.ads.manager.BannerAdManager.preloadAd(context, adUnit)
-        }
-    }
+
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.weight(1f)) {
@@ -147,17 +137,18 @@ fun MatchDetailScreen(
                 onBack = onBack,
                 onFixtureClick = onFixtureClick,
                 onPlayerClick = onPlayerClick,
+                onVideoClick = onVideoClick,
                 onTeam = onTeam
             )
         }
         
-        if (adUnit.isNotEmpty()) {
-            AdmobBanner(
+        if (adUnit != null) {
+            FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                isDebug = BuildConfig.DEBUG,
-                adUnitId = adUnit
+                
+                adUnit = adUnit
             )
         }
     }
@@ -171,6 +162,7 @@ fun FixtureDetailScreen(
     onBack: (() -> Unit)?,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     onTeam: (TeamNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ){
@@ -248,7 +240,7 @@ fun FixtureDetailScreen(
             )
         }
         if (tabs.value.size > 1) {
-            FixturePage(onPlayerClick, onFixtureClick, onTeam, tabs.value)
+            FixturePage(onPlayerClick, onFixtureClick, onTeam, onVideoClick, tabs.value)
         }
 
     }
@@ -332,6 +324,7 @@ private fun FixturePage(
     onPlayerClick: (PlayerNav) -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onTeam: (TeamNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
     tabs: List<MatchItem>,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
@@ -359,7 +352,6 @@ private fun FixturePage(
                 MatchItem.LINEUP -> matchDetailViewModel.logEvent("LineUp")
                 MatchItem.TABLE -> matchDetailViewModel.logEvent("Table")
                 MatchItem.STATS -> matchDetailViewModel.logEvent("Stats")
-                MatchItem.ODDS -> matchDetailViewModel.logEvent("Odds")
                 MatchItem.H2H -> matchDetailViewModel.logEvent("H2H")
 
                 else -> {}
@@ -385,12 +377,15 @@ private fun FixturePage(
                     when (tabs[index]) {
                         MatchItem.EVENTS -> EventScreen(
                             fixtureId = this,
-                            onPlayerClick = onPlayerClick
+                            onPlayerClick = onPlayerClick,
+                            onVideoClick = onVideoClick
                         )
 
                         MatchItem.SUMMARY -> EventScreen(
                             fixtureId = this,
-                            onPlayerClick = onPlayerClick
+                            onPlayerClick = onPlayerClick,
+                            showEvents = false,
+                            onVideoClick = onVideoClick
                         )
 
                         MatchItem.PREVIEW -> PredictionScreen(fixtureId = this)
@@ -408,10 +403,8 @@ private fun FixturePage(
                             team1Id = matchDetailViewModel.matchDetail.teamId1.toIntOrDefault(),
                             team2Id = matchDetailViewModel.matchDetail.teamId2.toIntOrDefault()
                         )
-                        MatchItem.ODDS -> OddsScreen(fixtureId = this)
                         MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
 
-                        else -> {}
                     }
                 }
             }
@@ -604,3 +597,25 @@ fun WidgetSizeOptionsWidget(
     }
 }
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Match Detail - Loading (Light)", showBackground = true)
+@Preview(name = "Match Detail - Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun MatchDetailLoadingPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background
+        ) {
+            designsystem.component.ShimmerLoading(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .height(80.dp)
+            )
+        }
+    }
+}

@@ -17,6 +17,7 @@ internal val DarkGreenGray20 = Color(0xFF2F312E)
 internal val DarkGreenGray90 = Color(0xFFE2E3DE)
 internal val DarkGreenGray95 = Color(0xFFF0F1EC)
 internal val DarkGreenGray99 = Color(0xFF1C1C1C)
+internal val FotmobDarkSurface = Color(0xFF242424)
 internal val DarkPurpleGray10 = Color(0xFF1DB954)
 internal val DarkPurpleGray20 = Color(0x66D9D9D9)
 internal val DarkPurpleGray90 = Color(0xFFECDFE0)
@@ -39,6 +40,8 @@ internal val Teal30 = Color(0xFF214D56)
 internal val Teal40 = Color(0xFF3A656F)
 internal val Teal80 = Color(0xFFA2CED9)
 internal val Teal90 = Color(0xFFBEEAF6)
+val YellowCardColor = Color(0xFFFFCC00)
+val GoalColor = Color(0xFF1DB954)
 
 
 

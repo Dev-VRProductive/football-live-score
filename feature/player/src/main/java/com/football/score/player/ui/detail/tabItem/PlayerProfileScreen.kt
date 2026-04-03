@@ -45,6 +45,9 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.Space
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun PlayerProfileScreen(
@@ -363,6 +366,23 @@ private fun PlayerBioData(data: PlayerStatistics.Response) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "PlayerProfile Loading (Light)", showBackground = true)
+@Preview(name = "PlayerProfile Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun PlayerProfileLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                androidx.compose.material3.CircularProgressIndicator()
             }
         }
     }

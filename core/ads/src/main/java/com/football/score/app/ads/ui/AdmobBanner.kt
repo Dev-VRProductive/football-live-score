@@ -15,6 +15,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.football.score.app.ads.manager.BannerAdManager
+import com.football.score.app.ads.util.AdConfig
+import com.football.score.app.ads.util.MobileAdsInitialization
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.unity3d.services.banners.BannerErrorInfo
@@ -27,16 +29,22 @@ import timber.log.Timber
 @Composable
 fun AdmobBanner(
     modifier: Modifier = Modifier,
-    isDebug: Boolean = false,
+    isDebug: Boolean = AdConfig.isDebug,
     adUnitId: String? = "",
     collapsible: Boolean = false,
-    adaptive: Boolean = true
+    adaptive: Boolean = false,
+    onAdFailed: (() -> Unit)? = null
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = androidx.compose.ui.platform.LocalContext.current
 
+    var adFailed by remember { mutableStateOf(false) }
+
     val adView = remember(adUnitId, collapsible, adaptive) {
-        if (adUnitId.isNullOrEmpty()) return@remember null
+        if (adUnitId.isNullOrEmpty()) {
+            onAdFailed?.invoke()
+            return@remember null
+        }
         
         // Try to get from cache first for maximum performance
         val cachedAd = BannerAdManager.getAd(context, adUnitId, collapsible)
@@ -53,11 +61,19 @@ fun AdmobBanner(
             adView.setAdSize(AdSize.BANNER)
         }
 
+        adView.adListener = object : com.google.android.gms.ads.AdListener() {
+            override fun onAdFailedToLoad(error: com.google.android.gms.ads.LoadAdError) {
+                Timber.e("AdmobBanner failed: ${error.message}")
+                adFailed = true
+                onAdFailed?.invoke()
+            }
+        }
+
         adView.loadAd(BannerAdManager.buildRequest(collapsible))
         adView
     }
 
-    if (adView != null) {
+    if (adView != null && !adFailed) {
         androidx.compose.runtime.DisposableEffect(adView, lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {
@@ -73,151 +89,85 @@ fun AdmobBanner(
             }
         }
 
-        AndroidView(
+        androidx.compose.ui.viewinterop.AndroidView(
             modifier = modifier.fillMaxWidth(),
-            factory = { adView }
+            factory = { adView },
+            onRelease = { it.destroy() }
         )
     }
 }
 
 
 @Composable
-fun AdmobBannerDirect(
-    modifier: Modifier = Modifier,
-    adUnit: String,
-    collapsible: Boolean = false
-) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val context = androidx.compose.ui.platform.LocalContext.current
-
-    val adView = remember(adUnit, collapsible) {
-        BannerAdManager.createFreshAd(context, adUnit, collapsible)
-    }
-
-    androidx.compose.runtime.DisposableEffect(adView, lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> adView.resume()
-                Lifecycle.Event.ON_PAUSE -> adView.pause()
-                Lifecycle.Event.ON_DESTROY -> adView.destroy()
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            // No adView.destroy() here because it might be from the pool 
-            // and managed by BannerAdManager
-        }
-    }
-
-    AndroidView(
-        modifier = modifier.fillMaxWidth(),
-        factory = { adView }
-    )
-}
-
-
-@Composable
-
-fun BannerAdWithFallback(
-    activity: Activity,
-    unityAdUnitId: String,
-    admobAdUnitId: String,
-    modifier: Modifier = Modifier,
-    isDebug: Boolean = false,
-) {
-    var isUnityAdFailed by remember { mutableStateOf(false) }
-    var isAdLoaded by remember { mutableStateOf(false) }
-
-    if (isUnityAdFailed) {
-        // Show AdMob fallback
-        AdmobBanner(modifier = modifier, isDebug = isDebug, adUnitId = admobAdUnitId)
-    } else {
-        // Try to show Unity banner
-        AndroidView(
-            modifier =  modifier.height(if (isAdLoaded) 50.dp else 0.dp),
-            factory = { context ->
-                val bannerView = BannerView(activity, unityAdUnitId, UnityBannerSize(320, 50))
-                bannerView.listener = object : BannerView.IListener {
-                    override fun onBannerLoaded(bannerAdView: BannerView) {
-                        Timber.tag("UnityAds").d("Unity banner loaded.")
-                    }
-
-                    override fun onBannerShown(bannerAdView: BannerView?) {
-                        isAdLoaded=true
-                    }
-
-                    override fun onBannerClick(bannerAdView: BannerView) {}
-
-                    override fun onBannerLeftApplication(bannerAdView: BannerView) {}
-
-                    override fun onBannerFailedToLoad(bannerAdView: BannerView, errorInfo: BannerErrorInfo) {
-                        Timber.tag("UnityAds")
-                            .e("Unity banner failed to load: [%s] %s", errorInfo.errorCode, errorInfo.errorMessage)
-                        isUnityAdFailed = true
-                        isAdLoaded = false
-
-                    }
-                }
-                bannerView.load()
-                bannerView
-            }
-        )
-    }
-}
-
-
-@Composable
-
 fun UnityBannerAdView(
     activity: Activity,
     adUnitId: String,
     modifier: Modifier = Modifier,
+    onAdFailed: (() -> Unit)? = null
 ) {
     var isAdLoaded by remember { mutableStateOf(false) }
+    var isFailed by remember { mutableStateOf(false) }
+    var isReady by remember { mutableStateOf(MobileAdsInitialization.isUnityAdsReady()) }
+
+    // If not ready yet, wait for initialization to complete
+    if (!isReady) {
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            // Check every 500ms for 10 seconds max
+            repeat(20) {
+                if (MobileAdsInitialization.isUnityAdsReady()) {
+                    isReady = true
+                    return@LaunchedEffect
+                }
+                kotlinx.coroutines.delay(500)
+            }
+            if (!isReady) {
+                Timber.tag("UnityAds").e("Unity Ads not initialized after timeout")
+                isFailed = true
+                onAdFailed?.invoke()
+            }
+        }
+    }
 
     val bannerListener: IListener = object : IListener {
         override fun onBannerLoaded(bannerAdView: BannerView) {
-            // Called when the banner is loaded.
-            Timber.tag("UnityAdsExample").v("onBannerLoaded: %s", bannerAdView.getPlacementId())
-            // Enable the correct button to hide the ad
-
+            Timber.tag("UnityAdsExample").v("onBannerLoaded: %s", bannerAdView.placementId)
+            isAdLoaded = true
         }
 
         override fun onBannerShown(bannerAdView: BannerView?) {
-            isAdLoaded=true
+            isAdLoaded = true
         }
 
         override fun onBannerFailedToLoad(bannerAdView: BannerView, errorInfo: BannerErrorInfo) {
             isAdLoaded = false
-
+            isFailed = true
             Timber.tag("UnityAdsExample")
-                .e("Unity Ads failed to load banner for %s with error: [%s] %s", bannerAdView.placementId, errorInfo.errorCode, errorInfo.errorMessage)
-            // Note that the BannerErrorInfo object can indicate a no fill (refer to the API documentation).
+                .e("Unity Ads failed to load banner for %s with error: [%s] %s", 
+                    bannerAdView.placementId, errorInfo.errorCode, errorInfo.errorMessage)
+            onAdFailed?.invoke()
         }
 
         override fun onBannerClick(bannerAdView: BannerView) {
-            // Called when a banner is clicked.
             Timber.tag("UnityAdsExample").v("onBannerClick: %s", bannerAdView.placementId)
         }
 
         override fun onBannerLeftApplication(bannerAdView: BannerView) {
-            // Called when the banner links out of the application.
-            Timber.tag("UnityAdsExample")
-                .v("onBannerLeftApplication: %s", bannerAdView.placementId)
+            Timber.tag("UnityAdsExample").v("onBannerLeftApplication: %s", bannerAdView.placementId)
         }
     }
 
-
-    AndroidView(
-        modifier = modifier.height(if (isAdLoaded) 50.dp else 0.dp),
-        factory = { context ->
-            val bannerView = BannerView(activity, adUnitId, UnityBannerSize(320, 50))
-            bannerView.load()
-            bannerView.listener = bannerListener
-            bannerView
-        }
-    )
-
+    if (isReady && !isFailed) {
+        androidx.compose.ui.viewinterop.AndroidView(
+            modifier = modifier.height(if (isAdLoaded) 50.dp else 0.dp),
+            factory = { context ->
+                val bannerView = BannerView(activity, adUnitId, UnityBannerSize(320, 50))
+                bannerView.listener = bannerListener
+                bannerView.load()
+                bannerView
+            },
+            onRelease = { view -> 
+                view.destroy() 
+            }
+        )
+    }
 }

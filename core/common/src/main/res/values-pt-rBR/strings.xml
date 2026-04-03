@@ -40,6 +40,7 @@
     <string name="top_red_cards">Mais Cartões Vermelhos</string>
     <string name="injuries">Lesões</string>
     <string name="odds">Odds</string>
+    <string name="knockout">Fase Eliminatória</string>
     <string name="search">Buscar</string>
     <string name="games_played">Jogos Jogados</string>
     <string name="wins">Vitórias</string>
@@ -253,4 +254,5 @@
     <string name="small_widget">Widget pequeno</string>
     <string name="Big_widget">Widget grande</string>
     <string name="tap_for_more_information">Toque aqui para mais informações</string>
+    <string name="match_highlights">Destaques da Partida</string>
 </resources>

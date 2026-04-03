@@ -14,6 +14,8 @@ import com.football.model.PlayerProfile
 import com.football.model.PlayerSeasons
 import com.football.model.PlayerSquad
 import com.football.model.PlayerStatistics
+import com.football.model.PollStats
+import com.football.model.PollVoteRequest
 import com.football.model.Standings
 import com.football.model.SuggestedPlayers
 import com.football.model.SuggestedTeams
@@ -132,9 +134,31 @@ interface RetrofitNiaNetworkApi {
     @GET(value = "odds")
     suspend fun getOdds(@QueryMap map: HashMap<String, Any>): Odds
 
+    @GET(value = "odds/live")
+    suspend fun getOddsLive(@QueryMap map: HashMap<String, Any>): Odds
+
     @GET(value = "trophies")
     suspend fun getTrophies(@QueryMap map: HashMap<String, Any>): Trophies
 
+    @GET(value = "youtube/videos")
+    suspend fun getYouTubeVideos(
+        @Query("type") type: String,
+        @Query("id") id: String,
+        @Query("q") query: String? = null,
+        @Query("shorts") isShorts: Boolean? = null
+    ): List<com.football.model.YoutubeVideo>
+    
+    @GET(value = "youtube/videos?type=hub")
+    suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>>
+
+    @GET(value = "poll/stats")
+    suspend fun getPollStats(@Query("fixtureId") fixtureId: Int): PollStats
+
+    @retrofit2.http.POST(value = "poll/vote")
+    suspend fun submitVote(@retrofit2.http.Body request: PollVoteRequest): retrofit2.Response<Unit>
+
+    @GET(value = "ads")
+    suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig
 }
 
 @Serializable
@@ -159,13 +183,9 @@ class RetrofitNiaNetwork @Inject constructor(
         val currentApi = networkApi // Local variable to avoid multiple volatile reads
 
         if (currentApi != null && currentBaseUrl == getCurrentBaseUrl()) { // Check both API and URL
-            Timber.d("API_Logger BaseUrl: ${currentBaseUrl}")
-
             return currentApi
         }
         currentBaseUrl = getCurrentBaseUrl()
-        Timber.d("API_Logger BaseUrl: ${currentBaseUrl}")
-
         val retrofit = Retrofit.Builder()
             .baseUrl(currentBaseUrl!!)
             .addCallAdapterFactory(ResultCallAdapterFactory())
@@ -256,7 +276,24 @@ class RetrofitNiaNetwork @Inject constructor(
         getNetworkApi().getNewsByArticleId(articleId)
 
     override suspend fun getOdds(query: com.football.model.OddsQuery): Odds = getNetworkApi().getOdds(query.toMap())
+    
+    override suspend fun getOddsLive(query: com.football.model.OddsQuery): Odds = getNetworkApi().getOddsLive(query.toMap())
 
     override suspend fun getTrophies(query: com.football.model.TrophyQuery): Trophies =
         getNetworkApi().getTrophies(query.toMap())
+
+    override suspend fun getYouTubeVideos(type: String, id: String, query: String?, isShorts: Boolean?): List<com.football.model.YoutubeVideo> =
+        getNetworkApi().getYouTubeVideos(type, id, query, isShorts)
+
+    override suspend fun getYouTubeVideoHub(): Map<String, List<com.football.model.YoutubeVideo>> =
+        getNetworkApi().getYouTubeVideoHub()
+
+    override suspend fun getPollStats(fixtureId: Int): com.football.model.PollStats =
+        getNetworkApi().getPollStats(fixtureId)
+
+    override suspend fun submitVote(request: com.football.model.PollVoteRequest): retrofit2.Response<Unit> =
+        getNetworkApi().submitVote(request)
+
+    override suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig =
+        getNetworkApi().getAdsConfig()
 }

@@ -11,8 +11,8 @@ enum class EventType(val eventType: String, val detail: String, @DrawableRes val
     PENALTY("Goal", "Penalty", drawable=R.drawable.ic_app_header, event = R.string.goal),
     RED_CARD("Card", "Red Card", drawable=R.drawable.baseline_red_card, event = R.string.red_card),
     YELLOW_CARD("Card", "Yellow Card", drawable=R.drawable.baseline_yellow_card, event = R.string.yellow_card),
-    SUBSTITUTION("subst", "Subst",drawable=R.drawable.baseline_yellow_card, event = R.string.substitution),
-    VAR("var", "Subst", drawable=R.drawable.baseline_yellow_card, event = R.string.`var`)
+    SUBSTITUTION("subst", "Subst",drawable=R.drawable.ic_transfer, event = R.string.substitution),
+    VAR("var", "VAR", drawable=R.drawable.baseline_yellow_card, event = R.string.`var`)
 
 }
 

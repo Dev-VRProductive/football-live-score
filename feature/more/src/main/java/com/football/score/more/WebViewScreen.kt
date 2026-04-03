@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import designsystem.component.FootImage
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,3 +210,36 @@ fun WebViewContent(
 }
 
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "WebView Loading (Light)", showBackground = true)
+@Preview(name = "WebView Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WebViewScreenPreview() {
+    FootballTheme {
+        Surface {
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = { Text("Article Title") },
+                        navigationIcon = {
+                            IconButton(onClick = {}) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            }
+                        }
+                    )
+                }
+            ) { padding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .background(MaterialTheme.colorScheme.surface)
+                )
+            }
+        }
+    }
+}

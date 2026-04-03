@@ -67,14 +67,14 @@ val DarkDefaultColorScheme = darkColorScheme(
     onError = Red20,
     errorContainer = Red30,
     onErrorContainer = Red90,
-    background = DarkGreenGray10,
-    onBackground = DarkPurpleGray90,
-    surface = Color.Black,
+    background = Color.Black, // Fotmob: Pitch Black Background
+    onBackground = Color.White,
+    surface = FotmobDarkSurface, // Fotmob: Dark Grey Cards
     onSurface = Color.White,
     surfaceVariant = DarkGreen10,
     onSurfaceVariant = Color.White,
-    inverseSurface = DarkPurpleGray20,
-    inverseOnSurface = DarkPurpleGray20,
+    inverseSurface = Color.White,
+    inverseOnSurface = Color.Black,
     outline = Color.White,
 )
 
@@ -131,14 +131,14 @@ val DarkAndroidColorScheme = darkColorScheme(
     onError = Red20,
     errorContainer = Red30,
     onErrorContainer = Red90,
-    background = DarkGreenGray10,
+    background = Color.Black,
     onBackground = Color.White,
-    surface = Color.Black,
-    onSurface = DarkGreenGray90,
+    surface = FotmobDarkSurface,
+    onSurface = Color.White,
     surfaceVariant = GreenGray30,
     onSurfaceVariant = GreenGray80,
-    inverseSurface = DarkGreenGray90,
-    inverseOnSurface = DarkGreenGray10,
+    inverseSurface = Color.White,
+    inverseOnSurface = Color.Black,
     outline = GreenGray60,
 )
 
@@ -207,7 +207,7 @@ fun FootballTheme(
     }
     // Background theme
     val defaultBackgroundTheme = BackgroundTheme(
-        color = colorScheme.surface,
+        color = colorScheme.background,
         tonalElevation = 2.dp,
     )
     val backgroundTheme = when {

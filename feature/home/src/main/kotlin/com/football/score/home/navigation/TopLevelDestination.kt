@@ -5,8 +5,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.Star
+import androidx.compose.material.icons.twotone.VideoLibrary
 import com.football.common.R
 import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
@@ -43,14 +45,13 @@ enum class TopLevelDestination(
         baseRoute = MatchRoute::class
 
     ),
-    NEWS(
-        selectedIcon = Icons.Filled.Newspaper,
-        unselectedIcon = Icons.Filled.Newspaper,
-        iconTextId = R.string.news,
-        titleTextId = R.string.news,
-        baseRoute = NewsRoute::class
+    VIDEO(
+        selectedIcon = Icons.Filled.VideoLibrary,
+        unselectedIcon = Icons.TwoTone.VideoLibrary,
+        iconTextId = R.string.video,
+        titleTextId = R.string.video,
+        baseRoute = com.football.score.video.navigation.VideoHubRoute::class
     ),
-
     FAVORITE(
         selectedIcon = Icons.Default.Star,
         unselectedIcon = Icons.TwoTone.Star,

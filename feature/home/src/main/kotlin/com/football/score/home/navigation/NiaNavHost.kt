@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
@@ -42,6 +43,7 @@ import com.football.score.news.navigation.newsDetailScreen
 import com.football.score.news.navigation.newsScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
+import com.football.score.video.navigation.videoHubScreen
 import timber.log.Timber
 
 @Composable
@@ -54,6 +56,7 @@ fun NiaNavHost(
     currentMatchDate: (String) -> Unit, uri: Uri? = null
 ) {
     val navController = appState.navController
+    var showVideoId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(uri) {
         if (uri != null) {
             Timber.tag("NiaNavHost: ").e("Uri : ${uri.host}")
@@ -119,6 +122,13 @@ fun NiaNavHost(
                         )
                     )
                 }
+
+                "video" -> {
+                    val videoId = uri.getQueryParameter("id").toStringOrEmpty()
+                    if (videoId.isNotEmpty()) {
+                        showVideoId = videoId
+                    }
+                }
             }
         }
     }
@@ -156,7 +166,8 @@ fun NiaNavHost(
             onFixtureClick = navController::navigateToMatchDetail,
             onLeagueClick = navController::navigateToLeagueDetail,
             matchDate = matchDateChange,
-            currentMatchDate = currentMatchDate
+            currentMatchDate = currentMatchDate,
+            onVideoClick = mainNavHostController::navigateToVideoDetail
         )
         leagueScreen(navController::navigateToLeagueDetail)
         searchScreen(
@@ -173,7 +184,8 @@ fun NiaNavHost(
             onFlagClick = navController::navigateToTeamDetail,
             onPlayerClick = navController::navigateToPlayerDetail,
             onFixtureClick = navController::navigateToMatchDetail,
-            onTeam = navController::navigateToTeamDetail
+            onTeam = navController::navigateToTeamDetail,
+            onVideoClick = mainNavHostController::navigateToVideoDetail
         )
         teamDetailScreen(
             onBack = navController::onBack,
@@ -195,6 +207,15 @@ fun NiaNavHost(
             onTeamClick = navController::navigateToTeamDetail
         )
         newsScreen(onNewsClick = mainNavHostController::navigateToNewsDetail)
+        videoHubScreen(onVideoClick = mainNavHostController::navigateToVideoDetail)
         newsDetailScreen(onBack = mainNavHostController::onBack)
+    }
+
+    val currentVideoId = showVideoId
+    if (currentVideoId != null) {
+        com.football.score.video.ui.VideoBottomSheet(
+            videoId = currentVideoId,
+            onDismissRequest = { showVideoId = null }
+        )
     }
 }

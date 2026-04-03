@@ -22,6 +22,9 @@ import com.football.score.favorites.ui.FavoritesTeam
 import com.football.score.favorites.ui.FollowingPlayer
 import designsystem.component.NiaTab
 import designsystem.component.NiaTabRow
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun FavoritesScreen(
@@ -67,5 +70,27 @@ fun FavoritesScreen(
         }
 
 
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Favorites (Light)", showBackground = true)
+@Preview(name = "Favorites (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun FavoritesScreenPreview() {
+    FootballTheme {
+        Surface {
+            // Show a tab row as skeleton since callbacks cannot be previewed directly
+            androidx.compose.foundation.layout.Column(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+                NiaTabRow(selectedTabIndex = 0) {
+                    listOf("Leagues", "Teams", "Players").forEachIndexed { index, title ->
+                        NiaTab(selected = index == 0, onClick = {}, text = title)
+                    }
+                }
+            }
+        }
     }
 }

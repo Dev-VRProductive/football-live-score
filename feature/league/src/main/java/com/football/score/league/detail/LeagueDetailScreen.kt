@@ -27,6 +27,8 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,12 +74,14 @@ import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
-import com.football.score.app.ads.ui.AdmobBanner
+import com.football.score.app.ads.ui.FormatAd
 import com.football.score.league.detail.tabItem.InjuriesScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayerStatsScreen
 import com.football.score.league.detail.tabItem.LeaguePlayersScreen
 import com.football.score.league.detail.tabItem.LeagueTableScreen
+import com.football.score.league.detail.tabItem.LeagueKnockoutBracketScreen
+import com.football.score.league.detail.tabItem.LeagueSeasonsScreen
 import com.football.score.league.detail.tabItem.OddsScreen
 import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
@@ -90,7 +94,9 @@ import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,14 +112,16 @@ fun LeagueDetailScreen(
 
     val isFollowing by viewModel.isLeagueFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
-    var adUnit by remember { mutableStateOf("") }
+    var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
     val context= LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getDetailAdUnit().collectLatest {
-            if (it != null && it.adUnit.isNotEmpty()) {
-                adUnit = it.adUnit.toStringOrEmpty()
-                BannerAdManager.preloadAd(context, adUnit)
+            if (it != null) {
+                adUnit = it
+                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(it.adUnit)) {
+                    BannerAdManager.preloadAd(context, it.adUnit)
+                }
             }
         }
     }
@@ -144,12 +152,7 @@ fun LeagueDetailScreen(
 
     val scrollProgress = (1f + scrollOffset / maxScroll).coerceIn(0f, 1f)
 
-    // Prefetch ad for maximum performance
-    androidx.compose.runtime.LaunchedEffect(adUnit) {
-        if (adUnit.isNotEmpty()) {
-            com.football.score.app.ads.manager.BannerAdManager.preloadAd(context, adUnit)
-        }
-    }
+
 
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.weight(1f)) {
@@ -182,21 +185,37 @@ fun LeagueDetailScreen(
 
                 val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
                 val appBarColor = Color(teamColor).copy(alpha = appBarAlpha)
+                val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
+                val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
 
                 FootballTopAppBar(
                     color = appBarColor,
                     title = {
-                        if (appBarAlpha > 0.5f) {
-                            Text(
-                                text = viewModel.name.toStringOrEmpty(),
-                                color = Color.White.copy(alpha = appBarAlpha),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            )
-                        }
+                        // Title is empty because we move the dropdown to navigationIcon for tight alignment
                     },
                     navigationIcon = {
-                        onBack?.let { BackItem(it) }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = 4.dp)
+                        ) {
+                            onBack?.let { backFunc ->
+                                IconButton(onClick = backFunc) {
+                                    Icon(
+                                        imageVector = designsystem.icon.NiaIcons.ArrowBack,
+                                        contentDescription = "Back",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                            
+                            LeagueYearDropdown(
+                                selectedYear = selectedYear,
+                                seasons = seasons,
+                                fullSeasons = leagueItem?.seasons,
+                                onYearSelected = { viewModel.updateSelectedYear(it) }
+                            )
+                        }
                     },
                     actions = {
                         leagueItem?.league?.let { league ->
@@ -240,63 +259,73 @@ fun LeagueDetailScreen(
         }
     }
         
-        if (adUnit.isNotEmpty()) {
-            AdmobBanner(
+        if (adUnit != null) {
+            FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                isDebug = BuildConfig.DEBUG,
-                adUnitId = adUnit,
-                adaptive = true
+                
+                adUnit = adUnit
             )
         }
     }
 }
 
 /**
- * 🔹 Separate Composable for Year Dropdown - Cleaner Code & Better Readability
+ * 🔹 Separate Composable for Year Dropdown - shows two-year format e.g. "2024/2025" but passes
+ * only the actual API year when selected.
  */
 @Composable
 fun LeagueYearDropdown(
     selectedYear: Int?,
     seasons: List<Int>?,
+    fullSeasons: List<com.football.model.Leagues.Response.Season?>? = null,
     onYearSelected: (Int) -> Unit
 ) {
     var leagueExpand by remember { mutableStateOf(false) }
 
-    selectedYear?.let {
-        Box(Modifier.padding(top = 2.dp)) {
-            Row(modifier = Modifier.clickable { leagueExpand = !leagueExpand }) {
+    /** Format a single year int into display string e.g. 2024 -> "2024/2025" */
+    fun formatYear(year: Int): String {
+        val season = fullSeasons?.firstOrNull { it?.year == year }
+        val startY = season?.start?.take(4)?.toIntOrNull()
+        val endY = season?.end?.take(4)?.toIntOrNull()
+        return if (startY != null && endY != null && endY > startY) "$startY/$endY"
+        else year.toString()
+    }
+
+    selectedYear?.let { year ->
+        Box {
+            Row(
+                modifier = Modifier.clickable { leagueExpand = !leagueExpand },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
-                    it.toString(),
-                    modifier = Modifier.align(Alignment.Top),
+                    formatYear(year),
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
-
                 )
                 Spacer(modifier = Modifier.size(4.dp))
                 Image(
                     imageVector = Icons.Outlined.KeyboardArrowDown,
                     colorFilter = ColorFilter.tint(Color.White),
                     contentDescription = stringResource(R.string.season),
-                    modifier = Modifier
-                        .align(Alignment.CenterVertically)
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 )
             }
 
             DropdownMenu(
                 expanded = leagueExpand,
                 onDismissRequest = { leagueExpand = false },
-                modifier = Modifier.width(100.dp)
+                modifier = Modifier.width(130.dp)
             ) {
-                seasons?.forEach { year ->
+                seasons?.forEach { y ->
                     DropdownMenuItem(
                         onClick = {
                             leagueExpand = false
-                            onYearSelected(year)
+                            onYearSelected(y)
                         },
-                        text = { Text(text = year.toString()) },
+                        text = { Text(text = formatYear(y)) },
                         modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary)
                     )
                 }
@@ -313,10 +342,7 @@ fun LeagueHeaderContent(
     onHeightMeasured: ((Dp) -> Unit)? = null
 ) {
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
-    val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
-    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val density = LocalDensity.current
-
 
     Column(
         modifier = Modifier
@@ -330,7 +356,7 @@ fun LeagueHeaderContent(
             .graphicsLayer { alpha = progress }
             .statusBarsPadding()
             .padding(top = 56.dp)
-            .padding(horizontal = 60.dp), // Padding on both sides to avoid overlap with back/favorite buttons
+            .padding(horizontal = 60.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -380,12 +406,17 @@ fun LeagueHeaderContent(
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
-
-                LeagueYearDropdown(
-                    selectedYear = selectedYear,
-                    seasons = seasons,
-                    onYearSelected = { viewModel.updateSelectedYear(it) }
-                )
+                // Country name (e.g. "England", skip "World" for international competitions)
+                val country = leagueItem?.country?.name
+                if (!country.isNullOrEmpty() && country != "World") {
+                    Text(
+                        text = country,
+                        textAlign = TextAlign.Start,
+                        fontSize = 13.sp,
+                        color = Color.White.copy(alpha = 0.75f),
+                        fontWeight = FontWeight.Normal
+                    )
+                }
             }
         }
     }
@@ -454,8 +485,8 @@ fun LeaguePage(
                             LeagueSeasonItem.TOP_YELLOW_CARDS -> TopYellowScreen()
                             LeagueSeasonItem.TOP_RED_CARDS -> TopRedCardScreen()
                             LeagueSeasonItem.INJURIES -> InjuriesScreen(onPlayerClick = onPlayerClick)
-                            LeagueSeasonItem.PREDICTIONS -> {}
-                            LeagueSeasonItem.ODDS -> OddsScreen()
+                            LeagueSeasonItem.KNOCKOUT -> LeagueKnockoutBracketScreen(onFixtureClick = onFixtureClick)
+                            LeagueSeasonItem.SEASONS -> LeagueSeasonsScreen()
                         }
                     }
                 }
@@ -471,3 +502,50 @@ fun LeaguePage(
 }
 
 
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "LeagueDetail Loading (Light)", showBackground = true)
+@Preview(name = "LeagueDetail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeagueDetailLoadingPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Simulate league header
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .background(androidx.compose.material3.MaterialTheme.colorScheme.primaryContainer)
+                )
+                // Simulate tab loading
+                ShimmerLoading(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp)
+                        .height(44.dp)
+                )
+            }
+        }
+    }
+}
+
+@Preview(name = "League Year Dropdown", showBackground = true)
+@Composable
+fun LeagueYearDropdownPreview() {
+    FootballTheme {
+        androidx.compose.material3.Surface {
+            LeagueYearDropdown(
+                selectedYear = 2024,
+                seasons = listOf(2024, 2023, 2022),
+                fullSeasons = null,
+                onYearSelected = {}
+            )
+        }
+    }
+}

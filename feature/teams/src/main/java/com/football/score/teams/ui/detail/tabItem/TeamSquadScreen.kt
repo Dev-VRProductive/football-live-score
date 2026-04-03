@@ -50,6 +50,9 @@ import designsystem.component.BaseLayout
 import designsystem.component.MinSpace
 import designsystem.component.SquadLoading
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun TeamSquadScreen(
@@ -288,5 +291,19 @@ private fun PlayerItem(
     }
 }
 
+// ==========================================
+// PREVIEWS
+// ==========================================
 
-
+@Preview(name = "TeamSquad Loading (Light)", showBackground = true)
+@Preview(name = "TeamSquad Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TeamSquadLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                SquadLoading(modifier = androidx.compose.ui.Modifier.padding(5.dp))
+            }
+        }
+    }
+}

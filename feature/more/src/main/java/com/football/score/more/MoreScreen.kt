@@ -32,6 +32,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,11 +53,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
+import designsystem.theme.FootballTheme
 import com.football.common.extensions.openGmailForFeedback
 import com.football.common.extensions.openPlayStoreRating
 import com.football.common.extensions.shareApp
@@ -108,31 +111,66 @@ fun SettingsScreen(
             }
         }
     }
+
+    SettingsScreenContent(
+        onWebPage = onWebPage,
+        onVideoDetail = onVideoDetail,
+        currentLanguage = currentLanguage,
+        currentAppTheme = currentAppTheme,
+        canShowLanguageDialog = canShowLanguageDialog,
+        canShowAppThemeDialog = canShowAppThemeDialog,
+        appThemes = appThemes,
+        languages = languages,
+        onSaveLanguage = { lang ->
+            LocaleHelper.setLocale(context, lang)
+            settingViewModel.saveLanguage(lang)
+            CoroutineScope(Dispatchers.Main).launch {
+                delay(500)
+                (context as Activity).recreate()
+            }
+        },
+        onSaveTheme = { settingViewModel.saveTheme(it) },
+        onLanguageDialogDismiss = { canShowLanguageDialog.value = false },
+        onThemeDialogDismiss = { canShowAppThemeDialog.value = false },
+        onLanguageDialogOpen = { settingViewModel.logEventForLanguage(); canShowLanguageDialog.value = true },
+        onThemeDialogOpen = { settingViewModel.logEventForTheme(); canShowAppThemeDialog.value = true }
+    )
+}
+
+@Composable
+fun SettingsScreenContent(
+    onWebPage: (String, String) -> Unit,
+    onVideoDetail: (String) -> Unit,
+    currentLanguage: String,
+    currentAppTheme: String,
+    canShowLanguageDialog: MutableState<Boolean>,
+    canShowAppThemeDialog: MutableState<Boolean>,
+    appThemes: List<String>,
+    languages: List<Pair<String, String>>,
+    onSaveLanguage: (String) -> Unit,
+    onSaveTheme: (String) -> Unit,
+    onLanguageDialogDismiss: () -> Unit,
+    onThemeDialogDismiss: () -> Unit,
+    onLanguageDialogOpen: () -> Unit,
+    onThemeDialogOpen: () -> Unit
+) {
+    val context = LocalContext.current
     if (canShowLanguageDialog.value) {
-        settingViewModel.logEventForLanguage()
         LanguageSelectionDialog(
             onConfirmation = {
-                canShowLanguageDialog.value = false
-                LocaleHelper.setLocale(context, it)
-                settingViewModel.saveLanguage(it)
-                CoroutineScope(Dispatchers.Main).launch {
-                    delay(500)
-                    (context as Activity).recreate()
-                }
-            }, dismissDialog = {
-                canShowLanguageDialog.value = false
-            }, selectedOption = currentLanguage
+                onLanguageDialogDismiss()
+                onSaveLanguage(it)
+            }, dismissDialog = onLanguageDialogDismiss,
+            selectedOption = currentLanguage
         )
     }
     if (canShowAppThemeDialog.value) {
-        settingViewModel.logEventForTheme()
         AppThemeSelectionDialog(
             onConfirmation = {
-                settingViewModel.saveTheme(it)
-                canShowAppThemeDialog.value = false
-            }, dismissDialog = {
-                canShowAppThemeDialog.value = false
-            }, selectedOption = currentAppTheme
+                onSaveTheme(it)
+                onThemeDialogDismiss()
+            }, dismissDialog = onThemeDialogDismiss,
+            selectedOption = currentAppTheme
         )
     }
     Column {
@@ -147,47 +185,19 @@ fun SettingsScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
                 .fillMaxSize()
         ) {
-
             SmallSpace()
             F11Card(Modifier.fillMaxWidth()) {
                 LazyColumn(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
-                    item {
-                        AppThemeItem(canShowAppThemeDialog, currentAppTheme)
-                        SpacerItem()
-                    }
-                    item {
-                        LanguageItem(canShowLanguageDialog, currentLanguage)
-                        SpacerItem()
-
-                    }
-                    item {
-                        ShareItem()
-                        SpacerItem()
-                    }
-                    item {
-                        ShareFeedback()
-                        SpacerItem()
-                    }
-                    item {
-                        RateUs()
-                        SpacerItem()
-                    }
-                    item {
-                        PrivacyItem(onWebPage)
-                        SpacerItem()
-                    }
-                    item {
-                        TermsOfUseItem(onWebPage)
-                        SpacerItem()
-                    }
-                    item {
-                        AppVersion(onVideoDetail)
-                        MinSpace()
-                    }
+                    item { AppThemeItem(canShowAppThemeDialog, currentAppTheme); SpacerItem() }
+                    item { LanguageItem(canShowLanguageDialog, currentLanguage); SpacerItem() }
+                    item { ShareItem(); SpacerItem() }
+                    item { ShareFeedback(); SpacerItem() }
+                    item { RateUs(); SpacerItem() }
+                    item { PrivacyItem(onWebPage); SpacerItem() }
+                    item { TermsOfUseItem(onWebPage); SpacerItem() }
+                    item { AppVersion(onVideoDetail); MinSpace() }
                 }
             }
-
-
         }
     }
 }
@@ -603,6 +613,64 @@ private fun AppVersion(onVideoDetail: (String) -> Unit) {
         Column {
             Text(text = stringResource(id = R.string.app_version))
             Text(text = appVersion.toStringOrEmpty(), style = moreDescStyle())
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Settings (Light Mode)", showBackground = true)
+@Preview(name = "Settings (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun SettingsScreenPreview() {
+    FootballTheme {
+        Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+            SettingsScreenContent(
+                onWebPage = { _, _ -> },
+                onVideoDetail = {},
+                currentLanguage = "English",
+                currentAppTheme = "SYSTEM",
+                canShowLanguageDialog = remember { mutableStateOf(false) },
+                canShowAppThemeDialog = remember { mutableStateOf(false) },
+                appThemes = listOf("System Default", "Light", "Dark"),
+                languages = listOf("en" to "English", "es" to "Spanish"),
+                onSaveLanguage = {},
+                onSaveTheme = {},
+                onLanguageDialogDismiss = {},
+                onThemeDialogDismiss = {},
+                onLanguageDialogOpen = {},
+                onThemeDialogOpen = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Language Dialog", showBackground = true)
+@Composable
+fun LanguageDialogPreview() {
+    FootballTheme {
+        Surface {
+            LanguageSelectionDialog(
+                dismissDialog = {},
+                onConfirmation = {},
+                selectedOption = "English"
+            )
+        }
+    }
+}
+
+@Preview(name = "App Theme Dialog", showBackground = true)
+@Composable
+fun AppThemeDialogPreview() {
+    FootballTheme {
+        Surface {
+            AppThemeSelectionDialog(
+                dismissDialog = {},
+                onConfirmation = {},
+                selectedOption = "SYSTEM"
+            )
         }
     }
 }

@@ -11,10 +11,10 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-internal object DatabaseModule {
+object DatabaseModule {
     @Provides
     @Singleton
-    fun providesSplitHubDatabase(
+    fun providesFootKickDatabase(
         @ApplicationContext context: Context,
     ): FootKickDatabase = Room.databaseBuilder(
         context,
@@ -23,8 +23,28 @@ internal object DatabaseModule {
     ).addMigrations(
         DatabaseMigrations.MIGRATION_4_5,
         DatabaseMigrations.MIGRATION_5_6,
-        DatabaseMigrations.MIGRATION_6_7
+        DatabaseMigrations.MIGRATION_6_7,
+        DatabaseMigrations.MIGRATION_7_8
     )
     .fallbackToDestructiveMigration(false).build()
 
+    @Provides
+    fun providesFollowingPlayerDao(
+        database: FootKickDatabase,
+    ) = database.playerDao()
+
+    @Provides
+    fun providesFollowingTeamDao(
+        database: FootKickDatabase,
+    ) = database.teamDao()
+
+    @Provides
+    fun providesAdUnitDao(
+        database: FootKickDatabase,
+    ) = database.adUnitDao()
+
+    @Provides
+    fun providesMatchPollDao(
+        database: FootKickDatabase,
+    ) = database.matchPollDao()
 }

@@ -58,6 +58,9 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun TeamTransferScreen(
@@ -382,6 +385,37 @@ fun TeamTransfersLoading(
                     )
             )
             MinSpace()
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "TeamTransfer Loading (Light)", showBackground = true)
+@Preview(name = "TeamTransfer Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TeamTransferLoadingPreview() {
+    FootballTheme {
+        Surface {
+            TeamTransfersLoading(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp)
+                    .padding(5.dp)
+            )
+        }
+    }
+}
+
+
+@Preview(name = "TeamTransfersLoading Component", showBackground = true)
+@Composable
+fun TeamTransfersLoadingComponentPreview() {
+    FootballTheme {
+        Surface {
+            TeamTransfersLoading()
         }
     }
 }

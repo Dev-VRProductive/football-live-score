@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.football.common.result.Result
 import com.football.domain.domain.NewsUseCase
 import com.football.model.News
+import com.football.analytics.AnalyticsEvent
+import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
+import com.football.analytics.AnalyticsHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +16,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class NewsViewModel @Inject constructor(private val newsUseCase: NewsUseCase) : ViewModel() {
+class NewsViewModel @Inject constructor(
+    private val newsUseCase: NewsUseCase,
+    private val analyticsHelper: AnalyticsHelper
+) : ViewModel() {
 
     private val _newsItems = MutableStateFlow<List<News.Data>>(emptyList())
     val newsItems = _newsItems.asStateFlow()
@@ -31,6 +37,12 @@ class NewsViewModel @Inject constructor(private val newsUseCase: NewsUseCase) : 
 
     init {
         loadNews()
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_TAB,
+                listOf(AnalyticsEvent.Param(key = SCREEN_NAME, "news"))
+            )
+        )
     }
     
     fun refreshNews() {

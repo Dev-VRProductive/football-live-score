@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -25,6 +26,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.standingFormColor
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun TableItem(title: String, modifier: Modifier = Modifier) {
@@ -49,15 +53,38 @@ fun HeaderItem(title: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun StatHeaderItem(title: String, modifier: Modifier = Modifier) {
-    HeaderItem(title = title, modifier = Modifier.width(30.dp))
+    HeaderItem(title = title, modifier = Modifier.width(42.dp))
 
 }
 
 @Composable
 fun StatTableItem(title: String, modifier: Modifier = Modifier) {
-    TableItem(title = title, modifier = Modifier.width(30.dp))
+    TableItem(title = title, modifier = Modifier.width(42.dp))
 
 }
+
+@Composable
+fun CompactHeaderItem(title: String, modifier: Modifier = Modifier) {
+    Text(
+        text = title,
+        modifier = modifier.padding(vertical = 4.dp),
+        style = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        textAlign = TextAlign.End
+    )
+}
+
+@Composable
+fun CompactTableItem(title: String, modifier: Modifier = Modifier) {
+    Text(
+        text = title,
+        modifier = modifier.padding(vertical = 4.dp),
+        style = TextStyle(textAlign = TextAlign.End, fontSize = 12.sp),
+        color = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+
 
 @Composable
 fun SegmentedControl(
@@ -163,3 +190,41 @@ fun FillSegmentedControl(
     }
 }
 
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "TableItem (Light)", showBackground = true)
+@Preview(name = "TableItem (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TableItemPreview() {
+    FootballTheme {
+        Surface { TableItem(title = "Manchester United") }
+    }
+}
+
+@Preview(name = "SegmentedControl (Light)", showBackground = true)
+@Preview(name = "SegmentedControl (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun SegmentedControlPreview() {
+    FootballTheme {
+        Surface {
+            SegmentedControl(
+                options = listOf("Home", "Away"),
+                selectedOption = "Home",
+                onOptionSelected = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Form W (Light)", showBackground = true)
+@Composable
+fun FormPreview() {
+    FootballTheme {
+        Surface {
+            Form(it = 'W', modifier = Modifier.size(24.dp))
+        }
+    }
+}

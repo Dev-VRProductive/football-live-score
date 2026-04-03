@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
@@ -44,6 +46,26 @@ fun MatchInfoCard(
                 modifier = Modifier.padding(bottom = 12.dp)
             )
 
+            // Date & Time
+            fixtureInfo.date?.let { date ->
+                InfoRow(
+                    label = "Date & Time",
+                    value = formatFixtureDate(date),
+                    icon = Icons.Default.DateRange
+                )
+                MinSpace()
+            }
+
+            // Status
+            fixtureInfo.status?.long?.let { status ->
+                InfoRow(
+                    label = "Status",
+                    value = status,
+                    icon = Icons.Default.Info
+                )
+                MinSpace()
+            }
+
             // Referee
             if (!fixtureInfo.referee.isNullOrBlank()) {
                 InfoRow(
@@ -51,12 +73,12 @@ fun MatchInfoCard(
                     value = fixtureInfo.referee!!,
                     icon = Icons.Default.Person
                 )
+                MinSpace()
             }
 
             // Venue
             fixtureInfo.venue?.let { venue ->
                 if (!venue.name.isNullOrBlank()) {
-                    MinSpace()
                     InfoRow(
                         label = "Venue",
                         value = "${venue.name}${if (!venue.city.isNullOrBlank()) ", ${venue.city}" else ""}",
@@ -65,6 +87,17 @@ fun MatchInfoCard(
                 }
             }
         }
+    }
+}
+
+private fun formatFixtureDate(dateString: String): String {
+    return try {
+        val inputFormat = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.getDefault())
+        val outputFormat = java.text.SimpleDateFormat("EEEE, d MMM yyyy, h:mm a", java.util.Locale.getDefault())
+        val date = inputFormat.parse(dateString)
+        if (date != null) outputFormat.format(date) else dateString
+    } catch (e: Exception) {
+        dateString
     }
 }
 

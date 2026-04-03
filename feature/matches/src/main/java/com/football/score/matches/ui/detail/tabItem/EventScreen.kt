@@ -3,7 +3,7 @@ package com.football.score.matches.ui.detail.tabItem
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,25 +12,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,11 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -57,28 +48,24 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.drawable.EventType
 import com.football.data.drawable.handleEvent
-import com.football.data.drawable.handleEventTitle
-import com.football.data.drawable.handleTitle
 import com.football.data.drawable.isGoal
 import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
+import com.football.score.video.ui.MatchHighlightsCarousel
 import com.football.score.matches.ui.detail.tabItem.component.BettingOddsCard
-import com.football.score.matches.ui.detail.tabItem.component.InjuriesCard
 import com.football.score.matches.ui.detail.tabItem.component.MOTMCard
 import com.football.score.matches.ui.detail.tabItem.component.TopPlayersCard
 import com.football.score.matches.ui.detail.tabItem.component.MatchInfoCard
 import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
-import designsystem.component.FootLottieAnimation
 import designsystem.component.FootPlayerImage
-import designsystem.component.MinSpace
-import designsystem.component.SmallSpace
-import designsystem.component.Space
 import designsystem.component.debounceClick
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
@@ -86,34 +73,22 @@ fun EventScreen(
     modifier: Modifier = Modifier,
     fixtureId: String,
     onPlayerClick: (PlayerNav) -> Unit,
+    showEvents: Boolean = true,
+    onVideoClick: (String) -> Unit = {},
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-    var fixtureEventsResult by remember {
-        mutableStateOf<Result<List<FixtureDetail.Response.Event?>?>>(
-            Result.Loading()
-        )
-    }
-    var fixtureData by remember { mutableStateOf<FixtureDetail.Response?>(null) }
+    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle(initialValue = Result.Loading())
+    
     matchDetailViewModel.logEvent(AnalyticsEvent.TabName.EVENTS)
 
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.loadMatchDetailsOnce(fixtureId.toStringOrEmpty())
+            matchDetailViewModel.loadMatchDetailsOnce()
             delay(1000)
             isRefreshing = false
-        }
-    }
-    LaunchedEffect(Unit) {
-        matchDetailViewModel.matchDetails.collectLatest {
-            if (it is Result.Success) {
-                fixtureEventsResult = Result.Success(it.data.events)
-                fixtureData = it.data
-            } else if (it is Result.Loading) {
-                fixtureEventsResult = Result.Loading()
-            }
         }
     }
 
@@ -121,20 +96,23 @@ fun EventScreen(
         isRefreshing,
         onRefresh,
     ) {
-        when (fixtureEventsResult) {
+        when (matchDetails) {
             is Result.Error -> {
-                EventError((fixtureEventsResult as Result.Error).exception, onRefresh)
+                EventError((matchDetails as Result.Error).exception, onRefresh)
             }
 
             is Result.Success -> {
-                val schedule = (fixtureEventsResult as Result.Success).data
-                if (schedule?.isEmpty() == true) {
+                val data = (matchDetails as Result.Success).data
+                val schedule = data.events
+                if (schedule?.isEmpty() == true && showEvents) {
                     EventError(onRetry = onRefresh)
                 } else {
                     FixtureEventList(
                         lineUps = schedule, onPlayerClick = onPlayerClick,
+                        onVideoClick = onVideoClick,
+                        showEvents = showEvents,
                         matchDetailViewModel = matchDetailViewModel,
-                        fixtureData = fixtureData
+                        fixtureData = data
                     )
                 }
             }
@@ -161,6 +139,8 @@ fun FixtureEventList(
     modifier: Modifier = Modifier,
     lineUps: List<FixtureDetail.Response.Event?>?,
     onPlayerClick: (PlayerNav) -> Unit,
+    onVideoClick: (String) -> Unit = {},
+    showEvents: Boolean = true,
     matchDetailViewModel: MatchDetailViewModel,
     fixtureData: FixtureDetail.Response?
 ) {
@@ -172,493 +152,363 @@ fun FixtureEventList(
             ?.find { it?.player?.id == motmId }
     }
 
-    val isMatchFinished = fixtureData?.fixture?.status?.short?.let {
-        it == "FT" || it == "AET" || it == "PEN"
-    } ?: false
+    val isMatchFinished = remember(fixtureData) {
+        fixtureData?.fixture?.status?.short?.let {
+            it == "FT" || it == "AET" || it == "PEN"
+        } ?: false
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 100.dp) // Professional spacing for bottom ads
+        contentPadding = PaddingValues(bottom = 100.dp)
     ) {
-        item {
-            fixtureData?.fixture?.let {
-                MatchInfoCard(fixtureInfo = it)
+        if (!showEvents) {
+            item {
+                fixtureData?.fixture?.let {
+                    MatchInfoCard(fixtureInfo = it)
+                }
             }
-        }
-        item {
-            if (isMatchFinished && motmPlayer != null) {
-                val teamLogo = fixtureData?.players?.find { team ->
-                    team?.players?.any { it?.player?.id == motmId } == true
-                }?.team?.logo
-                MOTMCard(player = motmPlayer, teamLogo = teamLogo)
+            item {
+                if (oddsResult is Result.Success) {
+                    val odds = (oddsResult as Result.Success).data
+                    BettingOddsCard(odds = odds)
+                }
             }
-        }
-        item {
-            TopPlayersCard(matchPlayers = fixtureData?.players)
+            item {
+                if (isMatchFinished && motmPlayer != null) {
+                    val teamLogo = fixtureData?.players?.find { team ->
+                        team?.players?.any { it?.player?.id == motmId } == true
+                    }?.team?.logo
+                    MOTMCard(player = motmPlayer, teamLogo = teamLogo)
+                }
+            }
+            item {
+                TopPlayersCard(matchPlayers = fixtureData?.players)
+            }
+            item {
+                if (isMatchFinished && fixtureData?.fixture?.id != null) {
+                    val homeTeam = fixtureData?.teams?.home?.name ?: ""
+                    val awayTeam = fixtureData?.teams?.away?.name ?: ""
+                    if (homeTeam.isNotEmpty() && awayTeam.isNotEmpty()) {
+                       MatchHighlightsCarousel(
+                            query = "$homeTeam vs $awayTeam",
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            onVideoClick = onVideoClick
+                        )
+                    }
+                }
+            }
         }
 
-        itemsIndexed(lineUps ?: emptyList()) { index, event ->
-            if (event != null) {
-                FixtureTimelineEvent(
-                    event = event,
-                    motmId = motmId,
-                    onPlayerClick = onPlayerClick
-                )
-            }
-        }
-
-        item {
-            val injuriesResult by matchDetailViewModel.injuries.collectAsStateWithLifecycle()
-            if (injuriesResult is Result.Success) {
-                val injuries = (injuriesResult as Result.Success).data
-                InjuriesCard(injuries = injuries)
-            }
-        }
-
-        item {
-            if (oddsResult is Result.Success) {
-                val odds = (oddsResult as Result.Success).data
-                BettingOddsCard(odds = odds)
+        if (showEvents) {
+            itemsIndexed(
+                items = lineUps ?: emptyList(),
+                key = { index, event ->
+                    // Creating a robust key: time + type + playerID to prevent index-based reshuffling artifacts
+                    "${event?.time?.elapsed}_${event?.type}_${event?.player?.id ?: index}"
+                }
+            ) { index, event ->
+                if (event != null) {
+                    // Information Column
+                    val playerNumbers = remember(fixtureData) {
+                        val map = mutableMapOf<Int, Int>()
+                        fixtureData?.players?.forEach { team ->
+                            team?.players?.forEach { p ->
+                                val id = p?.player?.id
+                                val num = p?.statistics?.firstOrNull()?.games?.number
+                                if (id != null && num != null && num > 0) map[id] = num
+                            }
+                        }
+                        fixtureData?.lineups?.forEach { lineup ->
+                            lineup?.startXI?.forEach { p ->
+                                val id = p?.player?.id
+                                val num = p?.player?.number
+                                if (id != null && num != null && num > 0) if (!map.containsKey(id)) map[id] = num
+                            }
+                            lineup?.substitutes?.forEach { p ->
+                                val id = p?.player?.id
+                                val num = p?.player?.number
+                                if (id != null && num != null && num > 0) if (!map.containsKey(id)) map[id] = num
+                            }
+                        }
+                        map
+                    }
+                    val isHome = event.team?.id == fixtureData?.teams?.home?.id
+                    FixtureTimelineLeftRightEvent(
+                        event = event,
+                        isHome = isHome,
+                        onPlayerClick = onPlayerClick,
+                        playerNumbers = playerNumbers
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-fun FixtureTimelineEvent(
+fun FixtureTimelineLeftRightEvent(
+    modifier: Modifier = Modifier,
     event: FixtureDetail.Response.Event,
-    motmId: Int? = null,
-    onPlayerClick: (PlayerNav) -> Unit
+    isHome: Boolean,
+    onPlayerClick: (PlayerNav) -> Unit,
+    playerNumbers: Map<Int, Int> = emptyMap()
+) {
+    val lineColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                drawLine(
+                    color = lineColor,
+                    start = Offset(size.width / 2, 0f),
+                    end = Offset(size.width / 2, size.height),
+                    strokeWidth = 2.dp.toPx()
+                )
+            }
+            .padding(vertical = 4.dp), // reduced padding slightly as the cards themselves have padding
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Left Side
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 16.dp, end = 12.dp),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            if (isHome) {
+                EventContent(event = event, isHome = true, onPlayerClick = onPlayerClick, playerNumbers = playerNumbers)
+            }
+        }
+
+        EventTime(event = event)
+
+        // Right Side
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp, end = 16.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            if (!isHome) {
+                EventContent(event = event, isHome = false, onPlayerClick = onPlayerClick, playerNumbers = playerNumbers)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventTime(event: FixtureDetail.Response.Event) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.width(44.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "${event.time?.elapsed}${event.time?.extra?.let { "+$it" } ?: ""}'",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@Composable
+private fun EventContent(
+    event: FixtureDetail.Response.Event,
+    isHome: Boolean,
+    onPlayerClick: (PlayerNav) -> Unit,
+    playerNumbers: Map<Int, Int> = emptyMap()
 ) {
     F11Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .debounceClick {
+                event.player?.apply {
+                    onPlayerClick(PlayerNav(
+                        id.toStringOrEmpty(),
+                        teamId = "",
+                        teamName = "",
+                        name = name.toStringOrEmpty(),
+                        logo = photo.toStringOrEmpty()))
+                }
+            }
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalAlignment = if (isHome) Alignment.Start else Alignment.End
         ) {
-            // Time and Type Icon
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(40.dp)
+            // Header Row: Player Image and Event Icon at the top
+            val playerNum = event.player?.id?.let { playerNumbers[it] }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (isHome) Arrangement.Start else Arrangement.End
             ) {
-                Text(
-                    text = "${event.time?.elapsed}${event.time?.extra?.let { "+$it" } ?: ""}'",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                val eventIcon = event.type.toStringOrEmpty().handleEvent()
-                if (event.type.toStringOrEmpty().isGoal()) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Image(
-                            painter = painterResource(id = R.drawable.goal_event),
-                            modifier = Modifier.size(20.dp),
-                            contentDescription = null
-                        )
-                        FootLottieAnimation(
-                            modifier = Modifier
-                                .size(30.dp)
-                                .offset(y = (-8).dp),
-                            animation = R.raw.goal
-                        )
-                    }
-                } else {
-                    Image(
-                        painter = painterResource(id = eventIcon),
-                        modifier = Modifier.size(20.dp),
-                        contentDescription = null
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            // Event Details
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    FootPlayerImage(
-                        url = event.team?.logo.toStringOrEmpty(),
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(event.type.handleEventTitle()).uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                when (event.type) {
-                    EventType.SUBSTITUTION.eventType -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = event.player?.name.toStringOrEmpty(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = greenColor
-                            )
-                            Icon(
-                                imageVector = Icons.Default.ArrowBack, // Placeholder for exchange icon
-                                contentDescription = null,
+                if (isHome) {
+                    if (event.player?.id != null) {
+                        Box(contentAlignment = Alignment.Center) {
+                            FootPlayerImage(
+                                url = "https://media.api-sports.io/football/players/${event.player?.id}.png",
                                 modifier = Modifier
-                                    .size(12.dp)
-                                    .padding(horizontal = 4.dp)
-                                    .graphicsLayer(rotationZ = 135f),
-                                tint = MaterialTheme.colorScheme.outline
+                                    .size(32.dp)
+                                    .clip(CircleShape)
                             )
-                            Text(
-                                text = event.assist?.name.toStringOrEmpty(),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = redColor
-                            )
-                        }
-                    }
-
-                    else -> {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = event.player?.name.toStringOrEmpty(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (event.player?.id == motmId && motmId != null) {
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    imageVector = Icons.Default.Star,
-                                    contentDescription = null,
-                                    tint = Color(0xFFFFD700),
-                                    modifier = Modifier.size(14.dp)
-                                )
+                            if (playerNum != null && playerNum > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(14.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary)
+                                        .border(1.dp, Color.White, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = playerNum.toString(),
+                                        color = Color.White,
+                                        fontSize = 7.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
                             }
                         }
-                        event.assist?.name?.let {
-                            Text(
-                                text = "Assist: $it",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    EventIcon(event = event)
+                } else {
+                    EventIcon(event = event)
+                    if (event.player?.id != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(contentAlignment = Alignment.Center) {
+                            FootPlayerImage(
+                                url = "https://media.api-sports.io/football/players/${event.player?.id}.png",
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
                             )
+                            if (playerNum != null && playerNum > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(14.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.primary)
+                                        .border(1.dp, Color.White, CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = playerNum.toString(),
+                                        color = Color.White,
+                                        fontSize = 7.sp,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            // Player Photo
-            FootPlayerImage(
-                url = event.player?.photo.toStringOrEmpty(),
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Information below the image/icon
+            val playerName = event.player?.name?.takeIf { it.isNotBlank() } ?: "Player"
+            Text(
+                text = playerName,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                textAlign = if (isHome) TextAlign.Start else TextAlign.End
             )
-        }
-    }
-}
-
-
-@Composable
-private fun EventPlayerRow(
-    playerInfo: FixtureDetail.Response.Event.PlayerInfo?,
-    type: String?,
-    isAssist: Boolean = false,
-    motmId: Int? = null,
-    onPlayerClick: (PlayerNav) -> Unit,
-) {
-    if (playerInfo == null) return
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
-                playerInfo.id?.let {
-                    onPlayerClick(
-                        PlayerNav(
-                            id = it.toStringOrEmpty(),
-                            teamId = "",
-                            teamName = "",
-                            name = playerInfo.name.toStringOrEmpty(),
-                            logo = playerInfo.photo.toStringOrEmpty()
-                        )
-                    )
-                }
-            },
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .width(45.dp)
-                .padding(start = 10.dp, end = 10.dp)
-                .align(Alignment.CenterVertically),
-            contentAlignment = Alignment.Center
-        ) {
-            if (type == EventType.SUBSTITUTION.eventType) {
+            
+            if (event.type == EventType.SUBSTITUTION.eventType) {
+                val assistName = event.assist?.name?.takeIf { it.isNotBlank() } ?: "Player"
                 Text(
-                    text = if (isAssist) "OUT" else "IN",
-                    modifier = Modifier.align(Alignment.Center),
-                    fontSize = 11.sp,
-                    style = TextStyle(
-                        fontWeight = FontWeight.Bold,
-                        color = if (isAssist) redColor else greenColor
-                    )
+                    text = "Out: $assistName",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = if (isHome) TextAlign.Start else TextAlign.End
                 )
-            } else {
-                if (type.toStringOrEmpty().isGoal()) {
-                    Image(
-                        painter = painterResource(id = R.drawable.goal_event),
-                        modifier = Modifier
-                            .size(18.dp)
-                            .align(Alignment.BottomCenter),
-                        contentDescription = "EventType"
-                    )
-                    FootLottieAnimation(
-                        modifier = Modifier
-                            .size(18.dp)
-                            .offset(x = 7.dp, y = (-13).dp),
-                        animation = R.raw.goal
-                    )
-                } else {
-                    Image(
-                        painter = painterResource(id = type.handleEvent()),
-                        modifier = Modifier
-                            .size(25.dp)
-                            .align(Alignment.Center),
-                        contentDescription = "EventType"
-                    )
-                }
+            } else if (!event.assist?.name.isNullOrBlank()) {
+                val assistName = event.assist?.name.toStringOrEmpty()
+                Text(
+                    text = "Assist: $assistName",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = if (isHome) TextAlign.Start else TextAlign.End
+                )
+            }
+            
+            // Additional Information (detail/comments)
+            val extraInfo = event.detail?.takeIf { it.isNotBlank() } 
+                ?: event.comments?.takeIf { it.isNotBlank() }
+            
+            if (extraInfo != null && extraInfo != event.assist?.name) {
+                Text(
+                    text = extraInfo,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = if (isHome) TextAlign.Start else TextAlign.End
+                )
             }
         }
-        Text(
-            text = playerInfo.name?:"Unknown Player",
-            modifier = Modifier.weight(.7f),
-            fontSize = 16.sp,
-            textAlign = TextAlign.Start,
-            style = TextStyle(fontWeight = FontWeight.ExtraLight)
+    }
+}
+
+@Composable
+private fun EventIcon(event: FixtureDetail.Response.Event) {
+    val eventIcon = event.type.toStringOrEmpty().handleEvent()
+    if (event.type.toStringOrEmpty().isGoal()) {
+        Image(
+            painter = painterResource(id = R.drawable.goal_event),
+            modifier = Modifier.size(18.dp),
+            contentDescription = null
         )
-
-        if (playerInfo.id == motmId && motmId != null) {
-            Icon(
-                imageVector = Icons.Default.Star,
-                contentDescription = "MOTM",
-                modifier = Modifier
-                    .padding(end = 8.dp)
-                    .size(20.dp),
-                tint = Color(0xFFFFD700) // Gold color
-            )
-        }
-
-        FootPlayerImage(
-            url = playerInfo.photo.toStringOrEmpty(),
-            modifier = Modifier
-                .size(50.dp)
-                .padding(5.dp)
-                .clip(CircleShape)
-                .then(
-                    if (type == EventType.SUBSTITUTION.eventType) {
-                        Modifier.border(
-                            width = 1.dp,
-                            color = if (isAssist) redColor else greenColor,
-                            shape = CircleShape
-                        )
-                    } else Modifier
-                )
+    } else {
+        Image(
+            painter = painterResource(id = eventIcon),
+            modifier = Modifier.size(18.dp),
+            contentDescription = null
         )
     }
 }
+
 
 val greenColor = Color("#1DB954".toColorInt())
 val redColor = Color("#FF3322".toColorInt())
 val greyColor = Color("#0000001A".toColorInt())
 val headerColor = Color("#0000001A".toColorInt())
 
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "Event Loading (Light)", showBackground = true)
+@Preview(name = "Event Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
 @Composable
-private fun EventItem(
-    fixtureEvent: FixtureDetail.Response.Event,
-    onPlayerClick: (PlayerNav) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-    ) {
-        if (fixtureEvent.type == EventType.SUBSTITUTION.eventType) {
-            Row(
-                modifier = Modifier
-                    .padding(2.dp)
-                    .align(Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                FootPlayerImage(
-                    url = fixtureEvent.player?.photo.toStringOrEmpty(),
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .clickable {
-                            if (fixtureEvent.player?.id == null) {
-                                return@clickable
-                            }
-                            fixtureEvent.player?.apply {
-                                onPlayerClick.invoke(
-                                    PlayerNav(
-                                        id.toStringOrEmpty(),
-                                        teamId = "",
-                                        teamName = "",
-                                        name = name.toStringOrEmpty(),
-                                        logo = photo.toStringOrEmpty()
-                                    )
-                                )
-                            }
-                        },
-
-                    )
-                MinSpace()
-                Image(
-                    painter = painterResource(id = fixtureEvent.type.handleEvent()),
-                    contentDescription = "Event Type",
-                    modifier = Modifier.size(15.dp)
-                )
-                MinSpace()
-                FootPlayerImage(
-                    url = fixtureEvent.assist?.photo.toStringOrEmpty(),
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .debounceClick {
-                            if (fixtureEvent.assist?.id == null) {
-                                return@debounceClick
-                            }
-                            fixtureEvent.assist?.apply {
-                                onPlayerClick.invoke(
-                                    PlayerNav(
-                                        id.toStringOrEmpty(),
-                                        teamId = "",
-                                        teamName = "",
-                                        name = name.toStringOrEmpty(),
-                                        logo = photo.toStringOrEmpty()
-                                    )
-                                )
-                            }
-                        }
-
-                )
-            }
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .align(Alignment.CenterHorizontally)
-            ) {
-
-                FootPlayerImage(
-                    url = fixtureEvent.player?.photo.toStringOrEmpty(),
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .align(Alignment.TopCenter)
-                        .debounceClick {
-                            if (fixtureEvent.player?.id == null) {
-                                return@debounceClick
-                            }
-                            fixtureEvent.player?.apply {
-                                onPlayerClick.invoke(
-                                    PlayerNav(
-                                        id.toStringOrEmpty(),
-                                        teamId = "",
-                                        teamName = "",
-                                        name = name.toStringOrEmpty(),
-                                        logo = photo.toStringOrEmpty()
-                                    )
-                                )
-                            }
-                        }
-                )
-                Box(
-                    Modifier
-                        .size(15.dp)
-                        .align(Alignment.BottomEnd)
-                ) {
-                    Image(
-                        painter = painterResource(id = fixtureEvent.type.handleEvent()),
-                        contentDescription = "EventType",
-
-                        modifier = Modifier
-                            .size(15.dp)
-                            .align(Alignment.Center)
-                            .clip(CircleShape)
-                            .background(Color.White)
-                            .padding(4.dp)
-
-                    )
-
-                }
+fun EventScreenLoadingPreview() {
+    FootballTheme {
+        Surface {
+            CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
+                CircularProgressIndicator()
             }
         }
-
-        MinSpace()/*Image(
-            painter = painterResource(id = fixtureEvent.type.handleEvent()),
-            contentDescription = "",
-            colorFilter = if (fixtureEvent.type != EventType.RED_CARD.eventType && fixtureEvent.type != EventType.YELLOW_CARD.eventType) ColorFilter.tint(
-                color = MaterialTheme.colorScheme.primary
-            ) else null,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )*/
-        if (fixtureEvent.type == EventType.RED_CARD.eventType || fixtureEvent.type == EventType.YELLOW_CARD.eventType) {
-            MinSpace()
-        }
-        if (fixtureEvent.type == EventType.SUBSTITUTION.eventType) {
-            Row(
-                modifier = Modifier
-                    .padding(2.dp)
-                    .align(Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = fixtureEvent.player?.name ?: fixtureEvent.team?.name.toStringOrEmpty(),
-                    modifier = Modifier.weight(1f),
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.End,
-                    style = TextStyle(fontWeight = FontWeight.Light),
-                    color = redColor
-                )
-                Text(" - ")
-                Text(
-                    text = fixtureEvent.assist?.name?:"Unknown Player",
-                    modifier = Modifier.weight(1f),
-                    fontSize = 12.sp,
-                    textAlign = TextAlign.Start,
-                    color = greenColor
-                )
-            }
-        } else {
-            Text(
-                text = fixtureEvent.player?.name ?: fixtureEvent.team?.name.toStringOrEmpty(),
-                modifier = Modifier
-                    .wrapContentWidth()
-                    .align(Alignment.CenterHorizontally),
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                style = TextStyle(fontWeight = FontWeight.Light)
-            )
-        }
-        Row(Modifier.align(Alignment.CenterHorizontally)) {
-
-            Text(
-                text = fixtureEvent.type.handleTitle(),
-                fontSize = 12.sp,
-                modifier = Modifier
-                    .wrapContentWidth()
-                    .align(Alignment.CenterVertically),
-                textAlign = TextAlign.Center,
-                style = TextStyle(fontWeight = FontWeight.Light),
-            )
-        }
-        Space()
     }
 }
-
-

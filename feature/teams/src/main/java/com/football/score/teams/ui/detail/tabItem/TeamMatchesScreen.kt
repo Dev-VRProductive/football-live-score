@@ -29,6 +29,10 @@ import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
 import designsystem.component.TeamMatchesLoading
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
+import designsystem.F11Card
 
 @Composable
 fun TeamMatchesScreen(
@@ -36,8 +40,6 @@ fun TeamMatchesScreen(
     onFixtureClick: ((Fixtures.Response) -> Unit),
     teamDetailViewModel: TeamDetailViewModel = hiltViewModel()
 ) {
-    val isClickable = remember { mutableStateOf(true) } // Shared state for all items
-
     val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId)
         .collectAsLazyPagingItems()
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.MATCHES)
@@ -52,13 +54,18 @@ fun TeamMatchesScreen(
                 val item = lazyPagingItems[index]
                 item?.let {
                     if (item is Fixtures.Response) {
-                        MatchItem(
-                            fixtureItem = item.toUiModel(),
-                            onFixtureClick = onFixtureClick,
-                            teamId = teamDetailViewModel.teamDetailInfo.teamId,
-                            fixtureType = FixtureType.TEAMS,
-                            isClickable = isClickable
-                        )
+                        F11Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            MatchItem(
+                                fixtureItem = item.toUiModel(),
+                                onFixtureClick = onFixtureClick,
+                                teamId = teamDetailViewModel.teamDetailInfo.teamId,
+                                fixtureType = FixtureType.TEAMS
+                            )
+                        }
                     }
                 }
             }
@@ -101,3 +108,21 @@ private fun MatchError() {
         )
     }
 }
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "TeamMatches Loading (Light)", showBackground = true)
+@Preview(name = "TeamMatches Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun TeamMatchesLoadingPreview() {
+    FootballTheme {
+        Surface {
+            designsystem.component.BaseLayout {
+                Loading()
+            }
+        }
+    }
+}
+

@@ -24,6 +24,9 @@ import com.football.score.matches.ui.detail.tabItem.TableListing
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.TableLoading
+import designsystem.theme.FootballTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -105,6 +108,21 @@ fun LeagueTableScreen(
                         .padding(5.dp) // Adjust size as needed
                 )
             }
+        }
+    }
+}
+
+// ==========================================
+// PREVIEWS
+// ==========================================
+
+@Preview(name = "LeagueTable Loading (Light)", showBackground = true)
+@Preview(name = "LeagueTable Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+fun LeagueTableLoadingPreview() {
+    FootballTheme {
+        Surface {
+            TableLoading(modifier = androidx.compose.ui.Modifier.padding(5.dp))
         }
     }
 }
