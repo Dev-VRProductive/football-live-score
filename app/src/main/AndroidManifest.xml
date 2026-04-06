@@ -11,9 +11,7 @@
     <uses-permission
         android:name="com.google.android.gms.permission.AD_ID"
         tools:ignore="PermissionImpliesUnsupportedChromeOsHardware" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Required for Android 14+: WorkManager uses a Foreground Service for long-running dataSync tasks -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -241,15 +239,7 @@
             android:value="2456590351518076" />
         -->
 
-        <!--
-            Override WorkManager's SystemForegroundService to declare foregroundServiceType.
-            Android 14+ requires all foreground services to declare a foregroundServiceType.
-            WorkManager uses this service for long-running background tasks (dataSync type).
-        -->
-        <service
-            android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="dataSync"
-            tools:node="merge" />
+
 
     </application>
 
