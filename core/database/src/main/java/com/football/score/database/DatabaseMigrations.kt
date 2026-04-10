@@ -106,14 +106,37 @@ object DatabaseMigrations {
     }
     val MIGRATION_7_8 = object : Migration(7, 8) {
         override fun migrate(db: SupportSQLiteDatabase) {
+            // Create the match_polls table (new in v8)
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS `match_polls` (`fixtureId` INTEGER NOT NULL, `vote` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, PRIMARY KEY(`fixtureId`))"
             )
-            // ad_type, refresh_rate, mediators are genuinely new in v8.
-            // secondaryValue already existed in the v7 schema — do NOT add it again.
-            db.execSQL("ALTER TABLE ad_units ADD COLUMN ad_type TEXT NOT NULL DEFAULT 'BANNER'")
-            db.execSQL("ALTER TABLE ad_units ADD COLUMN refresh_rate INTEGER NOT NULL DEFAULT 0")
-            db.execSQL("ALTER TABLE ad_units ADD COLUMN mediators TEXT")
+
+            // Recreate ad_units so that:
+            //  - adUnit gets DEFAULT '' (the entity now declares defaultValue="")
+            //  - ad_type, refresh_rate, mediators are added as new columns
+            //  - secondaryValue is preserved as-is (nullable, no default)
+            // Simple ALTER TABLE cannot add DEFAULT to an existing column in SQLite.
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `ad_units_new` (
+                    `key` TEXT NOT NULL,
+                    `adUnit` TEXT NOT NULL DEFAULT '',
+                    `ad_type` TEXT NOT NULL DEFAULT 'BANNER',
+                    `refresh_rate` INTEGER NOT NULL DEFAULT 0,
+                    `secondaryValue` TEXT,
+                    `mediators` TEXT,
+                    PRIMARY KEY(`key`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                INSERT INTO `ad_units_new` (`key`, `adUnit`, `secondaryValue`)
+                SELECT `key`, COALESCE(`adUnit`, ''), `secondaryValue` FROM `ad_units`
+                """.trimIndent()
+            )
+            db.execSQL("DROP TABLE `ad_units`")
+            db.execSQL("ALTER TABLE `ad_units_new` RENAME TO `ad_units`")
         }
     }
 }
