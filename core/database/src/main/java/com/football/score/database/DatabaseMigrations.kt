@@ -109,10 +109,11 @@ object DatabaseMigrations {
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS `match_polls` (`fixtureId` INTEGER NOT NULL, `vote` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, PRIMARY KEY(`fixtureId`))"
             )
+            // ad_type, refresh_rate, mediators are genuinely new in v8.
+            // secondaryValue already existed in the v7 schema — do NOT add it again.
             db.execSQL("ALTER TABLE ad_units ADD COLUMN ad_type TEXT NOT NULL DEFAULT 'BANNER'")
             db.execSQL("ALTER TABLE ad_units ADD COLUMN refresh_rate INTEGER NOT NULL DEFAULT 0")
             db.execSQL("ALTER TABLE ad_units ADD COLUMN mediators TEXT")
-            db.execSQL("ALTER TABLE ad_units ADD COLUMN secondaryValue TEXT")
         }
     }
 }
