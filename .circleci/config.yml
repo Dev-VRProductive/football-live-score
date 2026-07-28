@@ -119,7 +119,7 @@ jobs:
           key: v1-sdk-36-{{ checksum "app/build.gradle.kts" }}
       - run:
           name: Build project
-          command: ./gradlew assembleProdRelease --no-daemon
+          command: ./gradlew assembleProdRelease bundleProdRelease --no-daemon
       - save_cache:
           paths:
             - ~/.gradle
@@ -128,12 +128,13 @@ jobs:
           name: Verify release outputs
           command: |
             ls -la app/build/outputs/apk/prod/release/
+            ls -la app/build/outputs/bundle/prodRelease/
       - store_artifacts:
           path: app/build/outputs/apk/prod/release/app-prod-release.apk
           destination: prod-release.apk
       - store_artifacts:
-          path: app/build/outputs/bundle/prod/release/app-prod-release.aab
+          path: app/build/outputs/bundle/prodRelease/app-prod-release.aab
           destination: prod-release.aab
       - store_artifacts:
-          path: app/build/outputs/mapping/prod/release/mapping.txt
+          path: app/build/outputs/mapping/prodRelease/mapping.txt
           destination: prod-mapping.txt
