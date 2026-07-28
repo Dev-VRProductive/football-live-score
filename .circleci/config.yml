@@ -30,7 +30,7 @@ jobs:
       - image: cimg/android:2024.11.1
     resource_class: large
     environment:
-      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
+      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx3584m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError\" -Dkotlin.daemon.jvmargs=\"-Xmx1024m\" -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
     steps:
       - checkout
       - restore_cache:
@@ -83,7 +83,7 @@ jobs:
       - image: cimg/android:2024.11.1
     resource_class: large
     environment:
-      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
+      GRADLE_OPTS: "-XX:+UnlockExperimentalVMOptions -XX:+UseContainerSupport -Dorg.gradle.jvmargs=\"-Xmx3584m -XX:MaxMetaspaceSize=512m -XX:+HeapDumpOnOutOfMemoryError\" -Dkotlin.daemon.jvmargs=\"-Xmx1024m\" -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
     steps:
       - checkout
 
