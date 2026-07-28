@@ -36,23 +36,44 @@ fun FavUnFavBtn(
     onFollowClick: (Boolean) -> Unit = {},
     isFollowing: Boolean = false
 ) {
-    var isFavorite by remember { mutableStateOf(isFollowing) }
     val scale = remember { Animatable(1f) }
 
-    LaunchedEffect(isFavorite) {
-        if (isFavorite) {
-            scale.animateTo(1.3f, animationSpec = tween(150))
-            scale.animateTo(1f, animationSpec = tween(150))
+    LaunchedEffect(isFollowing) {
+        if (isFollowing) {
+            scale.snapTo(0.7f)
+            scale.animateTo(
+                targetValue = 1.35f,
+                animationSpec = tween(120)
+            )
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.spring(
+                    dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                    stiffness = androidx.compose.animation.core.Spring.StiffnessLow
+                )
+            )
+        } else {
+            scale.snapTo(1.2f)
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(150)
+            )
         }
     }
+
+    val iconColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+        animationSpec = tween(200),
+        label = "fav_color"
+    )
+
     Box(
         modifier = modifier
-            .size(40.dp) // Set a fixed circular size
-            .clip(CircleShape) // Make the touch area circular
+            .size(40.dp)
+            .clip(CircleShape)
             .clickable(
                 onClick = {
-                    isFavorite = !isFavorite
-                    onFollowClick(isFavorite)
+                    onFollowClick(!isFollowing)
                 },
             ),
         contentAlignment = Alignment.Center
@@ -61,9 +82,9 @@ fun FavUnFavBtn(
             modifier = Modifier
                 .size(30.dp)
                 .scale(scale.value),
-            imageVector = if (isFavorite) Icons.Filled.Star else Icons.TwoTone.Star,
-            tint = MaterialTheme.colorScheme.primaryContainer,
-            contentDescription = if (isFavorite) "Favorite" else "Unfavorite"
+            imageVector = if (isFollowing) Icons.Filled.Star else Icons.TwoTone.Star,
+            tint = iconColor,
+            contentDescription = if (isFollowing) "Favorite" else "Unfavorite"
         )
     }
 }

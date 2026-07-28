@@ -5,12 +5,13 @@ import android.content.Context
 import com.football.model.AdUnit
 import com.football.score.app.ads.util.AdConfig
 import com.football.score.app.ads.util.MobileAdsInitialization
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.OnUserEarnedRewardListener
-import com.google.android.gms.ads.rewarded.RewardedAd
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.rewarded.OnUserEarnedRewardListener
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback
 import com.unity3d.ads.IUnityAdsLoadListener
 import com.unity3d.ads.IUnityAdsShowListener
 import com.unity3d.ads.UnityAds
@@ -73,13 +74,11 @@ object RewardedAdManager {
 
     private fun loadAdmobAd(context: Context, adUnitId: String) {
         val finalAdUnitId = if (isDebug) "ca-app-pub-3940256099942544/5224354917" else adUnitId
-        val adRequest = AdRequest.Builder().build()
+        val adRequest = AdRequest.Builder(finalAdUnitId).build()
         
         RewardedAd.load(
-            context,
-            finalAdUnitId,
             adRequest,
-            object : RewardedAdLoadCallback() {
+            object : AdLoadCallback<RewardedAd> {
                 override fun onAdLoaded(ad: RewardedAd) {
                     admobRewardedAd = ad
                     isUnityAdLoaded = false
@@ -127,20 +126,19 @@ object RewardedAdManager {
             else -> {
                 Timber.tag("RewardedAdManager").e("No ad ready")
                 onAdClosed.invoke()
-                // Try reloading for next time
-                loadAd(activity, null, isDebug) // Passing null adUnit won't work, need to rethink reload
+                loadAd(activity, null, isDebug)
             }
         }
     }
 
     private fun showAdmobAd(activity: Activity, onRewardEarned: () -> Unit, onAdClosed: () -> Unit) {
-        admobRewardedAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
+        admobRewardedAd?.adEventCallback = object : RewardedAdEventCallback {
             override fun onAdDismissedFullScreenContent() {
                 admobRewardedAd = null
                 onAdClosed.invoke()
             }
 
-            override fun onAdFailedToShowFullScreenContent(adError: com.google.android.gms.ads.AdError) {
+            override fun onAdFailedToShowFullScreenContent(fullScreenContentError: FullScreenContentError) {
                 admobRewardedAd = null
                 onAdClosed.invoke()
             }

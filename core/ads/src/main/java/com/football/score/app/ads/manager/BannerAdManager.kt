@@ -1,13 +1,13 @@
 package com.football.score.app.ads.manager
 
-import android.app.Activity
 import android.content.Context
 import android.os.Bundle
-import android.util.DisplayMetrics
-import com.google.ads.mediation.admob.AdMobAdapter
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.football.score.app.ads.util.AdConfig
 import timber.log.Timber
 
@@ -105,11 +105,11 @@ object BannerAdManager {
             } else {
                 adUnitId
             }
-            adView.adUnitId = effectiveUnitId
-            adView.setAdSize(getAdaptiveSize(context))
+            val adSize = getAdaptiveSize(context)
+            val request = buildRequest(effectiveUnitId, adSize, collapsible)
 
-            adView.adListener = object : com.google.android.gms.ads.AdListener() {
-                override fun onAdLoaded() {
+            adView.loadAd(request, object : AdLoadCallback<BannerAd> {
+                override fun onAdLoaded(ad: BannerAd) {
                     val cacheKey = if (collapsible) "${adUnitId}_collapsible" else adUnitId
                     synchronized(this@BannerAdManager) {
                         loadingState[cacheKey] = false
@@ -124,17 +124,15 @@ object BannerAdManager {
                     loadAd(context, adUnitId, collapsible)
                 }
 
-                override fun onAdFailedToLoad(error: com.google.android.gms.ads.LoadAdError) {
+                override fun onAdFailedToLoad(adError: LoadAdError) {
                     val cacheKey = if (collapsible) "${adUnitId}_collapsible" else adUnitId
                     synchronized(this@BannerAdManager) {
                         loadingState[cacheKey] = false
                         lastFailureTime[cacheKey] = System.currentTimeMillis()
                     }
-                    Timber.e("Banner ad failed to load for $cacheKey: ${error.message}")
+                    Timber.e("Banner ad failed to load for $cacheKey: ${adError.message}")
                 }
-            }
-
-            adView.loadAd(buildRequest(collapsible))
+            })
         } catch (e: Exception) {
             val cacheKey = if (collapsible) "${adUnitId}_collapsible" else adUnitId
             synchronized(this) {
@@ -144,12 +142,12 @@ object BannerAdManager {
         }
     }
 
-    internal fun buildRequest(collapsible: Boolean): AdRequest {
-        val builder = AdRequest.Builder()
+    internal fun buildRequest(adUnitId: String, adSize: AdSize, collapsible: Boolean): BannerAdRequest {
+        val builder = BannerAdRequest.Builder(adUnitId, adSize)
         if (collapsible) {
             val extras = Bundle()
             extras.putString("collapsible", "bottom")
-            builder.addNetworkExtrasBundle(AdMobAdapter::class.java, extras)
+            builder.setGoogleExtrasBundle(extras)
         }
         return builder.build()
     }
@@ -174,7 +172,7 @@ object BannerAdManager {
         return ad
     }
 
-    fun createFreshAd(context: Context, adUnitId: String, collapsible: Boolean = false): AdView {
+    fun createFreshAd(context: Context, adUnitId: String, collapsible: Boolean = false, callback: AdLoadCallback<BannerAd>? = null): AdView {
         val adView = AdView(context)
         val effectiveUnitId = if (AdConfig.isDebug) {
             if (collapsible) "ca-app-pub-3940256099942544/2014213617" 
@@ -182,10 +180,12 @@ object BannerAdManager {
         } else {
             adUnitId
         }
-        adView.adUnitId = effectiveUnitId
-        adView.setAdSize(getAdaptiveSize(context))
-
-        adView.loadAd(buildRequest(collapsible))
+        val adSize = getAdaptiveSize(context)
+        val request = buildRequest(effectiveUnitId, adSize, collapsible)
+        adView.loadAd(request, callback ?: object : AdLoadCallback<BannerAd> {
+            override fun onAdLoaded(ad: BannerAd) {}
+            override fun onAdFailedToLoad(adError: LoadAdError) {}
+        })
         return adView
     }
 

@@ -4,12 +4,12 @@ import android.app.Activity
 import android.content.Context
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.app.ads.util.AdConfig
-import com.google.android.gms.ads.AdError
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
 import timber.log.Timber
 
 object InterstitialAdManager {
@@ -20,13 +20,12 @@ object InterstitialAdManager {
     private var isDebug = AdConfig.isDebug
     fun loadAd(context: Context, isDebuggable: Boolean = AdConfig.isDebug, adUnit: String?) {
         this.adUnit = adUnit
-        val adRequest = AdRequest.Builder().build()
         isDebug = isDebuggable
+        val effectiveAdUnitId = if (isDebug) "ca-app-pub-3940256099942544/1033173712" else adUnit.toStringOrEmpty()
+        val adRequest = AdRequest.Builder(effectiveAdUnitId).build()
         InterstitialAd.load(
-            context,
-            if (isDebug) "ca-app-pub-3940256099942544/1033173712" else adUnit.toStringOrEmpty(), // Replace with your real ad unit
             adRequest,
-            object : InterstitialAdLoadCallback() {
+            object : AdLoadCallback<InterstitialAd> {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interstitialAd = ad
                     Timber.tag("InterstitialAdManager").e("Ad Loaded")
@@ -66,7 +65,7 @@ object InterstitialAdManager {
     private fun showAd(activity: Activity, onAdClosed: () -> Unit) {
         Timber.tag("InterstitialAdManager").e("Ad Showing")
 
-        interstitialAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
+        interstitialAd?.adEventCallback = object : InterstitialAdEventCallback {
             override fun onAdDismissedFullScreenContent() {
                 interstitialAd = null
                 loadAd(activity, isDebug, adUnit)
@@ -74,7 +73,7 @@ object InterstitialAdManager {
                 onAdClosed.invoke()
             }
 
-            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+            override fun onAdFailedToShowFullScreenContent(fullScreenContentError: FullScreenContentError) {
                 Timber.tag("InterstitialAdManager").e("Ad Full screen error")
 
                 interstitialAd = null

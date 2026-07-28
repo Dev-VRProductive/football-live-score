@@ -63,8 +63,9 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.football.analytics.AnalyticsEvent
 import android.widget.FrameLayout
-import com.google.android.gms.ads.nativead.MediaView
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import androidx.core.graphics.toColorInt
 
 @Composable
@@ -676,7 +677,6 @@ fun AdmobNativeShortsAd(
                 adView.addView(infoContainer)
 
                 // Register Views with AdMob policy checker
-                adView.mediaView = mediaView
                 adView.headlineView = headlineView
                 adView.bodyView = bodyView
                 adView.callToActionView = callToActionView
@@ -698,7 +698,7 @@ fun AdmobNativeShortsAd(
                 if (nativeAd.callToAction == null) callToActionView.visibility = android.view.View.GONE
 
                 // Set final Ad
-                adView.setNativeAd(nativeAd)
+                adView.registerNativeAd(nativeAd, mediaView)
                 adView
             }
         )

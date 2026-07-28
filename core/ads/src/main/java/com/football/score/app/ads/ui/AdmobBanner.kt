@@ -17,14 +17,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.util.AdConfig
 import com.football.score.app.ads.util.MobileAdsInitialization
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.unity3d.services.banners.BannerErrorInfo
 import com.unity3d.services.banners.BannerView
 import com.unity3d.services.banners.BannerView.IListener
 import com.unity3d.services.banners.UnityBannerSize
 import timber.log.Timber
-
 
 @Composable
 fun AdmobBanner(
@@ -52,33 +54,23 @@ fun AdmobBanner(
             return@remember cachedAd
         }
 
-        val adView = AdView(context)
-        adView.adUnitId = if (isDebug) "ca-app-pub-3940256099942544/6300978111" else adUnitId
+        val effectiveUnitId = if (isDebug) "ca-app-pub-3940256099942544/6300978111" else adUnitId
+        val adSize = if (adaptive) BannerAdManager.getAdaptiveSize(context) else AdSize.BANNER
         
-        if (adaptive) {
-            adView.setAdSize(BannerAdManager.getAdaptiveSize(context))
-        } else {
-            adView.setAdSize(AdSize.BANNER)
-        }
-
-        adView.adListener = object : com.google.android.gms.ads.AdListener() {
-            override fun onAdFailedToLoad(error: com.google.android.gms.ads.LoadAdError) {
-                Timber.e("AdmobBanner failed: ${error.message}")
+        BannerAdManager.createFreshAd(context, effectiveUnitId, collapsible, object : AdLoadCallback<BannerAd> {
+            override fun onAdLoaded(ad: BannerAd) {}
+            override fun onAdFailedToLoad(adError: LoadAdError) {
+                Timber.e("AdmobBanner failed: ${adError.message}")
                 adFailed = true
                 onAdFailed?.invoke()
             }
-        }
-
-        adView.loadAd(BannerAdManager.buildRequest(collapsible))
-        adView
+        })
     }
 
     if (adView != null && !adFailed) {
         androidx.compose.runtime.DisposableEffect(adView, lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
                 when (event) {
-                    Lifecycle.Event.ON_RESUME -> adView.resume()
-                    Lifecycle.Event.ON_PAUSE -> adView.pause()
                     Lifecycle.Event.ON_DESTROY -> adView.destroy()
                     else -> {}
                 }
@@ -89,14 +81,13 @@ fun AdmobBanner(
             }
         }
 
-        androidx.compose.ui.viewinterop.AndroidView(
+        AndroidView(
             modifier = modifier.fillMaxWidth(),
             factory = { adView },
             onRelease = { it.destroy() }
         )
     }
 }
-
 
 @Composable
 fun UnityBannerAdView(
@@ -109,10 +100,8 @@ fun UnityBannerAdView(
     var isFailed by remember { mutableStateOf(false) }
     var isReady by remember { mutableStateOf(MobileAdsInitialization.isUnityAdsReady()) }
 
-    // If not ready yet, wait for initialization to complete
     if (!isReady) {
         androidx.compose.runtime.LaunchedEffect(Unit) {
-            // Check every 500ms for 10 seconds max
             repeat(20) {
                 if (MobileAdsInitialization.isUnityAdsReady()) {
                     isReady = true
@@ -157,7 +146,7 @@ fun UnityBannerAdView(
     }
 
     if (isReady && !isFailed) {
-        androidx.compose.ui.viewinterop.AndroidView(
+        AndroidView(
             modifier = modifier.height(if (isAdLoaded) 50.dp else 0.dp),
             factory = { context ->
                 val bannerView = BannerView(activity, adUnitId, UnityBannerSize(320, 50))

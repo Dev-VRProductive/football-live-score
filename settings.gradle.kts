@@ -18,7 +18,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FGoalz"
+rootProject.name = "Format"
 include(":app")
 include(":lint")
 

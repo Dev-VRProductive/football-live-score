@@ -242,10 +242,10 @@ fun LeaguesItems(
         }
         itemsIndexed(leagues, key = { index, item ->
             when (item) {
-                is CountryLeagues -> "country_${item.country?.code}"
-                is Leagues.Response -> "league_${item.league?.id}"
+                is CountryLeagues -> "country_${item.country?.code}_$index"
+                is Leagues.Response -> "league_${item.league?.id}_$index"
                 is AdItem -> "ad_$index"
-                else -> index
+                else -> "item_$index"
             }
         }){  index, leagues ->
             when (leagues) {

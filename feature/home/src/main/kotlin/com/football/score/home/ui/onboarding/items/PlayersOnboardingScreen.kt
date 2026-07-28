@@ -1,5 +1,7 @@
 package com.football.score.home.ui.onboarding.items
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,9 +73,8 @@ fun OnboardingPlayerScreen(
 
                 } else {
                     LazyColumn {
-                        items(items.players) { suggestedPlayer ->
+                        items(items.players, key = { player -> player?.id ?: player.hashCode() }) { suggestedPlayer ->
                             PlayerItem(playerItem = suggestedPlayer)
-
                         }
                     }
                 }
@@ -80,8 +82,6 @@ fun OnboardingPlayerScreen(
         }
     }
 }
-
-// ... (FullScreenError and PlayerItem composables remain the same)
 
 @Composable
 fun FullScreenError(errorType: ErrorType) {
@@ -108,16 +108,29 @@ fun PlayerItem(
         playerItem?.id?.let { favorite.contains(it.toStringOrEmpty()) } == true
     }
 
-    LaunchedEffect(playerItem?.id) {
-        playerItem?.id?.let { onboardingViewModel.checkPlayerFavorite(it.toStringOrEmpty()) }
+    val toggleFavorite: () -> Unit = {
+        playerItem?.let { player ->
+            if (isFollowing) {
+                onboardingViewModel.removePlayerFromFollowing(player)
+            } else {
+                onboardingViewModel.addPlayerToFollowing(player)
+            }
+        }
     }
+
+    val rowBackgroundColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
+        animationSpec = androidx.compose.animation.core.tween(250),
+        label = "player_bg_anim"
+    )
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-
         modifier = Modifier
             .padding(5.dp)
             .fillMaxWidth()
+            .background(rowBackgroundColor)
+            .clickable { toggleFavorite() }
     ) {
         MinSpace()
         FootImage(
@@ -134,20 +147,10 @@ fun PlayerItem(
         Spacer(modifier = Modifier.size(10.dp))
 
         FavUnFavBtn(
-            onFollowClick = {
-                if (it) {
-                    playerItem?.let {
-                        onboardingViewModel.addPlayerToFollowing(playerItem)
-                    }
-                } else {
-                    playerItem?.let {
-                        onboardingViewModel.removePlayerFromFollowing(playerItem)
-                    }
-                }
-            }, modifier = Modifier.align(Alignment.CenterVertically), isFollowing = isFollowing
+            onFollowClick = { toggleFavorite() },
+            modifier = Modifier.align(Alignment.CenterVertically),
+            isFollowing = isFollowing
         )
 
     }
-
-
 }

@@ -2,6 +2,7 @@ package com.football.score.home.ui.onboarding.items
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,7 +54,9 @@ fun OnboardingLeagueScreen(
 
     var searchQuery by remember { mutableStateOf(TextFieldValue("")) } // Search state
 
-    viewModel.fetchLeagues()
+    LaunchedEffect(Unit) {
+        viewModel.fetchLeagues()
+    }
 
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when (leaguesState) {
@@ -79,6 +82,20 @@ fun OnboardingLeagueScreen(
                 if (items.first.isEmpty()) {
                     Error(errorType = ErrorType.NoResult)
                 } else {
+                    val filteredLeagues = remember(items.second, searchQuery.text) {
+                        items.second.filter { item ->
+                            item is Leagues.Response &&
+                                    (item.league?.name?.contains(
+                                        searchQuery.text,
+                                        ignoreCase = true
+                                    ) == true ||
+                                            item.country?.name?.contains(
+                                                searchQuery.text,
+                                                ignoreCase = true
+                                            ) == true)
+                        }
+                    }
+
                     LazyColumn(Modifier.fillMaxSize()) {
                         stickyHeader {
                             OutlinedTextField(
@@ -90,23 +107,12 @@ fun OnboardingLeagueScreen(
                                     .padding(8.dp)
                                     .background(MaterialTheme.colorScheme.background)
                             )
-
-                            // 🔍 Filter leagues based on search query
-
-                        }
-                        val filteredLeagues = items.second.filter { item ->
-                            item is Leagues.Response &&
-                                    (item.league?.name?.contains(
-                                        searchQuery.text,
-                                        ignoreCase = true
-                                    ) == true ||
-                                            item.country?.name?.contains(
-                                                searchQuery.text,
-                                                ignoreCase = true
-                                            ) == true)
                         }
 
-                        items(filteredLeagues) { item ->
+                        items(
+                            items = filteredLeagues,
+                            key = { item -> (item as? Leagues.Response)?.league?.id ?: item.hashCode() }
+                        ) { item ->
                             if (item is Leagues.Response) {
                                 F11Card(
                                     modifier = Modifier
@@ -136,14 +142,28 @@ fun LeagueItem(
         leagueItem.league?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
     }
 
-    LaunchedEffect(leagueItem.league?.id) {
-        leagueItem.league?.id?.let { viewModel.checkLeagueFavorite(it.toStringOrEmpty()) }
+    val toggleFavorite: () -> Unit = {
+        leagueItem.league?.let { league ->
+            if (isFollowing) {
+                viewModel.removeLeagueFromFollowing(league)
+            } else {
+                viewModel.addLeagueToFollowing(league)
+            }
+        }
     }
+
+    val rowBackgroundColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
+        animationSpec = androidx.compose.animation.core.tween(250),
+        label = "league_bg_anim"
+    )
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .background(rowBackgroundColor)
+            .clickable { toggleFavorite() }
             .padding(8.dp)
     ) {
         MinSpace()
@@ -158,17 +178,8 @@ fun LeagueItem(
             modifier = Modifier.weight(1f)
         )
         FavUnFavBtn(
-            onFollowClick = {
-                if (it) {
-                    leagueItem.league?.let {
-                        viewModel.addLeagueToFollowing(it)
-                    }
-                } else {
-                    leagueItem.league?.let {
-                        viewModel.removeLeagueFromFollowing(it)
-                    }
-                }
-            }, modifier = Modifier.align(Alignment.CenterVertically),
+            onFollowClick = { toggleFavorite() },
+            modifier = Modifier.align(Alignment.CenterVertically),
             isFollowing = isFollowing
         )
 

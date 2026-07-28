@@ -204,8 +204,8 @@ fun FixtureEventList(
             itemsIndexed(
                 items = lineUps ?: emptyList(),
                 key = { index, event ->
-                    // Creating a robust key: time + type + playerID to prevent index-based reshuffling artifacts
-                    "${event?.time?.elapsed}_${event?.type}_${event?.player?.id ?: index}"
+                    // Creating a robust key: time + type + playerID + index to prevent duplicate key crashes
+                    "${event?.time?.elapsed}_${event?.type}_${event?.player?.id ?: index}_$index"
                 }
             ) { index, event ->
                 if (event != null) {

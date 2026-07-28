@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -215,7 +216,7 @@ private fun LeagueMatchList(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 8.dp)
     ) {
-        items(groups, key = { "group_${it.dateLabel}" }) { group ->
+        itemsIndexed(groups, key = { index, group -> "group_${group.dateLabel}_$index" }) { index, group ->
             F11Card(
                 modifier = Modifier
                     .fillMaxWidth()

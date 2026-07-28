@@ -747,11 +747,11 @@ fun FixtureItems(
                     ) {
                         itemsIndexed(visibleFixtures, key = { index, item ->
                              when (item) {
-                                is MatchUiModel -> "fixture_${item.id}"
-                                is LeagueHeader -> "header_${item.league?.id}"
-                                is com.football.model.DateHeader -> "date_${item.date}"
+                                is MatchUiModel -> "fixture_${item.id}_$index"
+                                is LeagueHeader -> "header_${item.league?.id}_$index"
+                                is com.football.model.DateHeader -> "date_${item.date}_$index"
                                 is AdItem -> "ad_$index"
-                                else -> index
+                                else -> "item_$index"
                             }
                         }) { index, fixture -> 
                              when (fixture) {

@@ -12,11 +12,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.util.AdConfig
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import timber.log.Timber
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -76,28 +77,25 @@ fun AdmobAdaptiveInline(
 
             Timber.d("Creating AdView instance for $unitId")
             val adSize = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(context, adWidth)
+            val adViewInstance = AdView(context)
+            val request = BannerAdRequest.Builder(unitId, adSize).build()
 
-            AdView(context).apply {
-                this.adUnitId = unitId
-                setAdSize(adSize)
-                adListener = object : AdListener() {
-                    override fun onAdLoaded() {
-                        Timber.d("Ad loaded successfully: $unitId")
-                        BannerAdManager.lastFailureTime.remove(unitId)
-                        isAdLoaded = true
-                    }
-
-                    override fun onAdFailedToLoad(error: LoadAdError) {
-                        Timber.e("Ad failed to load: ${error.message} for $unitId")
-                        BannerAdManager.lastFailureTime[unitId] = System.currentTimeMillis()
-                        isAdFailed = true
-                        onAdFailed?.invoke()
-                    }
+            adViewInstance.loadAd(request, object : AdLoadCallback<BannerAd> {
+                override fun onAdLoaded(ad: BannerAd) {
+                    Timber.d("Ad loaded successfully: $unitId")
+                    BannerAdManager.lastFailureTime.remove(unitId)
+                    isAdLoaded = true
                 }
 
-                Timber.d("Loading ad for unit ID: $unitId with size: $adSize")
-                loadAd(AdRequest.Builder().build())
-            }
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    Timber.e("Ad failed to load: ${adError.message} for $unitId")
+                    BannerAdManager.lastFailureTime[unitId] = System.currentTimeMillis()
+                    isAdFailed = true
+                    onAdFailed?.invoke()
+                }
+            })
+
+            adViewInstance
         }
 
         // Ensure proper clean-up

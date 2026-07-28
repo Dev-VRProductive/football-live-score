@@ -28,7 +28,7 @@ import com.football.model.Venue
 import com.football.network.BuildConfig
 import com.football.network.datastore.RemoteUrlRepository
 import com.football.network.retrofit.ResultCallAdapterFactory
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext

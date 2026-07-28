@@ -37,11 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.football.score.app.ads.manager.NativeAdManager
-import com.google.android.gms.ads.AdLoader
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.nativead.MediaView
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import timber.log.Timber
@@ -68,17 +70,16 @@ fun AdmobNative(
         }
 
         LaunchedEffect(adUnit) {
-            val loader = AdLoader.Builder(context, adUnit)
-                .forNativeAd { ad ->
-                    nativeAd = ad
+            val request = NativeAdRequest.Builder(adUnit, listOf(NativeAd.NativeAdType.NATIVE)).build()
+            NativeAdLoader.load(request, object : NativeAdLoaderCallback {
+                override fun onNativeAdLoaded(loadedNativeAd: NativeAd) {
+                    nativeAd = loadedNativeAd
                 }
-                .withAdListener(object : com.google.android.gms.ads.AdListener() {
-                    override fun onAdFailedToLoad(error: com.google.android.gms.ads.LoadAdError) {
-                        Timber.e("Native ad failed to load in UI: ${error.message}")
-                    }
-                })
-                .build()
-            loader.loadAd(AdRequest.Builder().build())
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    Timber.e("Native ad failed to load in UI: ${adError.message}")
+                }
+            })
         }
     } else {
         NativeAdViewWrapper(
@@ -119,7 +120,7 @@ private fun NativeAdViewWrapper(
             adView
         },
         update = { adView ->
-            adView.setNativeAd(nativeAd)
+            adView.registerNativeAd(nativeAd, adView.mediaView)
         }
     )
 }
@@ -266,9 +267,7 @@ private fun ExcellentNativeAdContent(
         ) {
             AndroidView(
                 factory = { context ->
-                    val mediaView = MediaView(context)
-                    adView.mediaView = mediaView
-                    mediaView
+                    MediaView(context)
                 },
                 modifier = Modifier.fillMaxSize(),
                 update = { mediaView ->

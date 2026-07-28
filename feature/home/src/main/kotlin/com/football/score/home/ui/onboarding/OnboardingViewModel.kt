@@ -81,20 +81,19 @@ class OnboardingViewModel @Inject constructor(
                 _favoriteLeagues.value = leagues.map { it.id.toStringOrEmpty() }.toSet()
                 _followingLeagues.value = leagues
             }
-
+        }
+        viewModelScope.launch(ioDispatcher) {
             followingUseCase.getAllTeams().collect { team ->
                 _favoriteTeams.value = team.map { it.id.toStringOrEmpty() }.toSet()
                 _followingTeams.value = team
             }
+        }
+        viewModelScope.launch(ioDispatcher) {
             followingUseCase.getAllPlayers().collect { player ->
                 _favoritePlayers.value = player.map { it.id.toStringOrEmpty() }.toSet()
                 _followingPlayers.value = player
             }
-
-
         }
-
-
     }
 
     fun getLocation() {
@@ -104,46 +103,24 @@ class OnboardingViewModel @Inject constructor(
             location.apply {
                 countryFullName = currentCountry
             }
-
         }
     }
 
     fun removeLeagueFromFollowing(league: League) {
         viewModelScope.launch {
             followingUseCase.removeLeagueToFavorite(league)
-
-            delay(100) // 🔥 Allow Firestore time to update before reloading
-
-            followingUseCase.getAllLeagues().collectLatest { leagues ->
-                _favoriteLeagues.value = leagues.map { it.id.toStringOrEmpty() }.toSet()
-                _followingLeagues.value = leagues
-            }
         }
     }
 
     fun removeTeamFromFollowing(team: Team) {
         viewModelScope.launch {
             followingUseCase.removeTeamToFollowing(team)
-
-            delay(100) // 🔥 Allow Firestore time to update before reloading
-
-            followingUseCase.getAllTeams().collectLatest { team ->
-                _favoriteTeams.value = team.map { it.id.toStringOrEmpty() }.toSet()
-                _followingTeams.value = team
-            }
         }
     }
 
     fun removePlayerFromFollowing(player: Player) {
         viewModelScope.launch {
             followingUseCase.removePlayerToFavorite(player)
-
-            delay(100) // 🔥 Allow Firestore time to update before reloading
-
-            followingUseCase.getAllPlayers().collectLatest { player ->
-                _favoritePlayers.value = player.map { it.id.toStringOrEmpty() }.toSet()
-                _followingPlayers.value = player
-            }
         }
     }
 

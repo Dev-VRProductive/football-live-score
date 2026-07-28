@@ -576,9 +576,9 @@ class MatchUseCase @Inject constructor(
     ) : PagingSource<Int, ListItem>() {
 
         override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ListItem> {
-            val year = 2026
+            val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
             return try {
-                val page = params.key ?: year
+                val page = params.key ?: query.season ?: currentYear
                 val newQuery = query.copy(season = page)
 
                 val response = playerRepository.getFixtures(newQuery)
@@ -587,8 +587,8 @@ class MatchUseCase @Inject constructor(
 
                 LoadResult.Page(
                     data = updatedList as List<ListItem>,
-                    prevKey = if (page == year) null else page - 1,
-                    nextKey = if (!updatedList.isNotEmpty() && page != year && page < 2020) null else page - 1
+                    prevKey = if (page == currentYear) null else page - 1,
+                    nextKey = if (!updatedList.isNotEmpty() && page != currentYear && page < 2020) null else page - 1
                 )
             } catch (e: Exception) {
                 LoadResult.Error(e)

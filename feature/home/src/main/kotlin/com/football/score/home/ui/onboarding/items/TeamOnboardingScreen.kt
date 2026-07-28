@@ -1,6 +1,7 @@
 package com.football.score.home.ui.onboarding.items
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -163,7 +164,7 @@ fun CurrentCountryTeams(
                     val items = (currentTeams as Result.Success<Teams>).data.response
                     if (items.isNotEmpty()) {
                         LazyColumn(Modifier.fillMaxSize()) {
-                            items(items) { team ->
+                            items(items, key = { team -> team.team?.id ?: team.hashCode() }) { team ->
                                 TeamItem(teamItem = team.team)
                             }
                         }
@@ -205,15 +206,13 @@ fun SuggestedCountryTeams(
 
             is Result.Success -> {
                 val items = (suggestedTeams.value as Result.Success<SuggestedTeams>).data
-                if (items.teams?.isEmpty() == true) {
+                if (items.teams.isNullOrEmpty()) {
                     Error(errorType = ErrorType.NoTeamsFound)
 
                 } else {
                     LazyColumn {
-                        items(items.teams) { suggestedTeam ->
+                        items(items.teams, key = { suggestedTeam -> suggestedTeam?.id ?: suggestedTeam.hashCode() }) { suggestedTeam ->
                             TeamItem(teamItem = suggestedTeam)
-
-
                         }
                     }
                 }
@@ -235,16 +234,29 @@ fun TeamItem(
         teamItem?.id?.let { favorite.contains(it.toStringOrEmpty()) } == true
     }
 
-    LaunchedEffect(teamItem?.id) {
-        teamItem?.id?.let { onboardingViewModel.checkTeamFavorite(it.toStringOrEmpty()) }
+    val toggleFavorite: () -> Unit = {
+        teamItem?.let { team ->
+            if (isFollowing) {
+                onboardingViewModel.removeTeamFromFollowing(team)
+            } else {
+                onboardingViewModel.addTeamToFollowing(team)
+            }
+        }
     }
+
+    val rowBackgroundColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
+        animationSpec = androidx.compose.animation.core.tween(250),
+        label = "team_bg_anim"
+    )
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-
         modifier = Modifier
             .padding(5.dp)
             .fillMaxWidth()
+            .background(rowBackgroundColor)
+            .clickable { toggleFavorite() }
     ) {
         MinSpace()
         FootImage(
@@ -259,22 +271,14 @@ fun TeamItem(
         Spacer(modifier = Modifier.size(10.dp))
 
         teamItem?.let {
-
             FavUnFavBtn(
-                onFollowClick = {
-                    if (it) {
-                        onboardingViewModel.addTeamToFollowing(teamItem)
-                    } else {
-                        onboardingViewModel.removeTeamFromFollowing(teamItem)
-                    }
-                }, modifier = Modifier.align(Alignment.CenterVertically),
+                onFollowClick = { toggleFavorite() },
+                modifier = Modifier.align(Alignment.CenterVertically),
                 isFollowing = isFollowing
             )
         }
 
     }
-
-
 }
 
 

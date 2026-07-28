@@ -1,10 +1,11 @@
 package com.football.score.app.ads.manager
 
 import android.content.Context
-import com.football.score.app.ads.manager.NativeAdManager.MAX_POOL_SIZE
-import com.google.android.gms.ads.AdLoader
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
 import timber.log.Timber
 
 object NativeAdManager {
@@ -40,30 +41,28 @@ object NativeAdManager {
 
         if (!shouldLoad) return
 
-        val builder = AdLoader.Builder(context.applicationContext, adUnitId)
-            .forNativeAd { ad ->
-                synchronized(this) {
+        val request = NativeAdRequest.Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE)).build()
+        NativeAdLoader.load(request, object : NativeAdLoaderCallback {
+            override fun onNativeAdLoaded(nativeAd: NativeAd) {
+                synchronized(this@NativeAdManager) {
                     loadingState[adUnitId] = false
                     lastFailureTime.remove(adUnitId) // Reset failure on success
                     val currentQueue = adCache.getOrPut(adUnitId) { ArrayDeque() }
-                    currentQueue.add(ad)
+                    currentQueue.add(nativeAd)
                     Timber.d("NativeAdManager: Ad Loaded for $adUnitId. New Pool size: ${currentQueue.size}")
                 }
                 // Call outside lock to trigger next load if pool isn't full
                 loadAd(context.applicationContext, adUnitId)
             }
-            .withAdListener(object : com.google.android.gms.ads.AdListener() {
-                override fun onAdFailedToLoad(error: com.google.android.gms.ads.LoadAdError) {
-                    synchronized(this@NativeAdManager) {
-                        loadingState[adUnitId] = false
-                        lastFailureTime[adUnitId] = System.currentTimeMillis()
-                    }
-                    Timber.e("Native ad failed to load for $adUnitId: ${error.message}")
+
+            override fun onAdFailedToLoad(adError: LoadAdError) {
+                synchronized(this@NativeAdManager) {
+                    loadingState[adUnitId] = false
+                    lastFailureTime[adUnitId] = System.currentTimeMillis()
                 }
-            })
-            .build()
-        
-        builder.loadAd(AdRequest.Builder().build())
+                Timber.e("Native ad failed to load for $adUnitId: ${adError.message}")
+            }
+        })
     }
 
     /**

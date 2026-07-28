@@ -8,6 +8,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.football.common.LocaleHelper
 import com.football.domain.repository.DataStoreRepository
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +85,13 @@ class Format11App : Application(), Configuration.Provider {
 
     class ReleaseTree : Timber.Tree() {
         override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
-            // Don't log anything in release mode
+            if (priority == Log.ERROR || priority == Log.WARN) {
+                val prefix = tag?.let { "[$it] " } ?: ""
+                FirebaseCrashlytics.getInstance().log("$prefix$message")
+                if (t != null) {
+                    FirebaseCrashlytics.getInstance().recordException(t)
+                }
+            }
         }
     }
 }

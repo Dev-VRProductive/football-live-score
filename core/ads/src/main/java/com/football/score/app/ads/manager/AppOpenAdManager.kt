@@ -2,11 +2,12 @@ package com.football.score.app.ads.manager
 
 import android.app.Activity
 import android.content.Context
-import com.google.android.gms.ads.AdError
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.appopen.AppOpenAd
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAd
+import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAdEventCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.football.score.app.ads.util.AdConfig
 
 object AppOpenAdManager {
@@ -16,21 +17,19 @@ object AppOpenAdManager {
 
     private var isDebug = AdConfig.isDebug
 
-    fun loadAd(context: Context,isDebuggable: Boolean = AdConfig.isDebug,) {
+    fun loadAd(context: Context, isDebuggable: Boolean = AdConfig.isDebug) {
         if (appOpenAd != null) return
-        this.isDebug=isDebuggable
-        val adRequest = AdRequest.Builder().build()
+        this.isDebug = isDebuggable
+        val adUnitId = if (isDebug) "ca-app-pub-3940256099942544/9257395921" else "ca-app-pub-1480118359142929/1249503454"
+        val adRequest = AdRequest.Builder(adUnitId).build()
         AppOpenAd.load(
-            context,
-            if (isDebug) "ca-app-pub-3940256099942544/9257395921" else "ca-app-pub-1480118359142929/1249503454", // Replace with real ad ID
             adRequest,
-            object : AppOpenAd.AppOpenAdLoadCallback() {
+            object : AdLoadCallback<AppOpenAd> {
                 override fun onAdLoaded(ad: AppOpenAd) {
                     appOpenAd = ad
-
                 }
 
-                override fun onAdFailedToLoad(loadAdError: LoadAdError) {
+                override fun onAdFailedToLoad(adError: LoadAdError) {
                     appOpenAd = null
                 }
             }
@@ -40,14 +39,14 @@ object AppOpenAdManager {
     fun showAdIfAvailable(activity: Activity) {
         if (appOpenAd != null && !isShowingAd) {
             isShowingAd = true
-            appOpenAd?.fullScreenContentCallback = object : FullScreenContentCallback() {
+            appOpenAd?.adEventCallback = object : AppOpenAdEventCallback {
                 override fun onAdDismissedFullScreenContent() {
                     appOpenAd = null
                     isShowingAd = false
-                    loadAd(activity,isDebug) // Load next ad
+                    loadAd(activity, isDebug)
                 }
 
-                override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                override fun onAdFailedToShowFullScreenContent(fullScreenContentError: FullScreenContentError) {
                     isShowingAd = false
                     appOpenAd = null
                 }
@@ -58,7 +57,7 @@ object AppOpenAdManager {
             }
             appOpenAd?.show(activity)
         } else {
-            loadAd(activity,isDebug) // Preload again
+            loadAd(activity, isDebug)
         }
     }
 }

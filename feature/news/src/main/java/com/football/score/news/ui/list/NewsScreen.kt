@@ -133,7 +133,7 @@ fun NewsScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(
                     count = newsItems.size,
-                    key = { index -> newsItems[index].id?.takeIf { it.isNotBlank() } ?: index }
+                    key = { index -> "news_${newsItems[index].id ?: index}_$index" }
                 ) { index ->
                     val newsItem = newsItems[index]
                     NewsCard(newsData = newsItem, navigateToNews = navigateToNews)
@@ -207,7 +207,7 @@ fun NewsCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = newsData.description?.let { Html.fromHtml(it, Html.FROM_HTML_MODE_COMPACT).toString().trim() } ?: "-",
+                    text = newsData.description?.let { androidx.core.text.HtmlCompat.fromHtml(it, androidx.core.text.HtmlCompat.FROM_HTML_MODE_LEGACY).toString().trim() } ?: "-",
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,

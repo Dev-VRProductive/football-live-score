@@ -75,11 +75,12 @@ fun OnboardingScreen(
     )
     var tabIndex by remember { mutableIntStateOf(0) }
     var itemType by remember { mutableStateOf(items[0]) }
-    onboardingViewModel.apply {
-        getSuggestedTeams()
-        getLocation()
-        getSuggestedPlayers()
-        getCurrentTeams("")
+    LaunchedEffect(Unit) {
+        onboardingViewModel.apply {
+            getSuggestedTeams()
+            getLocation()
+            getSuggestedPlayers()
+        }
     }
 
     Scaffold(

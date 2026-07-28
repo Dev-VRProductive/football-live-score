@@ -35,7 +35,6 @@ dependencies {
     implementation(libs.firebase.config)
     implementation(libs.androidx.work.runtime.ktx.v281)
     implementation(libs.androidx.hilt.work)
-    ksp(libs.assisted.inject.processor.dagger2)
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)
     implementation(platform(libs.firebase.bom))

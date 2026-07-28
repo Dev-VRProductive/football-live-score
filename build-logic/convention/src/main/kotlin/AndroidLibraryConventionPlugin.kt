@@ -41,10 +41,10 @@ private fun Project.configureKotlinAndroid(
     commonExtension: LibraryExtension,
 ) {
     commonExtension.apply {
-        compileSdk = 36
+        compileSdk = 37
 
         defaultConfig {
-            minSdk = 23
+            minSdk = 24
         }
 
         compileOptions {
