@@ -4,6 +4,7 @@ import com.football.convention.configureFlavors
 import com.football.convention.configureGradleManagedDevices
 import com.football.convention.configurePrintApksTask
 import com.football.convention.disableUnnecessaryAndroidTests
+import com.football.convention.libs
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -32,6 +33,15 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             dependencies {
                 add("testImplementation", kotlin("test"))
                 add("androidTestImplementation", kotlin("test"))
+                // Only the Compose-applying modules previously got JUnit4, as an accidental
+                // transitive of Robolectric pulled in by football.library.compose — every other
+                // library module (core:domain, core:data, etc.) had no way to run a JVM unit
+                // test at all. Wire the project's own documented test stack here so it's
+                // available uniformly.
+                add("testImplementation", libs.findLibrary("junit").get())
+                add("testImplementation", libs.findLibrary("truth").get())
+                add("testImplementation", libs.findLibrary("kotlinx-coroutines-test").get())
+                add("testImplementation", libs.findLibrary("turbine").get())
             }
         }
     }

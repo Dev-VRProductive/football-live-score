@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -43,10 +44,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.foundation.border
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -85,13 +88,15 @@ import com.football.model.LeagueHeader
 import com.football.model.ListItem
 import com.football.model.MatchUiModel
 import com.football.model.SignIn
-import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.manager.NativeAdManager
 import com.football.score.app.ads.ui.AdmobNative
 import com.football.score.app.ads.ui.FormatAd
 import com.football.ui.Error
 import com.football.ui.ErrorType
+import com.football.ui.MatchItem
+import com.football.ui.stability.StableMatchUiModel
+import com.football.ui.stability.StableLeagueHeader
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.DynamicTabRow
@@ -157,9 +162,12 @@ fun MatchesScreen(
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
             tabIndex = page
-            matchViewModel.logScreenEvent(tabs[page].second)
-            currentMatchDate.invoke(tabs[page].second)
         }
+    }
+    LaunchedEffect(tabIndex) {
+        delay(250) // Debounce rapid tab swiping
+        matchViewModel.logScreenEvent(tabs[tabIndex].second)
+        currentMatchDate.invoke(tabs[tabIndex].second)
     }
     LaunchedEffect(matchDate) {
         if (matchDate?.isNotEmpty() == true) {
@@ -225,13 +233,15 @@ fun MatchesScreen(
         ) { index ->
             key(tabs[index].second) {
                 val isToday = Utils.isTodayDate(tabs[index].second)
+                val isSelected = pagerState.currentPage == index
                 if (isToday) {
                     TodayMatchListing(
                         date = tabs[index],
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         onVideoClick = onVideoClick,
-                        matchViewModel = matchViewModel
+                        matchViewModel = matchViewModel,
+                        isSelected = isSelected
                     )
                 } else {
                     MatchListing(
@@ -239,7 +249,8 @@ fun MatchesScreen(
                         onFixtureClick = onFixtureClick,
                         onLeagueClick = onLeagueClick,
                         onVideoClick = onVideoClick,
-                        matchViewModel = matchViewModel
+                        matchViewModel = matchViewModel,
+                        isSelected = isSelected
                     )
                 }
             }
@@ -256,12 +267,21 @@ fun MatchListing(
     matchViewModel: MatchViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
-    onVideoClick: (String) -> Unit = {}
+    onVideoClick: (String) -> Unit = {},
+    isSelected: Boolean
 ) {
-    val matchFlow = remember(date.second) {
-        matchViewModel.getMatches(date.second, false)
+    val hasCache = remember(date.second) { matchViewModel.hasFetchedBefore(date.second, false) }
+    val shouldLoad = isSelected || hasCache
+
+    val matchFlow = remember(date.second, shouldLoad) {
+        if (shouldLoad) {
+            matchViewModel.getMatches(date.second, false)
+        } else {
+            kotlinx.coroutines.flow.flowOf(Result.Loading())
+        }
     }
     val fixtures by matchFlow.collectAsStateWithLifecycle(initialValue = Result.Loading())
+    val followedTeamIds by matchViewModel.followedTeamIds.collectAsStateWithLifecycle(initialValue = emptySet())
 
     var isRefreshing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
@@ -269,7 +289,7 @@ fun MatchListing(
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            // Re-triggering the fetch logic via ViewModel if needed, 
+            // Re-triggering the fetch logic via ViewModel if needed,
             // though collectAsStateWithLifecycle will keep the latest result.
             // For forced refresh, we rely on the ViewModel's specific trigger.
             matchViewModel.getMatchesWithPullToRefresh(date.second, false).collectLatest {
@@ -281,6 +301,7 @@ fun MatchListing(
 
     MatchListingContent(
         fixtures = fixtures,
+        followedTeamIds = followedTeamIds,
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         onFixtureClick = onFixtureClick,
@@ -292,6 +313,7 @@ fun MatchListing(
 @Composable
 fun MatchListingContent(
     fixtures: Result<List<ListItem>>,
+    followedTeamIds: Set<Int> = emptySet(),
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
@@ -309,14 +331,30 @@ fun MatchListingContent(
             is Result.Success -> {
                 val schedule = fixtures.data
                 if (schedule.isNotEmpty()) {
-                    FixtureItems(
-                        fixtures = schedule,
-                        onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick,
-                        fixtureType = FixtureType.LISTING,
-                        onVideoClick = onVideoClick,
-                        matchViewModel = null
-                    )
+                    Column(Modifier.fillMaxSize()) {
+                        if (followedTeamIds.isNotEmpty()) {
+                            val followingMatches = remember(schedule, followedTeamIds) {
+                                schedule.filterIsInstance<MatchUiModel>().filter {
+                                    followedTeamIds.contains(it.homeTeamId) ||
+                                            followedTeamIds.contains(it.awayTeamId)
+                                }
+                            }
+                            FollowingSection(
+                                matches = followingMatches,
+                                onFixtureClick = onFixtureClick
+                            )
+                        }
+                        Box(Modifier.weight(1f)) {
+                            FixtureItems(
+                                fixtures = schedule,
+                                onFixtureClick = onFixtureClick,
+                                onLeagueClick = onLeagueClick,
+                                fixtureType = FixtureType.LISTING,
+                                onVideoClick = onVideoClick,
+                                matchViewModel = null
+                            )
+                        }
+                    }
                 } else {
                     MatchError(liveMatch = false, onRetry = onRefresh)
                 }
@@ -333,6 +371,59 @@ fun MatchListingContent(
 
     }
 
+}
+
+/**
+ * Pinned above the date-grouped league list (not its own scroll region — small, bounded
+ * content) so a signed-in-feeling personalization is visible before scrolling, matching
+ * FotMob's "Following" section on its Matches home. Only rendered once the user actually
+ * follows at least one team — otherwise it's a section with nothing meaningful to show.
+ */
+@Composable
+private fun FollowingSection(
+    matches: List<MatchUiModel>,
+    onFixtureClick: (Fixtures.Response) -> Unit
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = stringResource(id = R.string.following_section_title),
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        if (matches.isEmpty()) {
+            Text(
+                text = stringResource(id = R.string.no_following_matches_today),
+                style = TextStyle(
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+            )
+        } else {
+            matches.forEach { match ->
+                F11Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                ) {
+                    MatchItem(
+                        fixtureItem = StableMatchUiModel(match),
+                        onFixtureClick = onFixtureClick,
+                        fixtureType = FixtureType.LISTING
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider()
+    }
 }
 
 val mockLeague = League(
@@ -429,13 +520,22 @@ fun TodayMatchListing(
     matchViewModel: MatchViewModel = hiltViewModel(),
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
-    onVideoClick: (String) -> Unit = {}
+    onVideoClick: (String) -> Unit = {},
+    isSelected: Boolean
 ) {
     val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
-    val matchFlow = remember(date.second, liveMatch) {
-        matchViewModel.getMatches(date.second, liveMatch)
+    val hasCache = remember(date.second, liveMatch) { matchViewModel.hasFetchedBefore(date.second, liveMatch) }
+    val shouldLoad = isSelected || hasCache
+
+    val matchFlow = remember(date.second, liveMatch, shouldLoad) {
+        if (shouldLoad) {
+            matchViewModel.getMatches(date.second, liveMatch)
+        } else {
+            kotlinx.coroutines.flow.flowOf(Result.Loading())
+        }
     }
     val fixtures by matchFlow.collectAsStateWithLifecycle(initialValue = Result.Loading())
+    val followedTeamIds by matchViewModel.followedTeamIds.collectAsStateWithLifecycle(initialValue = emptySet())
 
     var isRefreshing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
@@ -454,6 +554,7 @@ fun TodayMatchListing(
     TodayMatchListingContent(
         date = date,
         fixtures = fixtures,
+        followedTeamIds = followedTeamIds,
         liveMatch = liveMatch,
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
@@ -468,6 +569,7 @@ fun TodayMatchListing(
 fun TodayMatchListingContent(
     date: Pair<String, String>,
     fixtures: Result<List<ListItem>>,
+    followedTeamIds: Set<Int> = emptySet(),
     liveMatch: Boolean,
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
@@ -487,14 +589,30 @@ fun TodayMatchListingContent(
             is Result.Success -> {
                 val schedule = fixtures.data
                 if (schedule.isNotEmpty()) {
-                    FixtureItems(
-                        fixtures = schedule,
-                        onFixtureClick = onFixtureClick,
-                        onLeagueClick = onLeagueClick,
-                        fixtureType = FixtureType.LISTING,
-                        onVideoClick = onVideoClick,
-                        matchViewModel = null
-                    )
+                    Column(Modifier.fillMaxSize()) {
+                        if (followedTeamIds.isNotEmpty()) {
+                            val followingMatches = remember(schedule, followedTeamIds) {
+                                schedule.filterIsInstance<MatchUiModel>().filter {
+                                    followedTeamIds.contains(it.homeTeamId) ||
+                                            followedTeamIds.contains(it.awayTeamId)
+                                }
+                            }
+                            FollowingSection(
+                                matches = followingMatches,
+                                onFixtureClick = onFixtureClick
+                            )
+                        }
+                        Box(Modifier.weight(1f)) {
+                            FixtureItems(
+                                fixtures = schedule,
+                                onFixtureClick = onFixtureClick,
+                                onLeagueClick = onLeagueClick,
+                                fixtureType = FixtureType.LISTING,
+                                onVideoClick = onVideoClick,
+                                matchViewModel = null
+                            )
+                        }
+                    }
                 } else {
                     MatchError(liveMatch = liveMatch, onRetry = onRefresh)
                 }
@@ -511,11 +629,17 @@ fun TodayMatchListingContent(
         Box(modifier = Modifier.fillMaxSize()) {
             if (date.first == stringResource(R.string.today) || date.first == stringResource(R.string.ongoing)) {
                 LiveChip(
+                    // Sits at the true bottom-end corner; the "News" FAB (Scaffold's
+                    // floatingActionButton slot in NiaApp.kt) is offset further up to stack
+                    // above it instead of both anchoring to the same spot and overlapping.
+                    // Sized and inset a bit more generously than the old FAB-adjacent spot it
+                    // used to occupy — a bigger, better-cleared touch target with real elevation
+                    // (see LiveChip in Chip.kt) reads as an inviting button, not fine print.
                     modifier = Modifier
                         .wrapContentWidth()
-                        .heightIn(min = 40.dp)
+                        .heightIn(min = 44.dp)
                         .align(Alignment.BottomEnd)
-                        .offset(y = (-20).dp, x = (-30).dp),
+                        .offset(y = (-20).dp, x = (-12).dp),
                     selected = liveMatch,
                     onSelectedChange = { onToggleLive() },
                     leadingIcon = {
@@ -675,7 +799,10 @@ fun FixtureItems(
                     if (groupedItems.isNotEmpty()) {
                         LazyColumn(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
+                            // Clears the FAB/ad-banner/bottom-nav stack so the last rows aren't
+                            // left sitting under the FAB once scrolled to the end.
+                            contentPadding = PaddingValues(bottom = 96.dp)
                         ) {
                             itemsIndexed(groupedItems) { index, item ->
                                 when (item) {
@@ -686,7 +813,7 @@ fun FixtureItems(
                                         
                                         // We render the Card here containing Header + Matches
                                         LeagueCardGroup(
-                                            leagueHeader = item,
+                                            leagueHeader = StableLeagueHeader(item),
                                             matches = matches,
                                             onLeagueClick = onLeagueClick,
                                             onFixtureClick = onFixtureClick,
@@ -742,8 +869,9 @@ fun FixtureItems(
                     // Fallback for non-listing types (maintain old behavior if needed, or unify)
                      LazyColumn(
                         state = listState,
-                        horizontalAlignment = Alignment.CenterHorizontally, 
-                        modifier = Modifier.fillMaxSize()
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 96.dp)
                     ) {
                         itemsIndexed(visibleFixtures, key = { index, item ->
                              when (item) {
@@ -776,7 +904,7 @@ fun FixtureItems(
                                             .padding(8.dp),
                                     ) {
                                         MatchItem(
-                                            fixtureItem = fixture,
+                                            fixtureItem = StableMatchUiModel(fixture),
                                             onFixtureClick = onFixtureClick,
                                             teamId = teamId,
                                             fixtureType = fixtureType
@@ -785,7 +913,7 @@ fun FixtureItems(
                                 }
                                 is LeagueHeader -> {
                                      LeagueCardGroup(
-                                            leagueHeader = fixture,
+                                            leagueHeader = StableLeagueHeader(fixture),
                                             matches = emptyList(), // No matches in this view in collapsed/fallback mode or handled differently
                                             onLeagueClick = onLeagueClick,
                                             onFixtureClick = onFixtureClick,
@@ -984,7 +1112,7 @@ fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean,
 @Composable
 fun LeagueCardGroup(
     modifier: Modifier = Modifier,
-    leagueHeader: LeagueHeader,
+    leagueHeader: StableLeagueHeader,
     matches: List<MatchUiModel>,
     onLeagueClick: (League) -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
@@ -1012,11 +1140,11 @@ fun LeagueCardGroup(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { leagueHeader.league?.let { onLeagueClick(it) } }
+                        .clickable { leagueHeader.value.league?.let { onLeagueClick(it) } }
                         .padding(8.dp)
                 ) {
                     SmallFlagIcon(
-                        url = leagueHeader.league?.flag.toStringOrEmpty(),
+                        url = leagueHeader.value.league?.flag.toStringOrEmpty(),
                         contentDescription = "Flag",
                         modifier = Modifier.size(24.dp)
                     )
@@ -1025,14 +1153,14 @@ fun LeagueCardGroup(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${leagueHeader.league?.country.toStringOrEmpty()} - ${leagueHeader.league?.name.toStringOrEmpty()}",
+                            text = "${leagueHeader.value.league?.country.toStringOrEmpty()} - ${leagueHeader.value.league?.name.toStringOrEmpty()}",
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         )
-                        val round = leagueHeader.league?.round.toStringOrEmpty().trim()
+                        val round = leagueHeader.value.league?.round.toStringOrEmpty().trim()
                         if (round.isNotBlank()) {
                             Text(
                                 text = round,
@@ -1063,7 +1191,7 @@ fun LeagueCardGroup(
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = leagueHeader.matchCount.toString(),
+                                text = leagueHeader.value.matchCount.toString(),
                                 color = MaterialTheme.colorScheme.primary,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
@@ -1082,299 +1210,15 @@ fun LeagueCardGroup(
 
             // Matches (only if Expanded)
             if (isExpanded) {
-                matches.forEachIndexed { index, fixture ->
-                    if (index == 0) {
-                        HorizontalDivider(
-                            thickness = 0.5.dp,
-                            color = Color.Gray.copy(alpha = 0.2f),
-                            modifier = Modifier.padding(horizontal = 12.dp)
-                        )
-                    }
+                matches.forEach { fixture ->
                     MatchItem(
-                        fixtureItem = fixture,
+                        fixtureItem = StableMatchUiModel(fixture),
                         onFixtureClick = onFixtureClick,
                         teamId = teamId,
                         fixtureType = fixtureType
                     )
-                    if (index < matches.size - 1) {
-                        HorizontalDivider(
-                            thickness = 0.5.dp,
-                            color = Color.Gray.copy(alpha = 0.1f),
-                            modifier = Modifier.padding(horizontal = 40.dp) // Indented divider
-                        )
-                    }
                 }
             }
         }
     }
-}
-
-
-@Composable
-fun MatchItem(
-    fixtureItem: MatchUiModel,
-    onFixtureClick: (Fixtures.Response) -> Unit,
-    teamId: String? = null,
-    fixtureType: FixtureType = FixtureType.LISTING
-) {
-    fixtureItem.apply {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .debounceClick {
-                    onFixtureClick.invoke(fixtureItem.originalData)
-                }
-        ) {
-            if (fixtureType != FixtureType.LISTING) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(top = 12.dp, bottom = 4.dp),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = date.toDayDateFormatYear().toStringOrEmpty(),
-                        style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Normal, color = Color.Gray)
-                    )
-
-                    if (fixtureType != FixtureType.H2H) {
-                        Text(
-                            text = leagueName.uppercase(),
-                            modifier = Modifier
-                                .background(Color(0xFF2C2C2C), RoundedCornerShape(12.dp))
-                                .padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = Color.LightGray)
-                        )
-                    } else {
-                         Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .background(Color(0xFF2C2C2C), RoundedCornerShape(12.dp))
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            SmallTeamIcon(
-                                url = leagueLogo,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = leagueName.uppercase(),
-                                style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = Color.LightGray)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                // Status Badge (Fixed Width)
-                if (fixtureType != FixtureType.TEAMS) {
-                    Box(
-                        modifier = Modifier.width(40.dp), // Slightly wider to ensure alignment
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        val displayStatus = when (statusShort.uppercase()) {
-                            "PST" -> "PP"
-                            "CANC" -> "CAN"
-                            "NS", "TBD" -> ""
-                            else -> statusShort.uppercase()
-                        }
-
-                        if (displayStatus.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .background(Color(0xFF333333), CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = displayStatus,
-                                    color = Color.LightGray,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Teams and Score/Time Content
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    // Home Team Name
-                    Text(
-                        text = homeTeamName,
-                        modifier = Modifier.weight(1f),
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.End,
-                        maxLines = 2,
-                        lineHeight = 16.sp,
-                        style = TextStyle(
-                            fontWeight = if (homeWinner) FontWeight.Bold else FontWeight.Normal,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.width(6.dp))
-
-                    // Home Team Logo & Red Card
-                    Box(contentAlignment = Alignment.TopEnd) {
-                        SmallTeamIcon(
-                            url = homeTeamLogo,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        if (homeRedCards > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = 6.dp, height = 8.dp)
-                                    .offset(x = 4.dp, y = (-4).dp)
-                                    .background(Color.Red, RoundedCornerShape(1.dp))
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    // Score or Time
-                    Box(
-                        modifier = Modifier.width(62.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val isPostponedOrCancelled = statusShort.uppercase() in listOf("PST", "CANC", "ABD")
-                        val isNotStarted = statusShort.uppercase() in listOf("NS", "TBD")
-                        val shouldShowScore = homeTeamScore.isNotEmpty() && awayTeamScore.isNotEmpty() && !isPostponedOrCancelled && !isNotStarted
-
-                        if (shouldShowScore) {
-                            val backgroundColor = if (teamId != null) {
-                                if (awayTeamScore == homeTeamScore) DrawColor
-                                else if ((teamId.toIntOrDefault() == awayTeamId && awayWinner) || (teamId.toIntOrDefault() == homeTeamId && homeWinner)) GreenColor
-                                else RedColor
-                            } else Color.Transparent
-
-                            Text(
-                                text = "${homeTeamScore} - ${awayTeamScore}",
-                                textAlign = TextAlign.Center,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = if (teamId != null) Color.White else MaterialTheme.colorScheme.primary,
-                                modifier = if (teamId != null) Modifier
-                                    .background(backgroundColor, RoundedCornerShape(8.dp))
-                                    .padding(horizontal = 8.dp, vertical = 4.dp) else Modifier
-                            )
-                        } else {
-                            Text(
-                                text = if (time.isNotEmpty()) time else statusShort,
-                                textAlign = TextAlign.Center,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
-                                style = TextStyle(
-                                    textDecoration = if (isPostponedOrCancelled) TextDecoration.LineThrough else TextDecoration.None
-                                )
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    // Away Team Logo & Red Card
-                    Box(contentAlignment = Alignment.TopStart) {
-                        SmallTeamIcon(
-                            url = awayTeamLogo,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        if (awayRedCards > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = 6.dp, height = 8.dp)
-                                    .offset(x = (-4).dp, y = (-4).dp)
-                                    .background(Color.Red, RoundedCornerShape(1.dp))
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(6.dp))
-
-                    // Away Team Name
-                    Text(
-                        text = awayTeamName,
-                        modifier = Modifier.weight(1f),
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Start,
-                        maxLines = 2,
-                        lineHeight = 16.sp,
-                        style = TextStyle(
-                            fontWeight = if (awayWinner) FontWeight.Bold else FontWeight.Normal,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    )
-                }
-            }
-
-            if (fixtureType != FixtureType.LISTING) {
-                HorizontalDivider(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp),
-                    thickness = 0.5.dp,
-                    color = Color.DarkGray.copy(alpha = 0.2f)
-                )
-            }
-        }
-    }
-}
-
-
-
-@Preview
-@Composable
-fun MatchItemPreview() {
-    MatchItem(
-        fixtureItem = MatchUiModel(
-            id = 1,
-            date = "2023-10-21T15:00:00+00:00",
-            status = "Match Finished",
-            statusShort = "FT",
-            time = "2023-10-21T15:00:00+00:00",
-            homeTeamName = "Home Team",
-            homeTeamLogo = "",
-            homeTeamScore = "2",
-            homeTeamId = 10,
-            homeWinner = true,
-            awayTeamName = "Away Team",
-            awayTeamLogo = "",
-            awayTeamScore = "1",
-            awayTeamId = 11,
-            awayWinner = false,
-            homeRedCards = 0,
-            awayRedCards = 0,
-            leagueName = "Premier League",
-            leagueLogo = "",
-            originalData = Fixtures.Response(
-                fixture = Fixtures.Response.Fixture(
-                    date = "2023-10-21T15:00:00+00:00",
-                    id = 1,
-                    periods = null,
-                    status = null,
-                    timestamp = 1666364400,
-                    timezone = "UTC",
-                    venue = null
-                ),
-                goals = Fixtures.Response.Goals(home = 2, away = 1),
-                league = League(name = "Premier League"),
-                score = null,
-                teams = Fixtures.Response.Teams()
-            )
-        ),
-        onFixtureClick = {}
-    )
 }

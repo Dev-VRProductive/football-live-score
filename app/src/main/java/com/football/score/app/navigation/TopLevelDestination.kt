@@ -1,4 +1,4 @@
-package com.football.score.home.navigation
+package com.football.score.app.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons

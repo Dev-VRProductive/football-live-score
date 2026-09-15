@@ -20,11 +20,10 @@ import com.google.firebase.firestore.FirebaseFirestore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.EntryPointAccessors
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import com.football.score.database.model.League as DbLeague
@@ -87,110 +86,112 @@ class SyncDataWorker @AssistedInject constructor(
         }
     }
 
-    fun addingFavoritesTeams(
+    suspend fun addingFavoritesTeams(
         onFailure: (Exception) -> Unit
     ) {
         Timber.d("addingFavoritesTeams: ")
-        db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
-            .collection(FAVORITES).document(FireStoreFields.TEAMS)
-            .collection(ITEMS) // Get all favorite items inside the type
-            .get().addOnSuccessListener { result ->
-                Timber.d("addingFavoritesTeams: ${result.size()}")
-                result.documents.forEach {
-                    val dbTeam = it.toObject(DbTeam::class.java)
-                    if (dbTeam != null) {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            FootballTopic.subscribeTeam(dbTeam.id.toStringOrEmpty())
-                            try {
-                                val domainTeam = Team(
-                                    id = dbTeam.id,
-                                    code = dbTeam.code,
-                                    country = dbTeam.country,
-                                    founded = dbTeam.founded,
-                                    logo = dbTeam.logo,
-                                    name = dbTeam.name,
-                                    national = dbTeam.national
-                                )
-                                myEntryPoint.favoriteRepository().addTeamToFavorite(domainTeam, true)
-                            } catch (e: Exception) {
-                                e.recordException()
-                            }
-                        }
+        try {
+            val result = db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
+                .collection(FAVORITES).document(FireStoreFields.TEAMS)
+                .collection(ITEMS) // Get all favorite items inside the type
+                .get().await()
+            Timber.d("addingFavoritesTeams: ${result.size()}")
+            result.documents.forEach {
+                val dbTeam = it.toObject(DbTeam::class.java)
+                if (dbTeam != null) {
+                    FootballTopic.subscribeTeam(dbTeam.id.toStringOrEmpty())
+                    try {
+                        val domainTeam = Team(
+                            id = dbTeam.id,
+                            code = dbTeam.code,
+                            country = dbTeam.country,
+                            founded = dbTeam.founded,
+                            logo = dbTeam.logo,
+                            name = dbTeam.name,
+                            national = dbTeam.national
+                        )
+                        myEntryPoint.favoriteRepository().addTeamToFavorite(domainTeam, true)
+                    } catch (e: Exception) {
+                        e.recordException()
                     }
                 }
-            }.addOnFailureListener { e -> onFailure(e) }
+            }
+        } catch (e: Exception) {
+            onFailure(e)
+        }
     }
 
-    fun addingFavoritesPlayers(
+    suspend fun addingFavoritesPlayers(
         onFailure: (Exception) -> Unit
     ) {
         Timber.d("addingFavoritesPlayers: ")
+        try {
+            val result = db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
+                .collection(FAVORITES).document(FireStoreFields.PLAYERS)
+                .collection(ITEMS) // Get all favorite items inside the type
+                .get().await()
+            Timber.d("addingFavoritesPlayers: ${result.size()}")
 
-        db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
-            .collection(FAVORITES).document(FireStoreFields.PLAYERS)
-            .collection(ITEMS) // Get all favorite items inside the type
-            .get().addOnSuccessListener { result ->
-                Timber.d("addingFavoritesPlayers: ${result.size()}")
-
-                result.documents.forEach {
-                    val dbPlayer = it.toObject(DbPlayer::class.java)
-                    if (dbPlayer != null) {
-                        CoroutineScope(Dispatchers.IO).launch {
-                            FootballTopic.subscribePlayer(dbPlayer.id.toStringOrEmpty())
-                            try {
-                                val domainPlayer = Player(
-                                    id = dbPlayer.id,
-                                    age = dbPlayer.age,
-                                    name = dbPlayer.name,
-                                    number = dbPlayer.number,
-                                    photo = dbPlayer.photo,
-                                    position = dbPlayer.position
-                                )
-                                myEntryPoint.favoriteRepository().addPlayerToFavorite(domainPlayer, true)
-                            } catch (e: Exception) {
-                                e.recordException()
-                            }
-                        }
+            result.documents.forEach {
+                val dbPlayer = it.toObject(DbPlayer::class.java)
+                if (dbPlayer != null) {
+                    FootballTopic.subscribePlayer(dbPlayer.id.toStringOrEmpty())
+                    try {
+                        val domainPlayer = Player(
+                            id = dbPlayer.id,
+                            age = dbPlayer.age,
+                            name = dbPlayer.name,
+                            number = dbPlayer.number,
+                            photo = dbPlayer.photo,
+                            position = dbPlayer.position
+                        )
+                        myEntryPoint.favoriteRepository().addPlayerToFavorite(domainPlayer, true)
+                    } catch (e: Exception) {
+                        e.recordException()
                     }
                 }
-            }.addOnFailureListener { e -> onFailure(e) }
+            }
+        } catch (e: Exception) {
+            onFailure(e)
+        }
     }
 
     fun addGeneralTopic() {
         FootballTopic.subscribeGeneralTopic()
     }
 
-    fun addingFavoritesLeagues(
+    suspend fun addingFavoritesLeagues(
         onFailure: (Exception) -> Unit
     ) {
         Timber.d("addingFavoritesLeagues: ")
-        db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
-            .collection(FAVORITES).document(FireStoreFields.LEAGUES)
-            .collection(ITEMS) // Get all favorite items inside the type
-            .get().addOnSuccessListener { result ->
-                Timber.d("addingFavoritesLeagues: ${result.size()}")
+        try {
+            val result = db.collection(USERS).document(getAndroidId(appContext).toStringOrEmpty())
+                .collection(FAVORITES).document(FireStoreFields.LEAGUES)
+                .collection(ITEMS) // Get all favorite items inside the type
+                .get().await()
+            Timber.d("addingFavoritesLeagues: ${result.size()}")
 
-                result.documents.forEach {
-                    val dbLeague = it.toObject(DbLeague::class.java)
-                    if (dbLeague != null) {
-                        // dbLeague.synced = true // No need to set on DB entity, we pass true to repo
-                        CoroutineScope(Dispatchers.IO).launch {
-                            FootballTopic.subscribeLeague(dbLeague.id.toStringOrEmpty())
-                            try {
-                                val domainLeague = League(
-                                    id = dbLeague.id,
-                                    logo = dbLeague.logo,
-                                    name = dbLeague.name,
-                                    type = dbLeague.type
-                                    // other fields default
-                                )
-                                myEntryPoint.favoriteRepository().addLeagueToFavorite(domainLeague, true)
-                            } catch (e: Exception) {
-                                e.recordException()
-                            }
-                        }
+            result.documents.forEach {
+                val dbLeague = it.toObject(DbLeague::class.java)
+                if (dbLeague != null) {
+                    // dbLeague.synced = true // No need to set on DB entity, we pass true to repo
+                    FootballTopic.subscribeLeague(dbLeague.id.toStringOrEmpty())
+                    try {
+                        val domainLeague = League(
+                            id = dbLeague.id,
+                            logo = dbLeague.logo,
+                            name = dbLeague.name,
+                            type = dbLeague.type
+                            // other fields default
+                        )
+                        myEntryPoint.favoriteRepository().addLeagueToFavorite(domainLeague, true)
+                    } catch (e: Exception) {
+                        e.recordException()
                     }
                 }
-            }.addOnFailureListener { e -> onFailure(e) }
+            }
+        } catch (e: Exception) {
+            onFailure(e)
+        }
     }
 }

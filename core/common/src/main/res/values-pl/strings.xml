@@ -3,6 +3,10 @@
     <string name="matches">Mecze</string>
     <string name="following">Ulubione</string>
     <string name="my_favorite">Ulubione</string>
+    <string name="following_section_title">Obserwowane</string>
+    <string name="no_following_matches_today">Brak meczów dzisiaj</string>
+    <string name="search_idle_prompt">Szukaj drużyny, ligi lub zawodnika</string>
+    <string name="trending_players">Popularni zawodnicy</string>
     <string name="leagues">Ligi</string>
     <string name="lineup">Skład</string>
     <string name="table">Tabela</string>

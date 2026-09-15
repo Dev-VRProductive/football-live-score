@@ -236,10 +236,11 @@ fun NewsShimmerLoading(modifier: Modifier = Modifier) {
         label = "shimmer_translate"
     )
 
+    val baseColor = MaterialTheme.colorScheme.onSurface
     val shimmerColors = listOf(
-        Color.LightGray.copy(alpha = 0.4f),
-        Color.LightGray.copy(alpha = 0.1f),
-        Color.LightGray.copy(alpha = 0.4f)
+        baseColor.copy(alpha = 0.1f),
+        baseColor.copy(alpha = 0.02f),
+        baseColor.copy(alpha = 0.1f)
     )
 
     LazyColumn(modifier = modifier.fillMaxSize()) {

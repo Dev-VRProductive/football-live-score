@@ -3,6 +3,10 @@
     <string name="matches">Partidos</string>
     <string name="following">Favorito</string>
     <string name="my_favorite">Mis Favoritos</string>
+    <string name="following_section_title">Siguiendo</string>
+    <string name="no_following_matches_today">No hay partidos hoy</string>
+    <string name="search_idle_prompt">Busca un equipo, liga o jugador</string>
+    <string name="trending_players">Jugadores en tendencia</string>
     <string name="leagues">Ligas</string>
     <string name="lineup">Alineación</string>
     <string name="table">Tabla</string>

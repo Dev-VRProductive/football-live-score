@@ -50,25 +50,18 @@ class PlayerDetailViewModel @Inject constructor(
     val teamName = savedStateHandle.toRoute<PlayerDetailRoute>().teamName
     val colorCode = savedStateHandle.toRoute<PlayerDetailRoute>().colorCode
     fun loadPlayerSeasons(playerId: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            playerUseCase.getPlayerSeason(playerId).collectLatest {
-                when (it) {
-                    is Result.Error -> {
-
-                    }
-
-                    is Result.Loading -> {
-
-                    }
-
-                    is Result.Success -> {
-                        if (it.data.response?.isNotEmpty() == true) {
-                            _seasons.emit(it.data.response?.reversed())
-                            _selectedYear.emit(it.data.response?.last())
-                        }
-                    }
-                }
-            }
+        // players/seasons is broken server-side: confirmed via a raw curl outside the app
+        // entirely that api.format11.com's proxy unconditionally injects its own invalid
+        // "season" param into the upstream api-sports.io call for this route, so every request
+        // errors regardless of what the client sends — there's no parameter fix on our end that
+        // can change that. Generating a client-side year range instead of depending on a call
+        // that always fails, so the season picker always has multiple real options rather than
+        // being stuck waiting on a network response that can never succeed.
+        val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        val recentSeasons = (currentYear downTo EARLIEST_SEASON_YEAR).toList()
+        viewModelScope.launch {
+            _seasons.emit(recentSeasons)
+            _selectedYear.emit(currentYear)
         }
     }
 
@@ -168,5 +161,7 @@ class PlayerDetailViewModel @Inject constructor(
 
     suspend fun getAdListing() = playerUseCase.getListingAdUnit()
 
-
+    private companion object {
+        const val EARLIEST_SEASON_YEAR = 2012
+    }
 }

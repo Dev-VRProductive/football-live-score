@@ -18,7 +18,6 @@ import com.football.model.Standings
 import com.football.model.Odds
 import com.football.model.OddsQuery
 import com.football.common.MatchStats
-import com.football.score.database.model.MatchPoll
 import com.football.common.extensions.MatchDetailRoute
 import androidx.navigation.toRoute
 import com.football.model.FixturePredictions
@@ -57,7 +56,7 @@ class MatchDetailViewModel @Inject constructor(
     private val _pollStats = MutableStateFlow(PollStats())
     val pollStats = _pollStats.asStateFlow()
 
-    private val _userVote = MutableStateFlow<MatchPoll?>(null)
+    private val _userVote = MutableStateFlow<String?>(null)
     val userVote = _userVote.asStateFlow()
 
     private val _showAppWidgetBottomSheet = MutableStateFlow(false)
@@ -131,13 +130,9 @@ class MatchDetailViewModel @Inject constructor(
         viewModelScope.launch {
             matchUseCase.getOdds(OddsQuery(fixtureId = matchDetail.matchId.toIntOrDefault()))
                 .collectLatest { result ->
-                    _odds.value = result as Result<Odds>
+                    _odds.value = result
                 }
         }
-    }
-
-    fun getOdds(fixtureId: String): Flow<Result<Odds>> {
-        return matchUseCase.getOdds(OddsQuery(fixtureId = fixtureId.toIntOrDefault()))
     }
 
     private fun loadInjuries() {

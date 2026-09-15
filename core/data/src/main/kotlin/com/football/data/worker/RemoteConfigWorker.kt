@@ -158,7 +158,7 @@ class RemoteConfigWorker @AssistedInject constructor(
         val configSettings = remoteConfigSettings {
             minimumFetchIntervalInSeconds = cacheExpiration
         }
-        remoteConfig.setConfigSettingsAsync(configSettings)
+        remoteConfig.setConfigSettingsAsync(configSettings).await()
         remoteConfig.fetchAndActivate().await()
     }
 }

@@ -112,11 +112,7 @@ class MatchUseCase @Inject constructor(
                     val valueStr = stat?.value
                     if (type != null && valueStr != null) {
                         val value = valueStr.replace("%", "").replace(".", "").toIntOrNull() ?: 0
-
-                        if (!tempValuesMap.containsKey(type)) {
-                            tempValuesMap[type] = IntArray(stats.size)
-                        }
-                        tempValuesMap[type]!![index] = value
+                        tempValuesMap.getOrPut(type) { IntArray(stats.size) }[index] = value
                     }
                 }
             }

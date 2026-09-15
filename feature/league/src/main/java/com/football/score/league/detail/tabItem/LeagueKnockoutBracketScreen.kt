@@ -148,7 +148,8 @@ fun LeagueKnockoutBracketScreen(
 
                 roundMatches.forEachIndexed { matchIndex, matchPair ->
                     val match = matchPair.first
-                    
+                    val stableMatch = match?.let { com.football.ui.stability.StableMatchUiModel(it) }
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -173,15 +174,15 @@ fun LeagueKnockoutBracketScreen(
                         }
 
                         if (isWinnerRound) {
-                            KnockoutWinnerCard(match = match, cardHeight = currentCardHeight)
+                            KnockoutWinnerCard(match = stableMatch, cardHeight = currentCardHeight)
                         } else if (roundName == "Final") {
                             KnockoutFinalCard(
-                                match = match,
+                                match = stableMatch,
                                 onClick = { match?.let { onFixtureClick(it.originalData) } }
                             )
                         } else {
                             KnockoutMatchCard(
-                                match = match,
+                                match = stableMatch,
                                 onClick = { match?.let { onFixtureClick(it.originalData) } }
                             )
                         }
@@ -260,9 +261,10 @@ fun RoundChip(
 
 @Composable
 fun KnockoutFinalCard(
-    match: com.football.model.MatchUiModel?,
+    match: com.football.ui.stability.StableMatchUiModel?,
     onClick: () -> Unit
 ) {
+    val match = match?.value
     androidx.compose.material3.Surface(
         modifier = Modifier
             .width(COLUMN_WIDTH)
@@ -353,9 +355,10 @@ fun KnockoutFinalCard(
 
 @Composable
 fun KnockoutMatchCard(
-    match: com.football.model.MatchUiModel?,
+    match: com.football.ui.stability.StableMatchUiModel?,
     onClick: () -> Unit
 ) {
+    val match = match?.value
     androidx.compose.material3.Surface(
         modifier = Modifier
             .width(COLUMN_WIDTH)
@@ -455,9 +458,10 @@ private fun TeamResultRowCompact(
 
 @Composable
 fun KnockoutWinnerCard(
-    match: com.football.model.MatchUiModel?,
+    match: com.football.ui.stability.StableMatchUiModel?,
     cardHeight: androidx.compose.ui.unit.Dp = CARD_HEIGHT
 ) {
+    val match = match?.value
     F11Card(
         modifier = Modifier
             .fillMaxWidth()

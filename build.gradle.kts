@@ -15,6 +15,15 @@ subprojects {
     plugins.withId("com.android.library") {
         configureLint(this@subprojects)
     }
+    // Most modules (esp. those only applying football.hilt) have no real test classes yet —
+    // Hilt's kspTest processing still registers a test source set for them, which trips
+    // Gradle's "test sources present but none discovered" failure on a project-wide `test` run.
+    // That failure predates this change (reproduced with it stashed out) and most likely means
+    // nobody has run `./gradlew test` at the root since tests were added to any module — do that
+    // instead of leaving every other module's real tests silently unrun by a single empty one.
+    tasks.withType<Test>().configureEach {
+        failOnNoDiscoveredTests = false
+    }
 }
 
 fun configureLint(project: Project) {

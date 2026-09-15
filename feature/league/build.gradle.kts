@@ -12,6 +12,11 @@ extensions.configure<com.android.build.api.dsl.LibraryExtension> {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Generates this module's own BuildConfig.FLAVOR — was previously reached via
+    // :core:network's BuildConfig, which required a cross-module import with no real need.
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 kotlin {
@@ -28,7 +33,6 @@ dependencies {
     ksp(libs.androidx.hilt.compiler)
 
     implementation(project(":core:ui"))
-    implementation(project(":feature:matches"))
     implementation(project(":core:ads"))
     implementation(libs.androidx.paging.runtime)   // Core Paging library
     implementation(libs.androidx.paging.compose)  // Compose integration

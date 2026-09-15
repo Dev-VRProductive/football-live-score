@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.common.R
-import com.football.score.more.SettingViewModel
 import com.football.ui.LetsGoGreenButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -51,13 +50,13 @@ import kotlinx.coroutines.flow.collectLatest
 fun WelcomeScreen(
     onLetsGoClick: () -> Unit,
     onTermsClick: (String, String) -> Unit,
-    settingViewModel: SettingViewModel = hiltViewModel()
+    welcomeViewModel: WelcomeViewModel = hiltViewModel()
 ) {
     var webUrl: String? by remember { mutableStateOf(null) }
     val title = stringResource(R.string.privacy_policy)
 
     LaunchedEffect(Unit) {
-        settingViewModel.getPrivacyPolicyUrl().collectLatest {
+        welcomeViewModel.getPrivacyPolicyUrl().collectLatest {
             webUrl = it
         }
     }

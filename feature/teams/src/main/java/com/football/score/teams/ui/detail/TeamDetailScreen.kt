@@ -66,7 +66,7 @@ import com.football.model.League
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
-import com.football.network.BuildConfig
+import com.football.score.teams.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.teams.ui.detail.tabItem.TeamMatchesScreen

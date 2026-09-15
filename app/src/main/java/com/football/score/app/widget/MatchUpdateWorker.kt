@@ -1,7 +1,10 @@
 package com.football.score.app.widget
 
 import android.content.Context
+import androidx.glance.GlanceId
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.hilt.work.HiltWorker
@@ -31,76 +34,94 @@ interface AppWidgetEntryPoint {
     fun getRepository(): MatchRepository
 }
 
+private const val SMALL = "small"
+private const val BIG = "big"
+
+/**
+ * Refreshes pinned match widgets' data.
+ *
+ * Two modes, selected by whether [AppWidgetKeys.MATCH_ID] is present in the input data:
+ * - Targeted (matchId given, from a pin request or an incoming live-match push): refreshes only
+ *   the pinned widget instance(s) currently showing that exact match.
+ * - Sweep (no matchId — the periodic safety-net tick): refreshes every currently pinned widget
+ *   using *its own* stored match id, one API call per distinct widget instance.
+ *
+ * The previous version of this worker always fetched one match and pushed that data into every
+ * pinned widget of a given size, regardless of which match each widget instance was actually
+ * showing — with two widgets pinned to two different matches, updating one would silently
+ * overwrite the other's data. Keying every refresh off each glance id's own stored match id here
+ * fixes that.
+ */
 @HiltWorker
 class MatchUpdateWorker @AssistedInject constructor(
     @Assisted private val context: Context,
     @Assisted workerParams: WorkerParameters
 ) : CoroutineWorker(context, workerParams) {
 
-    val tag = MatchUpdateWorker::class.java.name
+    private val tag = MatchUpdateWorker::class.java.name
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            Timber.tag(tag).e("Inside Worker")
-
-            val appWidgetEntryPoint = EntryPointAccessors.fromApplication(
+            val entryPoint = EntryPointAccessors.fromApplication(
                 context.applicationContext, AppWidgetEntryPoint::class.java
             )
-            val matchId =
-                inputData.getString(AppWidgetKeys.MATCH_ID) ?: return@withContext Result.failure()
-            val widgetType = inputData.getString(AppWidgetKeys.APP_WIDGET_TYPE)
-                ?: return@withContext Result.failure()
+            val requestedMatchId = inputData.getString(AppWidgetKeys.MATCH_ID)
+            val requestedWidgetType = inputData.getString(AppWidgetKeys.APP_WIDGET_TYPE)
 
-            val query = FixtureQuery(
-                id = matchId.toIntOrNull(),
-                timezone = ZoneId.systemDefault().toString()
-            )
-            val apiResponse = appWidgetEntryPoint.getRepository().getWidgetDetail(query).response
-            val result = apiResponse?.first()
-
-            // Update widget state and UI
-            val manager = GlanceAppWidgetManager(context)
-            val glanceIds =
-                if (widgetType == "small") manager.getGlanceIds(MatchAppSmallWidget::class.java) else manager.getGlanceIds(
-                    MatchAppWidget::class.java
-                )
-            Timber.tag(tag).e(" Worker Date: ${apiResponse}")
-
-            glanceIds.forEach { glanceId ->
-                try {
-                    updateAppWidgetState(
-                        context,
-                        definition = PreferencesGlanceStateDefinition,
-                        glanceId = glanceId
-                    ) { prefs ->
-                        prefs.toMutablePreferences().apply {
-                            this[PreferencesKeys.MATCH_ID] = matchId
-                            this[PreferencesKeys.WIDGET_TYPE] = widgetType // or dynamic from worker
-                            this[PreferencesKeys.MATCH_DATA] =
-                                Json { ignoreUnknownKeys = true }.encodeToString(result) // or dynamic from worker
-                        }
-                    }
-                    if (widgetType == "small") {
-                        MatchAppSmallWidget().update(context, glanceId)
-                    } else {
-                        MatchAppWidget().update(context, glanceId)
-                    }
-                } catch (e: IllegalArgumentException) {
-                    Timber.tag(tag)
-                        .e("Attempted to update a deleted widget with id: $glanceId ${e.localizedMessage}")
-
-                    // Continue to the next widget ID
-                } catch (e: Exception) {
-                    Timber.tag(tag)
-                        .e("Error updating widget with id: $glanceId ${e.localizedMessage}")
-                    // Handle other potential errors during update
-                }
-            }
+            refreshPinnedWidgets(MatchAppWidget(), BIG, requestedMatchId, requestedWidgetType, entryPoint)
+            refreshPinnedWidgets(MatchAppSmallWidget(), SMALL, requestedMatchId, requestedWidgetType, entryPoint)
 
             Result.success()
         } catch (e: Exception) {
-            Timber.tag(tag).e("Error in MatchWidgetWorker ${e.localizedMessage}")
+            Timber.tag(tag).e(e, "Error in MatchUpdateWorker")
             Result.failure()
+        }
+    }
+
+    private suspend fun refreshPinnedWidgets(
+        widget: GlanceAppWidget,
+        sizeLabel: String,
+        requestedMatchId: String?,
+        requestedWidgetType: String?,
+        entryPoint: AppWidgetEntryPoint
+    ) {
+        // A targeted request for the other size doesn't concern this size's widgets at all.
+        if (requestedWidgetType != null && requestedWidgetType != sizeLabel) return
+
+        val glanceIds: List<GlanceId> = GlanceAppWidgetManager(context).getGlanceIds(widget::class.java)
+        for (glanceId in glanceIds) {
+            val currentMatchId = getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId)[PreferencesKeys.MATCH_ID]
+            if (currentMatchId.isNullOrBlank() || currentMatchId == "Unknown") continue
+            // In targeted mode, only touch the widget(s) actually showing the requested match.
+            if (requestedMatchId != null && currentMatchId != requestedMatchId) continue
+
+            refreshOne(widget, sizeLabel, glanceId, currentMatchId, entryPoint)
+        }
+    }
+
+    private suspend fun refreshOne(
+        widget: GlanceAppWidget,
+        sizeLabel: String,
+        glanceId: GlanceId,
+        matchId: String,
+        entryPoint: AppWidgetEntryPoint
+    ) {
+        try {
+            val query = FixtureQuery(id = matchId.toIntOrNull(), timezone = ZoneId.systemDefault().toString())
+            val result = entryPoint.getRepository().getWidgetDetail(query).response?.firstOrNull()
+
+            updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
+                prefs.toMutablePreferences().apply {
+                    this[PreferencesKeys.MATCH_ID] = matchId
+                    this[PreferencesKeys.WIDGET_TYPE] = sizeLabel
+                    this[PreferencesKeys.MATCH_DATA] = Json { ignoreUnknownKeys = true }.encodeToString(result)
+                }
+            }
+            widget.update(context, glanceId)
+        } catch (e: IllegalArgumentException) {
+            Timber.tag(tag).w("Attempted to update a deleted widget $glanceId: ${e.localizedMessage}")
+        } catch (e: Exception) {
+            Timber.tag(tag).e(e, "Error updating widget $glanceId for match $matchId")
         }
     }
 }

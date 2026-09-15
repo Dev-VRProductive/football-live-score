@@ -27,12 +27,9 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
-    implementation(project(":core:database"))
-
 
     implementation(project(":core:ui"))
     implementation(project(":core:ads"))
-    implementation(project(":feature:video"))
 
     testImplementation(libs.kotlinx.coroutines.test)
 

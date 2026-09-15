@@ -25,7 +25,6 @@ import com.football.model.FixtureDetail
 import com.football.model.FixtureH2H
 import com.football.model.FixturePredictions
 import com.football.model.PollStats
-import com.football.score.database.model.MatchPoll
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.detail.tabItem.component.MatchPollCard
 import com.football.score.matches.ui.detail.tabItem.component.StatComparisonRow
@@ -37,7 +36,7 @@ fun PredictionScreen(
 ) {
     val matchDetailsByResult: Result<FixtureDetail.Response> by viewModel.matchDetails.collectAsStateWithLifecycle()
     val pollStats: PollStats by viewModel.pollStats.collectAsStateWithLifecycle()
-    val userVote: MatchPoll? by viewModel.userVote.collectAsStateWithLifecycle()
+    val userVote: String? by viewModel.userVote.collectAsStateWithLifecycle()
     val predictionsByResult: Result<FixturePredictions> by viewModel.predictions.collectAsStateWithLifecycle()
     val h2hByResult: Result<FixtureH2H> by viewModel.h2h.collectAsStateWithLifecycle()
     val isUnlocked by viewModel.isPredictionUnlocked.collectAsStateWithLifecycle()
@@ -78,7 +77,7 @@ fun PredictionScreen(
                         awayTeam = teams?.away,
                         percentages = percents,
                         advice = advice,
-                        savedVote = userVote?.vote,
+                        savedVote = userVote,
                         globalStats = pollStats,
                         onVoteClicked = { vote ->
                             if (vote == "SKIP") {

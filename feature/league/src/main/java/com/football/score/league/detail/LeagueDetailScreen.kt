@@ -72,7 +72,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
-import com.football.network.BuildConfig
+import com.football.score.league.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.league.detail.tabItem.InjuriesScreen

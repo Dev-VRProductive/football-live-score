@@ -1,57 +1,56 @@
 [versions]
 androidDesugarJdkLibs = "2.1.5"
 # AGP and tools should be updated together
-androidGradlePlugin = "9.2.1"
-androidTools = "32.3.1"
+androidGradlePlugin = "9.4.0"
+androidTools = "32.4.0"
 androidxActivity = "1.13.0"
-androidxAppCompat = "1.7.1"
+androidxAppCompat = "1.8.0"
 androidxBrowser = "1.10.0"
-androidxComposeBom = "2026.06.01"
+androidxComposeBom = "2026.09.00"
 androidxCore = "1.19.0"
 androidxCoreSplashscreen = "1.2.0"
 androidxDataStore = "1.2.1"
 androidxEspresso = "3.7.0"
 androidxHiltNavigationCompose = "1.4.0"
 androidxLifecycle = "2.11.0"
-androidxMacroBenchmark = "1.4.1"
+androidxMacroBenchmark = "1.5.0"
 androidxMetrics = "1.0.0"
-androidxNavigation = "2.9.8"
+androidxProfileinstaller = "1.4.1"
+androidxUiAutomator = "2.4.0"
+androidxNavigation = "2.10.1"
 
 appUpdateKtx = "2.1.0"
 coil = "2.7.0"
-constraintlayout = "2.2.1"
+constraintlayout = "2.2.2"
 datastorePreferences = "1.2.1"
-firebaseBom = "34.16.0"
-firebaseCrashlyticsPlugin = "3.0.7"
+firebaseBom = "34.19.0"
+firebaseCrashlyticsPlugin = "3.0.8"
 firebasePerfPlugin = "2.0.2"
-glanceAppwidget = "1.1.1"
-glanceMaterial3 = "1.1.1"
+glanceAppwidget = "1.2.0"
+glanceMaterial3 = "1.2.0"
 gmsPlugin = "4.5.0"
-googleOss = "17.5.1"
 googleOssPlugin = "0.13.0"
 hilt = "2.60.1"
 installreferrer = "2.2"
 integrity = "1.6.0"
-kotlin = "2.4.10"
+kotlin = "2.4.20"
 kotlinxCoroutines = "1.11.0"
 kotlinxDatetime = "0.8.0"
 kotlinxSerializationJson = "1.11.0"
 kover = "0.9.9"
-ksp = "2.3.10"
-localbroadcastmanager = "1.1.0"
+ksp = "2.3.12"
 lottieCompose = "6.7.1"
-mixpanelAndroid = "8.9.0"
-okhttp = "5.4.0"
-pagingCompose = "3.5.0"
-pagingRuntime = "3.5.0"
+mixpanelAndroid = "8.11.0"
+okhttp = "5.5.0"
+pagingCompose = "3.5.1"
+pagingRuntime = "3.5.1"
 palette = "1.0.0"
-playServicesAds = "1.3.0"
+playServicesAds = "1.4.0"
 retrofit = "3.0.0"
-retrofitKotlinxSerializationJson = "1.0.0"
 reviewKtx = "2.0.2"
-robolectric = "4.16.1"
-roborazzi = "1.70.0"
-room = "2.8.4"
+robolectric = "4.17"
+roborazzi = "1.74.0"
+room = "2.8.5"
 secrets = "2.0.1"
 startupRuntime = "1.2.0"
 timber = "5.0.1"
@@ -63,8 +62,9 @@ identity = "1.2.0"
 androidXCredentials = "1.6.0"
 androidx-hiltWork = "1.4.0"
 hiltCommon = "1.4.0"
-androidxComposeMaterial3Adaptive = "1.2.0"
-unityAds = "4.19.0"
+androidxComposeMaterial3Adaptive = "1.3.0"
+androidxComposeMaterial3AdaptiveNavigationSuite = "1.4.0"
+unityAds = "4.20.0"
 workRuntimeKtx = "2.11.2"
 [libraries]
 android-desugarJdkLibs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "androidDesugarJdkLibs" }
@@ -75,7 +75,7 @@ androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", versi
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout" }
 androidx-compose-material = { group = "androidx.compose.material", name = "material" }
-androidx-compose-material3-navigationSuite = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite", version.ref = "androidxComposeMaterial3Adaptive" }
+androidx-compose-material3-navigationSuite = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite", version.ref = "androidxComposeMaterial3AdaptiveNavigationSuite" }
 androidx-compose-material-iconsExtended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-compose-material3-adaptive = { group = "androidx.compose.material3.adaptive", name = "adaptive", version.ref = "androidxComposeMaterial3Adaptive" }
@@ -159,9 +159,12 @@ kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-pl
 ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "room" }
 unity-ads = { module = "com.unity3d.ads:unity-ads", version.ref = "unityAds" }
-work-testing = { group = "androidx.work", name = "work-testing", version = "2.11.0" }
+work-testing = { group = "androidx.work", name = "work-testing", version = "2.11.2" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-test-ext-junit" }
+androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "androidxUiAutomator" }
+androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "androidxMacroBenchmark" }
+androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "androidxProfileinstaller" }
 identity-googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "identity" }
 google-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "androidXCredentials" }
 google-credentials-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "androidXCredentials" }

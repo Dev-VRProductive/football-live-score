@@ -1,6 +1,5 @@
 package com.football.model
 
-import androidx.compose.runtime.Immutable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -12,7 +11,6 @@ data class Fixtures(
     val sync: List<SyncItem> = emptyList()
 ) {
 
-    @Immutable
     @Serializable
     data class Response(
         @SerialName("fixture")

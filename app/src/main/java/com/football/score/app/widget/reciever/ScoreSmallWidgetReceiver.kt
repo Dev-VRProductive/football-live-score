@@ -17,11 +17,13 @@ import com.football.data.AppWidgetKeys
 import com.football.data.AppWidgetKeys.APP_WIDGET_TYPE
 import com.football.data.AppWidgetKeys.MATCH_ID
 import com.football.datastore.keys.PreferencesKeys
-import com.football.score.app.widget.AlarmHelper.scheduleAndUpdateData
+import com.football.score.app.widget.WidgetRefreshScheduler
 import com.football.score.app.widget.ui.MatchAppSmallWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -32,38 +34,32 @@ class ScoreSmallWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         Timber.e("  : ${intent.action}'; ${intent.data}")
+        if (intent.action != AppWidgetKeys.PIN_WIDGET_REQUESTED_ACTION) return
         val matchId = intent.getStringExtra(MATCH_ID) ?: return
 
-        try {
-            if (intent.action == AppWidgetKeys.PIN_WIDGET_REQUESTED_ACTION) {
-                //update all widget
-                CoroutineScope(Dispatchers.Main).launch {
+        // goAsync() tells the OS to keep this process alive until pendingResult.finish() is
+        // called, and the coroutine below is always cancelled/finished in the finally block —
+        // closes the process-death race the previous fire-and-forget CoroutineScope had.
+        val pendingResult = goAsync()
+        // Launched on Main so the Toast below is legal; the suspend calls internally hop to
+        // IO for their own work (Glance state / WorkManager enqueue / network).
+        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+            try {
+                withContext(Dispatchers.IO) {
                     updateExistingWidgets(context, matchId, intent.getStringExtra(APP_WIDGET_TYPE))
+                    WidgetRefreshScheduler.onWidgetPinned(context, matchId, intent.getStringExtra(APP_WIDGET_TYPE) ?: "")
                 }
-
-                scheduleAndUpdateData(
-                    context,
-                    matchId,
-                    intent.getStringExtra(APP_WIDGET_TYPE) ?: "",
-                    false
-                )
                 Toast.makeText(
                     context,
                     context.getString(R.string.pin_app_widget_message),
                     Toast.LENGTH_SHORT
                 ).show()
-            } else if (intent.action == AppWidgetKeys.UNIQUE_WORK_NAME) {
-                scheduleAndUpdateData(
-                    context,
-                    matchId,
-                    intent.getStringExtra(APP_WIDGET_TYPE) ?: "",
-                    false
-                )
+            } catch (e: Exception) {
+                e.recordException()
+            } finally {
+                pendingResult.finish()
             }
-        } catch (e: Exception) {
-            e.recordException()
         }
-
     }
 
     private suspend fun updateExistingWidgets(

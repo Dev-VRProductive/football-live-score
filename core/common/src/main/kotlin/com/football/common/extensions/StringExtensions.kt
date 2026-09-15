@@ -41,7 +41,8 @@ inline fun <reified A> A.toJson(): String {
     return json.encodeToString(this)
 }
 
-fun String?.defaultPersonColor(): String = this?.takeIf { it.isNotBlank() } ?: "ffffff"
+fun String?.defaultPersonColor(fallback: String = "ffffff"): String =
+    this?.takeIf { it.isNotBlank() } ?: fallback
 
 fun String.shouldShowEventsTab(): Boolean {
     return this in listOf(

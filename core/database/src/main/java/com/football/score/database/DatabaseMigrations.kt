@@ -139,6 +139,16 @@ object DatabaseMigrations {
             db.execSQL("ALTER TABLE `ad_units_new` RENAME TO `ad_units`")
         }
     }
+
+    val MIGRATION_8_9 = object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Fixture/match listing cache (new in v9) — gives the app persisted, offline-capable
+            // fixture data instead of only ever holding it in an in-memory map. See FixtureCache.
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `fixture_cache` (`cacheKey` TEXT NOT NULL, `json` TEXT NOT NULL, `cachedAt` INTEGER NOT NULL, PRIMARY KEY(`cacheKey`))"
+            )
+        }
+    }
 }
 
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,7 @@ import androidx.compose.material.icons.filled.GMobiledata
 import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.animation.Crossfade
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,6 +76,7 @@ import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
 import designsystem.component.Space
+import designsystem.component.SquadLoading
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -122,29 +124,43 @@ fun LineUpScreen(
         onRefresh,
     ) {
 
-        when (fixtureLineupResult) {
-            is Result.Error -> {
-                LineupError((fixtureLineupResult as Result.Error).exception, onRetry = onRefresh)
+        // Keyed on the state kind, not the Result instance itself — see EventScreen.kt's
+        // identical reasoning: avoids re-crossfading on every pull-to-refresh data update.
+        val contentState = when (fixtureLineupResult) {
+            is Result.Loading -> "loading"
+            is Result.Error -> "error"
+            is Result.Success -> "content"
+        }
+        Crossfade(targetState = contentState, label = "lineupContentState") { state ->
+            when (state) {
+                "error" -> {
+                    LineupError((fixtureLineupResult as? Result.Error)?.exception, onRetry = onRefresh)
+                }
 
-            }
+                "content" -> {
+                    val schedule = (fixtureLineupResult as Result.Success).data
+                    if (schedule?.isEmpty() == true || schedule?.get(0)?.formation.isNullOrBlank()) {
+                        LineupError(onRetry = onRefresh)
+                    } else {
+                        LineUpListScreen(
+                            lineUps = (fixtureLineupResult as Result.Success).data,
+                            onPlayerClick = onPlayerClick,
+                            totalRows = totalRows,
+                            fixtureData = fixtureData,
+                            matchDetailViewModel = matchDetailViewModel
+                        )
+                    }
+                }
 
-            is Result.Success -> {
-                val schedule = (fixtureLineupResult as Result.Success).data
-                if (schedule?.isEmpty() == true || schedule?.get(0)?.formation.isNullOrBlank()) {
-                    LineupError(onRetry = onRefresh)
-                } else {
-                    LineUpListScreen(
-                        lineUps = (fixtureLineupResult as Result.Success).data,
-                        onPlayerClick = onPlayerClick,
-                        totalRows = totalRows,
-                        fixtureData = fixtureData,
-                        matchDetailViewModel = matchDetailViewModel
+                else -> {
+                    // Purpose-built shimmer instead of a bare spinner that jump-cuts to content.
+                    SquadLoading(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
                     )
                 }
-            }
-
-            is Result.Loading -> {
-                CircularProgressIndicator()
             }
         }
     }
@@ -172,6 +188,14 @@ fun LineUpListScreen(
     matchDetailViewModel: MatchDetailViewModel
 ) {
     val motmId = fixtureData?.let { matchDetailViewModel.getMotmPlayerId(it) }
+
+    // Tapping a player on the pitch/substitutes list now opens the compare bottom sheet
+    // (below) instead of navigating straight to the full Player Detail screen — that
+    // navigation still happens, but only from the sheet's own "Profile" button.
+    var compareSheetPlayerId by remember { mutableStateOf<Int?>(null) }
+    val onPlayerTap: (PlayerNav) -> Unit = { nav ->
+        compareSheetPlayerId = nav.id.toIntOrNull()
+    }
 
     val showType = mutableListOf(
         stringResource(R.string.season_stats),
@@ -219,7 +243,7 @@ fun LineUpListScreen(
                 Ground(
                     modifier = Modifier.fillMaxSize(),
                     lineUps,
-                    onPlayerClick = onPlayerClick,
+                    onPlayerClick = onPlayerTap,
                     totalRows,
                     selected,
                     motmId = motmId
@@ -332,7 +356,7 @@ fun LineUpListScreen(
                                     player = player,
                                     playerColor = response.team?.colors,
                                     teamName = response.team?.name.toStringOrEmpty(),
-                                    onPlayerClick = onPlayerClick,
+                                    onPlayerClick = onPlayerTap,
                                     motmId = motmId
                                 )
                             }
@@ -343,6 +367,18 @@ fun LineUpListScreen(
                 }
             }
         }
+    }
+
+    compareSheetPlayerId?.let { playerId ->
+        PlayerCompareBottomSheet(
+            fixtureData = fixtureData,
+            initialPlayerId = playerId,
+            onDismiss = { compareSheetPlayerId = null },
+            onViewProfile = { nav ->
+                compareSheetPlayerId = null
+                onPlayerClick(nav)
+            }
+        )
     }
 }
 
@@ -414,6 +450,20 @@ private fun Ground(
     }
 }
 
+private fun getSortedPlayersByRow(lineup: FixtureDetail.Response.Lineup, row: Int): List<FixtureDetail.Response.Lineup.StartXI> {
+    return lineup.startXI?.filterNotNull()?.filter { playerItem ->
+        val grid = playerItem.player?.grid
+        if (grid.isNullOrBlank()) return@filter false
+        val parts = grid.split(":")
+        val playerRow = parts.getOrNull(0)?.toIntOrNull()
+        playerRow == row
+    }?.sortedBy { playerItem ->
+        val grid = playerItem.player?.grid
+        val parts = grid?.split(":")
+        parts?.getOrNull(1)?.toIntOrNull() ?: 0
+    } ?: emptyList()
+}
+
 @Composable
 private fun FirstTeamPositioning(
     modifier: Modifier = Modifier,
@@ -435,71 +485,23 @@ private fun FirstTeamPositioning(
         motmId = motmId
     )
     Space()
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("2:") == true
-        }?.map { defender ->
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected,
-                motmId = motmId
-            )
-            SmallSpace()
-        }
-
-    }
-    SmallSpace()
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("3:") == true
-        }?.map { defender ->
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected = selected,
-                motmId = motmId
-            )
-            SmallSpace()
-        }
-    }
-    SmallSpace()
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("4:") == true
-        }?.map { defender ->
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected = selected,
-                motmId = motmId
-            )
-            SmallSpace()
-        }
-    }
-    SmallSpace()
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("5:") == true
-        }?.map { defender ->
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected = selected,
-                motmId = motmId
-            )
+    for (row in 2..6) {
+        val rowPlayers = getSortedPlayersByRow(lineup, row)
+        if (rowPlayers.isNotEmpty()) {
+            Row(modifier) {
+                rowPlayers.forEach { player ->
+                    PlayerLayout(
+                        modifier = Modifier.weight(1f),
+                        player = player,
+                        playerColor = lineup.team?.colors,
+                        teamName = lineup.team?.name.toStringOrEmpty(),
+                        onPlayerClick = onPlayerClick,
+                        selected = selected,
+                        motmId = motmId
+                    )
+                    SmallSpace()
+                }
+            }
             SmallSpace()
         }
     }
@@ -513,71 +515,23 @@ private fun SecondTeamPositioning(
     selected: String,
     motmId: Int? = null
 ) {
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("5:") == true
-        }?.map { defender ->
-            SmallSpace()
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected = selected,
-                motmId = motmId
-            )
-            SmallSpace()
-        }
-    }
-    SmallSpace()
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("4:") == true
-        }?.map { defender ->
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected = selected,
-                motmId = motmId
-            )
-            SmallSpace()
-        }
-    }
-    SmallSpace()
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("3:") == true
-        }?.map { defender ->
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected = selected,
-                motmId = motmId
-            )
-            SmallSpace()
-        }
-    }
-    SmallSpace()
-    Row(modifier) {
-        lineup.startXI?.filter {
-            it?.player?.grid?.contains("2:") == true
-        }?.map { defender ->
-            PlayerLayout(
-                modifier = Modifier.weight(1f),
-                player = defender,
-                playerColor = lineup.team?.colors,
-                teamName = lineup.team?.name.toStringOrEmpty(),
-                onPlayerClick = onPlayerClick,
-                selected = selected,
-                motmId = motmId
-            )
+    for (row in 6 downTo 2) {
+        val rowPlayers = getSortedPlayersByRow(lineup, row)
+        if (rowPlayers.isNotEmpty()) {
+            Row(modifier) {
+                rowPlayers.forEach { player ->
+                    PlayerLayout(
+                        modifier = Modifier.weight(1f),
+                        player = player,
+                        playerColor = lineup.team?.colors,
+                        teamName = lineup.team?.name.toStringOrEmpty(),
+                        onPlayerClick = onPlayerClick,
+                        selected = selected,
+                        motmId = motmId
+                    )
+                    SmallSpace()
+                }
+            }
             SmallSpace()
         }
     }
@@ -601,37 +555,66 @@ private fun SecondTeamPositioning(
 @Composable
 private fun TeamLineupHeader(lineup: FixtureDetail.Response.Lineup) {
 
+    // Team rating is a client-side average of the starting XI's individual ratings — the API
+    // doesn't return one directly (only per-player ratings on FixtureDetail.Response.Lineup).
+    val avgRating = lineup.startXI
+        ?.mapNotNull { it?.player?.rating?.toFloatOrNull() }
+        ?.takeIf { it.isNotEmpty() }
+        ?.average()
+        ?.toFloat()
+
+    // The strip's background was hardcoded light-grey with no explicit text color, so in dark
+    // theme the text fell back to the ambient white and rendered near-invisible against that
+    // same light-grey strip — both the fill and the text need to flip together per theme.
+    val isDarkTheme = isSystemInDarkTheme()
+    val stripColor = if (isDarkTheme) Color(0xFF1E1E1E) else Color(0xFFF2F2F2)
+    val textColor = if (isDarkTheme) Color.White else Color.Black
+
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(top = 5.dp)
+            .fillMaxWidth()
+            .background(stripColor)
+            .padding(horizontal = 8.dp, vertical = 8.dp)
     ) {
-        SmallSpace()
+        if (avgRating != null) {
+            Text(
+                text = "%.1f".format(avgRating),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(lineupRatingColorFor(avgRating))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White)
+            )
+            SmallSpace()
+        }
         FootImage(
             url = lineup.team?.logo.toStringOrEmpty(),
             contentDescription = "",
-            modifier = Modifier
-                .size(25.dp)
-                .align(Alignment.CenterVertically)
+            modifier = Modifier.size(25.dp)
         )
         SmallSpace()
         Text(
             text = lineup.team?.name.toStringOrEmpty(),
-            modifier = Modifier
-                .align(Alignment.CenterVertically)
-                .wrapContentWidth(),
-            style = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp)
+            modifier = Modifier.wrapContentWidth(Alignment.Start),
+            style = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, color = textColor)
         )
         SmallSpace()
         Text(
             text = lineup.formation.toStringOrEmpty(),
-            modifier = Modifier.align(Alignment.CenterVertically),
-            style = TextStyle(fontWeight = FontWeight.Normal)
+            style = TextStyle(fontWeight = FontWeight.Normal, color = textColor)
         )
 
     }
 
 
+}
+
+private fun lineupRatingColorFor(rating: Float): Color = when {
+    rating >= 7.5f -> Color(0xFF4CAF50)
+    rating >= 6.5f -> Color(0xFFFFA000)
+    rating > 0f -> Color(0xFFF44336)
+    else -> Color.Gray
 }
 
 @Composable
@@ -809,17 +792,21 @@ fun PlayerLayout(
                 }
                 if (!rating.isNullOrBlank()) {
 
+                    // Color-coded by the rating value itself (green/orange/red), not by the
+                    // team's own brand color — a team whose kit color happens to be blue or red
+                    // would otherwise show a 4.5 and an 8.9 in the exact same badge color, losing
+                    // the at-a-glance "who played well" signal FotMob-style badges rely on.
                     Text(
                         text = rating.toStringOrEmpty(),
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .clip(CircleShape)
-                            .background(Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor() else playerColor?.player?.primary.defaultPersonColor()}".toColorInt()))
+                            .background(lineupRatingColorFor(rating?.toFloatOrNull() ?: 0f))
                             .padding(4.dp),
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp,
-                            color = Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.number.defaultPersonColor() else playerColor?.player?.number.defaultPersonColor()}".toColorInt())
+                            color = Color.White
                         )
                     )
 
@@ -845,7 +832,7 @@ fun PlayerLayout(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .clip(CircleShape)
-                            .background(Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor() else playerColor?.player?.primary.defaultPersonColor()}".toColorInt()))
+                            .background(Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor("1DB954") else playerColor?.player?.primary.defaultPersonColor("1DB954")}".toColorInt()))
                             .padding(4.dp),
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,
@@ -925,7 +912,7 @@ fun PlayerItem(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .clip(CircleShape)
-                        .background(Color("#${playerColor?.player?.number.defaultPersonColor()}".toColorInt()))
+                        .background(Color("#${playerColor?.player?.number.defaultPersonColor("1DB954")}".toColorInt()))
                         .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                     style = TextStyle(
                         fontWeight = FontWeight.Bold,

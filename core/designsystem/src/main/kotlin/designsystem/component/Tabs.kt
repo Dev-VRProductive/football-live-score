@@ -1,6 +1,9 @@
 package designsystem.component
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -18,7 +21,9 @@ import androidx.compose.material3.TabRowDefaults.PrimaryIndicator
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -77,32 +82,51 @@ fun DynamicTabRow(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     onTabSelected: (Int) -> Unit
 ) {
-    ScrollableTabRow(
-        selectedTabIndex = selectedIndex,
-        edgePadding = 0.dp, // Ensures tabs align perfectly
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        containerColor = containerColor,
-        indicator = { tabPositions ->
-            TabRowDefaults.SecondaryIndicator(
-                Modifier
-                    .tabIndicatorOffset(tabPositions[selectedIndex])
-                    .width(tabPositions[selectedIndex].contentWidth)
-                    .height(3.dp)
-                    .offset(y = (-6).dp),
-                color = Color.White,
-            )
-        },
-        modifier = Modifier
-            .height(38.dp)
-            .fillMaxWidth()
-    ) {
-        tabs.forEachIndexed { index, title ->
-            DynamicTab(
-                text = title,
-                selected = selectedIndex == index,
-                onClick = { onTabSelected(index) }
-            )
+    // This row commonly overflows (Summary/Events/Lineup/Stats/Table/H2H) with no built-in
+    // signal that it scrolls — a trailing-edge fade hints there's more without blocking taps
+    // on the tabs underneath (it's a plain, non-clickable scrim).
+    // Height is pinned to the tab row's own 38.dp: without it, the fade's fillMaxHeight()
+    // below inherits whatever height this Box's parent Column hands down (unbounded here),
+    // which made the whole tab row swallow all the space meant for the pager beneath it.
+    Box(modifier = Modifier.fillMaxWidth().height(38.dp)) {
+        ScrollableTabRow(
+            selectedTabIndex = selectedIndex,
+            edgePadding = 0.dp, // Ensures tabs align perfectly
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = containerColor,
+            indicator = { tabPositions ->
+                TabRowDefaults.SecondaryIndicator(
+                    Modifier
+                        .tabIndicatorOffset(tabPositions[selectedIndex])
+                        .width(tabPositions[selectedIndex].contentWidth)
+                        .height(3.dp)
+                        .offset(y = (-6).dp),
+                    color = Color.White,
+                )
+            },
+            modifier = Modifier
+                .height(38.dp)
+                .fillMaxWidth()
+        ) {
+            tabs.forEachIndexed { index, title ->
+                DynamicTab(
+                    text = title,
+                    selected = selectedIndex == index,
+                    onClick = { onTabSelected(index) }
+                )
+            }
         }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .width(28.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(containerColor.copy(alpha = 0f), containerColor)
+                    )
+                )
+        )
     }
 }
 

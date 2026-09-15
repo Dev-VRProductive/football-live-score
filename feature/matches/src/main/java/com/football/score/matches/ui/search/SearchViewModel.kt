@@ -18,6 +18,7 @@ import com.football.model.FixtureQuery
 import com.football.model.Fixtures
 import com.football.model.Leagues
 import com.football.model.ListItem
+import com.football.model.Player
 import com.football.model.PlayerQuery
 import com.football.model.TeamQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,6 +48,22 @@ class SearchViewModel @Inject constructor(
     private var searchType: String = ""
 
     val search = savedStateHandle.toRoute<SearchRoute>()
+
+    // Backs the "trending" chip row shown on the empty Players search state — reuses the
+    // same suggested-players source the onboarding flow already uses, rather than a
+    // search-specific "popular" endpoint the API doesn't have.
+    private val _trendingPlayers = MutableStateFlow<List<Player>>(emptyList())
+    val trendingPlayers: StateFlow<List<Player>> = _trendingPlayers
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            playerUseCase.getSuggestedPlayers().collectLatest { result ->
+                if (result is Result.Success) {
+                    _trendingPlayers.value = result.data.players.filterNotNull()
+                }
+            }
+        }
+    }
 
     private var cachedLeagues: Pair<List<ListItem>, List<ListItem>>? = null
     fun searchLeague(league: String) {

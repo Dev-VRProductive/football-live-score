@@ -7,11 +7,11 @@ import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.football.common.LocaleHelper
+import com.football.common.network.di.ApplicationScope
 import com.football.domain.repository.DataStoreRepository
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -26,34 +26,24 @@ class Format11App : Application(), Configuration.Provider {
 
     @Inject
     lateinit var dataStoreRepository: DataStoreRepository
+
+    @Inject
+    @ApplicationScope
+    lateinit var applicationScope: CoroutineScope
+
     override fun onCreate() {
         super.onCreate()
         setStrictModePolicy()
 
-        val scope = CoroutineScope(Dispatchers.IO)
-        scope.launch {
+        applicationScope.launch {
             dataStoreRepository.getAppLanguage().collectLatest {
                 myLang = it
             }
         }
 
-        scheduleRemoteConfigWorker()
-    }
-
-    private fun scheduleRemoteConfigWorker() {
-        try {
-            val workRequest = androidx.work.PeriodicWorkRequestBuilder<com.football.data.worker.RemoteConfigWorker>(
-                24, java.util.concurrent.TimeUnit.HOURS
-            ).addTag("PeriodRemoteConfigWorker").build()
-
-            androidx.work.WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                "PeriodRemoteConfigWorker",
-                androidx.work.ExistingPeriodicWorkPolicy.REPLACE,
-                workRequest
-            )
-        } catch (e: Exception) {
-            Timber.e(e)
-        }
+        // Idempotent (KEEP policy) — ensures the widget safety-net sweep survives a process
+        // restart even if the user pinned widgets in a previous session.
+        com.football.score.app.widget.WidgetRefreshScheduler.ensurePeriodicSafetyNetScheduled(this)
     }
 
     private fun isDebuggable(): Boolean {

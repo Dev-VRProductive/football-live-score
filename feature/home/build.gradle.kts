@@ -32,17 +32,6 @@ dependencies {
 
 
     implementation(project(":core:ui"))
-    implementation(project(":core:ads"))
-    implementation(project(":feature:matches"))
-    implementation(project(":feature:more"))
-    implementation(project(":feature:favorites"))
-    implementation(project(":feature:league"))
-    implementation(project(":feature:teams"))
-    implementation(project(":feature:player"))
-    implementation(project(":feature:news"))
-    implementation(project(":feature:video"))
 
-    implementation(libs.androidx.paging.runtime)   // Core Paging library
-    implementation(libs.androidx.paging.compose)
     coreLibraryDesugaring(libs.android.desugarJdkLibs)
 }

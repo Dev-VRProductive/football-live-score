@@ -17,6 +17,7 @@ import com.football.common.R
 import com.football.common.extensions.recordException
 import com.football.common.extensions.toKickoffMessage
 import com.football.common.extensions.toStringOrEmpty
+import com.football.score.app.widget.WidgetRefreshScheduler
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import timber.log.Timber
@@ -28,6 +29,20 @@ class FirebaseMessage : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         sendNotification(message)
+        refreshWidgetIfLiveMatch(message)
+    }
+
+    /**
+     * The backend's live-match cron already pushes one FCM message per detected event delta
+     * (goal, card, etc.), with the fixture id in `groupKey` — and already does so far more
+     * promptly than the widget's old 60-second poll ever could. Piggyback on it instead of
+     * polling: this fires a targeted, immediate widget refresh scoped to that exact match, with
+     * no extra backend work and no exact-alarm battery cost.
+     */
+    private fun refreshWidgetIfLiveMatch(message: RemoteMessage) {
+        val matchId = message.data["groupKey"]
+        if (matchId.isNullOrBlank() || matchId == "default_match_id") return
+        WidgetRefreshScheduler.enqueueTargetedRefresh(applicationContext, matchId)
     }
 
     override fun onNewToken(token: String) {

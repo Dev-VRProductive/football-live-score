@@ -1,100 +1,81 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.kts.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# ProGuard/R8 Rules for FootKick App
+# For more details, see: http://developer.android.com/guide/developing/tools/proguard.html
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# 1. Debugging & Attribute Retention
+-keepattributes SourceFile,LineNumberTable,Signature,*Annotation*
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
--keepattributes SourceFile,LineNumberTable
+# 2. Type-Safe Compose Navigation Routes & Deep Linking
+# Keeps the class names and fields of route classes so that Compose Navigation
+# can successfully map query parameters from deep link URIs to properties.
+# Allows utility extension functions in com.football.common.extensions to be optimized.
+-keep class com.football.common.extensions.*Route {
+    <fields>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# 3. Parcelable CREATORs
+-keepnames class * implements android.os.Parcelable {
+    public static final ** CREATOR;
+}
 
--keep class * implements com.google.gson.TypeAdapterFactory
--keep class * implements com.google.gson.JsonSerializer
--keep class * implements com.google.gson.JsonDeserializer
--keepattributes Signature
--keepattributes *Annotation*
--keep class com.football.model.** { *; }
--keep class com.football.score.database.model.** { *; }
--keep class androidx.room.** { *; }
--keep class androidx.sqlite.** { *; }
--keep class * implements androidx.room.RoomDatabase
--keep interface * extends androidx.room.Dao
--keep class * implements androidx.room.TypeConverter
--keep public class * extends androidx.room.Entity
+# 4. Firestore Properties Mapping
 -keepclassmembers class * {
     @com.google.firebase.firestore.PropertyName <methods>;
 }
 
-# Keep Firebase classes
+# 5. (removed) Unity Ads keep rules used to live here, duplicating what
+# unity-ads-4.20.0.aar's own bundled proguard.txt already declares (identical
+# blanket keeps for com.unity3d.ads.** / com.unity3d.services.**). AGP merges
+# the AAR's consumer rules regardless of what this file says, so the app's copy
+# was dead weight — removing it doesn't change what ships, only what's declared here.
+
+# 6. Performance Optimization: Strip Logs in Release Build
+# Completely removes verbose and debug logging calls.
+-assumenosideeffects class timber.log.Timber {
+    public static *** v(...);
+    public static *** d(...);
+}
+
+# 7. Firebase & Google Play Services Keep Rules
+# Prevents R8 from stripping/obfuscating Firebase and GMS classes used for IPC and reflection.
 -keep class com.google.firebase.** { *; }
 -dontwarn com.google.firebase.**
 
-# Keep Crashlytics internal models
--keepattributes *Annotation*
--keep class com.google.firebase.crashlytics.** { *; }
--dontwarn com.google.firebase.crashlytics.**
--keep class com.football.common.extensions.**
-
--keep class com.football.score.**.navigation.** { *; }
-
-
--keep class com.google.android.gms.ads.**{*;}
--keep class com.google.android.libraries.ads.mobile.sdk.**{*;}
--keep public class com.google.ads.* {
-    public *;
-}
--keep class com.google.android.gms.ads.identifier.AdvertisingIdClient
--keep class com.google.android.gms.ads.identifier.AdvertisingIdClient{
-     public *;
-}
--keep class com.google.android.gms.ads.identifier.AdvertisingIdClient$Info{
-     public *;
-}
--keep public class com.google.android.gms.**
+-keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
 
 -keep public class com.google.android.gms.common.internal.safeparcel.SafeParcelable {
     public static final *** NULL;
 }
--keepnames class * implements android.os.Parcelable {
-    public static final ** CREATOR;
-}
 
--keep class androidx.work.Worker { *; }
--keep class * extends androidx.work.Worker
--keep class * extends androidx.work.CoroutineWorker
--keepclassmembers class * extends androidx.work.Worker {
-    public <init>(...);
-}
--keep class dagger.hilt.** { *; }
+# 8. WorkManager Workers
+# Keeps class names of background workers so WorkManager can instantiate them by name.
 -keep class * extends androidx.work.ListenableWorker { *; }
--keep class **_HiltModules_* { *; }
 
--keep class com.facebook.ads.**{ *; }
--keep interface com.facebook.ads.**{ *; }
+# 9. Install Referrer Keep Rules
+# Required for campaign download and source attribution tracking.
+-keep public class com.android.installreferrer.** { *; }
 
--keep class com.facebook.infer.annotation.**{ *; }
--keep interface com.facebook.infer.annotation.**{ *; }
+# 10. AndroidX Credentials (Google Sign-In via Credential Manager)
+# Prevents R8 from stripping Play Services Auth components dynamically loaded by Credential Manager.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }
 
--dontwarn com.facebook.infer.annotation.**
+# 11. Google Mobile Ads & GMA Next-Gen SDK Keep Rules
+# Keeps legacy AdMob, Next-Gen GMA SDK, and mediation classes required for dynamic client-side loading.
+-keep class com.google.android.libraries.ads.mobile.sdk.** { *; }
+-dontwarn com.google.android.libraries.ads.mobile.sdk.**
 
-# Unity Ads
--keep class com.unity3d.ads.** { *; }
--keep interface com.unity3d.ads.** { *; }
--keep class com.unity3d.services.** { *; }
--keep interface com.unity3d.services.** { *; }
--dontwarn com.unity3d.services.**
--dontwarn com.unity3d.ads.**
+-keep class com.google.android.gms.ads.** { *; }
+-dontwarn com.google.android.gms.ads.**
 
+-keep class com.google.ads.** { *; }
+-dontwarn com.google.ads.**
+
+# 12. Core Models & Database Entity Keeps
+# Prevents R8 from obfuscating properties that are mapped to Room columns and Firestore fields.
+-keep class com.football.model.** { *; }
+-keep class com.football.score.database.model.** { *; }
+
+# 13. Navigation & Screen Parameters Keeps
+# Keeps the navigation configurations and serializable classes passed between screens.
+-keep class com.football.score.**.navigation.** { *; }

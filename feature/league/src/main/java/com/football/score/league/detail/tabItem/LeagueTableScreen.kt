@@ -20,7 +20,7 @@ import com.football.common.result.Result
 import com.football.model.Standings
 import com.football.model.navigation.TeamNav
 import com.football.score.league.detail.LeagueDetailViewModel
-import com.football.score.matches.ui.detail.tabItem.TableListing
+import com.football.ui.TableListing
 import com.football.ui.ItemError
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.TableLoading

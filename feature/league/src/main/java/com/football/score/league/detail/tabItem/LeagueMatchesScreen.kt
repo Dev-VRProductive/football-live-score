@@ -29,7 +29,8 @@ import com.football.model.Fixtures
 import com.football.model.ListItem
 import com.football.model.MatchUiModel
 import com.football.score.league.detail.LeagueDetailViewModel
-import com.football.score.matches.ui.list.MatchItem
+import com.football.ui.MatchItem
+import com.football.ui.stability.StableMatchUiModel
 import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
@@ -241,7 +242,7 @@ private fun LeagueMatchList(
                     // All matches for this date
                     group.matches.forEachIndexed { index, match ->
                         MatchItem(
-                            fixtureItem = match,
+                            fixtureItem = StableMatchUiModel(match),
                             onFixtureClick = onFixtureClick,
                             fixtureType = FixtureType.LISTING
                         )
@@ -309,7 +310,7 @@ private fun FilterRow(
                         if (selectedRound != null) {
                             DropdownMenuItem(
                                 text = { Text("All Rounds") },
-                                onClick = { onRoundSelected(selectedRound!!); showRoundDropdown = false }
+                                onClick = { onRoundSelected(selectedRound); showRoundDropdown = false }
                             )
                             HorizontalDivider()
                         }
@@ -353,7 +354,7 @@ private fun FilterRow(
                         if (selectedTeam != null) {
                             DropdownMenuItem(
                                 text = { Text("All Teams") },
-                                onClick = { onTeamSelected(selectedTeam!!); showTeamDropdown = false }
+                                onClick = { onTeamSelected(selectedTeam); showTeamDropdown = false }
                             )
                             HorizontalDivider()
                         }
@@ -400,8 +401,8 @@ private fun FilterRow(
                     modifier = Modifier
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                         .clickable {
-                            if (selectedRound != null) onRoundSelected(selectedRound!!)
-                            if (selectedTeam != null) onTeamSelected(selectedTeam!!)
+                            if (selectedRound != null) onRoundSelected(selectedRound)
+                            if (selectedTeam != null) onTeamSelected(selectedTeam)
                         }
                 )
             }
@@ -481,7 +482,7 @@ fun LeagueMatchesLoadingPreview() {
         Surface {
             CommonPullToRefresh(isRefreshing = false, onRefresh = {}) {
                 ShimmerLoading(
-                    modifier = androidx.compose.ui.Modifier.padding(5.dp)
+                    modifier = Modifier.padding(5.dp)
                 )
             }
         }

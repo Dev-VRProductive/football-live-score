@@ -217,6 +217,7 @@ fun RateUs(settingViewModel: SettingViewModel = hiltViewModel()) {
         Icon(
             imageVector = Icons.Outlined.RateReview,
             contentDescription = "",
+            tint = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.align(
                 Alignment.CenterVertically
             )
@@ -244,6 +245,7 @@ fun ShareFeedback(settingViewModel: SettingViewModel = hiltViewModel()) {
         Icon(
             imageVector = Icons.Outlined.Feedback,
             contentDescription = "",
+            tint = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.align(
                 Alignment.CenterVertically
             )
@@ -270,7 +272,10 @@ private fun ShareItem(settingViewModel: SettingViewModel = hiltViewModel()) {
             }) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Default.Share, contentDescription = "", modifier = Modifier.align(
+            imageVector = Icons.Default.Share,
+            contentDescription = "",
+            tint = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.align(
                 Alignment.CenterVertically
             )
         )
@@ -462,7 +467,9 @@ private fun TermsOfUseItem(
             .padding(4.dp)) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Default.DatasetLinked, contentDescription = ""
+            imageVector = Icons.Default.DatasetLinked,
+            contentDescription = "",
+            tint = MaterialTheme.colorScheme.primaryContainer
         )
         SmallSpace()
         Column {
@@ -496,7 +503,9 @@ private fun PrivacyItem(
             .padding(4.dp)) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Default.DatasetLinked, contentDescription = ""
+            imageVector = Icons.Default.DatasetLinked,
+            contentDescription = "",
+            tint = MaterialTheme.colorScheme.primaryContainer
         )
         SmallSpace()
         Column {
@@ -516,7 +525,10 @@ private fun AppThemeItem(showAppThemeSelect: MutableState<Boolean>, theme: Strin
             }) {
         SmallSpace()
         Icon(
-            imageVector = Icons.Default.WbSunny, contentDescription = "", modifier = Modifier.align(
+            imageVector = Icons.Default.WbSunny,
+            contentDescription = "",
+            tint = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.align(
                 Alignment.CenterVertically
             )
         )
@@ -573,6 +585,7 @@ private fun LanguageItem(
         Icon(
             imageVector = Icons.Default.Language,
             contentDescription = "",
+            tint = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.align(
                 Alignment.CenterVertically
             )

@@ -112,6 +112,7 @@ fun MatchDetailScreen(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onVideoClick: (String) -> Unit = {},
+    matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null,
     viewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
@@ -138,6 +139,7 @@ fun MatchDetailScreen(
                 onFixtureClick = onFixtureClick,
                 onPlayerClick = onPlayerClick,
                 onVideoClick = onVideoClick,
+                matchHighlightsSlot = matchHighlightsSlot,
                 onTeam = onTeam
             )
         }
@@ -163,6 +165,7 @@ fun FixtureDetailScreen(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onVideoClick: (String) -> Unit = {},
+    matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null,
     onTeam: (TeamNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ){
@@ -240,7 +243,14 @@ fun FixtureDetailScreen(
             )
         }
         if (tabs.value.size > 1) {
-            FixturePage(onPlayerClick, onFixtureClick, onTeam, onVideoClick, tabs.value)
+            FixturePage(
+                onPlayerClick,
+                onFixtureClick,
+                onTeam,
+                onVideoClick,
+                matchHighlightsSlot,
+                tabs.value
+            )
         }
 
     }
@@ -325,6 +335,7 @@ private fun FixturePage(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onTeam: (TeamNav) -> Unit,
     onVideoClick: (String) -> Unit = {},
+    matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null,
     tabs: List<MatchItem>,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
@@ -368,44 +379,45 @@ private fun FixturePage(
             tabIndex = it
         }
         HorizontalPager(
-            state = pagerState, modifier = Modifier
+            state = pagerState,
+            key = { index -> tabs.getOrNull(index) ?: index },
+            modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
         ) { index ->
-            if (pagerState.currentPage == index) {
-                matchDetailViewModel.matchDetail.matchId.apply {
-                    when (tabs[index]) {
-                        MatchItem.EVENTS -> EventScreen(
-                            fixtureId = this,
-                            onPlayerClick = onPlayerClick,
-                            onVideoClick = onVideoClick
-                        )
+            matchDetailViewModel.matchDetail.matchId.apply {
+                when (tabs[index]) {
+                    MatchItem.EVENTS -> EventScreen(
+                        fixtureId = this,
+                        onPlayerClick = onPlayerClick,
+                        onVideoClick = onVideoClick
+                    )
 
-                        MatchItem.SUMMARY -> EventScreen(
-                            fixtureId = this,
-                            onPlayerClick = onPlayerClick,
-                            showEvents = false,
-                            onVideoClick = onVideoClick
-                        )
+                    MatchItem.SUMMARY -> EventScreen(
+                        fixtureId = this,
+                        onPlayerClick = onPlayerClick,
+                        showEvents = false,
+                        onVideoClick = onVideoClick,
+                        matchHighlightsSlot = matchHighlightsSlot
+                    )
 
-                        MatchItem.PREVIEW -> PredictionScreen(fixtureId = this)
-                        MatchItem.LINEUP -> LineUpScreen(
-                            fixtureId = this,
-                            onPlayerClick = onPlayerClick
-                        )
+                    MatchItem.PREVIEW -> PredictionScreen(fixtureId = this)
+                    MatchItem.LINEUP -> LineUpScreen(
+                        fixtureId = this,
+                        onPlayerClick = onPlayerClick
+                    )
 
-                        MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
-                        MatchItem.STATS -> StatsScreen(fixtureId = this)
-                        MatchItem.PLAYERS -> PlayerStatsScreen(
-                            players = matchDetailViewModel.matchDetails.value.let {
-                                if (it is Result.Success) it.data.players else null
-                            },
-                            team1Id = matchDetailViewModel.matchDetail.teamId1.toIntOrDefault(),
-                            team2Id = matchDetailViewModel.matchDetail.teamId2.toIntOrDefault()
-                        )
-                        MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
+                    MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
+                    MatchItem.STATS -> StatsScreen(fixtureId = this)
+                    MatchItem.PLAYERS -> PlayerStatsScreen(
+                        players = matchDetailViewModel.matchDetails.value.let {
+                            if (it is Result.Success) it.data.players else null
+                        },
+                        team1Id = matchDetailViewModel.matchDetail.teamId1.toIntOrDefault(),
+                        team2Id = matchDetailViewModel.matchDetail.teamId2.toIntOrDefault()
+                    )
+                    MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
 
-                    }
                 }
             }
         }
@@ -439,7 +451,10 @@ private fun FixtureDetailAppBar(
             }
         },
         title = {
-            val titleAlpha = (progress - 0.5f) * 2f // Scale 0.5..1.0 to 0.0..1.0
+            // Compact bar snaps to fully opaque well before the hero below is done fading out
+            // (starts at 50% collapsed, fully formed by 80%), so it reads as a crisp toolbar
+            // rather than lingering half-transparent alongside the fading hero content.
+            val titleAlpha = ((progress - 0.5f) / 0.3f).coerceIn(0f, 1f)
             if (titleAlpha > 0f && matchDetails is Result.Success) {
                 val data = (matchDetails as Result.Success).data
                 Row(
@@ -447,37 +462,33 @@ private fun FixtureDetailAppBar(
                         .fillMaxWidth()
                         .padding(end = 16.dp)
                         .graphicsLayer { alpha = titleAlpha.coerceIn(0f, 1f) },
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FootImage(
                         url = data.teams?.home?.logo.toStringOrEmpty(),
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(28.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "${data.goals?.home ?: 0}",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = data.fixture?.status?.short ?: "FT",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = Color.White.copy(alpha = 0.7f)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "${data.goals?.away ?: 0}",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
                     FootImage(
                         url = data.teams?.away?.logo.toStringOrEmpty(),
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(28.dp)
                     )
                 }
             }

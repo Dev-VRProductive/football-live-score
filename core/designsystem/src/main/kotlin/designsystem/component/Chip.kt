@@ -220,6 +220,15 @@ fun LiveChip(
             enabled = true,
             selected = selected
         ),
+        // Floats over match-list content with no shadow of its own by default, so next to the
+        // elevated/shadowed News FAB it reads as flat, easy-to-miss text rather than a pressable
+        // control. A real elevation makes it visually "lift off" the page like the FAB does.
+        elevation = FilterChipDefaults.filterChipElevation(
+            elevation = 6.dp,
+            pressedElevation = 2.dp,
+            focusedElevation = 6.dp,
+            hoveredElevation = 8.dp
+        ),
         colors = FilterChipDefaults.filterChipColors(
             labelColor = MaterialTheme.colorScheme.primary, // Unselected text color
             selectedLabelColor = Color.White, // White when selected

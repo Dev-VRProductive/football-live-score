@@ -105,18 +105,19 @@ fun LeaguePlayersListing(
 
             when (lazyPagingItems.loadState.refresh) {
                 is LoadState.Loading -> {
-                    item { ShowLoading() }
+
+                    item { ShowLoading(Modifier.fillParentMaxSize()) }
                 }
 
                 is LoadState.Error -> {
                     item {
-                        NoPlayersFound(Modifier.fillMaxSize())
+                        NoPlayersFound(Modifier.fillParentMaxSize())
                     }
                 }
 
                 is LoadState.NotLoading -> {
                     if (lazyPagingItems.itemCount == 0) {
-                        item { NoPlayersFound(Modifier.fillMaxSize()) }
+                        item { NoPlayersFound(Modifier.fillParentMaxSize()) }
                     }
                 }
             }
@@ -124,13 +125,13 @@ fun LeaguePlayersListing(
             when (lazyPagingItems.loadState.append) {
                 is LoadState.Loading -> {
                     item {
-                        ShowLoading()
+                        ShowLoading(Modifier.fillParentMaxSize())
                     }
                 }
 
                 is LoadState.Error -> {
                     item {
-                        NoPlayersFound(Modifier.fillMaxSize())
+                        NoPlayersFound(Modifier.fillParentMaxSize())
                     }
                 }
 
@@ -147,7 +148,7 @@ fun LeaguePlayersListing(
 
 @Composable
 fun ShowLoading(modifier: Modifier = Modifier) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator(modifier = Modifier.padding(16.dp))
     }
 }

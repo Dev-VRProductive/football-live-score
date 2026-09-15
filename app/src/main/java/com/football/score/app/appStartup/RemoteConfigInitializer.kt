@@ -3,7 +3,9 @@ package com.football.score.app.appStartup
 import android.content.Context
 
 import androidx.startup.Initializer
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkManagerInitializer
@@ -19,11 +21,17 @@ class RemoteConfigInitializer : Initializer<Unit> {
             val workRequest = PeriodicWorkRequestBuilder<RemoteConfigWorker>(
                 repeatInterval = 24,
                 TimeUnit.HOURS
-            ).addTag("PeriodRemoteConfigWorker").build()
+            )
+                .setConstraints(
+                    Constraints.Builder()
+                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                        .build()
+                )
+                .addTag("PeriodRemoteConfigWorker").build()
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 "PeriodRemoteConfigWorker",
-                ExistingPeriodicWorkPolicy.REPLACE,
+                ExistingPeriodicWorkPolicy.KEEP,
                 workRequest
             )
 

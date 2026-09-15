@@ -1,4 +1,4 @@
-package com.football.score.home.navigation
+package com.football.score.app.navigation
 
 import android.app.Activity
 import android.net.Uri
@@ -10,8 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -31,7 +33,7 @@ import com.football.common.extensions.onBack
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.app.ads.manager.InterstitialAdManager
 import com.football.score.favorites.navigation.favoriteScreen
-import com.football.score.home.ui.NiaAppState
+import com.football.score.app.ui.NiaAppState
 import com.football.score.league.navigation.leagueDetailScreen
 import com.football.score.league.navigation.leagueScreen
 import com.football.score.matches.navigation.MatchRoute
@@ -44,6 +46,7 @@ import com.football.score.news.navigation.newsScreen
 import com.football.score.player.navigation.playerDetailScreen
 import com.football.score.teams.navigation.teamDetailScreen
 import com.football.score.video.navigation.videoHubScreen
+import com.football.score.video.ui.MatchHighlightsCarousel
 import timber.log.Timber
 
 @Composable
@@ -185,7 +188,14 @@ fun NiaNavHost(
             onPlayerClick = navController::navigateToPlayerDetail,
             onFixtureClick = navController::navigateToMatchDetail,
             onTeam = navController::navigateToTeamDetail,
-            onVideoClick = mainNavHostController::navigateToVideoDetail
+            onVideoClick = mainNavHostController::navigateToVideoDetail,
+            matchHighlightsSlot = { homeTeam, awayTeam ->
+                MatchHighlightsCarousel(
+                    query = "$homeTeam vs $awayTeam",
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    onVideoClick = mainNavHostController::navigateToVideoDetail
+                )
+            }
         )
         teamDetailScreen(
             onBack = navController::onBack,

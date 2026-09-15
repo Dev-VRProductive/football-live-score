@@ -33,7 +33,6 @@ import com.football.datastore.keys.PreferencesKeys.MATCH_ID
 import com.football.datastore.keys.PreferencesKeys.WIDGET_TYPE
 import com.football.model.FixtureDetail
 import com.football.score.app.MainActivity
-import com.football.score.app.widget.AlarmHelper
 import designsystem.component.MatchMiniWidgetContent
 import designsystem.component.greenColor
 import kotlinx.serialization.json.Json
@@ -103,9 +102,10 @@ fun SmallContent(context1: Context) {
                         data =
                             (fixtureDetailResult as Result.Success<Any?>).data as FixtureDetail.Response?
                         data?.apply {
-                            if (fixture?.status?.short == "FT" || fixture?.status?.long == "Match Finished") {
-                                AlarmHelper.cancelAlarm(context1, matchId, widgetType)
-                            }
+                            // Refresh scheduling is now WorkManager-only (no more per-match
+                            // AlarmManager alarm to cancel here); the periodic safety-net sweep
+                            // harmlessly re-fetches a finished match's unchanging final score
+                            // until the widget is removed.
                             MatchMiniWidgetContent(
                                 this
                             )

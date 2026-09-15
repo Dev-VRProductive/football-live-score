@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.extensions.WebRoute
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.score.more.WebViewContent
+import com.football.ui.WebViewContent
 import designsystem.theme.FootballTheme
 
 @Composable

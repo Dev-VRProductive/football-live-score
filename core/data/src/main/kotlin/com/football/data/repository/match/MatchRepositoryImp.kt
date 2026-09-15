@@ -5,15 +5,22 @@ import com.football.domain.repository.DataStoreRepository
 import com.football.domain.repository.MatchRepository
 import com.football.model.AdUnit
 import com.football.model.FixtureDetail
+import com.football.model.Fixtures
+import com.football.model.FixtureQuery
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import com.football.score.database.model.AdUnit as DbAdUnit
+import com.football.score.database.model.FixtureCache as DbFixtureCache
 import kotlinx.coroutines.flow.firstOrNull
 import timber.log.Timber
+
+private const val CACHE_TTL_MS = 30_000L
+private const val FIXTURE_CACHE_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000 // 7 days
 
 class MatchRepositoryImp @Inject constructor(
     private val demoNiaNetworkDataSource: NiaNetworkDataSource,
@@ -22,21 +29,38 @@ class MatchRepositoryImp @Inject constructor(
     private val dataStoreRepository: DataStoreRepository
 ) : MatchRepository {
 
-    private val fixtureCache = java.util.concurrent.ConcurrentHashMap<com.football.model.FixtureQuery, Pair<com.football.model.Fixtures, Long>>()
-    private val CACHE_TTL_MS = 30_000L
+    private val fixtureJson = Json { ignoreUnknownKeys = true }
 
-    override suspend fun getFixtures(query: com.football.model.FixtureQuery): com.football.model.Fixtures {
-        val cached = fixtureCache[query]
-        val currentTime = System.currentTimeMillis()
-        
-        if (cached != null && (currentTime - cached.second) < CACHE_TTL_MS) {
-            return cached.first
+    /**
+     * Room is the single, persistent home for fixture-listing freshness — this used to be an
+     * in-memory ConcurrentHashMap that (a) vanished on process death, leaving the app with
+     * nothing to show offline, and (b) grew unbounded for the life of the process with no
+     * eviction. A DB row per distinct query gives both a real offline fallback and a natural
+     * place to bound growth (see [FIXTURE_CACHE_MAX_AGE_MS] eviction below).
+     */
+    override suspend fun getFixtures(query: FixtureQuery): Fixtures {
+        val cacheKey = query.toString()
+        val now = System.currentTimeMillis()
+        val cached = footKickDatabase.fixtureCacheDao().get(cacheKey)
+
+        if (cached != null && (now - cached.cachedAt) < CACHE_TTL_MS) {
+            return fixtureJson.decodeFromString(cached.json)
         }
-        
-        val result = networkApi.getFixtures(query)
-        fixtureCache[query] = Pair(result, currentTime)
 
-        return result
+        return try {
+            val fresh = networkApi.getFixtures(query)
+            footKickDatabase.fixtureCacheDao().upsert(
+                DbFixtureCache(cacheKey = cacheKey, json = fixtureJson.encodeToString(fresh), cachedAt = now)
+            )
+            footKickDatabase.fixtureCacheDao().evictOlderThan(now - FIXTURE_CACHE_MAX_AGE_MS)
+            fresh
+        } catch (e: Exception) {
+            if (cached == null) throw e
+            // Network failed (offline, timeout, ...) — serve the last known data, however
+            // stale, rather than an error screen the UI can't recover from on its own.
+            Timber.w(e, "getFixtures: network failed, serving stale persisted cache for $cacheKey")
+            fixtureJson.decodeFromString(cached.json)
+        }
     }
 
     override suspend fun syncAdUnits() {

@@ -77,9 +77,7 @@ fun OnboardingScreen(
     var itemType by remember { mutableStateOf(items[0]) }
     LaunchedEffect(Unit) {
         onboardingViewModel.apply {
-            getSuggestedTeams()
             getLocation()
-            getSuggestedPlayers()
         }
     }
 
@@ -161,6 +159,12 @@ fun OnboardingScreen(
             LaunchedEffect(pagerState.currentPage) {
                 tabIndex = pagerState.currentPage
                 itemType = items[tabIndex]  // Ensure itemType updates on swipe
+
+                // Lazy load suggested items depending on current page to prevent simultaneous 429 burst requests
+                when (pagerState.currentPage) {
+                    1 -> onboardingViewModel.getSuggestedTeams()
+                    2 -> onboardingViewModel.getSuggestedPlayers()
+                }
             }
 
             LaunchedEffect(tabIndex) {

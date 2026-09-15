@@ -1,10 +1,14 @@
-package com.football.score.matches.ui
+package com.football.ui
 
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.extensions.toTimeFormat
 import com.football.model.Fixtures
 import com.football.model.MatchUiModel
 
+/**
+ * Shared in core:ui (not :feature:matches) because :feature:league and :feature:teams also need
+ * it to render their own match lists without depending on the matches feature module directly.
+ */
 fun Fixtures.Response.toUiModel(): MatchUiModel {
     return MatchUiModel(
         id = fixture?.id ?: 0,

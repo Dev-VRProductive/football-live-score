@@ -11,6 +11,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import androidx.compose.runtime.Composable
 import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.SearchRoute
 import com.football.model.Fixtures
@@ -53,7 +54,8 @@ fun NavGraphBuilder.matchDetailScreen(
     onFlagClick: ((TeamNav) -> Unit)? = null,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
-    onVideoClick: (String) -> Unit = {}
+    onVideoClick: (String) -> Unit = {},
+    matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null
 ) {
     composable<MatchDetailRoute>(
         deepLinks = listOf(
@@ -94,6 +96,7 @@ fun NavGraphBuilder.matchDetailScreen(
             onPlayerClick = onPlayerClick,
             onFixtureClick = onFixtureClick,
             onVideoClick = onVideoClick,
+            matchHighlightsSlot = matchHighlightsSlot,
             onTeam = onTeam,
             // You can pass `args` to the screen if needed
         )

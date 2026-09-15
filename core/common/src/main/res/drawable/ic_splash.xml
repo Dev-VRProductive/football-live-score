@@ -3,6 +3,15 @@
     android:height="288dp"
     android:viewportWidth="288"
     android:viewportHeight="288">
+  <!-- Named + pivoted at the mark's own center so ic_splash_animated.xml (the
+       android:windowSplashScreenAnimatedIcon drawable) can scale/fade the whole logo
+       as one group, rather than needing a separate animator per path. -->
+  <group
+      android:name="logo_group"
+      android:pivotX="144"
+      android:pivotY="144"
+      android:scaleX="1"
+      android:scaleY="1">
   <path
       android:pathData="M138.34,111.55V125.59H112.96V136.75H131.68V150.16H112.96V175H95.32V111.55H138.34Z"
       android:fillColor="#ffffff"/>
@@ -42,4 +51,5 @@
   <path
       android:pathData="M159.27,168.36C157.43,168.22 155.59,168.06 153.74,167.87C156.15,169.8 158.83,171.41 161.7,172.62C160.92,171.24 160.11,169.82 159.27,168.36Z"
       android:fillColor="#ffffff"/>
+  </group>
 </vector>

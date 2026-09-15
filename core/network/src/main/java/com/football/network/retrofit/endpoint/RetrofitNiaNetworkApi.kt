@@ -31,6 +31,8 @@ import com.football.network.retrofit.ResultCallAdapterFactory
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -82,6 +84,12 @@ interface RetrofitNiaNetworkApi {
     suspend fun getCoachs(@Query("team") teamId: Int): Result<List<TeamCoach>>
 
 
+    // Confirmed via a raw curl outside the app entirely that api.format11.com's proxy
+    // unconditionally injects its own "season":"2026" into the upstream api-sports.io call for
+    // this route regardless of what the client sends — and api-sports.io's real
+    // /players/seasons doesn't accept season at all ("The Season field do not exist"), so the
+    // call always errors. This is a server-side bug with no client-side parameter fix; see
+    // PlayerDetailViewModel.loadPlayerSeasons, which no longer depends on this endpoint.
     @GET(value = "players/seasons")
     suspend fun getPlayersSeason(@Query("player") teamId: String): PlayerSeasons
 
@@ -178,16 +186,20 @@ class RetrofitNiaNetwork @Inject constructor(
     var networkApi: RetrofitNiaNetworkApi? = null
     private var currentBaseUrl: String? = null // Store the current base URL
     private val networkJson = Json { ignoreUnknownKeys = true }
+    private val apiMutex = Mutex()
 
-    suspend fun getNetworkApi(): RetrofitNiaNetworkApi {
-        val currentApi = networkApi // Local variable to avoid multiple volatile reads
-
-        if (currentApi != null && currentBaseUrl == getCurrentBaseUrl()) { // Check both API and URL
-            return currentApi
+    // Guarded by apiMutex: concurrent callers (multiple ViewModels/workers can call
+    // getNetworkApi() at once) must not race to read/rebuild networkApi/currentBaseUrl,
+    // and must not observe a half-rebuilt state.
+    suspend fun getNetworkApi(): RetrofitNiaNetworkApi = apiMutex.withLock {
+        val newBaseUrl = getCurrentBaseUrl()
+        val currentApi = networkApi
+        if (currentApi != null && currentBaseUrl == newBaseUrl) { // Check both API and URL
+            return@withLock currentApi
         }
-        currentBaseUrl = getCurrentBaseUrl()
+        currentBaseUrl = newBaseUrl
         val retrofit = Retrofit.Builder()
-            .baseUrl(currentBaseUrl!!)
+            .baseUrl(newBaseUrl)
             .addCallAdapterFactory(ResultCallAdapterFactory())
             .addConverterFactory(networkJson.asConverterFactory("application/json".toMediaType()))
             .client(
@@ -195,9 +207,7 @@ class RetrofitNiaNetwork @Inject constructor(
             )
             .build()
 
-        networkApi = retrofit.create(RetrofitNiaNetworkApi::class.java)
-        return networkApi!! // Return the newly created instance
-
+        retrofit.create(RetrofitNiaNetworkApi::class.java).also { networkApi = it }
     }
 
     private suspend fun getCurrentBaseUrl(): String { // Helper function

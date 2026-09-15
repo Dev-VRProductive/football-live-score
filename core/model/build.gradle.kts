@@ -6,8 +6,6 @@ plugins {
 }
 
 dependencies {
-    api(platform(libs.androidx.compose.bom))
-    api(libs.androidx.compose.runtime)
     api(libs.kotlinx.datetime)
     api(libs.retrofit.kotlin.serialization)
     api(libs.kotlinx.serialization.json)

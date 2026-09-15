@@ -9,7 +9,11 @@
     </style>
 
     <style name="Theme.Nia.Splash" parent="NightAdjusted.Theme.Splash">
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <!-- ic_splash_animated is an <animated-vector> (scale pop-in on ic_splash's
+             "logo_group") — this actually plays on API 31+, the only tier the platform
+             SplashScreen animates an icon on at all. -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+        <item name="windowSplashScreenAnimationDuration">500</item>
         <item name="windowSplashScreenBackground">@color/splash_color</item>
         <item name="postSplashScreenTheme">@style/Theme.FootKick</item>
     </style>

@@ -1,4 +1,4 @@
-package com.football.score.home.ui
+package com.football.score.app.ui
 
 import androidx.lifecycle.ViewModel
 import com.football.analytics.AnalyticsEvent

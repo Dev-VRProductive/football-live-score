@@ -1,4 +1,4 @@
-package com.football.score.home.ui
+package com.football.score.app.ui
 
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
@@ -17,7 +17,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.navOptions
 import com.football.data.util.NetworkMonitor
 import com.football.score.favorites.navigation.navigateToFavorite
-import com.football.score.home.navigation.TopLevelDestination
+import com.football.score.app.navigation.TopLevelDestination
 import com.football.score.league.navigation.navigateToLeague
 import com.football.score.matches.navigation.navigateToMatches
 import com.football.score.more.navigation.navigateToMore

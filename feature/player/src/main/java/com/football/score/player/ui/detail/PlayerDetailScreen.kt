@@ -1,6 +1,7 @@
 package com.football.score.player.ui.detail
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +16,19 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,7 +73,7 @@ import com.football.common.result.Result
 import com.football.model.League
 import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
-import com.football.network.BuildConfig
+import com.football.score.player.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
@@ -72,7 +81,6 @@ import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTrophiesScreen
 import com.football.ui.FavUnFavBtn
-import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.SmallSpace
@@ -212,8 +220,26 @@ fun PlayerDetailScreen(
                         }
                     },
                     navigationIcon = {
-                        if (onBack != null) {
-                            BackItem(onBack)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(start = 4.dp)
+                        ) {
+                            onBack?.let { backFunc ->
+                                IconButton(onClick = backFunc) {
+                                    Icon(
+                                        imageVector = designsystem.icon.NiaIcons.ArrowBack,
+                                        contentDescription = "Back",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+
+                            PlayerYearDropdown(
+                                selectedYear = selectedYear.value,
+                                seasons = items.value,
+                                onYearSelected = { viewModel.updateSelectedYear(it) }
+                            )
                         }
                     },
                     actions = {
@@ -260,6 +286,67 @@ fun PlayerDetailScreen(
                 
                 adUnit = adUnit
             )
+        }
+    }
+}
+
+/**
+ * Season dropdown pinned in the header's app bar, next to the back button — mirrors
+ * LeagueYearDropdown's tight alignment so season selection reads the same way here as it does
+ * on the league detail screen, instead of living inside the Stats tab's own scrollable content.
+ */
+@Composable
+fun PlayerYearDropdown(
+    selectedYear: Int?,
+    seasons: List<Int?>?,
+    onYearSelected: (Int) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    selectedYear?.let { year ->
+        Box {
+            Row(
+                modifier = Modifier.clickable { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    year.toString(),
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.size(4.dp))
+                Icon(
+                    imageVector = Icons.Outlined.KeyboardArrowDown,
+                    tint = Color.White,
+                    contentDescription = stringResource(R.string.season),
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                )
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier.width(110.dp)
+            ) {
+                seasons?.forEach { y ->
+                    if (y != null) {
+                        DropdownMenuItem(
+                            onClick = {
+                                expanded = false
+                                onYearSelected(y)
+                            },
+                            text = {
+                                Text(
+                                    text = y.toString(),
+                                    fontWeight = if (y == year) FontWeight.Bold else FontWeight.Normal
+                                )
+                            },
+                            modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary)
+                        )
+                    }
+                }
+            }
         }
     }
 }

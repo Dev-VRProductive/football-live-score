@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  windowSplashScreenAnimatedIcon target — wraps the static ic_splash.xml mark in a scale
+  pop-in (0.4x -> 1.0x with an overshoot interpolator) driven by its "logo_group" group.
+  Only plays via the real platform SplashScreen (API 31+); the core-splashscreen compat
+  library on older devices shows ic_splash.xml as a static icon regardless, since it does
+  not support animated-icon playback pre-31 — see windowSplashScreenAnimationDuration in
+  themes.xml for how long the platform holds this animation before allowing exit.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/ic_splash">
+    <target android:name="logo_group">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:startOffset="50"
+                    android:duration="450"
+                    android:valueFrom="0.4"
+                    android:valueTo="1.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:startOffset="50"
+                    android:duration="450"
+                    android:valueFrom="0.4"
+                    android:valueTo="1.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/overshoot" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

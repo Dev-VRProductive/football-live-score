@@ -1,6 +1,5 @@
 package com.football.model
 
-import androidx.compose.runtime.Immutable
 import com.football.model.util.StringOrIntSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -11,7 +10,6 @@ data class FixtureDetail(
     val response: List<Response?>? = listOf(),
 ) {
 
-    @Immutable
     @Serializable
     data class Response(
         @SerialName("events")
@@ -34,7 +32,6 @@ data class FixtureDetail(
         val teams: Teams? = Teams(),
         var totalGroundRow: Int = 0
     ) {
-        @Immutable
         @Serializable
         data class Event(
             @SerialName("assist")

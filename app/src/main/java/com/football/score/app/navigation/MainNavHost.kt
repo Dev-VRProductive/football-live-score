@@ -1,4 +1,4 @@
-package com.football.score.home.navigation
+package com.football.score.app.navigation
 
 import android.net.Uri
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
@@ -12,7 +12,11 @@ import com.football.common.extensions.onBack
 import com.football.common.navigators.HOME
 import com.football.common.navigators.WELCOME
 import com.football.data.util.NetworkMonitor
-import com.football.score.home.ui.NiaApp
+import com.football.score.app.ui.NiaApp
+import com.football.score.home.navigation.navigateToHome
+import com.football.score.home.navigation.navigateToOnboarding
+import com.football.score.home.navigation.onBoardingScreen
+import com.football.score.home.navigation.onWelcomeScreen
 import com.football.score.more.navigation.webScreen
 import com.football.score.news.navigation.newsDetailScreen
 import com.football.score.video.navigation.videoDetailScreen

@@ -20,8 +20,8 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 26
-        versionName = "2.0.3"
+        versionCode = 27
+        versionName = "3.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -61,10 +61,9 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            optimization {
+                enable = true // Enables code and resource optimizations.
+            }
             if (rootProject.file("keystore.properties").exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -108,6 +107,14 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:matches"))
     implementation(project(":feature:news"))
+    // Added when the top-level nav shell (NiaApp/NiaNavHost/TopLevelDestination) moved
+    // here from :feature:home, which wired together every one of these feature screens.
+    implementation(project(":feature:more"))
+    implementation(project(":feature:favorites"))
+    implementation(project(":feature:league"))
+    implementation(project(":feature:teams"))
+    implementation(project(":feature:player"))
+    implementation(project(":feature:video"))
     implementation(project(":core:data"))
     implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
@@ -146,7 +153,9 @@ dependencies {
     implementation(libs.unity.ads)
     implementation(libs.installreferrer)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.profileinstaller)
 
+    baselineProfile(project(":benchmark"))
 }
 
 

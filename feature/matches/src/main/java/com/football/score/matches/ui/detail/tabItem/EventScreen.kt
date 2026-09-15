@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.Crossfade
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,7 +37,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,7 +57,6 @@ import com.football.data.drawable.isGoal
 import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.score.video.ui.MatchHighlightsCarousel
 import com.football.score.matches.ui.detail.tabItem.component.BettingOddsCard
 import com.football.score.matches.ui.detail.tabItem.component.MOTMCard
 import com.football.score.matches.ui.detail.tabItem.component.TopPlayersCard
@@ -61,6 +65,7 @@ import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootPlayerImage
+import designsystem.component.StatsLoading
 import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
 import androidx.compose.material3.Surface
@@ -75,6 +80,7 @@ fun EventScreen(
     onPlayerClick: (PlayerNav) -> Unit,
     showEvents: Boolean = true,
     onVideoClick: (String) -> Unit = {},
+    matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
     var isRefreshing by remember { mutableStateOf(false) }
@@ -96,29 +102,48 @@ fun EventScreen(
         isRefreshing,
         onRefresh,
     ) {
-        when (matchDetails) {
-            is Result.Error -> {
-                EventError((matchDetails as Result.Error).exception, onRefresh)
-            }
+        // Keyed on which *kind* of state we're in, not on matchDetails itself — a pull-to-refresh
+        // still produces a new Result.Success each time, and crossfading on every data refresh
+        // (rather than only on loading->content->error transitions) would just add unwanted
+        // flicker to normal updates.
+        val contentState = when (matchDetails) {
+            is Result.Loading -> "loading"
+            is Result.Error -> "error"
+            is Result.Success -> "content"
+        }
+        Crossfade(targetState = contentState, label = "eventsContentState") { state ->
+            when (state) {
+                "error" -> {
+                    EventError((matchDetails as? Result.Error)?.exception, onRefresh)
+                }
 
-            is Result.Success -> {
-                val data = (matchDetails as Result.Success).data
-                val schedule = data.events
-                if (schedule?.isEmpty() == true && showEvents) {
-                    EventError(onRetry = onRefresh)
-                } else {
-                    FixtureEventList(
-                        lineUps = schedule, onPlayerClick = onPlayerClick,
-                        onVideoClick = onVideoClick,
-                        showEvents = showEvents,
-                        matchDetailViewModel = matchDetailViewModel,
-                        fixtureData = data
+                "content" -> {
+                    val data = (matchDetails as Result.Success).data
+                    val schedule = data.events
+                    if (schedule?.isEmpty() == true && showEvents) {
+                        EventError(onRetry = onRefresh)
+                    } else {
+                        FixtureEventList(
+                            lineUps = schedule, onPlayerClick = onPlayerClick,
+                            onVideoClick = onVideoClick,
+                            showEvents = showEvents,
+                            matchHighlightsSlot = matchHighlightsSlot,
+                            matchDetailViewModel = matchDetailViewModel,
+                            fixtureData = data
+                        )
+                    }
+                }
+
+                else -> {
+                    // Purpose-built shimmer instead of a bare spinner that jump-cuts to content —
+                    // same reasoning as MatchHeaderCenterSkeleton in MatchHeader.kt.
+                    StatsLoading(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
                     )
                 }
-            }
-
-            is Result.Loading -> {
-                CircularProgressIndicator()
             }
         }
     }
@@ -141,6 +166,7 @@ fun FixtureEventList(
     onPlayerClick: (PlayerNav) -> Unit,
     onVideoClick: (String) -> Unit = {},
     showEvents: Boolean = true,
+    matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null,
     matchDetailViewModel: MatchDetailViewModel,
     fixtureData: FixtureDetail.Response?
 ) {
@@ -187,14 +213,10 @@ fun FixtureEventList(
             }
             item {
                 if (isMatchFinished && fixtureData?.fixture?.id != null) {
-                    val homeTeam = fixtureData?.teams?.home?.name ?: ""
-                    val awayTeam = fixtureData?.teams?.away?.name ?: ""
+                    val homeTeam = fixtureData.teams?.home?.name ?: ""
+                    val awayTeam = fixtureData.teams?.away?.name ?: ""
                     if (homeTeam.isNotEmpty() && awayTeam.isNotEmpty()) {
-                       MatchHighlightsCarousel(
-                            query = "$homeTeam vs $awayTeam",
-                            modifier = Modifier.padding(vertical = 8.dp),
-                            onVideoClick = onVideoClick
-                        )
+                        matchHighlightsSlot?.invoke(homeTeam, awayTeam)
                     }
                 }
             }
@@ -320,6 +342,22 @@ private fun EventTime(event: FixtureDetail.Response.Event) {
     }
 }
 
+// Plain fontSize/color Text left the digit visibly riding high in the badge circle — Android's
+// default font padding reserves extra space above the glyph than below it. includeFontPadding =
+// false plus a Center-aligned, trimmed line height is what actually centers it.
+private val jerseyBadgeTextStyle = TextStyle(
+    color = Color.White,
+    fontSize = 9.sp,
+    fontWeight = FontWeight.ExtraBold,
+    textAlign = TextAlign.Center,
+    lineHeight = 9.sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+    lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.Both
+    )
+)
+
 @Composable
 private fun EventContent(
     event: FixtureDetail.Response.Event,
@@ -366,17 +404,20 @@ private fun EventContent(
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
-                                        .size(14.dp)
+                                        // Nudged outward so it peeks off the photo's corner
+                                        // instead of sitting on top of it (BottomEnd alone
+                                        // placed it square on the corner, covering a chunk of
+                                        // the player's face).
+                                        .offset(x = 3.dp, y = 3.dp)
+                                        .size(17.dp)
                                         .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary)
+                                        .background(greenColor)
                                         .border(1.dp, Color.White, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = playerNum.toString(),
-                                        color = Color.White,
-                                        fontSize = 7.sp,
-                                        fontWeight = FontWeight.ExtraBold
+                                        style = jerseyBadgeTextStyle
                                     )
                                 }
                             }
@@ -399,17 +440,20 @@ private fun EventContent(
                                 Box(
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
-                                        .size(14.dp)
+                                        // Nudged outward so it peeks off the photo's corner
+                                        // instead of sitting on top of it (BottomEnd alone
+                                        // placed it square on the corner, covering a chunk of
+                                        // the player's face).
+                                        .offset(x = 3.dp, y = 3.dp)
+                                        .size(17.dp)
                                         .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.primary)
+                                        .background(greenColor)
                                         .border(1.dp, Color.White, CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
                                         text = playerNum.toString(),
-                                        color = Color.White,
-                                        fontSize = 7.sp,
-                                        fontWeight = FontWeight.ExtraBold
+                                        style = jerseyBadgeTextStyle
                                     )
                                 }
                             }

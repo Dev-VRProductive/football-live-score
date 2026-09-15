@@ -21,6 +21,7 @@ dependencyResolutionManagement {
 rootProject.name = "Format"
 include(":app")
 include(":lint")
+include(":benchmark")
 
 include(":core:analytics")
 include(":core:common")

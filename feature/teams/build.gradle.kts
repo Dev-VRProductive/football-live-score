@@ -13,6 +13,11 @@ extensions.configure<com.android.build.api.dsl.LibraryExtension> {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // Generates this module's own BuildConfig.FLAVOR — was previously reached via
+    // :core:network's BuildConfig, which required a cross-module import with no real need.
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 kotlin {
@@ -27,8 +32,6 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
-    implementation(project(":feature:matches"))
-    api(project(":core:database"))
     ksp(libs.androidx.hilt.compiler)
 
     implementation(project(":core:ui"))

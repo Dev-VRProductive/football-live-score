@@ -2,10 +2,12 @@ package com.football.score.matches.ui.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +15,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -33,13 +37,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.FixtureType
@@ -51,13 +60,15 @@ import com.football.model.Fixtures
 import com.football.model.League
 import com.football.model.Leagues
 import com.football.model.ListItem
+import com.football.model.Player
 import com.football.model.PlayerProfile
 import com.football.model.Team
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
-import com.football.score.matches.ui.list.MatchItem
-import com.football.score.matches.ui.toUiModel
+import com.football.ui.MatchItem
+import com.football.ui.stability.StableMatchUiModel
+import com.football.ui.toUiModel
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import designsystem.F11Card
@@ -87,6 +98,7 @@ fun SearchScreen(
 ) {
     val context = LocalContext.current
     val result by viewModel.items.collectAsStateWithLifecycle(Result.Loading())
+    val trendingPlayers by viewModel.trendingPlayers.collectAsStateWithLifecycle()
     val selectedDate = viewModel.selectedDate.collectAsStateWithLifecycle(null)
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
@@ -240,13 +252,26 @@ fun SearchScreen(
                     }
                     when (result) {
                         is Result.Error -> {
-                            Error(
-                                modifier = Modifier.fillMaxSize(),
-                                errorType = ErrorType.NoResult,
-                                message = stringResource(
-                                    id = R.string.no_result_found_for, query
+                            // An empty query can still land here (e.g. the Matches chip's
+                            // default "today"/"yesterday" fetch failing before the user has
+                            // typed anything) — showing "No results found for ..." with nothing
+                            // after "for" reads as a bug rather than a real empty-search result,
+                            // so a blank query gets the neutral idle prompt instead.
+                            if (query.isNotBlank()) {
+                                Error(
+                                    modifier = Modifier.fillMaxSize(),
+                                    errorType = ErrorType.NoResult,
+                                    message = stringResource(
+                                        id = R.string.no_result_found_for, query
+                                    )
                                 )
-                            )
+                            } else {
+                                SearchIdlePrompt(
+                                    modifier = Modifier.fillMaxSize(),
+                                    trendingPlayers = if (selectedChip == chipItems[2]) trendingPlayers else emptyList(),
+                                    onPlayerClick = onPlayerClick
+                                )
+                            }
                         }
 
                         is Result.Loading -> {
@@ -267,6 +292,12 @@ fun SearchScreen(
                                         id = R.string.no_result_found_for, query
                                     )
                                 )
+                            } else if (data.isEmpty() && query.isEmpty()) {
+                                SearchIdlePrompt(
+                                    modifier = Modifier.fillMaxSize(),
+                                    trendingPlayers = if (selectedChip == chipItems[2]) trendingPlayers else emptyList(),
+                                    onPlayerClick = onPlayerClick
+                                )
                             } else {
 
                                 LazyColumn {
@@ -286,7 +317,7 @@ fun SearchScreen(
                                             )
 
                                             is Fixtures.Response -> MatchItem(
-                                                item.toUiModel(), onFixtureClick, fixtureType = FixtureType.TEAMS
+                                                StableMatchUiModel(item.toUiModel()), onFixtureClick, fixtureType = FixtureType.TEAMS
                                             )
                                         }
                                     }
@@ -307,6 +338,92 @@ fun SearchScreen(
 
 
             })
+    }
+}
+
+@Composable
+private fun SearchIdlePrompt(
+    modifier: Modifier = Modifier,
+    trendingPlayers: List<Player> = emptyList(),
+    onPlayerClick: (PlayerNav) -> Unit = {}
+) {
+    // Only the Players chip has a real "trending" data source to draw from (the same
+    // suggested-players list the onboarding flow uses) — other chip types fall back to the
+    // plain prompt rather than fabricating trending teams/leagues/matches with no backing data.
+    if (trendingPlayers.isNotEmpty()) {
+        Column(modifier = modifier.padding(top = 16.dp)) {
+            Text(
+                text = stringResource(id = R.string.trending_players),
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+            MinSpace()
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp)
+            ) {
+                items(trendingPlayers, key = { it.id ?: it.hashCode() }) { player ->
+                    TrendingPlayerChip(
+                        player = player,
+                        onClick = {
+                            onPlayerClick(
+                                PlayerNav(
+                                    id = player.id.toStringOrEmpty(),
+                                    name = player.name.toStringOrEmpty(),
+                                    logo = player.photo.toStringOrEmpty()
+                                )
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                Icons.Default.Search,
+                contentDescription = null,
+                modifier = Modifier.size(64.dp),
+                tint = Color(0xFFBBC2B7)
+            )
+            MinSpace()
+            Text(
+                text = stringResource(id = R.string.search_idle_prompt),
+                textAlign = TextAlign.Center,
+                color = Color(0xFF8A8A8A)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrendingPlayerChip(player: Player, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, Color(0xFFDDDDDD), RoundedCornerShape(50))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        FootImage(
+            url = player.photo.toStringOrEmpty(),
+            contentDescription = player.name.toStringOrEmpty(),
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = player.name.toStringOrEmpty(),
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
 

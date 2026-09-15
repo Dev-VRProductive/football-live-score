@@ -101,7 +101,7 @@ fun PlayerStatsScreen(
             is Result.Success -> {
                 TeamStats(
                     modifier = modifier,
-                    (profileState.value as Result.Success<PlayerStatistics.Response?>).data
+                    response = (profileState.value as Result.Success<PlayerStatistics.Response?>).data
                 )
 
             }
@@ -121,9 +121,14 @@ private fun PlayerStatsError(throwable: Throwable? = Exception(), onRetry: () ->
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TeamStats(modifier: Modifier = Modifier, response: PlayerStatistics.Response?) {
+fun TeamStats(
+    modifier: Modifier = Modifier,
+    response: PlayerStatistics.Response?
+) {
     var playerStatsExpand by remember { mutableStateOf(false) }
-    var playerStatByLeague by remember { mutableStateOf(response?.statistics?.firstOrNull()) }
+    // Keyed on `response` — switching seasons now produces a new response, and without the key
+    // this stayed pinned to whichever league was selected the first time TeamStats composed.
+    var playerStatByLeague by remember(response) { mutableStateOf(response?.statistics?.firstOrNull()) }
 
 
     LazyColumn(Modifier.fillMaxSize()) {

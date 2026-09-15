@@ -40,8 +40,9 @@ import com.football.common.result.Result
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
 import com.football.score.matches.ui.detail.MatchDetailViewModel
-import com.football.score.matches.ui.list.MatchItem
-import com.football.score.matches.ui.toUiModel
+import com.football.ui.MatchItem
+import com.football.ui.stability.StableMatchUiModel
+import com.football.ui.toUiModel
 import com.football.ui.ItemError
 import com.football.ui.SegmentedControl
 import designsystem.F11Card
@@ -160,7 +161,7 @@ fun H2HListScreen(
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 MatchItem(
-                    lineUp.toUiModel(),
+                    StableMatchUiModel(lineUp.toUiModel()),
                     onFixtureClick = onFixtureClick,
                     fixtureType = FixtureType.H2H
                 )

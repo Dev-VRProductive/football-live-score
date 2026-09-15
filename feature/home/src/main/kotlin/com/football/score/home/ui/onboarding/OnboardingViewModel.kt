@@ -23,7 +23,6 @@ import com.football.model.Team
 import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -136,47 +135,7 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    fun checkLeagueFavorite(leagueId: String) {
-        viewModelScope.launch(ioDispatcher) {
-            followingUseCase.isLeagueFavorite(leagueId).collectLatest { favoriteLeague ->
-                val updatedFavorites = _favoriteLeagues.value.toMutableSet()
-                if (favoriteLeague?.id != null) {
-                    updatedFavorites.add(favoriteLeague.id.toStringOrEmpty())
-                } else {
-                    updatedFavorites.remove(leagueId)
-                }
-                _favoriteLeagues.value = updatedFavorites // ✅ Directly update value
-            }
-        }
-    }
 
-    fun checkTeamFavorite(teamId: String) {
-        viewModelScope.launch(ioDispatcher) {
-            followingUseCase.isTeamFollowing(teamId).collectLatest { favorite ->
-                val updatedFavorites = _favoriteTeams.value.toMutableSet()
-                if (favorite?.id != null) {
-                    updatedFavorites.add(favorite.id.toStringOrEmpty())
-                } else {
-                    updatedFavorites.remove(teamId)
-                }
-                _favoriteTeams.value = updatedFavorites // ✅ Directly update value
-            }
-        }
-    }
-
-    fun checkPlayerFavorite(playerId: String) {
-        viewModelScope.launch(ioDispatcher) {
-            followingUseCase.isPlayerFavorite(playerId).collectLatest { favorite ->
-                val updatedFavorites = _favoritePlayers.value.toMutableSet()
-                if (favorite?.id != null) {
-                    updatedFavorites.add(favorite.id.toStringOrEmpty())
-                } else {
-                    updatedFavorites.remove(playerId)
-                }
-                _favoritePlayers.value = updatedFavorites // ✅ Directly update value
-            }
-        }
-    }
 
     fun addTeamToFollowing(team: Team) = viewModelScope.launch {
         followingUseCase.addTeamToFavorite(team)
@@ -211,10 +170,10 @@ class OnboardingViewModel @Inject constructor(
 
     fun logEventForSkipForOnboarding() {
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             val totalFavTeams = (followingUseCase.getAllTeams().firstOrNull() ?: emptyList()).size
             val totalFavLeagues = (followingUseCase.getAllLeagues().firstOrNull() ?: emptyList()).size
-            val totalFavPlayers = (followingUseCase.getAllTeams().firstOrNull() ?: emptyList()).size
+            val totalFavPlayers = (followingUseCase.getAllPlayers().firstOrNull() ?: emptyList()).size
 
             val selectedFavs = mutableListOf<String>().apply {
                 if (totalFavLeagues > 0) add("leagues")

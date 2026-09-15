@@ -34,11 +34,14 @@ fun StatComparisonRow(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = homeValue,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (homeProgress > awayProgress) homeColor else MaterialTheme.colorScheme.onSurface
+            // Every row gets a pill on both sides (not just the leader) so the value reads as a
+            // shape+color signal before the number itself, matching the pill language already
+            // used for the score/possession chips elsewhere in the app — previously only
+            // possession got this treatment while every other stat was plain text.
+            StatValuePill(
+                value = homeValue,
+                highlighted = homeProgress >= awayProgress,
+                color = homeColor
             )
             Text(
                 text = title.uppercase(),
@@ -46,11 +49,10 @@ fun StatComparisonRow(
                 color = MaterialTheme.colorScheme.secondary,
                 fontWeight = FontWeight.Bold
             )
-            Text(
-                text = awayValue,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (awayProgress > homeProgress) homeColor else MaterialTheme.colorScheme.onSurface
+            StatValuePill(
+                value = awayValue,
+                highlighted = awayProgress > homeProgress,
+                color = awayColor
             )
         }
         
@@ -99,4 +101,18 @@ fun StatComparisonRow(
             }
         }
     }
+}
+
+@Composable
+private fun StatValuePill(value: String, highlighted: Boolean, color: Color) {
+    Text(
+        text = value,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold,
+        color = if (highlighted) Color.White else MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (highlighted) color else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+            .padding(horizontal = 10.dp, vertical = 3.dp)
+    )
 }

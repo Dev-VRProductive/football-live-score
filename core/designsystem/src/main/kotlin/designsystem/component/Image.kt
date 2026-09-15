@@ -61,11 +61,16 @@ fun FootImage(
     contentDescription: String? = "TeamIcon",
     contentScale: ContentScale = ContentScale.Fit
 ) {
+    // A missing/broken crest URL (common for lower-league teams the API has no logo for)
+    // otherwise renders Coil's bare "broken image" glyph — a neutral placeholder reads as
+    // finished rather than as a loading failure.
     AsyncImage(
         model = url,
         contentDescription = contentDescription,
-        modifier = modifier, contentScale = contentScale
-
+        modifier = modifier,
+        contentScale = contentScale,
+        placeholder = painterResource(R.drawable.ic_league_default),
+        error = painterResource(R.drawable.ic_league_default)
     )
 }
 
@@ -143,8 +148,10 @@ fun SmallTeamIcon(
     AsyncImage(
         model = url,
         contentDescription = contentDescription,
-        modifier = modifier, contentScale = ContentScale.Fit
-
+        modifier = modifier,
+        contentScale = ContentScale.Fit,
+        placeholder = painterResource(R.drawable.ic_league_default),
+        error = painterResource(R.drawable.ic_league_default)
     )
 }
 

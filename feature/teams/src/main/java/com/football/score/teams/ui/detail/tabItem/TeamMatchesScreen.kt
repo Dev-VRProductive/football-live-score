@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,8 +19,9 @@ import com.football.analytics.AnalyticsEvent
 import com.football.common.FixtureType
 import com.football.common.R
 import com.football.model.Fixtures
-import com.football.score.matches.ui.list.MatchItem
-import com.football.score.matches.ui.toUiModel
+import com.football.ui.MatchItem
+import com.football.ui.stability.StableMatchUiModel
+import com.football.ui.toUiModel
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
 import designsystem.component.BaseLayout
@@ -43,11 +40,7 @@ fun TeamMatchesScreen(
     val lazyPagingItems = teamDetailViewModel.getMatches(teamDetailViewModel.teamDetailInfo.teamId)
         .collectAsLazyPagingItems()
     teamDetailViewModel.logEvent(AnalyticsEvent.TabName.MATCHES)
-    var showEmptyView by remember { mutableStateOf(false) }
     BaseLayout {
-        if (showEmptyView) {
-            MatchError()
-        }
         LazyColumn(Modifier.fillMaxSize()) {
 
             items(lazyPagingItems.itemCount) { index ->
@@ -60,7 +53,7 @@ fun TeamMatchesScreen(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             MatchItem(
-                                fixtureItem = item.toUiModel(),
+                                fixtureItem = StableMatchUiModel(item.toUiModel()),
                                 onFixtureClick = onFixtureClick,
                                 teamId = teamDetailViewModel.teamDetailInfo.teamId,
                                 fixtureType = FixtureType.TEAMS
@@ -69,20 +62,39 @@ fun TeamMatchesScreen(
                     }
                 }
             }
-            when (lazyPagingItems.loadState.append) {
+
+            // Initial load: was never checked before, so the tab showed nothing at all
+            // (no skeleton, no spinner) for however long the first page took to arrive.
+            when (lazyPagingItems.loadState.refresh) {
                 is LoadState.Loading -> {
-                    items(20) {
+                    items(8) {
                         Loading()
                     }
                 }
 
                 is LoadState.Error -> {
-                    showEmptyView = true
+                    item { MatchError(Modifier.fillParentMaxSize()) }
                 }
 
                 is LoadState.NotLoading -> {
-                    showEmptyView = false
+                    if (lazyPagingItems.itemCount == 0) {
+                        item { MatchError(Modifier.fillParentMaxSize()) }
+                    }
                 }
+            }
+
+            when (lazyPagingItems.loadState.append) {
+                is LoadState.Loading -> {
+                    items(4) {
+                        Loading()
+                    }
+                }
+
+                is LoadState.Error -> {
+                    item { MatchError(Modifier.fillParentMaxSize()) }
+                }
+
+                is LoadState.NotLoading -> {}
             }
         }
     }
@@ -100,8 +112,8 @@ private fun Loading() {
 }
 
 @Composable
-private fun MatchError() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+private fun MatchError(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ItemError(
             type = stringResource(R.string.team),
             item = stringResource(R.string.matches)

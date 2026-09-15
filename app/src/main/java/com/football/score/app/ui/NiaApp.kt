@@ -1,7 +1,9 @@
-package com.football.score.home.ui
+package com.football.score.app.ui
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +51,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,19 +61,20 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.football.common.Utils
 import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
-import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
-import com.football.score.home.navigation.NiaNavHost
-import com.football.score.home.navigation.TopLevelDestination
+import com.football.score.app.navigation.NiaNavHost
+import com.football.score.app.navigation.TopLevelDestination
 import androidx.compose.ui.tooling.preview.Preview
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
 import designsystem.theme.FootballTheme
+import designsystem.theme.GoalColor
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.reflect.KClass
 
@@ -192,56 +196,73 @@ fun NiaAppContent(
     val topLevelDestinations = TopLevelDestination.entries
     val currentTopLevelDestination = appState?.currentTopLevelDestination
 
+    // The "LIVE" toggle chip (MatchesScreen.kt's LiveChip) only renders on the Matches
+    // destination's "Today" pager page — mirror that exact condition here so the FAB only
+    // moves up when the chip it's stacking above is actually on screen, not for the whole
+    // Matches destination regardless of which date tab is selected.
+    val isLiveChipVisible = currentTopLevelDestination == TopLevelDestination.MATCHES &&
+        Utils.isTodayDate(currentMatch)
+    val newsFabBottomPadding by animateDpAsState(
+        targetValue = if (isLiveChipVisible) 64.dp else 16.dp,
+        animationSpec = tween(durationMillis = 250),
+        label = "newsFabBottomPadding"
+    )
+
     NiaNavigationSuiteScaffold(
         navigationSuiteItems = {
             topLevelDestinations.forEach { destination ->
                 val selected = currentDestination.isRouteInHierarchy(destination.baseRoute)
 
+                // MaterialTheme.colorScheme.onSurface (Black) was used for both the selected AND
+                // unselected icon/label — meaning every bottom-nav item, active or not, rendered
+                // in the exact same color with no visual indicator of which tab you're on.
+                // onSurfaceVariant isn't a safe substitute either: it's literally Color.White in
+                // this app's light theme (invisible on the white bottom bar) — see Theme.kt. Using
+                // explicit, known-good colors instead: brand green for selected, muted gray for not.
+                val unselectedNavColor = Color(0xFF8A8F98)
                 item(
                     selected = selected,
                     onClick = { onNavigateToTopLevel(destination) },
                     icon = {
-                        val iconColor = MaterialTheme.colorScheme.onSurface
                         if (destination.unselectedIcon is ImageVector) {
                             Icon(
                                 imageVector = destination.unselectedIcon,
                                 contentDescription = stringResource(destination.titleTextId),
-                                tint = iconColor
+                                tint = unselectedNavColor
                             )
                         } else {
                             Image(
                                 painter = painterResource(destination.unselectedIcon as Int),
                                 contentDescription = stringResource(destination.titleTextId),
-                                colorFilter = ColorFilter.tint(iconColor)
+                                colorFilter = ColorFilter.tint(unselectedNavColor)
                             )
                         }
                     },
                     selectedIcon = {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            val iconColor = MaterialTheme.colorScheme.onSurface
                             if (destination.selectedIcon is ImageVector) {
                                 Icon(
                                     imageVector = destination.selectedIcon,
                                     contentDescription = stringResource(destination.titleTextId),
-                                    tint = iconColor
+                                    tint = GoalColor
                                 )
                             } else {
                                 Image(
                                     painter = painterResource(destination.selectedIcon as Int),
                                     contentDescription = stringResource(destination.titleTextId),
-                                    colorFilter = ColorFilter.tint(iconColor)
+                                    colorFilter = ColorFilter.tint(GoalColor)
                                 )
                             }
                         }
                     },
                     label = {
-                        val iconColor = MaterialTheme.colorScheme.onSurface
                         Text(
                             stringResource(destination.iconTextId),
-                            color = iconColor,
+                            color = if (selected) GoalColor else unselectedNavColor,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
-                            fontSize = 11.sp
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                         )
                     },
                     modifier = Modifier.testTag("NiaNavItem"),
@@ -261,17 +282,32 @@ fun NiaAppContent(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             floatingActionButton = {
                 if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO) {
-                    val bottomPadding = if (currentTopLevelDestination == TopLevelDestination.MATCHES) 90.dp else 16.dp
+                    // Scaffold already lifts the FAB above bottomBar (bottom nav + ad banner)
+                    // automatically. The Matches destination previously added an extra 90.dp on
+                    // top of that, which floated the FAB up into the middle of the scrolling
+                    // match list and clipped row content (team names, the LIVE badge) instead of
+                    // sitting just above the ad banner like every other destination.
                     FloatingActionButton(
                         onClick = onNavigateToNews,
-                        modifier = Modifier.padding(bottom = bottomPadding, end = 8.dp),
-                        containerColor = MaterialTheme.colorScheme.primary, // Using primary for more visibility
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        // Animates between stacking above the Matches tab's "LIVE" toggle chip
+                        // (when it's actually on screen — the Today pager page) and the FAB's
+                        // normal lower position everywhere else, instead of jump-cutting between
+                        // the two or sitting with a dead gap beneath it when the chip is hidden.
+                        modifier = Modifier.padding(
+                            bottom = newsFabBottomPadding,
+                            end = 8.dp
+                        ),
+                        // MaterialTheme.colorScheme.primary is literally Color.Black in this
+                        // app's light theme (and white in dark theme, see Theme.kt) — not the
+                        // brand green — so this rendered as a flat black button. GoalColor is
+                        // the same #1DB954 green used across the header/badges/score accents.
+                        containerColor = GoalColor,
+                        contentColor = Color.White,
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Newspaper,
                             contentDescription = stringResource(com.football.common.R.string.news),
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            tint = Color.White
                         )
                     }
                 }

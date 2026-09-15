@@ -12,6 +12,7 @@ import com.football.score.database.model.MatchPoll
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import java.util.Locale
 import javax.inject.Inject
 
@@ -51,8 +52,8 @@ class PollRepositoryImp @Inject constructor(
         }
     }
 
-    override fun getVote(fixtureId: Int): Flow<MatchPoll?> {
-        return database.matchPollDao().getPoll(fixtureId)
+    override fun getVote(fixtureId: Int): Flow<String?> {
+        return database.matchPollDao().getPoll(fixtureId).map { it?.vote }
     }
 
     override suspend fun getGlobalStats(fixtureId: Int): PollStats {
