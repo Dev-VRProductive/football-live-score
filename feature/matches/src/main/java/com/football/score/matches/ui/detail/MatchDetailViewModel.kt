@@ -26,8 +26,6 @@ import com.football.model.H2HQuery
 import com.football.model.Injuries
 import com.football.model.PollStats
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,7 +35,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -59,9 +56,6 @@ class MatchDetailViewModel @Inject constructor(
     private val _userVote = MutableStateFlow<String?>(null)
     val userVote = _userVote.asStateFlow()
 
-    private val _showAppWidgetBottomSheet = MutableStateFlow(false)
-    val showAppWidgetBottomsheet = _showAppWidgetBottomSheet.asStateFlow()
-
     private val _tabs = MutableStateFlow<List<MatchItem>>(emptyList())
     val tabs = _tabs.asStateFlow()
 
@@ -76,8 +70,6 @@ class MatchDetailViewModel @Inject constructor(
     private val _odds = MutableStateFlow<Result<Odds>?>(null)
     val odds: StateFlow<Result<Odds>?> = _odds.asStateFlow()
 
-    private val _injuries = MutableStateFlow<Result<Injuries>>(Result.Loading())
-    val injuries: StateFlow<Result<Injuries>> = _injuries.asStateFlow()
 
     private val _h2h = MutableStateFlow<Result<FixtureH2H>>(Result.Loading())
     val h2h: StateFlow<Result<FixtureH2H>> = _h2h.asStateFlow()
@@ -88,7 +80,6 @@ class MatchDetailViewModel @Inject constructor(
         loadPollStats()
         loadPredictions()
         loadOdds()
-        loadInjuries()
         loadH2H()
         preloadRewardedAd()
     }
@@ -135,14 +126,6 @@ class MatchDetailViewModel @Inject constructor(
         }
     }
 
-    private fun loadInjuries() {
-        viewModelScope.launch {
-            matchUseCase.getInjuries(FixtureQuery(id = matchDetail.matchId.toIntOrNull()))
-                .collectLatest { result ->
-                    _injuries.value = result
-                }
-        }
-    }
 
     private fun loadH2H() {
         viewModelScope.launch {
@@ -238,14 +221,6 @@ class MatchDetailViewModel @Inject constructor(
             matchUseCase.savePollVote(fixtureId, vote)
             loadPollStats()
         }
-    }
-
-    fun showBottomSheet() {
-        _showAppWidgetBottomSheet.value = true
-    }
-
-    fun hideBottomSheet() {
-        _showAppWidgetBottomSheet.value = false
     }
 
     fun logEvent(name: String) {

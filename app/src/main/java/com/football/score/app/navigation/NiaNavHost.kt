@@ -56,7 +56,14 @@ fun NiaNavHost(
     mainNavHostController: NavHostController,
     modifier: Modifier = Modifier,
     matchDateChange: String,
-    currentMatchDate: (String) -> Unit, uri: Uri? = null
+    currentMatchDate: (String) -> Unit,
+    onMatchesOverflowState: (
+        sortByTime: Boolean,
+        onToggleSortByTime: () -> Unit,
+        onCollapseAllLeagues: () -> Unit,
+        onExpandAllLeagues: () -> Unit
+    ) -> Unit = { _, _, _, _ -> },
+    uri: Uri? = null
 ) {
     val navController = appState.navController
     var showVideoId by remember { mutableStateOf<String?>(null) }
@@ -170,7 +177,8 @@ fun NiaNavHost(
             onLeagueClick = navController::navigateToLeagueDetail,
             matchDate = matchDateChange,
             currentMatchDate = currentMatchDate,
-            onVideoClick = mainNavHostController::navigateToVideoDetail
+            onVideoClick = mainNavHostController::navigateToVideoDetail,
+            onOverflowState = onMatchesOverflowState
         )
         leagueScreen(navController::navigateToLeagueDetail)
         searchScreen(

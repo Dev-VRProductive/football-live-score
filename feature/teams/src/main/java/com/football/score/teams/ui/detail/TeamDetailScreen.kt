@@ -103,7 +103,7 @@ fun TeamDetailScreen(
 ) {
     LaunchedEffect(viewModel.teamDetailInfo.teamId) {
         viewModel.loadTeamLeagues(viewModel.teamDetailInfo.teamId)
-        viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "33" else viewModel.teamDetailInfo.teamId)
+        viewModel.checkTeamFollowing(viewModel.teamDetailInfo.teamId)
     }
     var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
     val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)

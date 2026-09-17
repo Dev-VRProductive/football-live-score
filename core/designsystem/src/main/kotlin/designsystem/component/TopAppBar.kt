@@ -4,13 +4,17 @@ package designsystem.component
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,6 +24,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -29,7 +37,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import designsystem.icon.NiaIcons
+import designsystem.theme.customFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,15 +152,23 @@ fun MyTopAppBarWithNavigation(
     titleTextId: Int = com.football.common.R.string.app_name,
     onSearch: ((String) -> Unit)? = null,
     onMatchSchedule: (() -> Unit)? = null,
+    sortByTime: Boolean = false,
+    onToggleSortByTime: (() -> Unit)? = null,
+    onCollapseAllLeagues: (() -> Unit)? = null,
+    onExpandAllLeagues: (() -> Unit)? = null,
 ) {
     TopAppBar(
         title = {
-            NiaImage(
-                drawableRes = com.football.common.R.drawable.ic_app_header,
-                contentDescription = "TopIcon",
-                modifier = Modifier.size(50.dp)
+            Text(
+                text = stringResource(id = com.football.common.R.string.app_name),
+                style = TextStyle(
+                    fontFamily = customFontFamily,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 24.sp,
+                    letterSpacing = 0.5.sp,
+                    color = Color.White
+                )
             )
-
         },
         navigationIcon = {
 
@@ -189,6 +207,43 @@ fun MyTopAppBarWithNavigation(
                                 },
                             contentDescription = ""
                         )
+                        MinSpace()
+                        Box {
+                            var expanded by remember { mutableStateOf(false) }
+                            Icon(
+                                imageVector = NiaIcons.MoreVert,
+                                modifier = Modifier
+                                    .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                                    .clickable { expanded = true },
+                                contentDescription = stringResource(id = com.football.common.R.string.more_options)
+                            )
+                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(id = com.football.common.R.string.by_time)) },
+                                    trailingIcon = {
+                                        Checkbox(
+                                            checked = sortByTime,
+                                            onCheckedChange = { onToggleSortByTime?.invoke() }
+                                        )
+                                    },
+                                    onClick = { onToggleSortByTime?.invoke() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(id = com.football.common.R.string.collapse_all_leagues)) },
+                                    onClick = {
+                                        expanded = false
+                                        onCollapseAllLeagues?.invoke()
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(id = com.football.common.R.string.expand_all_leagues)) },
+                                    onClick = {
+                                        expanded = false
+                                        onExpandAllLeagues?.invoke()
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
 

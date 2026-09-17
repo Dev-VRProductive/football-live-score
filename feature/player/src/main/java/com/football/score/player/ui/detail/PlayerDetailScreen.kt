@@ -102,7 +102,7 @@ fun PlayerDetailScreen(
     val profileState =
         viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     val selectedSeason = viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
-    viewModel.checkPlayerFollowing(if (BuildConfig.FLAVOR == "demo") "276" else viewModel.playerId)
+    viewModel.checkPlayerFollowing(viewModel.playerId)
     val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())

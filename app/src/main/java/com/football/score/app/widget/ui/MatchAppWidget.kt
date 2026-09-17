@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.Button
@@ -37,6 +38,7 @@ import androidx.glance.layout.size
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import com.football.common.R
 import com.football.common.extensions.getDeeplink
 import com.football.common.extensions.toStringOrEmpty
@@ -195,7 +197,10 @@ fun LoadingContent() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CircularProgressIndicator(modifier = GlanceModifier.size(50.dp))
+        CircularProgressIndicator(
+            modifier = GlanceModifier.size(50.dp),
+            color = ColorProvider(Color.White)
+        )
     }
 }
 

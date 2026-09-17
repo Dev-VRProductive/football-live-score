@@ -63,12 +63,20 @@ class LeagueDetailViewModel @Inject constructor(
     private var _leagues: MutableStateFlow<Leagues.Response?> = MutableStateFlow(null)
     val leagueItem: Flow<Leagues.Response?> get() = _leagues
 
+    // Distinct from `leagueItem` being null while still loading: this is only set when the fetch
+    // has actually failed, so the UI can tell "loading" and "failed" apart instead of both
+    // rendering as an indefinite shimmer placeholder.
+    private var _leagueError: MutableStateFlow<Throwable?> = MutableStateFlow(null)
+    val leagueError: Flow<Throwable?> get() = _leagueError
+
     fun getLeagueById(leagueId: Int) {
         viewModelScope.launch {
+            _leagueError.emit(null)
             leagueUseCase.getLeagueById(leagueId).collectLatest {
                 when (it) {
                     is Result.Error -> {
                         _leagues.emit(null)
+                        _leagueError.emit(it.exception)
                     }
 
                     is Result.Loading -> {

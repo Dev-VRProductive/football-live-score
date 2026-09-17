@@ -112,6 +112,14 @@ fun NiaApp(
     var currentMatch by remember { mutableStateOf("") }
     var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
+    // Matches screen's overflow menu (⋮ next to the calendar icon) lives in the shared top app
+    // bar, outside MatchesScreen's own composition — MatchesScreen pushes its sortByTime state
+    // and actions up here via onMatchesOverflowState, mirroring matchDateChange/currentMatch.
+    var matchesSortByTime by remember { mutableStateOf(false) }
+    var onToggleMatchesSortByTime by remember { mutableStateOf<() -> Unit>({}) }
+    var onCollapseAllLeagues by remember { mutableStateOf<() -> Unit>({}) }
+    var onExpandAllLeagues by remember { mutableStateOf<() -> Unit>({}) }
+
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {
         niaAppViewModel.getHomeAdUnit().collectLatest {
@@ -153,7 +161,11 @@ fun NiaApp(
         onMatchScheduleClick = {
             showSheet = true
             niaAppViewModel.logEventForCalenderAction()
-        }
+        },
+        matchesSortByTime = matchesSortByTime,
+        onToggleMatchesSortByTime = onToggleMatchesSortByTime,
+        onCollapseAllLeagues = onCollapseAllLeagues,
+        onExpandAllLeagues = onExpandAllLeagues
     ) { padding, shouldShowTopAppBar ->
         // This lambda holds the actual NavHost content injection
         NiaNavHost(
@@ -168,6 +180,12 @@ fun NiaApp(
             },
             matchDateChange = matchDateChange,
             currentMatchDate = { currentMatch = it },
+            onMatchesOverflowState = { sortByTime, toggle, collapseAll, expandAll ->
+                matchesSortByTime = sortByTime
+                onToggleMatchesSortByTime = toggle
+                onCollapseAllLeagues = collapseAll
+                onExpandAllLeagues = expandAll
+            },
             uri = deeplink
         )
     }
@@ -191,6 +209,10 @@ fun NiaAppContent(
     onNavigateToNews: () -> Unit,
     onSearch: (String) -> Unit,
     onMatchScheduleClick: () -> Unit,
+    matchesSortByTime: Boolean = false,
+    onToggleMatchesSortByTime: () -> Unit = {},
+    onCollapseAllLeagues: () -> Unit = {},
+    onExpandAllLeagues: () -> Unit = {},
     content: @Composable (PaddingValues, Boolean) -> Unit // NavHost injection
 ) {
     val topLevelDestinations = TopLevelDestination.entries
@@ -339,7 +361,11 @@ fun NiaAppContent(
                     MyTopAppBarWithNavigation(
                         titleTextId = currentTopLevelDestination!!.titleTextId,
                         onSearch = onSearch,
-                        onMatchSchedule = onMatchScheduleClick
+                        onMatchSchedule = onMatchScheduleClick,
+                        sortByTime = matchesSortByTime,
+                        onToggleSortByTime = onToggleMatchesSortByTime,
+                        onCollapseAllLeagues = onCollapseAllLeagues,
+                        onExpandAllLeagues = onExpandAllLeagues
                     )
                 }
 

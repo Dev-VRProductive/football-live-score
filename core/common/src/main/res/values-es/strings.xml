@@ -97,6 +97,10 @@
     <string name="no_transfer_found">Sin fichajes disponibles</string>
     <string name="hide_all">Ocultar todo</string>
     <string name="expand_all">Expandir todo</string>
+    <string name="more_options">Más opciones</string>
+    <string name="by_time">Por hora</string>
+    <string name="collapse_all_leagues">Contraer todas las ligas</string>
+    <string name="expand_all_leagues">Expandir todas las ligas</string>
     <string name="teams">Equipos</string>
     <string name="nothing_fav">No hay favoritos</string>
     <string name="cancel">Cancelar</string>

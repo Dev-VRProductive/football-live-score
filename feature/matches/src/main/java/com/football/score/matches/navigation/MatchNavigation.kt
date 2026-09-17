@@ -34,7 +34,13 @@ fun NavGraphBuilder.matchesScreen(
     onLeagueClick: (League) -> Unit,
     matchDate: String? = null,
     currentMatchDate: (String) -> Unit,
-    onVideoClick: (String) -> Unit = {}
+    onVideoClick: (String) -> Unit = {},
+    onOverflowState: (
+        sortByTime: Boolean,
+        onToggleSortByTime: () -> Unit,
+        onCollapseAllLeagues: () -> Unit,
+        onExpandAllLeagues: () -> Unit
+    ) -> Unit = { _, _, _, _ -> }
 ) {
     composable<MatchRoute> {
         MatchesScreen(
@@ -42,7 +48,8 @@ fun NavGraphBuilder.matchesScreen(
             onLeagueClick = onLeagueClick,
             matchDate = matchDate,
             currentMatchDate = currentMatchDate,
-            onVideoClick = onVideoClick
+            onVideoClick = onVideoClick,
+            onOverflowState = onOverflowState
         )
     }
 }

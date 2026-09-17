@@ -3,5 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:minWidth="80dp"
     android:minHeight="40dp"
-    android:resizeMode="none"
+    android:minResizeWidth="80dp"
+    android:minResizeHeight="40dp"
+    android:resizeMode="horizontal|vertical"
+    android:initialLayout="@layout/widget_loading"
+    android:previewImage="@drawable/widget_preview_small_bg"
+    android:previewLayout="@layout/widget_preview_small"
+    android:updatePeriodMillis="60000"
+    android:widgetCategory="home_screen|keyguard"
     tools:ignore="UnusedAttribute"/>

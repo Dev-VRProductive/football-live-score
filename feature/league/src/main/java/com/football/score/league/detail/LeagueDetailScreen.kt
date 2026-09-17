@@ -72,6 +72,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
+import com.football.ui.ItemError
 import com.football.score.league.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
@@ -82,14 +83,12 @@ import com.football.score.league.detail.tabItem.LeaguePlayersScreen
 import com.football.score.league.detail.tabItem.LeagueTableScreen
 import com.football.score.league.detail.tabItem.LeagueKnockoutBracketScreen
 import com.football.score.league.detail.tabItem.LeagueSeasonsScreen
-import com.football.score.league.detail.tabItem.OddsScreen
 import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
 import com.football.ui.FavUnFavBtn
 import com.football.ui.getLeagueColor
-import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.ShimmerLoading
@@ -98,7 +97,6 @@ import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.tooling.preview.Preview
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LeagueDetailScreen(
     modifier: Modifier = Modifier,
@@ -129,7 +127,7 @@ fun LeagueDetailScreen(
     LaunchedEffect(viewModel.leagueId) {
         viewModel.leagueId.toIntOrNull()?.let { leagueId ->
             viewModel.getLeagueById(leagueId)
-            viewModel.checkTeamFollowing(if (BuildConfig.FLAVOR == "demo") "39" else leagueId.toString())
+            viewModel.checkTeamFollowing(leagueId.toString())
         }
     }
 
@@ -433,6 +431,7 @@ fun LeaguePage(
     val tabs = remember { mutableStateListOf<LeagueSeasonItem>() }
     val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(null)
+    val leagueError by viewModel.leagueError.collectAsStateWithLifecycle(null)
 
     // Update tabs when the selected year changes
     LaunchedEffect(selectedYear) {
@@ -492,6 +491,14 @@ fun LeaguePage(
                 }
             }
         }
+    } else if (leagueError != null) {
+        ItemError(
+            type = stringResource(R.string.league),
+            throwable = leagueError,
+            onRetry = {
+                viewModel.leagueId.toIntOrNull()?.let { viewModel.getLeagueById(it) }
+            }
+        )
     } else {
         ShimmerLoading(
             modifier = Modifier

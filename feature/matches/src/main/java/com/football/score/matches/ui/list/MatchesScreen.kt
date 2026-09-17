@@ -120,9 +120,27 @@ fun MatchesScreen(
     matchDate: String? = null,
     currentMatchDate: (String) -> Unit,
     onVideoClick: (String) -> Unit = {},
+    onOverflowState: (
+        sortByTime: Boolean,
+        onToggleSortByTime: () -> Unit,
+        onCollapseAllLeagues: () -> Unit,
+        onExpandAllLeagues: () -> Unit
+    ) -> Unit = { _, _, _, _ -> },
     matchViewModel: MatchViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    // The overflow menu (⋮ next to the calendar icon) lives in the shared top app bar, outside
+    // this screen's composition — push our state/actions up each time sortByTime changes instead
+    // of rendering the menu here, mirroring how currentMatchDate/matchDateChange are hoisted.
+    val sortByTime by matchViewModel.sortByTime.collectAsStateWithLifecycle(initialValue = false)
+    LaunchedEffect(sortByTime) {
+        onOverflowState(
+            sortByTime,
+            { matchViewModel.toggleSortByTime() },
+            { matchViewModel.collapseAllLeagues() },
+            { matchViewModel.expandAllLeagues() }
+        )
+    }
     var tabs by remember { mutableStateOf(Utils.generateDateSequenceAsLong(context)) }
     var tabIndex by remember { mutableIntStateOf(tabs.size / 2) }
 
@@ -306,7 +324,8 @@ fun MatchListing(
         onRefresh = onRefresh,
         onFixtureClick = onFixtureClick,
         onLeagueClick = onLeagueClick,
-        onVideoClick = onVideoClick
+        onVideoClick = onVideoClick,
+        matchViewModel = matchViewModel
     )
 }
 
@@ -318,7 +337,8 @@ fun MatchListingContent(
     onRefresh: () -> Unit,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
-    onVideoClick: (String) -> Unit = {}
+    onVideoClick: (String) -> Unit = {},
+    matchViewModel: MatchViewModel? = null
 ) {
     CommonPullToRefresh(isRefreshing, onRefresh) {
         when (fixtures) {
@@ -351,7 +371,7 @@ fun MatchListingContent(
                                 onLeagueClick = onLeagueClick,
                                 fixtureType = FixtureType.LISTING,
                                 onVideoClick = onVideoClick,
-                                matchViewModel = null
+                                matchViewModel = matchViewModel
                             )
                         }
                     }
@@ -387,7 +407,8 @@ private fun FollowingSection(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = stringResource(id = R.string.following_section_title),
@@ -561,7 +582,8 @@ fun TodayMatchListing(
         onFixtureClick = onFixtureClick,
         onLeagueClick = onLeagueClick,
         onVideoClick = onVideoClick,
-        onToggleLive = { matchViewModel.toggleLive() }
+        onToggleLive = { matchViewModel.toggleLive() },
+        matchViewModel = matchViewModel
     )
 }
 
@@ -576,7 +598,8 @@ fun TodayMatchListingContent(
     onFixtureClick: (Fixtures.Response) -> Unit,
     onLeagueClick: (League) -> Unit,
     onVideoClick: (String) -> Unit = {},
-    onToggleLive: () -> Unit
+    onToggleLive: () -> Unit,
+    matchViewModel: MatchViewModel? = null
 ) {
     CommonPullToRefresh(isRefreshing, onRefresh) {
         when (fixtures) {
@@ -609,7 +632,7 @@ fun TodayMatchListingContent(
                                 onLeagueClick = onLeagueClick,
                                 fixtureType = FixtureType.LISTING,
                                 onVideoClick = onVideoClick,
-                                matchViewModel = null
+                                matchViewModel = matchViewModel
                             )
                         }
                     }
@@ -746,12 +769,29 @@ fun FixtureItems(
         val initialCollapsed = fixtures.filterIsInstance<LeagueHeader>().filter { !it.isExpanded }.mapNotNull { it.league?.id }
         mutableStateListOf<Int>().apply { addAll(initialCollapsed) }
     }
-    
-    val leagueIds = remember(fixtures) { 
-        fixtures.filterIsInstance<LeagueHeader>().mapNotNull { it.league?.id } 
+
+    val leagueIds = remember(fixtures) {
+        fixtures.filterIsInstance<LeagueHeader>().mapNotNull { it.league?.id }
     }
     val areAllCollapsed = remember(collapsedLeagueIds.size, leagueIds) {
         collapsedLeagueIds.containsAll(leagueIds) && leagueIds.isNotEmpty()
+    }
+
+    // "By time" flattens the whole grouped-by-league view into one chronological list; the
+    // collapse-all/expand-all menu commands are one-shot signals applied to this screen's own
+    // per-fixtures-list collapsed state, which is why they're observed here rather than owned
+    // by the ViewModel directly.
+    val sortByTime = matchViewModel?.sortByTime?.collectAsStateWithLifecycle(initialValue = false)?.value ?: false
+    val expansionCommand = matchViewModel?.leagueExpansionCommand?.collectAsStateWithLifecycle(initialValue = null)?.value
+    LaunchedEffect(expansionCommand) {
+        when (expansionCommand?.type) {
+            MatchViewModel.LeagueExpansionCommand.Type.COLLAPSE_ALL -> {
+                collapsedLeagueIds.clear()
+                collapsedLeagueIds.addAll(leagueIds)
+            }
+            MatchViewModel.LeagueExpansionCommand.Type.EXPAND_ALL -> collapsedLeagueIds.clear()
+            null -> Unit
+        }
     }
 
     val visibleFixtures = remember(fixtures, collapsedLeagueIds.size) {
@@ -777,8 +817,38 @@ fun FixtureItems(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-                // Group items by league for "listing" type to show inside a single card
-                if (fixtureType == FixtureType.LISTING) {
+                if (sortByTime) {
+                    // Flattened chronological view across all leagues — kickoff time is a
+                    // parseable ISO-8601 offset datetime, so sorting the raw fixtures (not
+                    // visibleFixtures, since per-league collapse state has no meaning once
+                    // leagues aren't grouped) by parsed instant gives a real time-of-day order.
+                    val timeSorted = remember(fixtures) {
+                        fixtures.filterIsInstance<MatchUiModel>().sortedBy { match ->
+                            runCatching { java.time.OffsetDateTime.parse(match.date).toInstant() }
+                                .getOrDefault(java.time.Instant.MAX)
+                        }
+                    }
+                    LazyColumn(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 96.dp)
+                    ) {
+                        itemsIndexed(timeSorted, key = { _, item -> "fixture_${item.id}" }) { _, fixture ->
+                            F11Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(8.dp),
+                            ) {
+                                MatchItem(
+                                    fixtureItem = StableMatchUiModel(fixture),
+                                    onFixtureClick = onFixtureClick,
+                                    teamId = teamId,
+                                    fixtureType = fixtureType
+                                )
+                            }
+                        }
+                    }
+                } else if (fixtureType == FixtureType.LISTING) {
                     val groupedItems = visibleFixtures.fold(mutableListOf<Any>()) { acc, item ->
                         if (item is LeagueHeader) {
                             acc.add(item)

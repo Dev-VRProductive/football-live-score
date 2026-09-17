@@ -97,6 +97,10 @@
     <string name="no_transfer_found">Brak dostępnych transferów</string>
     <string name="hide_all">Ukryj wszystko</string>
     <string name="expand_all">Rozwiń wszystko</string>
+    <string name="more_options">Więcej opcji</string>
+    <string name="by_time">Według czasu</string>
+    <string name="collapse_all_leagues">Zwiń wszystkie ligi</string>
+    <string name="expand_all_leagues">Rozwiń wszystkie ligi</string>
     <string name="teams">Drużyny</string>
     <string name="nothing_fav">Brak ulubionych</string>
     <string name="cancel">Anuluj</string>

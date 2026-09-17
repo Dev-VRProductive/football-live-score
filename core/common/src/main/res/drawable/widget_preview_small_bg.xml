@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static previewImage fallback for the small widget on pre-API-31 devices (android:previewLayout,
+  used everywhere else, needs 31+) — solid brand green matching the small widget's real
+  background (MatchMiniWidgetContent's greenColor, #1DB954) rather than the generic app logo.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FF1DB954" />
+    <corners android:radius="16dp" />
+</shape>

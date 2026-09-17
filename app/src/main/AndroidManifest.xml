@@ -222,7 +222,7 @@
 
         <receiver
             android:name="com.football.score.app.widget.reciever.ScoreSmallWidgetReceiver"
-            android:enabled="@bool/glance_appwidget_available"
+            android:enabled="false"
             android:exported="true"
             tools:targetApi="26">
             <intent-filter>

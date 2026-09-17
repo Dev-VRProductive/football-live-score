@@ -165,17 +165,19 @@ class LeagueUseCase @Inject constructor(
     }
 
     suspend fun getDetailAdUnit() = leagueRepository.getDetailAdUnit()
-    private suspend fun FlowCollector<Result.Success<Leagues>>.mapLeagueData(query: LeagueQuery) {
+    private suspend fun FlowCollector<Result<Leagues>>.mapLeagueData(query: LeagueQuery) {
         val response = leagueRepository.getLeagueById(query)
         if (response is Result.Success) {
-
             response.data.response?.firstOrNull()?.apply {
                 seasons?.map {
                     leagueTabs.put(it?.year ?: 0, getTabsToBeActive(this.league, coverage = it?.coverage))
                 }
             }
-            emit(response)
         }
+        // Always emit, including Result.Error — previously only Success was ever emitted, so a
+        // failed call silently ended the flow and left the UI stuck showing its loading state
+        // forever, with no error surfaced at all.
+        emit(response)
     }
 
 }

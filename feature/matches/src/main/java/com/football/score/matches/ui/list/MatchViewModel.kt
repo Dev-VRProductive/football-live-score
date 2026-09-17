@@ -43,6 +43,31 @@ class MatchViewModel @Inject constructor(
     private var _isLive: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val live: Flow<Boolean> get() = _isLive
 
+    // "By time" view mode — flattens the date-grouped-by-league list into one chronological
+    // list across all leagues, matching FotMob's "By time" toggle in its overflow menu.
+    private val _sortByTime = MutableStateFlow(false)
+    val sortByTime: Flow<Boolean> get() = _sortByTime
+    fun toggleSortByTime() {
+        _sortByTime.value = !_sortByTime.value
+    }
+
+    // Collapse-all/expand-all are one-shot commands, not persistent state — each emission is a
+    // fresh "do this now" signal (with a counter so repeating the same command twice in a row
+    // still re-fires), observed by FixtureItems via LaunchedEffect and applied to its own
+    // per-fixtures-list collapsed-state.
+    private val _leagueExpansionCommand = MutableStateFlow<LeagueExpansionCommand?>(null)
+    val leagueExpansionCommand: Flow<LeagueExpansionCommand?> get() = _leagueExpansionCommand
+    fun collapseAllLeagues() {
+        _leagueExpansionCommand.value = LeagueExpansionCommand(LeagueExpansionCommand.Type.COLLAPSE_ALL)
+    }
+    fun expandAllLeagues() {
+        _leagueExpansionCommand.value = LeagueExpansionCommand(LeagueExpansionCommand.Type.EXPAND_ALL)
+    }
+
+    data class LeagueExpansionCommand(val type: Type, val id: Long = System.nanoTime()) {
+        enum class Type { COLLAPSE_ALL, EXPAND_ALL }
+    }
+
     // Backs the "Following" section pinned above the date-grouped matches list — a reactive
     // set of followed team ids so that list re-filters itself the moment a team is
     // followed/unfollowed elsewhere in the app, without this screen needing to know about it.

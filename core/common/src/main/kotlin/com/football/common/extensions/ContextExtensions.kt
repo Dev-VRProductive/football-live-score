@@ -17,24 +17,6 @@ import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
 
-fun Context.opeWebPage(url: String) {
-    try {
-        val browserIntent = Intent(Intent.ACTION_VIEW, url.toUri())
-        startActivity(browserIntent)
-    } catch (e: Exception) {
-        FirebaseCrashlytics.getInstance().recordException(e)
-    }
-}
-
-fun Context.findActivity(): Activity? {
-    var ctx = this
-    while (ctx is ContextWrapper) {
-        if (ctx is Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    return null
-}
-
 fun Context.shareApp() {
     try {
         // Get the promotional image from drawable and save it in cache

@@ -30,21 +30,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -92,14 +85,10 @@ import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootImage
 import designsystem.component.FootballTopAppBar
-import designsystem.component.MatchMiniWidgetContentPreview
-import designsystem.component.MatchWidgetContentPreview
 import designsystem.component.MinSpace
 import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @DevicePreviews
@@ -173,13 +162,6 @@ fun FixtureDetailScreen(
     val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle()
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
 
-    val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState()
-    val context = LocalContext.current
-
-    val showBottomSheet =
-        matchDetailViewModel.showAppWidgetBottomsheet.collectAsStateWithLifecycle()
-
     val toolbarHeight = 80.dp
     var headerHeight by remember { mutableStateOf(260.dp) }
     val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
@@ -226,20 +208,11 @@ fun FixtureDetailScreen(
                 }
             )
 
-            // App handle bar for the bottom sheet (optional but adds polish)
             FixtureDetailAppBar(
                 onBack,
                 Modifier,
                 matchDetailViewModel,
                 1f - scrollProgress
-            )
-
-            ShowWidgetChooseOption(
-                showBottomSheet,
-                scope,
-                sheetState,
-                matchDetailViewModel,
-                context
             )
         }
         if (tabs.value.size > 1) {
@@ -250,68 +223,6 @@ fun FixtureDetailScreen(
                 onVideoClick,
                 matchHighlightsSlot,
                 tabs.value
-            )
-        }
-
-    }
-}
-
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
-private fun ShowWidgetChooseOption(
-    showBottomSheet: State<Boolean>,
-    scope: CoroutineScope,
-    sheetState: SheetState,
-    matchDetailViewModel: MatchDetailViewModel,
-    context: Context
-) {
-    if (showBottomSheet.value) {
-        LaunchedEffect(Unit) {
-            sheetState.show()
-        }
-        ModalBottomSheet(
-            onDismissRequest = {
-                matchDetailViewModel.hideBottomSheet()
-            },
-            sheetState = sheetState,
-        )
-        {
-            // The content of the bottom sheet
-            WidgetSizeOptionsWidget(
-                onApply = { size ->
-                    println("Selected size: $size") //  Handle the selected size
-                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                        if (!sheetState.isVisible) {
-                            matchDetailViewModel.hideBottomSheet()
-                            /*val activity = context.findActivity()
-                            if (activity != null) {
-                                InterstitialAdManager.showAdImmediately(activity, {
-                                    addWidget(
-                                        matchDetailViewModel.matchDetail.matchId,
-                                        size,
-                                        context
-                                    )
-                                })
-                            } else {
-                                addWidget(matchDetailViewModel.matchDetail.matchId, size, context)
-                            }*/
-                            addWidget(
-                                matchDetailViewModel.matchDetail.matchId,
-                                size,
-                                context
-                            )
-                        }
-                    }
-
-                },
-                onDismiss = {
-                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                        if (!sheetState.isVisible) {
-                            matchDetailViewModel.hideBottomSheet()
-                        }
-                    }
-                },
-                matchDetailViewModel
             )
         }
 
@@ -513,99 +424,22 @@ fun PinMatchWidgetButton(
 ) {
     val context = LocalContext.current
 
+    // Small widget is temporarily withdrawn (disabled in the manifest) until its layout is
+    // fixed, so tapping this pins the big widget directly instead of opening a size-choice
+    // sheet with only one real option in it.
     Icon(
         Icons.Outlined.Widgets,
         modifier = Modifier
             .padding(5.dp)
             .size(25.dp)
             .debounceClick {
-
-                matchDetailViewModel.showBottomSheet()
+                addWidget(matchDetailViewModel.matchDetail.matchId, "big", context)
             }, contentDescription = "",
         tint = Color.White
 
     )
 
 
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun WidgetSizeOptionsWidget(
-    onApply: (String) -> Unit,
-    onDismiss: () -> Unit,
-    matchDetailViewModel: MatchDetailViewModel
-) {
-    var selectedSize by rememberSaveable { mutableStateOf("small") }
-    val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
-    val fixture = (matchDetails as? Result.Success)?.data
-    Column(modifier = Modifier.padding(20.dp)) {
-        Text(
-            text = stringResource(R.string.choose_widget_size),
-            style = TextStyle(fontSize = 16.sp),
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { selectedSize = "small" },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                onClick = { selectedSize = "small" },
-                selected = selectedSize == "small",
-            )
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (fixture != null) {
-
-                    MatchMiniWidgetContentPreview(data = fixture)
-                    MinSpace()
-                    Text(
-                        text = stringResource(R.string.small_widget),
-                        style = TextStyle(fontSize = 16.sp)
-                    )
-                }
-            }
-
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { selectedSize = "medium" },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(
-                onClick = { selectedSize = "medium" },
-                selected = selectedSize == "medium",
-            )
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (fixture != null) {
-
-                    MatchWidgetContentPreview(data = fixture)
-                    MinSpace()
-                    Text(
-                        text = stringResource(R.string.Big_widget),
-                        style = TextStyle(fontSize = 16.sp),
-                    )
-                }
-            }
-        }
-        Spacer(modifier = Modifier.height(20.dp))
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Button(
-                onClick = { onApply(selectedSize) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.apply))
-            }
-        }
-    }
 }
 
 // ==========================================

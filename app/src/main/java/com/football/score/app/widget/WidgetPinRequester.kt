@@ -21,6 +21,10 @@ import com.football.data.AppWidgetKeys.MATCH_ID
 import com.football.data.AppWidgetKeys.WIDGET_MESSAGE_ACTION
 import com.football.score.app.widget.reciever.ScoreSmallWidgetReceiver
 import com.football.score.app.widget.reciever.ScoreWidgetReceiver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 /**
@@ -63,6 +67,14 @@ class WidgetPinRequester(
         }
 
         if (!appWidgetManager.isRequestPinAppWidgetSupported) return
+
+        // Snapshot which glance ids already exist for this size *before* the OS shows the pin
+        // confirmation — the user confirming it takes far longer than this fetch, so by the time
+        // requestPinAppWidget's success callback runs (WidgetRefreshScheduler.onWidgetPinned),
+        // there's a reliable "before" set to diff the newly-added glance id against.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            WidgetRefreshScheduler.snapshotBeforePin(activity.applicationContext, widgetType)
+        }
 
         val successIntent = if (widgetType == "small") {
             Intent(activity, ScoreSmallWidgetReceiver::class.java)

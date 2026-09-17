@@ -129,8 +129,6 @@ fun AdmobAdaptiveInline(
                     )
                 }
             } else if (!isAdFailed) {
-                // Reserve space with shimmer to prevent layout jumping
-                InlineAdShimmer()
             }
         }
     }

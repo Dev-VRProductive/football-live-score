@@ -684,7 +684,7 @@ fun PlayerLayout(
                         contentDescription = "Shirt",
                         colorFilter = ColorFilter.tint(
                             color = Color(
-                                "#${playerColor?.player?.primary}".toColorInt()
+                                "#${playerColor?.player?.primary.defaultPersonColor("1DB954")}".toColorInt()
                             )
                         )
 
