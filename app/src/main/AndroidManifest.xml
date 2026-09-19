@@ -207,6 +207,16 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <activity
+            android:name="com.football.score.app.widget.WidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/Theme.FootKick"
+            tools:targetApi="26">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <receiver
             android:name="com.football.score.app.widget.reciever.ScoreWidgetReceiver"
             android:enabled="@bool/glance_appwidget_available"

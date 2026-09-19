@@ -28,7 +28,10 @@ import androidx.compose.material.icons.filled.GMobiledata
 import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -124,26 +127,38 @@ fun LineUpScreen(
         onRefresh,
     ) {
 
-        // Keyed on the state kind, not the Result instance itself — see EventScreen.kt's
-        // identical reasoning: avoids re-crossfading on every pull-to-refresh data update.
-        val contentState = when (fixtureLineupResult) {
-            is Result.Loading -> "loading"
-            is Result.Error -> "error"
-            is Result.Success -> "content"
-        }
-        Crossfade(targetState = contentState, label = "lineupContentState") { state ->
-            when (state) {
-                "error" -> {
-                    LineupError((fixtureLineupResult as? Result.Error)?.exception, onRetry = onRefresh)
+        // contentKey (not plain equality, which Crossfade uses) keys the transition on the state
+        // kind, not the Result instance itself — avoids re-animating on every pull-to-refresh
+        // data update. Unlike the previous Crossfade-based version, the content lambda below is
+        // handed the actual per-transition `result`, not a derived tag that then re-reads the
+        // live fixtureLineupResult — that re-read could observe fixtureLineupResult having
+        // already moved on to Error (LaunchedEffect above updates it independently of the
+        // animation) while the "content" slot was still fading out, crashing an unconditional
+        // `as Result.Success` cast.
+        AnimatedContent(
+            targetState = fixtureLineupResult,
+            contentKey = { result ->
+                when (result) {
+                    is Result.Loading -> "loading"
+                    is Result.Error -> "error"
+                    is Result.Success -> "content"
+                }
+            },
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "lineupContentState"
+        ) { result ->
+            when (result) {
+                is Result.Error -> {
+                    LineupError(result.exception, onRetry = onRefresh)
                 }
 
-                "content" -> {
-                    val schedule = (fixtureLineupResult as Result.Success).data
+                is Result.Success -> {
+                    val schedule = result.data
                     if (schedule?.isEmpty() == true || schedule?.get(0)?.formation.isNullOrBlank()) {
                         LineupError(onRetry = onRefresh)
                     } else {
                         LineUpListScreen(
-                            lineUps = (fixtureLineupResult as Result.Success).data,
+                            lineUps = schedule,
                             onPlayerClick = onPlayerClick,
                             totalRows = totalRows,
                             fixtureData = fixtureData,
@@ -152,7 +167,7 @@ fun LineUpScreen(
                     }
                 }
 
-                else -> {
+                is Result.Loading -> {
                     // Purpose-built shimmer instead of a bare spinner that jump-cuts to content.
                     SquadLoading(
                         modifier = Modifier

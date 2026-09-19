@@ -115,6 +115,7 @@ class MatchUpdateWorker @AssistedInject constructor(
                     this[PreferencesKeys.MATCH_ID] = matchId
                     this[PreferencesKeys.WIDGET_TYPE] = sizeLabel
                     this[PreferencesKeys.MATCH_DATA] = Json { ignoreUnknownKeys = true }.encodeToString(result)
+                    this[PreferencesKeys.WIDGET_FETCH_ERROR] = false
                 }
             }
             widget.update(context, glanceId)
@@ -122,6 +123,19 @@ class MatchUpdateWorker @AssistedInject constructor(
             Timber.tag(tag).w("Attempted to update a deleted widget $glanceId: ${e.localizedMessage}")
         } catch (e: Exception) {
             Timber.tag(tag).e(e, "Error updating widget $glanceId for match $matchId")
+            // Without this, a failed fetch left MATCH_DATA empty with no signal that a fetch was
+            // ever attempted — Content()/SmallContent() then have no way to tell "still loading"
+            // apart from "tried and failed", and default to showing the loading spinner forever.
+            try {
+                updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
+                    prefs.toMutablePreferences().apply {
+                        this[PreferencesKeys.WIDGET_FETCH_ERROR] = true
+                    }
+                }
+                widget.update(context, glanceId)
+            } catch (e: IllegalArgumentException) {
+                Timber.tag(tag).w("Attempted to update a deleted widget $glanceId: ${e.localizedMessage}")
+            }
         }
     }
 }

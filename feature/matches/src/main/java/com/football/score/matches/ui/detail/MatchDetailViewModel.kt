@@ -47,8 +47,48 @@ class MatchDetailViewModel @Inject constructor(
 
     val matchDetail: MatchDetailRoute = savedStateHandle.toRoute<MatchDetailRoute>()
 
-    private val _matchDetails = MutableStateFlow<Result<FixtureDetail.Response>>(Result.Loading())
+    // Seeded from nav args (already known from the list row that was tapped) instead of
+    // Result.Loading() so the header paints immediately instead of a blank shimmer while the
+    // fixtures?id= call below is in flight — that call still fires exactly as before and its
+    // first emission (loadMatchDetailsOnce) seamlessly replaces this seed with the full data
+    // (lineups/stats/events) the tabs need. Falls back to Loading when nav args are empty, e.g.
+    // the deep-link entry point in NiaNavHost which doesn't carry this data.
+    private val _matchDetails = MutableStateFlow(seedMatchDetails(matchDetail))
     val matchDetails: StateFlow<Result<FixtureDetail.Response>> = _matchDetails.asStateFlow()
+
+    private fun seedMatchDetails(route: MatchDetailRoute): Result<FixtureDetail.Response> {
+        if (route.team1Name.isBlank() || route.team2Name.isBlank()) return Result.Loading()
+        return Result.Success(
+            FixtureDetail.Response(
+                fixture = FixtureDetail.Response.Fixture(
+                    id = route.matchId.toIntOrNull() ?: 0,
+                    date = route.kickoffDate,
+                    status = FixtureDetail.Response.Fixture.Status(
+                        elapsed = route.statusElapsed,
+                        short = route.statusShort
+                    )
+                ),
+                goals = FixtureDetail.Response.Goals(home = route.homeGoals, away = route.awayGoals),
+                league = FixtureDetail.Response.League(
+                    name = route.leagueName,
+                    logo = route.leagueLogo,
+                    round = route.leagueRound
+                ),
+                teams = FixtureDetail.Response.Teams(
+                    home = FixtureDetail.Response.Teams.Away(
+                        id = route.teamId1.toIntOrNull() ?: 0,
+                        logo = route.team1Logo,
+                        name = route.team1Name
+                    ),
+                    away = FixtureDetail.Response.Teams.Away(
+                        id = route.teamId2.toIntOrNull() ?: 0,
+                        logo = route.team2Logo,
+                        name = route.team2Name
+                    )
+                )
+            )
+        )
+    }
 
     private val _pollStats = MutableStateFlow(PollStats())
     val pollStats = _pollStats.asStateFlow()

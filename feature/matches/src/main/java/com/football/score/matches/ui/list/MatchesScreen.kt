@@ -110,6 +110,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -183,7 +184,7 @@ fun MatchesScreen(
         }
     }
     LaunchedEffect(tabIndex) {
-        delay(250) // Debounce rapid tab swiping
+        delay(250.milliseconds) // Debounce rapid tab swiping
         matchViewModel.logScreenEvent(tabs[tabIndex].second)
         currentMatchDate.invoke(tabs[tabIndex].second)
     }
@@ -201,7 +202,6 @@ fun MatchesScreen(
         }
     }
 
-    val toolbarHeight = 0.dp // No toolbar, just tabs
     val tabRowHeight = 48.dp
     val maxScroll = with(LocalDensity.current) { tabRowHeight.toPx() }
     var scrollOffset by remember { mutableFloatStateOf(0f) }
@@ -311,7 +311,7 @@ fun MatchListing(
             // though collectAsStateWithLifecycle will keep the latest result.
             // For forced refresh, we rely on the ViewModel's specific trigger.
             matchViewModel.getMatchesWithPullToRefresh(date.second, false).collectLatest {
-                delay(200)
+                delay(200.milliseconds)
                 isRefreshing = false
             }
         }
@@ -491,7 +491,7 @@ val mockFixturesList = listOf(mockLeagueHeader, mockMatchUiModel)
 @Composable
 fun MatchListingPreview() {
     designsystem.theme.FootballTheme {
-        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
             MatchListingContent(
                 fixtures = Result.Success(mockFixturesList),
                 isRefreshing = false,
@@ -507,7 +507,7 @@ fun MatchListingPreview() {
 @Composable
 fun MatchListingLoadingPreview() {
     designsystem.theme.FootballTheme {
-        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
             MatchListingContent(
                 fixtures = Result.Loading(),
                 isRefreshing = false,
@@ -523,7 +523,7 @@ fun MatchListingLoadingPreview() {
 @Composable
 fun MatchListingErrorPreview() {
     designsystem.theme.FootballTheme {
-        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
             MatchListingContent(
                 fixtures = Result.Error(Exception("Network error")),
                 isRefreshing = false,
@@ -566,7 +566,7 @@ fun TodayMatchListing(
         coroutineScope.launch {
             matchViewModel.getMatchesWithPullToRefresh(date.second, liveMatch)
                 .collectLatest {
-                    delay(200)
+                    delay(200.milliseconds)
                     isRefreshing = false
                 }
         }
@@ -691,7 +691,7 @@ fun TodayMatchListingContent(
 @Composable
 fun TodayMatchListingPreview() {
     designsystem.theme.FootballTheme {
-        androidx.compose.material3.Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
             TodayMatchListingContent(
                 date = Pair("Today", "2023-10-21"),
                 fixtures = Result.Success(mockFixturesList),

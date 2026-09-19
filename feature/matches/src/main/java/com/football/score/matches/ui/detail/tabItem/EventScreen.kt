@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -102,23 +105,33 @@ fun EventScreen(
         isRefreshing,
         onRefresh,
     ) {
-        // Keyed on which *kind* of state we're in, not on matchDetails itself — a pull-to-refresh
-        // still produces a new Result.Success each time, and crossfading on every data refresh
-        // (rather than only on loading->content->error transitions) would just add unwanted
-        // flicker to normal updates.
-        val contentState = when (matchDetails) {
-            is Result.Loading -> "loading"
-            is Result.Error -> "error"
-            is Result.Success -> "content"
-        }
-        Crossfade(targetState = contentState, label = "eventsContentState") { state ->
-            when (state) {
-                "error" -> {
-                    EventError((matchDetails as? Result.Error)?.exception, onRefresh)
+        // contentKey (not plain equality, which Crossfade uses) keys the transition on which
+        // *kind* of state we're in — a pull-to-refresh still produces a new Result.Success each
+        // time, and animating on every data refresh (rather than only on loading->content->error
+        // transitions) would just add unwanted flicker. Unlike the previous Crossfade-based
+        // version, the content lambda below is handed the actual per-transition `result`, not a
+        // derived tag that then re-reads the live matchDetails — that re-read could observe
+        // matchDetails having already moved on to Error while the "content" slot was still
+        // fading out, crashing an unconditional `as Result.Success` cast.
+        AnimatedContent(
+            targetState = matchDetails,
+            contentKey = { result ->
+                when (result) {
+                    is Result.Loading -> "loading"
+                    is Result.Error -> "error"
+                    is Result.Success -> "content"
+                }
+            },
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "eventsContentState"
+        ) { result ->
+            when (result) {
+                is Result.Error -> {
+                    EventError(result.exception, onRefresh)
                 }
 
-                "content" -> {
-                    val data = (matchDetails as Result.Success).data
+                is Result.Success -> {
+                    val data = result.data
                     val schedule = data.events
                     if (schedule?.isEmpty() == true && showEvents) {
                         EventError(onRetry = onRefresh)
@@ -134,7 +147,7 @@ fun EventScreen(
                     }
                 }
 
-                else -> {
+                is Result.Loading -> {
                     // Purpose-built shimmer instead of a bare spinner that jump-cuts to content —
                     // same reasoning as MatchHeaderCenterSkeleton in MatchHeader.kt.
                     StatsLoading(

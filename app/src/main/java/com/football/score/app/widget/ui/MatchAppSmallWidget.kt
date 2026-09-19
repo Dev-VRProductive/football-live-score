@@ -61,6 +61,7 @@ fun SmallContent(context1: Context) {
     val matchId = prefs[MATCH_ID] ?: "Unknown"
     val widgetType = prefs[WIDGET_TYPE] ?: "Unknown"
     val matchData = prefs[MATCH_DATA] ?: ""
+    val fetchFailed = prefs[com.football.datastore.keys.PreferencesKeys.WIDGET_FETCH_ERROR] ?: false
 
     var fixtureDetailResult by remember {
         mutableStateOf<Result<FixtureDetail.Response?>>(Result.Loading())
@@ -74,6 +75,10 @@ fun SmallContent(context1: Context) {
             Result.Error(Exception("No Data Found"))
 
         }
+    } else if (matchId != "Unknown" && widgetType != "Unknown" && fetchFailed) {
+        // See MatchAppWidget.Content's identical branch: without this, a failed fetch is
+        // indistinguishable from the pending-first-fetch state and shows a spinner forever.
+        fixtureDetailResult = Result.Error(Exception("Couldn't load match data. Will retry automatically."))
     }
     GlanceTheme {
         var data by remember { mutableStateOf<FixtureDetail.Response?>(null) }
@@ -88,8 +93,9 @@ fun SmallContent(context1: Context) {
 
             when (fixtureDetailResult) {
                 is Result.Error -> {
-                    Timber.e("Error getting the fixture ${(fixtureDetailResult as Result.Error).exception}")
-                    CantShowContent()
+                    val exception = (fixtureDetailResult as Result.Error).exception
+                    Timber.e("Error getting the fixture ${exception.localizedMessage}")
+                    CantShowContent(exception.localizedMessage)
                 }
 
                 is Result.Loading<*> -> {

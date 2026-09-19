@@ -262,6 +262,10 @@
     <string name="small_widget">Small Widget</string>
     <string name="Big_widget">Big Widget</string>
     <string name="tap_for_more_information">Tap here for more information</string>
+    <string name="configure_widget_title">Configure widget</string>
+    <string name="configure_widget_subtitle">Choose a match for this widget</string>
+    <string name="configure_widget_empty">No matches available right now</string>
+    <string name="configure_widget_error">Couldn\'t load matches. Please try again.</string>
     <string name="news" translatable="false">News</string>
     <string name="ht_score">HT: %1$s - %2$s</string>
     <string name="venue">Venue</string>

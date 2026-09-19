@@ -31,6 +31,19 @@ data class MatchDetailRoute(
     val team2Name: String,
     val team2Logo: String,
     val team1Logo: String,
+    // Everything below is already known from the list row that was tapped — carrying it
+    // through nav args lets MatchDetailViewModel seed the header instantly instead of showing
+    // a blank shimmer until the fixtures?id= call (which still fires exactly as before, and
+    // seamlessly replaces this seed once it lands) returns. Defaulted so the other construction
+    // site (deep links in NiaNavHost, which don't have this data) keeps compiling unchanged.
+    val homeGoals: Int = 0,
+    val awayGoals: Int = 0,
+    val statusShort: String = "",
+    val statusElapsed: Int = 0,
+    val kickoffDate: String = "",
+    val leagueName: String = "",
+    val leagueLogo: String = "",
+    val leagueRound: String = "",
 )
 
 @Serializable
@@ -77,7 +90,15 @@ fun NavController.navigateToMatchDetail(
             team1Logo = match.teams?.home?.logo.toStringOrEmpty(),
             team2Logo = match.teams?.away?.logo.toStringOrEmpty(),
             teamId1 = match.teams?.home?.id.toStringOrEmpty(),
-            teamId2 = match.teams?.away?.id.toStringOrEmpty()
+            teamId2 = match.teams?.away?.id.toStringOrEmpty(),
+            homeGoals = match.goals?.home ?: 0,
+            awayGoals = match.goals?.away ?: 0,
+            statusShort = match.fixture?.status?.short.toStringOrEmpty(),
+            statusElapsed = match.fixture?.status?.elapsed ?: 0,
+            kickoffDate = match.fixture?.date.toStringOrEmpty(),
+            leagueName = match.league?.name.toStringOrEmpty(),
+            leagueLogo = match.league?.logo.toStringOrEmpty(),
+            leagueRound = match.league?.round.toStringOrEmpty()
         )
     )
 

@@ -82,6 +82,19 @@ object WidgetRefreshScheduler {
         ensurePeriodicSafetyNetScheduled(context)
     }
 
+    /**
+     * Call from the widget's `android:configure` activity: unlike [onWidgetPinned], the OS hands
+     * that activity the exact [appWidgetId] being configured, so there's no "which glance id is
+     * the new one" ambiguity to resolve — [GlanceAppWidgetManager.getGlanceIdBy] converts it
+     * directly.
+     */
+    suspend fun seedConfiguredWidget(context: Context, appWidgetId: Int, matchId: String, size: String) {
+        val glanceId = GlanceAppWidgetManager(context.applicationContext).getGlanceIdBy(appWidgetId)
+        setMatchIdForWidget(context, glanceId, matchId, size)
+        enqueueTargetedRefresh(context, matchId, size)
+        ensurePeriodicSafetyNetScheduled(context)
+    }
+
     private fun widgetClassFor(size: String): Class<out GlanceAppWidget> =
         if (size == "small") MatchAppSmallWidget::class.java else MatchAppWidget::class.java
 

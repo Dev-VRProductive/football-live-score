@@ -54,5 +54,6 @@ object PreferencesKeys {
     val MATCH_ID = stringPreferencesKey("app_widget_match_id")
     val WIDGET_TYPE = stringPreferencesKey("app_widget_type")
     val MATCH_DATA = stringPreferencesKey("app_widget_data")
+    val WIDGET_FETCH_ERROR = booleanPreferencesKey("app_widget_fetch_error")
 
 }
