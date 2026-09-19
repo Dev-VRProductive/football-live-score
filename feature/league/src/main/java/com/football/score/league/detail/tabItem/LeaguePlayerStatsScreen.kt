@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -32,8 +34,6 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallRoundIcon
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun LeaguePlayerStatsScreen(
@@ -86,21 +86,22 @@ fun LeaguePlayerStatsScreen(
                                     SmallSpace()
                                     item.value?.forEach { leaguePlayerStats ->
 
-                                        Row(modifier = Modifier
-                                            .padding(4.dp)
-                                            .clickable {
-                                                leaguePlayerStats.player?.apply {
-                                                    onPlayerClick.invoke(
-                                                        PlayerNav(
-                                                            id.toStringOrEmpty(),
-                                                            teamId = "",
-                                                            teamName = "",
-                                                            name = name.toStringOrEmpty(),
-                                                            logo = photo.toStringOrEmpty()
+                                        Row(
+                                            modifier = Modifier
+                                                .padding(4.dp)
+                                                .clickable {
+                                                    leaguePlayerStats.player?.apply {
+                                                        onPlayerClick.invoke(
+                                                            PlayerNav(
+                                                                id.toStringOrEmpty(),
+                                                                teamId = "",
+                                                                teamName = "",
+                                                                name = name.toStringOrEmpty(),
+                                                                logo = photo.toStringOrEmpty()
+                                                            )
                                                         )
-                                                    )
-                                                }
-                                            }) {
+                                                    }
+                                                }) {
                                             SmallRoundIcon(
                                                 url = leaguePlayerStats.player?.photo.toStringOrEmpty(),
                                                 modifier = Modifier
@@ -150,7 +151,11 @@ fun LeaguePlayerStatsScreen(
 // ==========================================
 
 @Preview(name = "LeaguePlayerStats Loading (Light)", showBackground = true)
-@Preview(name = "LeaguePlayerStats Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "LeaguePlayerStats Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun LeaguePlayerStatsLoadingPreview() {
     FootballTheme {

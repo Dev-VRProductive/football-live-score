@@ -1,19 +1,23 @@
 package com.football.score.matches.ui.detail.tabItem.component
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Injuries
 import designsystem.F11Card
 import designsystem.component.FootPlayerImage
-import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 
 @Composable
@@ -77,7 +81,7 @@ private fun InjuryItem(response: Injuries.Response) {
                 Text(
                     text = response.player?.type.toStringOrEmpty(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (response.player?.type?.lowercase()?.contains("suspension") == true) 
+                    color = if (response.player?.type?.lowercase()?.contains("suspension") == true)
                         Color.Red else MaterialTheme.colorScheme.secondary
                 )
                 Text(

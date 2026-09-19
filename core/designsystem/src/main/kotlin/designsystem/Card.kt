@@ -80,7 +80,11 @@ fun F11Card(
 // ==========================================
 
 @Preview(name = "F11Card (Light)", showBackground = true)
-@Preview(name = "F11Card (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "F11Card (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun F11CardPreview() {
     FootballTheme {

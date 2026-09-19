@@ -5,7 +5,9 @@ description: Guides the architectural boundaries, dependency injection (Hilt), d
 
 # FootKick Architectural Boundary & Design System Guidelines
 
-This document serves as the source of truth for architectural boundaries, modular layers, data bindings, dependency injection conventions, and asynchronous streaming paradigms in the FootKick codebase. Use this guide to review pull requests, design features, and implement changes.
+This document serves as the source of truth for architectural boundaries, modular layers, data
+bindings, dependency injection conventions, and asynchronous streaming paradigms in the FootKick
+codebase. Use this guide to review pull requests, design features, and implement changes.
 
 ---
 
@@ -45,37 +47,64 @@ FootKick is modularized using a layer-based and feature-based architecture patte
 ```
 
 ### 1.1 App Module (`:app`)
-* **Purpose**: Coordinates top-level navigation, application setup (`FootKickApplication`), Firebase/crashlytics initialization, and builds the global dependency injection graph.
-* **Rules**: Must depend on all feature modules. No feature-specific UI logic should reside here except the shell app containers (e.g., `MainActivity`, `NiaAppState`).
+
+* **Purpose**: Coordinates top-level navigation, application setup (`FootKickApplication`),
+  Firebase/crashlytics initialization, and builds the global dependency injection graph.
+* **Rules**: Must depend on all feature modules. No feature-specific UI logic should reside here
+  except the shell app containers (e.g., `MainActivity`, `NiaAppState`).
 
 ### 1.2 Feature Modules (`:feature:*`)
-* **Modules**: `:feature:home`, `:feature:matches`, `:feature:league`, `:feature:teams`, `:feature:player`, `:feature:news`, `:feature:video`, `:feature:favorites`, `:feature:more`.
-* **Rules**: 
-  - Feature modules must remain isolated. Under no circumstances should feature modules depend on each other.
-  - ViewModels in feature modules must query either **Domain Use Cases** or **Repositories** (never databases or network APIs directly).
-  - All UI elements must rely on `:core:designsystem` for layouts, colors, and typography to maintain visual consistency.
+
+* **Modules**: `:feature:home`, `:feature:matches`, `:feature:league`, `:feature:teams`,
+  `:feature:player`, `:feature:news`, `:feature:video`, `:feature:favorites`, `:feature:more`.
+* **Rules**:
+    - Feature modules must remain isolated. Under no circumstances should feature modules depend on
+      each other.
+    - ViewModels in feature modules must query either **Domain Use Cases** or **Repositories**
+      (never databases or network APIs directly).
+    - All UI elements must rely on `:core:designsystem` for layouts, colors, and typography to
+      maintain visual consistency.
 
 ### 1.3 Core Modules (`:core:*`)
-* **`:core:model`**: Houses domain data classes (e.g., `FixtureDetail`, `AdUnit`, `SuggestedTeams`, `Standings`). It is a pure Kotlin module with zero dependencies on Android libraries or other project modules.
-* **`:core:domain`**: Defines Repository interfaces (`MatchRepository`, `FavoriteRepository`, `PollRepository`) and UseCases (`MatchUseCase`). Coordinates complex business workflows that span multiple repositories.
-* **`:core:data`**: Implements repositories (e.g., `MatchRepositoryImp`). Handles caching logic (e.g. `ConcurrentHashMap` caches with specific TTL rules) and coordinates database/network synchronization.
-* **`:core:database`**: Room database, entities, and DAOs (`FootKickDatabase`, `AdUnitDao`). Handles persistence of configurations, ad units, and favorites.
-* **`:core:network`**: Retrofit REST endpoints (`RetrofitNiaNetwork`), JSON serialization (`kotlinx.serialization`), interop with remote config, and API interceptors.
-* **`:core:datastore`**: Lightweight settings preferences storing sync timestamps, current locale, and app configs.
-* **`:core:ui` / `:core:designsystem`**: Theme configurations, shared Compose elements, custom components, typography definitions, and icon packs.
-* **`:core:analytics`**: Interfaces (`AnalyticsHelper`) and custom analytics models to track client behavior.
+
+* **`:core:model`**: Houses domain data classes (e.g., `FixtureDetail`, `AdUnit`, `SuggestedTeams`,
+  `Standings`). It is a pure Kotlin module with zero dependencies on Android libraries or other
+  project modules.
+* **`:core:domain`**: Defines Repository interfaces (`MatchRepository`, `FavoriteRepository`,
+  `PollRepository`) and UseCases (`MatchUseCase`). Coordinates complex business workflows that span
+  multiple repositories.
+* **`:core:data`**: Implements repositories (e.g., `MatchRepositoryImp`). Handles caching logic
+  (e.g. `ConcurrentHashMap` caches with specific TTL rules) and coordinates database/network
+  synchronization.
+* **`:core:database`**: Room database, entities, and DAOs (`FootKickDatabase`, `AdUnitDao`). Handles
+  persistence of configurations, ad units, and favorites.
+* **`:core:network`**: Retrofit REST endpoints (`RetrofitNiaNetwork`), JSON serialization
+  (`kotlinx.serialization`), interop with remote config, and API interceptors.
+* **`:core:datastore`**: Lightweight settings preferences storing sync timestamps, current locale,
+  and app configs.
+* **`:core:ui` / `:core:designsystem`**: Theme configurations, shared Compose elements, custom
+  components, typography definitions, and icon packs.
+* **`:core:analytics`**: Interfaces (`AnalyticsHelper`) and custom analytics models to track client
+  behavior.
 
 ---
 
 ## 2. Unidirectional Data Flow (UDF) & State Management
 
 All user interfaces must follow a strictly unidirectional data flow:
-1. **User Action / Event**: The UI dispatches user actions (e.g., `logEventForSearchAction()`, `fetchFixtures(query)`) by calling methods on the ViewModel.
-2. **State Mutation**: The ViewModel processes the action on a background thread, updates private mutable state properties, and exposes a read-only StateFlow.
-3. **State Observance**: The Compose UI screens collect the StateFlow safely and reconstruct layouts.
+
+1. **User Action / Event**: The UI dispatches user actions (e.g., `logEventForSearchAction()`,
+   `fetchFixtures(query)`) by calling methods on the ViewModel.
+2. **State Mutation**: The ViewModel processes the action on a background thread, updates private
+   mutable state properties, and exposes a read-only StateFlow.
+3. **State Observance**: The Compose UI screens collect the StateFlow safely and reconstruct
+   layouts.
 
 ### 2.1 UI State Models
-Always represent screen states using typed sealed interfaces/classes to enforce compile-time exhaustive checks:
+
+Always represent screen states using typed sealed interfaces/classes to enforce compile-time
+exhaustive checks:
+
 ```kotlin
 sealed interface MatchesUiState {
     object Loading : MatchesUiState
@@ -85,7 +114,10 @@ sealed interface MatchesUiState {
 ```
 
 ### 2.2 Event Collection Patterns
-- Use **`collectAsStateWithLifecycle()`** to prevent resource leaks when the screen is in the background:
+
+- Use **`collectAsStateWithLifecycle()`** to prevent resource leaks when the screen is in the
+  background:
+
 ```kotlin
 @Composable
 fun MatchesScreenRoute(
@@ -105,14 +137,18 @@ fun MatchesScreenRoute(
 
 ## 3. Data Flow Mapping & Conversions
 
-To maintain strict boundaries between database, network, and domain models, you must implement mapping extensions:
+To maintain strict boundaries between database, network, and domain models, you must implement
+mapping extensions:
 
 * **Network Payloads (`com.football.network.*`)** represent raw API contracts.
 * **Database Entities (`com.football.score.database.model.*`)** represent Room tables.
 * **Domain Models (`com.football.model.*`)** represent clean, UI-friendly configurations.
 
 ### 3.1 Mapping Rule
-Never leak network payloads or database entities into the UI layer or ViewModels. Map them in the repository implementation:
+
+Never leak network payloads or database entities into the UI layer or ViewModels. Map them in the
+repository implementation:
+
 ```kotlin
 // In MatchRepositoryImp.kt
 override suspend fun getHomeAdUnit(): Flow<AdUnit?> {
@@ -144,8 +180,12 @@ private fun DbAdUnit.toDomain() = AdUnit(
 ## 4. Dependency Injection (Hilt) Guidelines
 
 ### 4.1 Convention Modules
-- Define DI configurations within `di` sub-folders inside the module package structure (e.g. `com.football.data.di.DataModule`).
-- Prefer `@Binds` over `@Provides` when binding interface-to-implementation declarations for optimal compile-time footprint:
+
+- Define DI configurations within `di` sub-folders inside the module package structure (e.g.
+  `com.football.data.di.DataModule`).
+- Prefer `@Binds` over `@Provides` when binding interface-to-implementation declarations for optimal
+  compile-time footprint:
+
 ```kotlin
 @Module
 @InstallIn(SingletonComponent::class)
@@ -158,9 +198,12 @@ abstract class DataModule {
 ```
 
 ### 4.2 Entry Points inside Background Workers
-Since Android `WorkManager` workers and AppWidgets are instantiated by the OS, they cannot directly leverage `@AndroidEntryPoint` constructor injection. Instead, use custom EntryPoints to query Hilt:
+
+Since Android `WorkManager` workers and AppWidgets are instantiated by the OS, they cannot directly
+leverage `@AndroidEntryPoint` constructor injection. Instead, use custom EntryPoints to query Hilt:
 
 1. **Defining the EntryPoint** (`com.football.data.di.MyEntryPoint`):
+
 ```kotlin
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -177,6 +220,7 @@ interface MyEntryPoint {
 ```
 
 2. **Resolving the EntryPoint inside Workers** (e.g. `RemoteConfigWorker`):
+
 ```kotlin
 class RemoteConfigWorker(
     appContext: Context,
@@ -203,7 +247,11 @@ class RemoteConfigWorker(
 
 ## 5. Coroutines & Flows Multi-Threading Standards
 
-- **Dispatcher Injection**: Avoid using `Dispatchers.IO` or `Dispatchers.Default` directly. Inject named dispatchers using Hilt qualifiers:
-  - `@Dispatcher(NiaDispatchers.IO)`: For database accesses, file writing, or Retrofit requests.
-  - `@Dispatcher(NiaDispatchers.Default)`: For resource-heavy operations (e.g., parsing configurations).
-- **Suspending Contracts**: Repository methods that query blocking systems must use `withContext(dispatcher)` inside their scope to ensure they are thread-safe and safe to call from the Main thread.
+- **Dispatcher Injection**: Avoid using `Dispatchers.IO` or `Dispatchers.Default` directly. Inject
+  named dispatchers using Hilt qualifiers:
+    - `@Dispatcher(NiaDispatchers.IO)`: For database accesses, file writing, or Retrofit requests.
+    - `@Dispatcher(NiaDispatchers.Default)`: For resource-heavy operations (e.g., parsing
+      configurations).
+- **Suspending Contracts**: Repository methods that query blocking systems must use
+  `withContext(dispatcher)` inside their scope to ensure they are thread-safe and safe to call from
+  the Main thread.

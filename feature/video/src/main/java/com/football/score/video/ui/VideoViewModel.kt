@@ -50,7 +50,7 @@ class VideoViewModel @Inject constructor(
         if (currentType == type && currentId == id && (_uiState.value is VideoUiState.Success || _uiState.value is VideoUiState.Loading)) {
             return
         }
-        
+
         currentType = type
         currentId = id
 
@@ -87,7 +87,7 @@ class VideoViewModel @Inject constructor(
         if (currentShortsType == type && currentShortsId == id && (_shortsUiState.value is VideoUiState.Success || _shortsUiState.value is VideoUiState.Loading)) {
             return
         }
-        
+
         currentShortsType = type
         currentShortsId = id
 
@@ -132,12 +132,12 @@ class VideoViewModel @Inject constructor(
     private fun insertAds(videos: List<YoutubeVideo>): List<ShortsItem> {
         val items = mutableListOf<ShortsItem>()
         val adUnit = _shortsAdUnit.value
-        
+
         videos.forEachIndexed { index, video ->
             items.add(ShortsItem.Video(video))
             // Insert ad every 5th item
             if (adUnit != null && (index + 1) % 5 == 0 && index != videos.lastIndex) {
-                 items.add(ShortsItem.Ad(adUnit))
+                items.add(ShortsItem.Ad(adUnit))
             }
         }
         return items

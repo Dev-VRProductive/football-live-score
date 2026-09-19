@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.football.common.R
 import com.football.model.League
 import com.football.model.navigation.PlayerNav
@@ -23,8 +25,6 @@ import com.football.score.favorites.ui.FollowingPlayer
 import designsystem.component.NiaTab
 import designsystem.component.NiaTabRow
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun FavoritesScreen(
@@ -78,7 +78,11 @@ fun FavoritesScreen(
 // ==========================================
 
 @Preview(name = "Favorites (Light)", showBackground = true)
-@Preview(name = "Favorites (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Favorites (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun FavoritesScreenPreview() {
     FootballTheme {

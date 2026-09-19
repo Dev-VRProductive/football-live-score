@@ -20,9 +20,9 @@ import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureQuery
 import com.football.model.League
 import com.football.model.Leagues
+import com.football.model.MatchUiModel
 import com.football.model.PlayerQuery
 import com.football.model.PlayerStatistics
-import com.football.model.MatchUiModel
 import com.football.model.StandingQuery
 import com.football.model.TopPlayerStats
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -91,11 +91,11 @@ class LeagueDetailViewModel @Inject constructor(
                             items.add(it?.year ?: 0)
                         }
                         _seasons.emit(items.reversed())
-                        if (items.isNotEmpty()){
+                        if (items.isNotEmpty()) {
                             updateSelectedYear(
                                 items.last()
                             )
-                        }else{
+                        } else {
                             updateSelectedYear(2025)
                         }
                     }
@@ -128,7 +128,8 @@ class LeagueDetailViewModel @Inject constructor(
             )
         )
 
-    private val _knockoutBracketState = MutableStateFlow<Result<List<Pair<String, List<Pair<MatchUiModel?, Int?>>>>>>(Result.Loading())
+    private val _knockoutBracketState =
+        MutableStateFlow<Result<List<Pair<String, List<Pair<MatchUiModel?, Int?>>>>>>(Result.Loading())
     val knockoutBracketState: StateFlow<Result<List<Pair<String, List<Pair<MatchUiModel?, Int?>>>>>> get() = _knockoutBracketState
 
     fun loadKnockoutBracket(leagueId: String, season: String) {

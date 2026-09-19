@@ -18,7 +18,11 @@ fun TopAssistsScreen(modifier: Modifier = Modifier) {
 // ==========================================
 
 @Preview(name = "TopAssists (Light)", showBackground = true)
-@Preview(name = "TopAssists (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TopAssists (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TopAssistsScreenPreview() {
     FootballTheme {

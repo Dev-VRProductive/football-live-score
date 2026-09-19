@@ -28,6 +28,7 @@ class ReferralTracker(
                                 referrerClient.endConnection()
                             }
                         }
+
                         else -> {
                             Timber.tag("Referrer").e("Failed with response code: $responseCode")
                             referrerClient.endConnection()

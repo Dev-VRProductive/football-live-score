@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +47,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,11 +68,11 @@ import com.football.model.Team
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
+import com.football.ui.Error
+import com.football.ui.ErrorType
 import com.football.ui.MatchItem
 import com.football.ui.stability.StableMatchUiModel
 import com.football.ui.toUiModel
-import com.football.ui.Error
-import com.football.ui.ErrorType
 import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.DatePickerBottomSheet
@@ -80,8 +82,6 @@ import designsystem.component.NiaFilterChip
 import designsystem.component.ShimmerLoading
 import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 
 
@@ -317,7 +317,9 @@ fun SearchScreen(
                                             )
 
                                             is Fixtures.Response -> MatchItem(
-                                                StableMatchUiModel(item.toUiModel()), onFixtureClick, fixtureType = FixtureType.TEAMS
+                                                StableMatchUiModel(item.toUiModel()),
+                                                onFixtureClick,
+                                                fixtureType = FixtureType.TEAMS
                                             )
                                         }
                                     }
@@ -493,7 +495,11 @@ fun ListItemCard(
 // ==========================================
 
 @Preview(name = "ListItemCard (Light)", showBackground = true)
-@Preview(name = "ListItemCard (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "ListItemCard (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun ListItemCardPreview() {
     FootballTheme {
@@ -508,7 +514,11 @@ fun ListItemCardPreview() {
 }
 
 @Preview(name = "SearchScreen Loading (Light)", showBackground = true)
-@Preview(name = "SearchScreen Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "SearchScreen Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun SearchLoadingPreview() {
     FootballTheme {

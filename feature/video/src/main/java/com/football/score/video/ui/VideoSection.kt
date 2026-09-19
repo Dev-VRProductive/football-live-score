@@ -61,9 +61,11 @@ fun MatchHighlightsCarousel(
                 }
             }
         }
+
         is VideoUiState.Loading -> {
-           // loading state handled by VideoHubLoadingSkeleton or similar if needed
+            // loading state handled by VideoHubLoadingSkeleton or similar if needed
         }
+
         else -> {
             // Error or empty states can be silent for the carousel
         }

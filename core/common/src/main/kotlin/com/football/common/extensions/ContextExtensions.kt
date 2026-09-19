@@ -1,9 +1,7 @@
 package com.football.common.extensions
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -12,7 +10,6 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.football.common.R
-import com.google.firebase.crashlytics.FirebaseCrashlytics
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
@@ -82,6 +79,7 @@ fun Context.openGmailForFeedback() {
         e.printStackTrace()
     }
 }
+
 fun Context.openPlayStoreRating() {
     val packageName = this.packageName
     try {
@@ -103,7 +101,7 @@ fun Context.openPlayStoreRating() {
     }
 }
 
-fun Context.getLocalizedFixtureStatus( shortStatus: String): String {
+fun Context.getLocalizedFixtureStatus(shortStatus: String): String {
     return when (shortStatus.lowercase()) {
         "tbd" -> getString(R.string.status_tbd)
         "ns" -> getString(R.string.status_ns)

@@ -47,7 +47,7 @@ fun NativeAdView(
         // Fallback or loading state
         Timber.d("NativeAdView: No ad available in pool for $finalAdUnitId")
         LaunchedEffect(finalAdUnitId) {
-             onAdFailed?.invoke()
+            onAdFailed?.invoke()
         }
     }
 }

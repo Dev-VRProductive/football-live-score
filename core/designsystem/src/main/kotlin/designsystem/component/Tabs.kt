@@ -88,7 +88,9 @@ fun DynamicTabRow(
     // Height is pinned to the tab row's own 38.dp: without it, the fade's fillMaxHeight()
     // below inherits whatever height this Box's parent Column hands down (unbounded here),
     // which made the whole tab row swallow all the space meant for the pager beneath it.
-    Box(modifier = Modifier.fillMaxWidth().height(38.dp)) {
+    Box(modifier = Modifier
+        .fillMaxWidth()
+        .height(38.dp)) {
         ScrollableTabRow(
             selectedTabIndex = selectedIndex,
             edgePadding = 0.dp, // Ensures tabs align perfectly

@@ -38,7 +38,9 @@ class FakeMatchRepository : MatchRepository {
     override suspend fun getFixtures(query: FixtureQuery): Fixtures = fixtures
     override suspend fun getFixtureDetail(query: FixtureQuery): FixtureDetail = fixtureDetail
     override suspend fun getWidgetDetail(query: FixtureQuery): FixtureDetail = fixtureDetail
-    override suspend fun getPredictions(id: String): FixturePredictions = FixturePredictions(emptyList())
+    override suspend fun getPredictions(id: String): FixturePredictions =
+        FixturePredictions(emptyList())
+
     override suspend fun getHeadToHead(query: H2HQuery): FixtureH2H = FixtureH2H(emptyList())
     override suspend fun getH2hUnit(): Flow<AdUnit?> = flowOf(null)
     override suspend fun getListingAdUnit(): Flow<AdUnit?> = flowOf(null)
@@ -99,7 +101,10 @@ class FakeDataStoreRepository : DataStoreRepository {
     private val values = mutableMapOf<String, Any>()
 
     override suspend fun getString(key: String): Flow<String> = flowOf(values[key] as? String ?: "")
-    override suspend fun setValue(key: String, value: Any) { values[key] = value }
+    override suspend fun setValue(key: String, value: Any) {
+        values[key] = value
+    }
+
     override suspend fun onBoardingCompleted() {}
     override fun isBoardingCompleted(): Flow<Boolean> = flowOf(false)
     override fun isDataSync(): Flow<Boolean> = flowOf(false)
@@ -109,8 +114,10 @@ class FakeDataStoreRepository : DataStoreRepository {
     override fun getTheme(): Flow<String> = flowOf("system")
     override fun getAppConfiguration(): Flow<AppConfiguration> =
         flowOf(AppConfiguration(language = "en", appTheme = "system", isOnboardingDone = false))
+
     override fun getInAppUpdateConfiguration(): Flow<InAppUpdateConfig> =
         flowOf(InAppUpdateConfig(0L, 0L, "FLEXIBLE", false))
+
     override suspend fun saveTheme(ln: String) {}
     override suspend fun isDataSyncWithFireStore(): Flow<Boolean> = flowOf(false)
     override suspend fun saveInstallTime() {}

@@ -211,7 +211,9 @@ fun MyTopAppBarWithNavigation(
                                     .clickable { expanded = true },
                                 contentDescription = stringResource(id = com.football.common.R.string.more_options)
                             )
-                            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false }) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(id = com.football.common.R.string.by_time)) },
                                     trailingIcon = {
@@ -252,7 +254,7 @@ fun MyTopAppBarWithNavigation(
             actionIconContentColor = Color.White
         ),
         modifier = modifier
-        )
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -1,5 +1,12 @@
 package com.football.score.video.ui
 
+import android.annotation.SuppressLint
+import android.content.res.Configuration
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,10 +33,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,9 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
+import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -52,21 +59,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.model.YoutubeVideo
 import com.football.score.video.ui.component.YoutubePlayerComponent
-import kotlinx.coroutines.launch
-import android.annotation.SuppressLint
-import android.content.res.Configuration
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import com.football.analytics.AnalyticsEvent
-import android.widget.FrameLayout
 import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
-import androidx.core.graphics.toColorInt
+import kotlinx.coroutines.launch
 
 @Composable
 fun VideoHubScreen(
@@ -101,7 +100,9 @@ fun VideoHubScreenContent(
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val coroutineScope = rememberCoroutineScope()
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)) {
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
@@ -118,6 +119,7 @@ fun VideoHubScreenContent(
                         }
                     )
                 }
+
                 1 -> {
                     // Shorts Tab: Vertical feed of shorts
                     ShortsFeed(
@@ -146,10 +148,20 @@ fun VideoHubScreenContent(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                     ),
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(
+                        alpha = 0.6f
+                    ),
                     modifier = Modifier
                         .clickable {
-                            videoViewModel.logEvent(AnalyticsEvent.Types.SCREEN_TAB, listOf(AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.SCREEN_NAME, if (index == 0) "video" else "shorts")))
+                            videoViewModel.logEvent(
+                                AnalyticsEvent.Types.SCREEN_TAB,
+                                listOf(
+                                    AnalyticsEvent.Param(
+                                        AnalyticsEvent.ParamKeys.SCREEN_NAME,
+                                        if (index == 0) "video" else "shorts"
+                                    )
+                                )
+                            )
                             coroutineScope.launch {
                                 pagerState.animateScrollToPage(index)
                             }
@@ -178,11 +190,15 @@ private fun VideoHubContent(
             is HubUiState.Loading -> {
                 VideoHubLoadingSkeleton()
             }
+
             is HubUiState.Success -> {
                 val categories = state.categories.filter { it.value.isNotEmpty() }.keys.toList()
                 if (categories.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(text = "No videos available at the moment.", color = MaterialTheme.colorScheme.onBackground)
+                        Text(
+                            text = "No videos available at the moment.",
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
                     }
                 } else {
                     LazyColumn(
@@ -208,9 +224,13 @@ private fun VideoHubContent(
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                                    modifier = Modifier.padding(
+                                        start = 16.dp,
+                                        end = 16.dp,
+                                        bottom = 8.dp
+                                    )
                                 )
-                                
+
                                 LazyRow(
                                     contentPadding = PaddingValues(horizontal = 16.dp),
                                     horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -232,6 +252,7 @@ private fun VideoHubContent(
                     }
                 }
             }
+
             is HubUiState.Error -> {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(text = state.message, color = MaterialTheme.colorScheme.error)
@@ -257,9 +278,12 @@ fun VideoHubLoadingSkeleton() {
                         .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
                         .height(20.dp)
                         .width(150.dp)
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), shape = MaterialTheme.shapes.small)
+                        .background(
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                            shape = MaterialTheme.shapes.small
+                        )
                 )
-                
+
                 // Fake Horizontal List
                 Row(
                     modifier = Modifier
@@ -272,7 +296,10 @@ fun VideoHubLoadingSkeleton() {
                             modifier = Modifier
                                 .width(260.dp)
                                 .aspectRatio(16f / 9f)
-                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), shape = MaterialTheme.shapes.medium)
+                                .background(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                                    shape = MaterialTheme.shapes.medium
+                                )
                         )
                     }
                 }
@@ -280,6 +307,7 @@ fun VideoHubLoadingSkeleton() {
         }
     }
 }
+
 @Composable
 private fun ShortsFeed(
     uiState: VideoUiState,
@@ -287,7 +315,9 @@ private fun ShortsFeed(
     isTabActive: Boolean,
     videoViewModel: VideoViewModel
 ) {
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)) {
         if (uiState is VideoUiState.Success) {
             val videos = uiState.items
             if (videos.isNotEmpty()) {
@@ -299,7 +329,7 @@ private fun ShortsFeed(
                 ) { index ->
                     val item = videos[index]
                     val isSelected = pagerState.currentPage == index
-                    
+
                     when (item) {
                         is ShortsItem.Video -> {
                             ShortPlayerItem(
@@ -310,10 +340,15 @@ private fun ShortsFeed(
                                 isTabActive = isTabActive,
                                 modifier = Modifier.fillMaxSize(),
                                 logPlayback = { action ->
-                                    videoViewModel.logVideoPlayback(item.video.videoId, item.video.title, action)
+                                    videoViewModel.logVideoPlayback(
+                                        item.video.videoId,
+                                        item.video.title,
+                                        action
+                                    )
                                 }
                             )
                         }
+
                         is ShortsItem.Ad -> {
                             ShortsAdItem(
                                 adUnit = item.adUnit,
@@ -369,10 +404,16 @@ fun ShortPlayerItem(
     LaunchedEffect(isSelected, isTabActive) {
         val web = playerWebView.value
         if (!isSelected || !isTabActive) {
-            web?.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
+            web?.evaluateJavascript(
+                "if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }",
+                null
+            )
             if (isSelected) logPlayback(AnalyticsEvent.Action.VIDEO_PAUSE)
         } else {
-            web?.evaluateJavascript("if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }", null)
+            web?.evaluateJavascript(
+                "if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }",
+                null
+            )
             logPlayback(AnalyticsEvent.Action.VIDEO_PLAY)
         }
     }
@@ -382,13 +423,21 @@ fun ShortPlayerItem(
             val web = playerWebView.value
             when (event) {
                 Lifecycle.Event.ON_PAUSE -> {
-                    web?.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
+                    web?.evaluateJavascript(
+                        "if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }",
+                        null
+                    )
                 }
+
                 Lifecycle.Event.ON_RESUME -> {
                     if (isSelected && isTabActive) {
-                        web?.evaluateJavascript("if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }", null)
+                        web?.evaluateJavascript(
+                            "if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }",
+                            null
+                        )
                     }
                 }
+
                 else -> {}
             }
         }
@@ -396,7 +445,10 @@ fun ShortPlayerItem(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             playerWebView.value?.let { web ->
-                web.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
+                web.evaluateJavascript(
+                    "if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }",
+                    null
+                )
                 // Critical: Cleanup WebView to prevent memory leaks and background audio issues
                 web.stopLoading()
                 web.loadUrl("about:blank")
@@ -431,7 +483,8 @@ fun ShortPlayerItem(
                 update = { view ->
                     val webView = view as? WebView
                     playerWebView.value = webView
-                    val currentVideoId = webView?.getTag(com.football.score.video.R.id.video_id_tag) as? String
+                    val currentVideoId =
+                        webView?.getTag(com.football.score.video.R.id.video_id_tag) as? String
                     if (currentVideoId != videoId) {
                         val htmlData = """
                         <!DOCTYPE html>
@@ -501,9 +554,15 @@ fun ShortPlayerItem(
                     // Playback is primarily handled by the LaunchedEffect/DisposableEffect
                     // but we keep this as a secondary sync point
                     if (isTabActive && isSelected) {
-                        (view as? WebView)?.evaluateJavascript("if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }", null)
+                        (view as? WebView)?.evaluateJavascript(
+                            "if(window.player && typeof window.player.playVideo === 'function') { window.player.playVideo(); }",
+                            null
+                        )
                     } else {
-                        (view as? WebView)?.evaluateJavascript("if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }", null)
+                        (view as? WebView)?.evaluateJavascript(
+                            "if(window.player && typeof window.player.pauseVideo === 'function') { window.player.pauseVideo(); }",
+                            null
+                        )
                     }
                 },
                 modifier = Modifier.fillMaxSize()
@@ -539,7 +598,7 @@ fun ShortsAdItem(
                 modifier = Modifier.fillMaxSize()
             )
         }
-        
+
         // Ad Indicator overlay
         Box(
             modifier = Modifier
@@ -577,7 +636,7 @@ fun AdmobNativeShortsAd(
             modifier = modifier,
             factory = { ctx ->
                 val adView = NativeAdView(ctx)
-                
+
                 // 1. Media View
                 val mediaView = MediaView(ctx).apply {
                     layoutParams = FrameLayout.LayoutParams(
@@ -585,7 +644,7 @@ fun AdmobNativeShortsAd(
                         FrameLayout.LayoutParams.MATCH_PARENT
                     )
                 }
-                
+
                 // 2. Info Container Overlay (Bottom)
                 val infoContainer = android.widget.LinearLayout(ctx).apply {
                     orientation = android.widget.LinearLayout.VERTICAL
@@ -602,7 +661,8 @@ fun AdmobNativeShortsAd(
                             android.graphics.Color.TRANSPARENT,
                             "#99000000".toColorInt() // Dark gradient overlay
                         )
-                        orientation = android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM
+                        orientation =
+                            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM
                     }
                 }
 
@@ -621,7 +681,7 @@ fun AdmobNativeShortsAd(
                         setMargins(0, 0, 24, 0)
                     }
                 }
-                
+
                 val headlineView = android.widget.TextView(ctx).apply {
                     setTextColor(android.graphics.Color.WHITE)
                     textSize = 18f
@@ -672,7 +732,7 @@ fun AdmobNativeShortsAd(
                 infoContainer.addView(headerRow)
                 infoContainer.addView(bodyView)
                 infoContainer.addView(callToActionView)
-                
+
                 adView.addView(mediaView)
                 adView.addView(infoContainer)
 
@@ -686,7 +746,7 @@ fun AdmobNativeShortsAd(
                 headlineView.text = nativeAd.headline
                 bodyView.text = nativeAd.body
                 callToActionView.text = nativeAd.callToAction
-                
+
                 if (nativeAd.icon != null) {
                     iconView.setImageDrawable(nativeAd.icon?.drawable)
                     iconView.visibility = android.view.View.VISIBLE
@@ -695,7 +755,8 @@ fun AdmobNativeShortsAd(
                 }
 
                 if (nativeAd.body == null) bodyView.visibility = android.view.View.GONE
-                if (nativeAd.callToAction == null) callToActionView.visibility = android.view.View.GONE
+                if (nativeAd.callToAction == null) callToActionView.visibility =
+                    android.view.View.GONE
 
                 // Set final Ad
                 adView.registerNativeAd(nativeAd, mediaView)
@@ -726,16 +787,48 @@ fun VideoHubScreenPreview() {
 
 private val sampleCategories: Map<String, List<ShortsItem>> = mapOf(
     "Latest Highlights" to listOf(
-        ShortsItem.Video(YoutubeVideo("1", "Amazing Goal", "https://example.com/thumb1.jpg", "2024-03-01", "Highlight 1")),
-        ShortsItem.Video(YoutubeVideo("2", "Great Save", "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg", "2024-03-01", "Highlight 2"))
+        ShortsItem.Video(
+            YoutubeVideo(
+                "1",
+                "Amazing Goal",
+                "https://example.com/thumb1.jpg",
+                "2024-03-01",
+                "Highlight 1"
+            )
+        ),
+        ShortsItem.Video(
+            YoutubeVideo(
+                "2",
+                "Great Save",
+                "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
+                "2024-03-01",
+                "Highlight 2"
+            )
+        )
     ),
     "Premier League" to listOf(
-        ShortsItem.Video(YoutubeVideo("3", "Match Recap", "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg", "2024-03-01", "PL 1"))
+        ShortsItem.Video(
+            YoutubeVideo(
+                "3",
+                "Match Recap",
+                "https://i.ytimg.com/vi/i4bRKhYCB2k/hqdefault.jpg",
+                "2024-03-01",
+                "PL 1"
+            )
+        )
     )
 )
 
-@Preview(name = "Light Mode - Success", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview(name = "Dark Mode - Success", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Light Mode - Success",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_NO
+)
+@Preview(
+    name = "Dark Mode - Success",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun VideoHubContentSuccessPreview() {
     designsystem.theme.FootballTheme {
@@ -746,8 +839,16 @@ fun VideoHubContentSuccessPreview() {
     }
 }
 
-@Preview(name = "Light Mode - Loading", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview(name = "Dark Mode - Loading", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Light Mode - Loading",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_NO
+)
+@Preview(
+    name = "Dark Mode - Loading",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun VideoHubContentLoadingPreview() {
     designsystem.theme.FootballTheme {
@@ -758,8 +859,16 @@ fun VideoHubContentLoadingPreview() {
     }
 }
 
-@Preview(name = "Light Mode - Error", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview(name = "Dark Mode - Error", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Light Mode - Error",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_NO
+)
+@Preview(
+    name = "Dark Mode - Error",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun VideoHubContentErrorPreview() {
     designsystem.theme.FootballTheme {
@@ -770,14 +879,22 @@ fun VideoHubContentErrorPreview() {
     }
 }
 
-@Preview(name = "Light Mode - Empty", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview(name = "Dark Mode - Empty", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Light Mode - Empty",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_NO
+)
+@Preview(
+    name = "Dark Mode - Empty",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun VideoHubContentEmptyPreview() {
     designsystem.theme.FootballTheme {
         VideoHubContent(
             uiState = HubUiState.Success(
-                mapOf("Empty League" to emptyList()) 
+                mapOf("Empty League" to emptyList())
             ),
             onVideoClick = { _, _ -> }
         )
@@ -791,8 +908,24 @@ fun ShortsFeedSuccessPreview() {
         ShortsFeed(
             uiState = VideoUiState.Success(
                 listOf(
-                    ShortsItem.Video(YoutubeVideo("1", "Short 1", "https://example.com/thumb1.jpg", "2024-03-01", "Channel 1")),
-                    ShortsItem.Video(YoutubeVideo("2", "Short 2", "https://example.com/thumb2.jpg", "2024-03-01", "Channel 2"))
+                    ShortsItem.Video(
+                        YoutubeVideo(
+                            "1",
+                            "Short 1",
+                            "https://example.com/thumb1.jpg",
+                            "2024-03-01",
+                            "Channel 1"
+                        )
+                    ),
+                    ShortsItem.Video(
+                        YoutubeVideo(
+                            "2",
+                            "Short 2",
+                            "https://example.com/thumb2.jpg",
+                            "2024-03-01",
+                            "Channel 2"
+                        )
+                    )
                 )
             ),
             onVideoClick = {},

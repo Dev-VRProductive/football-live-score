@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -69,7 +70,6 @@ import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.app.navigation.NiaNavHost
 import com.football.score.app.navigation.TopLevelDestination
-import androidx.compose.ui.tooling.preview.Preview
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
@@ -92,7 +92,7 @@ fun NiaApp(
     mainNavController: NavHostController,
     windowAdaptiveInfo: WindowAdaptiveInfo = currentWindowAdaptiveInfo(),
     niaAppViewModel: NiaAppViewModel = hiltViewModel(),
-    deeplink: Uri?=null
+    deeplink: Uri? = null
 ) {
     val navController = rememberNavController()
 
@@ -223,7 +223,7 @@ fun NiaAppContent(
     // moves up when the chip it's stacking above is actually on screen, not for the whole
     // Matches destination regardless of which date tab is selected.
     val isLiveChipVisible = currentTopLevelDestination == TopLevelDestination.MATCHES &&
-        Utils.isTodayDate(currentMatch)
+            Utils.isTodayDate(currentMatch)
     val newsFabBottomPadding by animateDpAsState(
         targetValue = if (isLiveChipVisible) 64.dp else 16.dp,
         animationSpec = tween(durationMillis = 250),
@@ -355,7 +355,8 @@ fun NiaAppContent(
                     ),
             ) {
                 // Show the top app bar on top level destinations.
-                val shouldShowTopAppBar = currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO
+                val shouldShowTopAppBar =
+                    currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO
 
                 if (shouldShowTopAppBar) {
                     MyTopAppBarWithNavigation(
@@ -403,7 +404,12 @@ private fun NavDestination?.isRouteInHierarchy(route: KClass<*>) = this?.hierarc
 // ==========================================
 
 @Preview(name = "Home Scaffold (Light Mode)", showBackground = true, device = "id:pixel_7_pro")
-@Preview(name = "Home Scaffold (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true, device = "id:pixel_7_pro")
+@Preview(
+    name = "Home Scaffold (Dark Mode)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true,
+    device = "id:pixel_7_pro"
+)
 @Composable
 fun NiaAppPreview() {
     FootballTheme {

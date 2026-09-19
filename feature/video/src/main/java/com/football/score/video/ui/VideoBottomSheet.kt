@@ -1,21 +1,22 @@
 package com.football.score.video.ui
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.football.model.YoutubeVideo
-import com.football.score.video.ui.component.YoutubePlayerView
-import designsystem.theme.FootballTheme
-import com.football.analytics.LocalAnalyticsHelper
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
-import androidx.compose.runtime.LaunchedEffect
+import com.football.analytics.LocalAnalyticsHelper
+import com.football.score.video.ui.component.YoutubePlayerView
+import designsystem.theme.FootballTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,11 +52,13 @@ fun VideoBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        modifier = Modifier.fillMaxHeight(0.6f) 
+        modifier = Modifier.fillMaxHeight(0.6f)
     ) {
         YoutubePlayerView(
             videoId = videoId,
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f/9f),
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f),
             onPlayerStateChange = { state ->
                 when (state) {
                     1 -> logPlayback(AnalyticsEvent.Action.VIDEO_PLAY)
@@ -75,7 +78,11 @@ fun VideoBottomSheet(
 // ==========================================
 
 @Preview(name = "VideoBottomSheet (Light)", showBackground = true)
-@Preview(name = "VideoBottomSheet (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "VideoBottomSheet (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun VideoBottomSheetPreview() {
     FootballTheme {

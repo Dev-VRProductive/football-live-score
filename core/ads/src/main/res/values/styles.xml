@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <style name="TextDetail" parent="@style/TextAppearance.AppCompat.Body1">
         <item name="android:textColor">?android:textColorSecondary</item>
         <item name="android:lineSpacingExtra">3sp</item>
     </style>
+
     <style name="NativeCarouselTitle">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?android:textColorPrimary</item>

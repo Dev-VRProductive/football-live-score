@@ -4,19 +4,44 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.football.common.R
 
-enum class EventType(val eventType: String, val detail: String, @DrawableRes val drawable: Int,@StringRes val event: Int) {
-    GOAL("Goal", "Normal Goal", drawable= R.drawable.ic_app_header, event = R.string.goal),
-    OWN_GOAL("Goal", "Own Goal", drawable=R.drawable.ic_app_header, event = R.string.goal),
-    MISSED_PENALTY("Goal", "Missed Penalty",drawable= R.drawable.ic_app_header, event = R.string.goal),
-    PENALTY("Goal", "Penalty", drawable=R.drawable.ic_app_header, event = R.string.goal),
-    RED_CARD("Card", "Red Card", drawable=R.drawable.baseline_red_card, event = R.string.red_card),
-    YELLOW_CARD("Card", "Yellow Card", drawable=R.drawable.baseline_yellow_card, event = R.string.yellow_card),
-    SUBSTITUTION("subst", "Subst",drawable=R.drawable.ic_transfer, event = R.string.substitution),
-    VAR("var", "VAR", drawable=R.drawable.baseline_yellow_card, event = R.string.`var`)
+enum class EventType(
+    val eventType: String,
+    val detail: String,
+    @DrawableRes val drawable: Int,
+    @StringRes val event: Int
+) {
+    GOAL("Goal", "Normal Goal", drawable = R.drawable.ic_app_header, event = R.string.goal),
+    OWN_GOAL("Goal", "Own Goal", drawable = R.drawable.ic_app_header, event = R.string.goal),
+    MISSED_PENALTY(
+        "Goal",
+        "Missed Penalty",
+        drawable = R.drawable.ic_app_header,
+        event = R.string.goal
+    ),
+    PENALTY("Goal", "Penalty", drawable = R.drawable.ic_app_header, event = R.string.goal),
+    RED_CARD(
+        "Card",
+        "Red Card",
+        drawable = R.drawable.baseline_red_card,
+        event = R.string.red_card
+    ),
+    YELLOW_CARD(
+        "Card",
+        "Yellow Card",
+        drawable = R.drawable.baseline_yellow_card,
+        event = R.string.yellow_card
+    ),
+    SUBSTITUTION(
+        "subst",
+        "Subst",
+        drawable = R.drawable.ic_transfer,
+        event = R.string.substitution
+    ),
+    VAR("var", "VAR", drawable = R.drawable.baseline_yellow_card, event = R.string.`var`)
 
 }
 
-fun String.isGoal(): Boolean{
+fun String.isGoal(): Boolean {
     return this == EventType.GOAL.eventType || this == EventType.OWN_GOAL.eventType || this == EventType.MISSED_PENALTY.eventType || this == EventType.PENALTY.eventType
 }
 

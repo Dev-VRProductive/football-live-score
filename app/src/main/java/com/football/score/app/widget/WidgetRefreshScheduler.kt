@@ -64,7 +64,8 @@ object WidgetRefreshScheduler {
      */
     suspend fun snapshotBeforePin(context: Context, size: String) {
         glanceIdsBeforePin[size] =
-            GlanceAppWidgetManager(context.applicationContext).getGlanceIds(widgetClassFor(size)).toSet()
+            GlanceAppWidgetManager(context.applicationContext).getGlanceIds(widgetClassFor(size))
+                .toSet()
     }
 
     /**
@@ -88,7 +89,12 @@ object WidgetRefreshScheduler {
      * the new one" ambiguity to resolve — [GlanceAppWidgetManager.getGlanceIdBy] converts it
      * directly.
      */
-    suspend fun seedConfiguredWidget(context: Context, appWidgetId: Int, matchId: String, size: String) {
+    suspend fun seedConfiguredWidget(
+        context: Context,
+        appWidgetId: Int,
+        matchId: String,
+        size: String
+    ) {
         val glanceId = GlanceAppWidgetManager(context.applicationContext).getGlanceIdBy(appWidgetId)
         setMatchIdForWidget(context, glanceId, matchId, size)
         enqueueTargetedRefresh(context, matchId, size)
@@ -104,7 +110,8 @@ object WidgetRefreshScheduler {
         before: Set<GlanceId>
     ): GlanceId? {
         repeat(NEW_GLANCE_ID_POLL_ATTEMPTS) { attempt ->
-            val current = GlanceAppWidgetManager(context.applicationContext).getGlanceIds(widgetClass)
+            val current =
+                GlanceAppWidgetManager(context.applicationContext).getGlanceIds(widgetClass)
             val added = current.filterNot { it in before }
             if (added.isNotEmpty()) return added.last()
             if (attempt < NEW_GLANCE_ID_POLL_ATTEMPTS - 1) delay(NEW_GLANCE_ID_POLL_DELAY_MS.milliseconds)
@@ -137,7 +144,9 @@ object WidgetRefreshScheduler {
         val request = PeriodicWorkRequestBuilder<MatchUpdateWorker>(
             PERIODIC_SAFETY_NET_INTERVAL_MINUTES, TimeUnit.MINUTES
         )
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setConstraints(
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            )
             .addTag(AppWidgetKeys.UNIQUE_WORK_NAME)
             .build()
 

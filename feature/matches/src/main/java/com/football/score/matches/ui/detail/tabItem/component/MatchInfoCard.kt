@@ -92,8 +92,10 @@ fun MatchInfoCard(
 
 private fun formatFixtureDate(dateString: String): String {
     return try {
-        val inputFormat = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.getDefault())
-        val outputFormat = java.text.SimpleDateFormat("EEEE, d MMM yyyy, h:mm a", java.util.Locale.getDefault())
+        val inputFormat =
+            java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.getDefault())
+        val outputFormat =
+            java.text.SimpleDateFormat("EEEE, d MMM yyyy, h:mm a", java.util.Locale.getDefault())
         val date = inputFormat.parse(dateString)
         if (date != null) outputFormat.format(date) else dateString
     } catch (e: Exception) {

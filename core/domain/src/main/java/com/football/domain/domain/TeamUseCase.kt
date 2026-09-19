@@ -115,7 +115,7 @@ class TeamUseCase @Inject constructor(
             return try {
                 currentIndex++
                 val page = params.key ?: 1
-                
+
                 val query = TeamQuery(
                     search = if (searchQuery.isNotEmpty()) searchQuery else null,
                     page = page
@@ -148,7 +148,7 @@ class TeamUseCase @Inject constructor(
         // Construct PlayerQuery from TransferQuery (assuming team ID is matching)
         // TransferQuery has 'team' (Int). PlayerQuery has 'team' (String).
         val playerQuery = PlayerQuery(teamId = query.team)
-        
+
         val squad = teamRepository.getSquads(playerQuery)
 
         response.response?.map { transfers ->

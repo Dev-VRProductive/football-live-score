@@ -5,7 +5,8 @@ description: Guides the usage, preloading, and lifecycle management of the Googl
 
 # Google Mobile Ads (GMA) Next-Gen SDK Integration Guide
 
-This skill documents the conventions, preloading, and pooling architecture of the GMA Next-Gen SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) implemented in FootKick.
+This skill documents the conventions, preloading, and pooling architecture of the GMA Next-Gen SDK
+(`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) implemented in FootKick.
 
 ---
 
@@ -32,9 +33,11 @@ MobileAds.initialize(context, initConfig) {
 
 ## 2. Adaptive Banners & Pooling (`BannerAdManager`)
 
-Banners are preloaded and held in an `AdView` pool to eliminate loading latency during scroll/tab transitions.
+Banners are preloaded and held in an `AdView` pool to eliminate loading latency during scroll/tab
+transitions.
 
 ### 2.1 Preloading a Banner
+
 ```kotlin
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.google.android.libraries.ads.mobile.sdk.banner.AdView
@@ -60,6 +63,7 @@ adView.loadAd(request, object : AdLoadCallback<BannerAd> {
 ## 3. Interstitial Ads (`InterstitialAdManager`)
 
 ### 3.1 Loading
+
 ```kotlin
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
 
@@ -75,7 +79,9 @@ InterstitialAd.load(request, object : AdLoadCallback<InterstitialAd> {
 ```
 
 ### 3.2 Displaying
+
 Show the ad and configure callback listeners:
+
 ```kotlin
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
 
@@ -96,6 +102,7 @@ interstitialAd?.show(activity)
 ## 4. Rewarded Ads (`RewardedAdManager`)
 
 ### 4.1 Loading & Showing
+
 ```kotlin
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback

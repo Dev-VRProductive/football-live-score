@@ -44,7 +44,8 @@ class StartupBenchmark {
      * still interpreted/JIT'd as needed. This is the number that matters for this session's
      * change — compare its median against [startupNoCompilation]'s to get the real improvement. */
     @Test
-    fun startupBaselineProfile() = startup(CompilationMode.Partial(baselineProfileMode = BaselineProfileMode.Require))
+    fun startupBaselineProfile() =
+        startup(CompilationMode.Partial(baselineProfileMode = BaselineProfileMode.Require))
 
     /** Full ahead-of-time compilation of the entire app — the best case, representing what a
      * device eventually reaches on its own after enough real usage triggers background dexopt.

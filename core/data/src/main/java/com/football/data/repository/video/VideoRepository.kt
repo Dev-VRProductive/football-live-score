@@ -11,7 +11,12 @@ interface VideoRepository {
      * @param id e.g., "123" or "global"
      * @param query e.g. "Latest Highlights"
      */
-    fun getVideos(type: String, id: String, query: String? = null, isShorts: Boolean? = null): Flow<List<YoutubeVideo>>
+    fun getVideos(
+        type: String,
+        id: String,
+        query: String? = null,
+        isShorts: Boolean? = null
+    ): Flow<List<YoutubeVideo>>
 
     /**
      * Fetches categorized YouTube videos for the Video Hub.

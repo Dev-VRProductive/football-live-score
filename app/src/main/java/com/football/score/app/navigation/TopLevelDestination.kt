@@ -2,7 +2,6 @@ package com.football.score.app.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VideoLibrary
@@ -14,7 +13,6 @@ import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
 import com.football.score.matches.navigation.MatchRoute
 import com.football.score.more.navigation.SettingRoute
-import com.football.score.news.navigation.NewsRoute
 import kotlin.reflect.KClass
 
 

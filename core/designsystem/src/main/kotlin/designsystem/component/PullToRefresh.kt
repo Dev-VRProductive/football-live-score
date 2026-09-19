@@ -25,16 +25,17 @@ fun CommonPullToRefresh(
         coroutineScope.launch { onRefresh() }
     }
 
-    var state= rememberPullToRefreshState()
+    var state = rememberPullToRefreshState()
     PullToRefreshBox(
         state = state,
         isRefreshing = isRefreshing,
         onRefresh = refreshAction,
 
-    ) {
+        ) {
         Box(
             Modifier
-                .fillMaxSize().pullToRefresh(
+                .fillMaxSize()
+                .pullToRefresh(
                     enabled = isEnabled, isRefreshing = isRefreshing,
                     state = state,
                     onRefresh = refreshAction,

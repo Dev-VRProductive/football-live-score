@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,15 +30,13 @@ import com.football.common.result.Result
 import com.football.model.Leagues
 import com.football.model.Standings
 import com.football.model.navigation.TeamNav
-import com.football.ui.TableListing
 import com.football.score.teams.ui.detail.TeamDetailViewModel
 import com.football.ui.ItemError
+import com.football.ui.TableListing
 import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.TableLoading
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -174,7 +174,11 @@ private fun SquadError(throwable: Throwable? = Exception(), onRetry: () -> Unit)
 // ==========================================
 
 @Preview(name = "TeamTable Loading (Light)", showBackground = true)
-@Preview(name = "TeamTable Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TeamTable Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TeamTableLoadingPreview() {
     FootballTheme {

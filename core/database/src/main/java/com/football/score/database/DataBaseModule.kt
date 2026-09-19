@@ -27,7 +27,7 @@ object DatabaseModule {
         DatabaseMigrations.MIGRATION_7_8,
         DatabaseMigrations.MIGRATION_8_9
     )
-    .fallbackToDestructiveMigration(false).build()
+        .fallbackToDestructiveMigration(false).build()
 
     @Provides
     fun providesFollowingPlayerDao(

@@ -16,7 +16,10 @@ object SettingRoute
 fun NavController.navigateToMore(navOptions: NavOptions) =
     navigate(route = SettingRoute, navOptions)
 
-fun NavGraphBuilder.moreScreen(onWebPage: (String, String) -> Unit,onVideoDetail:(String)-> Unit) {
+fun NavGraphBuilder.moreScreen(
+    onWebPage: (String, String) -> Unit,
+    onVideoDetail: (String) -> Unit
+) {
     composable<SettingRoute> {
         SettingsScreen(onWebPage = onWebPage, onVideoDetail = onVideoDetail)
     }

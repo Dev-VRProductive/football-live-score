@@ -5,19 +5,18 @@ import com.football.domain.repository.DataStoreRepository
 import com.football.domain.repository.MatchRepository
 import com.football.model.AdUnit
 import com.football.model.FixtureDetail
-import com.football.model.Fixtures
 import com.football.model.FixtureQuery
+import com.football.model.Fixtures
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
 import com.football.score.database.FootKickDatabase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
+import timber.log.Timber
 import javax.inject.Inject
 import com.football.score.database.model.AdUnit as DbAdUnit
 import com.football.score.database.model.FixtureCache as DbFixtureCache
-import kotlinx.coroutines.flow.firstOrNull
-import timber.log.Timber
 
 private const val CACHE_TTL_MS = 30_000L
 private const val FIXTURE_CACHE_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000 // 7 days
@@ -50,7 +49,11 @@ class MatchRepositoryImp @Inject constructor(
         return try {
             val fresh = networkApi.getFixtures(query)
             footKickDatabase.fixtureCacheDao().upsert(
-                DbFixtureCache(cacheKey = cacheKey, json = fixtureJson.encodeToString(fresh), cachedAt = now)
+                DbFixtureCache(
+                    cacheKey = cacheKey,
+                    json = fixtureJson.encodeToString(fresh),
+                    cachedAt = now
+                )
             )
             footKickDatabase.fixtureCacheDao().evictOlderThan(now - FIXTURE_CACHE_MAX_AGE_MS)
             fresh
@@ -83,7 +86,12 @@ class MatchRepositoryImp @Inject constructor(
                 footKickDatabase.adUnitDao().insertAdUnit(
                     DbAdUnit(
                         key = placement.key,
-                        adUnit = placement.mediators.firstOrNull { it.role.equals("PRIMARY", ignoreCase = true) }?.unit_id 
+                        adUnit = placement.mediators.firstOrNull {
+                            it.role.equals(
+                                "PRIMARY",
+                                ignoreCase = true
+                            )
+                        }?.unit_id
                             ?: placement.mediators.firstOrNull()?.unit_id ?: "",
                         adType = placement.ad_type,
                         refreshRate = placement.refresh_rate,
@@ -137,7 +145,8 @@ class MatchRepositoryImp @Inject constructor(
     }
 
     override suspend fun getRewardedAdUnit(): Flow<AdUnit?> {
-        return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.PREDICTION_REWARDED_AD_UNIT)
+        return footKickDatabase.adUnitDao()
+            .getAdUnitById(PreferencesKeys.PREDICTION_REWARDED_AD_UNIT)
             .map { it?.toDomain() }
     }
 
@@ -147,8 +156,9 @@ class MatchRepositoryImp @Inject constructor(
     }
 
     override suspend fun getOdds(query: com.football.model.OddsQuery) = networkApi.getOdds(query)
-    
-    override suspend fun getOddsLive(query: com.football.model.OddsQuery) = networkApi.getOddsLive(query)
+
+    override suspend fun getOddsLive(query: com.football.model.OddsQuery) =
+        networkApi.getOddsLive(query)
 
     override suspend fun getInjuries(query: com.football.model.FixtureQuery) =
         networkApi.getInjuries(query)

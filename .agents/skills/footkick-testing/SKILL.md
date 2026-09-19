@@ -5,15 +5,19 @@ description: Guides writing and verifying Unit, Integration, and Instrumented (S
 
 # FootKick Testing Guidelines
 
-This document provides extensive guidelines, code templates, and testing rules for local unit tests, Room database integration tests, ViewModel flow assertions, and Roborazzi screenshot verification. Use these rules to design, write, and verify tests.
+This document provides extensive guidelines, code templates, and testing rules for local unit tests,
+Room database integration tests, ViewModel flow assertions, and Roborazzi screenshot verification.
+Use these rules to design, write, and verify tests.
 
 ---
 
 ## 1. Unit Testing with Fakes (Mock-free Pattern)
 
-FootKick relies on **manual Test Fakes** rather than framework-generated mocks. This ensures robust type checking and prevents tests from failing when interface designs evolve.
+FootKick relies on **manual Test Fakes** rather than framework-generated mocks. This ensures robust
+type checking and prevents tests from failing when interface designs evolve.
 
 ### 1.1 Complete Fake Repository Example
+
 ```kotlin
 class FakeMatchRepository : MatchRepository {
 
@@ -61,10 +65,13 @@ class FakeMatchRepository : MatchRepository {
 
 ## 2. Testing ViewModels & Flows (Turbine)
 
-Testing ViewModels requires managing asynchronous coroutine dispatchers and asserting exposed flow emissions.
+Testing ViewModels requires managing asynchronous coroutine dispatchers and asserting exposed flow
+emissions.
 
 ### 2.1 Standard Main Dispatcher Rule
+
 Add this JUnit Rule to redirect `Dispatchers.Main` to a testing scope:
+
 ```kotlin
 class MainDispatcherRule(
     val testDispatcher: TestDispatcher = UnconfinedTestDispatcher()
@@ -83,6 +90,7 @@ class MainDispatcherRule(
 ```
 
 ### 2.2 ViewModel Test Implementation
+
 ```kotlin
 class HomeViewModelTest {
 
@@ -120,7 +128,8 @@ class HomeViewModelTest {
 
 ## 3. Database Testing (Room Integration)
 
-Write unit tests for custom SQL Queries and DAO transactions under `src/test` using an in-memory database to prevent test run crosstalk:
+Write unit tests for custom SQL Queries and DAO transactions under `src/test` using an in-memory
+database to prevent test run crosstalk:
 
 ```kotlin
 @RunWith(RobolectricTestRunner::class) // Light-weight simulation of Android components
@@ -163,10 +172,13 @@ class AdUnitDaoTest {
 
 Roborazzi provides screenshot verification using host graphics processing tools:
 
-* **Prerequisites**: Use `@GraphicsMode(GraphicsMode.Mode.NATIVE)` to render complex UI elements (text, fonts, curves) on the host environment.
-* **Storage Location**: Screen captures are saved under the module's corresponding verification directories (e.g. `screenshots/`).
+* **Prerequisites**: Use `@GraphicsMode(GraphicsMode.Mode.NATIVE)` to render complex UI elements
+  (text, fonts, curves) on the host environment.
+* **Storage Location**: Screen captures are saved under the module's corresponding verification
+  directories (e.g. `screenshots/`).
 
 ### 4.1 Sample Screen Snapshot Test
+
 ```kotlin
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -191,6 +203,7 @@ class OnboardingScreenScreenshotTest {
 ```
 
 ### 4.2 Recording and Asserting Snapshot Changes
+
 1. **Record new baselines**: Execute when a UI change is deliberate:
    ```bash
    ./gradlew recordRoborazziDebug

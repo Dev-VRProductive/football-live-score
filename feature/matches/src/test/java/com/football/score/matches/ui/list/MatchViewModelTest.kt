@@ -8,22 +8,14 @@ import com.football.domain.repository.FavoriteRepository
 import com.football.domain.repository.MatchRepository
 import com.football.domain.repository.PollRepository
 import com.football.model.AdUnit
-import com.football.model.AppConfiguration
-import com.football.model.FixtureDetail
-import com.football.model.FixtureH2H
-import com.football.model.FixturePredictions
 import com.football.model.FixtureQuery
 import com.football.model.Fixtures
 import com.football.model.H2HQuery
-import com.football.model.InAppUpdateConfig
-import com.football.model.Injuries
 import com.football.model.League
 import com.football.model.LeagueHeader
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
-import com.football.model.Odds
 import com.football.model.OddsQuery
-import com.football.model.PollStats
 import com.football.model.remoteConfig.AdUnitsItem
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
@@ -65,10 +57,16 @@ private fun unusedMatchUseCase(): MatchUseCase {
         override suspend fun addLeagueToFavorite(league: League, isSynced: Boolean) = fail()
         override suspend fun removeLeagueToFavorite(league: League) = fail()
         override suspend fun isLeagueFavorite(leagueId: String) = fail()
-        override suspend fun addPlayerToFavorite(player: com.football.model.Player, isSynced: Boolean) = fail()
+        override suspend fun addPlayerToFavorite(
+            player: com.football.model.Player,
+            isSynced: Boolean
+        ) = fail()
+
         override suspend fun removePlayerToFavorite(player: com.football.model.Player) = fail()
         override suspend fun isPlayerFavorite(playerId: String) = fail()
-        override suspend fun addTeamToFavorite(teams: com.football.model.Team, isSynced: Boolean) = fail()
+        override suspend fun addTeamToFavorite(teams: com.football.model.Team, isSynced: Boolean) =
+            fail()
+
         override suspend fun removeTeamToFavorite(teams: com.football.model.Team) = fail()
         override suspend fun isTeamFavorite(teamId: String) = fail()
         override suspend fun getAllLeagues() = fail()
@@ -122,7 +120,8 @@ class MatchViewModelTest {
         )
     }
 
-    private fun team(name: String) = Fixtures.Response.Teams.Away(id = 0, logo = "", name = name, winner = null)
+    private fun team(name: String) =
+        Fixtures.Response.Teams.Away(id = 0, logo = "", name = name, winner = null)
 
     private fun fixtureResponse(homeTeam: String, awayTeam: String) = Fixtures.Response(
         fixture = null,
@@ -139,7 +138,8 @@ class MatchViewModelTest {
             fixtureResponse("Arsenal", "Chelsea"),
             fixtureResponse("Liverpool", "Everton")
         )
-        val input: List<ListItem> = listOf(LeagueResponse(leagueFixtures = fixtures, league = league))
+        val input: List<ListItem> =
+            listOf(LeagueResponse(leagueFixtures = fixtures, league = league))
 
         val result = viewModel.mapToFlattenedList(input)
 
@@ -153,7 +153,8 @@ class MatchViewModelTest {
 
     @Test
     fun `mapToFlattenedList produces a header with zero matches for an empty league group`() {
-        val input: List<ListItem> = listOf(LeagueResponse(leagueFixtures = emptyList(), league = League(id = 1)))
+        val input: List<ListItem> =
+            listOf(LeagueResponse(leagueFixtures = emptyList(), league = League(id = 1)))
 
         val result = viewModel.mapToFlattenedList(input)
 

@@ -37,15 +37,17 @@ class InAppUpdateCoordinator(
      */
     fun maybeStartUpdate(config: InAppUpdateConfig, currentVersionCode: Long) {
         if (!config.inAppUpdateEnable) return
-        val needsUpdate = (config.updateType == "IMMEDIATE" && currentVersionCode < config.targetForcedVersion) ||
-            (config.updateType == "FLEXIBLE" && currentVersionCode < config.targetFlexibleVersion)
+        val needsUpdate =
+            (config.updateType == "IMMEDIATE" && currentVersionCode < config.targetForcedVersion) ||
+                    (config.updateType == "FLEXIBLE" && currentVersionCode < config.targetFlexibleVersion)
         if (!needsUpdate) return
 
         try {
             val appUpdateInfoTask = appUpdateManager.appUpdateInfo
             appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
                 if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
-                    val installType = if (config.updateType == "IMMEDIATE") AppUpdateType.IMMEDIATE else AppUpdateType.FLEXIBLE
+                    val installType =
+                        if (config.updateType == "IMMEDIATE") AppUpdateType.IMMEDIATE else AppUpdateType.FLEXIBLE
                     val listener = InstallStateUpdatedListener { state ->
                         if (state.installStatus() == InstallStatus.DOWNLOADED) {
                             onUpdateDownloaded()

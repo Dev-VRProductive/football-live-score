@@ -20,7 +20,7 @@ data class LeagueSeasons(
     @SerialName("results")
     val results: Int
 ) {
-@Serializable
+    @Serializable
     data class Paging(
         @SerialName("current")
         val current: Int,

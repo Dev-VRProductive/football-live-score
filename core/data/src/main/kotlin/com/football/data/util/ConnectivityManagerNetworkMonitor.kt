@@ -82,4 +82,4 @@ internal class ConnectivityManagerNetworkMonitor @Inject constructor(
             ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             ?: false
 
- }
+}

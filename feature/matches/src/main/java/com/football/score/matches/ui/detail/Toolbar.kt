@@ -103,7 +103,7 @@ fun CollapsingToolbar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
 
-                    CollapsingToolbarLayout(progress = progress) {
+                CollapsingToolbarLayout(progress = progress) {
                     //#region Logo Images
                     /*  Row(
                           verticalAlignment = Alignment.CenterVertically, modifier = Modifier

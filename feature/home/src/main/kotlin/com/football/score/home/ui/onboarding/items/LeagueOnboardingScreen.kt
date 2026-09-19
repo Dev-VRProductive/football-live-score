@@ -111,7 +111,9 @@ fun OnboardingLeagueScreen(
 
                         items(
                             items = filteredLeagues,
-                            key = { item -> (item as? Leagues.Response)?.league?.id ?: item.hashCode() }
+                            key = { item ->
+                                (item as? Leagues.Response)?.league?.id ?: item.hashCode()
+                            }
                         ) { item ->
                             if (item is Leagues.Response) {
                                 F11Card(

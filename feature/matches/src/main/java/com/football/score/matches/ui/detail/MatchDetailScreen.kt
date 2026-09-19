@@ -5,12 +5,10 @@ import android.content.Intent
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,14 +17,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,14 +46,12 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.MatchItem
-import com.football.common.R
 import com.football.common.extensions.canShowElapsedTime
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
@@ -69,7 +62,6 @@ import com.football.data.AppWidgetKeys.WIDGET_MESSAGE_ACTION
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
-import com.football.network.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.matches.ui.detail.tabItem.EventScreen
@@ -80,7 +72,6 @@ import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
 import com.football.score.matches.ui.detail.tabItem.TableScreen
 import com.football.ui.DevicePreviews
-import androidx.compose.ui.tooling.preview.Preview
 import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootImage
@@ -110,7 +101,11 @@ fun MatchDetailScreen(
         viewModel.getAdUnit().collectLatest {
             if (it != null) {
                 adUnit = it
-                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(it.adUnit, collapsible = true)) {
+                if (it.adUnit.isNotEmpty() && BannerAdManager.needsPreload(
+                        it.adUnit,
+                        collapsible = true
+                    )
+                ) {
                     BannerAdManager.preloadAd(context, it.adUnit, collapsible = true)
                 }
             }
@@ -132,13 +127,13 @@ fun MatchDetailScreen(
                 onTeam = onTeam
             )
         }
-        
+
         if (adUnit != null) {
             FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                
+
                 adUnit = adUnit
             )
         }
@@ -157,7 +152,7 @@ fun FixtureDetailScreen(
     matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null,
     onTeam: (TeamNav) -> Unit,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
-){
+) {
 
     val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle()
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
@@ -327,6 +322,7 @@ private fun FixturePage(
                         team1Id = matchDetailViewModel.matchDetail.teamId1.toIntOrDefault(),
                         team2Id = matchDetailViewModel.matchDetail.teamId2.toIntOrDefault()
                     )
+
                     MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
 
                 }
@@ -347,7 +343,8 @@ private fun FixtureDetailAppBar(
 
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
     val canShowPinWidget = remember(matchDetails) {
-        (matchDetails as? Result.Success)?.data?.fixture?.status?.short?.canShowElapsedTime() ?: false
+        (matchDetails as? Result.Success)?.data?.fixture?.status?.short?.canShowElapsedTime()
+            ?: false
     }
 
     // Show background when collapsed for button visibility
@@ -373,7 +370,10 @@ private fun FixtureDetailAppBar(
                         .fillMaxWidth()
                         .padding(end = 16.dp)
                         .graphicsLayer { alpha = titleAlpha.coerceIn(0f, 1f) },
-                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        16.dp,
+                        Alignment.CenterHorizontally
+                    ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FootImage(
@@ -447,7 +447,11 @@ fun PinMatchWidgetButton(
 // ==========================================
 
 @Preview(name = "Match Detail - Loading (Light)", showBackground = true)
-@Preview(name = "Match Detail - Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Match Detail - Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun MatchDetailLoadingPreview() {
     FootballTheme {

@@ -20,7 +20,7 @@ data class PlayerTopRedCard(
     @SerialName("results")
     val results: Int
 ) {
-@Serializable
+    @Serializable
     data class Paging(
         @SerialName("current")
         val current: Int,
@@ -28,7 +28,7 @@ data class PlayerTopRedCard(
         val total: Int
     )
 
-@Serializable
+    @Serializable
     data class Parameters(
         @SerialName("league")
         val league: String,
@@ -36,14 +36,14 @@ data class PlayerTopRedCard(
         val season: String
     )
 
-@Serializable
+    @Serializable
     data class Response(
         @SerialName("player")
         val player: Player,
         @SerialName("statistics")
         val statistics: List<Statistic>
     ) {
-@Serializable
+        @Serializable
         data class Player(
             @SerialName("age")
             val age: Int,
@@ -68,7 +68,7 @@ data class PlayerTopRedCard(
             @SerialName("weight")
             val weight: String
         ) {
-@Serializable
+            @Serializable
             data class Birth(
                 @SerialName("country")
                 val country: String,
@@ -79,7 +79,7 @@ data class PlayerTopRedCard(
             )
         }
 
-@Serializable
+        @Serializable
         data class Statistic(
             @SerialName("cards")
             val cards: Cards,
@@ -108,7 +108,7 @@ data class PlayerTopRedCard(
             @SerialName("team")
             val team: Team
         ) {
-@Serializable
+            @Serializable
             data class Cards(
                 @SerialName("red")
                 val red: Int,
@@ -118,7 +118,7 @@ data class PlayerTopRedCard(
                 val yellowred: Int
             )
 
-@Serializable
+            @Serializable
             data class Dribbles(
                 @SerialName("attempts")
                 val attempts: Int,
@@ -128,7 +128,7 @@ data class PlayerTopRedCard(
                 val success: Int
             )
 
-@Serializable
+            @Serializable
             data class Duels(
                 @SerialName("total")
                 val total: Int,
@@ -136,7 +136,7 @@ data class PlayerTopRedCard(
                 val won: Int
             )
 
-@Serializable
+            @Serializable
             data class Fouls(
                 @SerialName("committed")
                 val committed: Int,
@@ -144,7 +144,7 @@ data class PlayerTopRedCard(
                 val drawn: Int
             )
 
-@Serializable
+            @Serializable
             data class Games(
                 @SerialName("appearences")
                 val appearences: Int,
@@ -163,7 +163,7 @@ data class PlayerTopRedCard(
                 val rating: String?
             )
 
-@Serializable
+            @Serializable
             data class Goals(
                 @SerialName("assists")
                 val assists: Int,
@@ -175,7 +175,7 @@ data class PlayerTopRedCard(
                 val total: Int
             )
 
-@Serializable
+            @Serializable
             data class League(
                 @SerialName("country")
                 val country: String,
@@ -191,7 +191,7 @@ data class PlayerTopRedCard(
                 val season: Int
             )
 
-@Serializable
+            @Serializable
             data class Passes(
                 @SerialName("accuracy")
                 val accuracy: Int,
@@ -201,7 +201,7 @@ data class PlayerTopRedCard(
                 val total: Int
             )
 
-@Serializable
+            @Serializable
             data class Penalty(
                 @SerialName("commited")
                 val commited: JsonElement?,
@@ -215,7 +215,7 @@ data class PlayerTopRedCard(
                 val won: JsonElement?
             )
 
-@Serializable
+            @Serializable
             data class Shots(
                 @SerialName("on")
                 val on: Int,
@@ -223,7 +223,7 @@ data class PlayerTopRedCard(
                 val total: Int
             )
 
-@Serializable
+            @Serializable
             data class Substitutes(
                 @SerialName("bench")
                 val bench: Int,
@@ -233,7 +233,7 @@ data class PlayerTopRedCard(
                 val `out`: Int
             )
 
-@Serializable
+            @Serializable
             data class Tackles(
                 @SerialName("blocks")
                 val blocks: Int,
@@ -243,7 +243,7 @@ data class PlayerTopRedCard(
                 val total: Int
             )
 
-@Serializable
+            @Serializable
             data class Team(
                 @SerialName("id")
                 val id: Int,

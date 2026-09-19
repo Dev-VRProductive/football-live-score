@@ -19,8 +19,10 @@ import com.football.common.result.Result
 import com.football.domain.repository.DataStoreRepository
 import com.football.domain.repository.FavoriteRepository
 import com.football.domain.repository.MatchRepository
+import com.football.domain.repository.PollRepository
 import com.football.model.AdItem
 import com.football.model.AdUnit
+import com.football.model.DateHeader
 import com.football.model.FixtureDetail
 import com.football.model.FixtureDetail.Response.Lineup.StartXI
 import com.football.model.FixtureH2H
@@ -34,6 +36,8 @@ import com.football.model.LeagueResponse
 import com.football.model.ListItem
 import com.football.model.MatchUiModel
 import com.football.model.OddsQuery
+import com.football.model.PollStats
+import com.football.model.SyncItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -43,13 +47,8 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
-import com.football.model.SyncItem
-import com.football.domain.repository.PollRepository
-import com.football.model.DateHeader
-import com.football.model.PollStats
 import timber.log.Timber
 import java.util.Collections.emptyList
-import java.util.LinkedHashMap
 import javax.inject.Inject
 
 class MatchUseCase @Inject constructor(
@@ -85,7 +84,8 @@ class MatchUseCase @Inject constructor(
             val lastSaved = dataStoreRepository.getString(key).firstOrNull()?.toLongOrNull() ?: 0L
 
             if (syncItem.lastUpdatedTime > lastSaved) {
-                Timber.tag("Sync").d("New update found for ${syncItem.identifier}: ${syncItem.lastUpdatedTime} > $lastSaved")
+                Timber.tag("Sync")
+                    .d("New update found for ${syncItem.identifier}: ${syncItem.lastUpdatedTime} > $lastSaved")
                 if (syncItem.identifier == "ads") {
                     syncAdUnits()
                 }
@@ -273,45 +273,45 @@ class MatchUseCase @Inject constructor(
     fun getLeaguesMatches(query: FixtureQuery): Flow<Result<List<ListItem>>> =
         channelFlow {
             try {
-            val (baseItems, tId) = withContext(Dispatchers.Default) {
-                // Sort chronologically (oldest to newest)
-                val fixturesResp = matchRepository.getFixtures(query)
-                val fixtures = fixturesResp.response.sortedBy {
-                    it.fixture?.timestamp ?: 0
-                }
+                val (baseItems, tId) = withContext(Dispatchers.Default) {
+                    // Sort chronologically (oldest to newest)
+                    val fixturesResp = matchRepository.getFixtures(query)
+                    val fixtures = fixturesResp.response.sortedBy {
+                        it.fixture?.timestamp ?: 0
+                    }
 
-                val items = mutableListOf<ListItem>()
-                var currentT1Id = 0
+                    val items = mutableListOf<ListItem>()
+                    var currentT1Id = 0
 
-                if (query.id != null || query.teamId != null) {
-                    currentT1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
-                    items.addAll(fixtures.map { it.toMatchUiModel() })
-                } else if (query.leagueId != null || query.season != null) {
-                    // Group by date and insert DateHeaders
-                    fixtures.groupBy { it.fixture?.date?.toDateFormat() }
-                        .forEach { (date, leagueFixtures) ->
-                            date?.let { items.add(DateHeader(it)) }
-                            items.addAll(leagueFixtures.map { it.toMatchUiModel() })
-                        }
-                } else {
-                    fixtures.groupBy { it.league }
-                        .forEach { (league, leagueFixtures) ->
-                            items.add(
-                                LeagueResponse(
-                                    league = league,
-                                    leagueFixtures = leagueFixtures
+                    if (query.id != null || query.teamId != null) {
+                        currentT1Id = fixtures.firstOrNull()?.teams?.home?.id ?: 0
+                        items.addAll(fixtures.map { it.toMatchUiModel() })
+                    } else if (query.leagueId != null || query.season != null) {
+                        // Group by date and insert DateHeaders
+                        fixtures.groupBy { it.fixture?.date?.toDateFormat() }
+                            .forEach { (date, leagueFixtures) ->
+                                date?.let { items.add(DateHeader(it)) }
+                                items.addAll(leagueFixtures.map { it.toMatchUiModel() })
+                            }
+                    } else {
+                        fixtures.groupBy { it.league }
+                            .forEach { (league, leagueFixtures) ->
+                                items.add(
+                                    LeagueResponse(
+                                        league = league,
+                                        leagueFixtures = leagueFixtures
+                                    )
                                 )
-                            )
-                        }
-                }
+                            }
+                    }
 
-                if (items.size > 6 && !isSingleMatch(query)) {
-                    val hiddenCount = items.size - 4
-                    items.add(4, HideAll(hiddenCount))
+                    if (items.size > 6 && !isSingleMatch(query)) {
+                        val hiddenCount = items.size - 4
+                        items.add(4, HideAll(hiddenCount))
+                    }
+                    Pair(items, currentT1Id)
                 }
-                Pair(items, currentT1Id)
-            }
-            team1Id = tId
+                team1Id = tId
 
                 val adUnit = matchRepository.getListingAdUnit().firstOrNull()
                 val listItems = ArrayList(baseItems)
@@ -374,7 +374,8 @@ class MatchUseCase @Inject constructor(
 
                     val knockoutFixtures = fixtures.filter { match ->
                         val round = match.originalData.league?.round.orEmpty()
-                        val isExcluded = excludedKeywords.any { round.contains(it, ignoreCase = true) }
+                        val isExcluded =
+                            excludedKeywords.any { round.contains(it, ignoreCase = true) }
                         val isIncluded = validKeywords.any { round.contains(it, ignoreCase = true) }
                         !isExcluded && isIncluded
                     }
@@ -388,9 +389,10 @@ class MatchUseCase @Inject constructor(
                     }
 
                     // Sort rounds by weight to ensure proper progression (R32 -> R16 -> QF -> SF -> Final)
-                    val existingRounds = groupedByNormalizedRound.keys.toList().sortedBy { roundName ->
-                        getRoundWeight(roundName)
-                    }
+                    val existingRounds =
+                        groupedByNormalizedRound.keys.toList().sortedBy { roundName ->
+                            getRoundWeight(roundName)
+                        }
 
                     val orderedRoundsMap =
                         mutableMapOf<String, List<Pair<com.football.model.MatchUiModel?, Int?>>>()
@@ -406,22 +408,28 @@ class MatchUseCase @Inject constructor(
                     for (i in existingRounds.size - 2 downTo 0) {
                         val currentRoundName = existingRounds[i]
                         val availableMatches =
-                            groupedByNormalizedRound[currentRoundName]?.toMutableList() ?: mutableListOf()
-                        val currentRoundStructure = mutableListOf<Pair<com.football.model.MatchUiModel?, Int?>>()
+                            groupedByNormalizedRound[currentRoundName]?.toMutableList()
+                                ?: mutableListOf()
+                        val currentRoundStructure =
+                            mutableListOf<Pair<com.football.model.MatchUiModel?, Int?>>()
 
                         // Each match in the next round MUST have exactly two parent slots in this round to maintain vertical symmetry
                         for ((nextIndex, nrMatchPair) in nextRoundMatches.withIndex()) {
                             val nrMatch =
-                                nrMatchPair.first ?: continue // If next round match is null, skip (shouldn't happen in a valid tree)
+                                nrMatchPair.first
+                                    ?: continue // If next round match is null, skip (shouldn't happen in a valid tree)
 
                             // Find home-side parent
-                            val homeId = nrMatch.homeTeamId.takeIf { it != 0 } ?: nrMatch.originalData.teams?.home?.id
+                            val homeId = nrMatch.homeTeamId.takeIf { it != 0 }
+                                ?: nrMatch.originalData.teams?.home?.id
                             val homeMatch = if (homeId != null) {
                                 availableMatches.find { m ->
                                     val mHome =
-                                        m.homeTeamId.takeIf { it != 0 } ?: m.originalData.teams?.home?.id
+                                        m.homeTeamId.takeIf { it != 0 }
+                                            ?: m.originalData.teams?.home?.id
                                     val mAway =
-                                        m.awayTeamId.takeIf { it != 0 } ?: m.originalData.teams?.away?.id
+                                        m.awayTeamId.takeIf { it != 0 }
+                                            ?: m.originalData.teams?.away?.id
                                     mHome == homeId || mAway == homeId
                                 }
                             } else null
@@ -435,13 +443,16 @@ class MatchUseCase @Inject constructor(
                             }
 
                             // Find away-side parent
-                            val awayId = nrMatch.awayTeamId.takeIf { it != 0 } ?: nrMatch.originalData.teams?.away?.id
+                            val awayId = nrMatch.awayTeamId.takeIf { it != 0 }
+                                ?: nrMatch.originalData.teams?.away?.id
                             val awayMatch = if (awayId != null) {
                                 availableMatches.find { m ->
                                     val mHome =
-                                        m.homeTeamId.takeIf { it != 0 } ?: m.originalData.teams?.home?.id
+                                        m.homeTeamId.takeIf { it != 0 }
+                                            ?: m.originalData.teams?.home?.id
                                     val mAway =
-                                        m.awayTeamId.takeIf { it != 0 } ?: m.originalData.teams?.away?.id
+                                        m.awayTeamId.takeIf { it != 0 }
+                                            ?: m.originalData.teams?.away?.id
                                     mHome == awayId || mAway == awayId
                                 }
                             } else null

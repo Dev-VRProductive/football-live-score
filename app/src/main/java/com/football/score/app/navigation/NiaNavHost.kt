@@ -2,15 +2,15 @@ package com.football.score.app.navigation
 
 import android.app.Activity
 import android.net.Uri
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -32,8 +32,8 @@ import com.football.common.extensions.navigateToWebPage
 import com.football.common.extensions.onBack
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.app.ads.manager.InterstitialAdManager
-import com.football.score.favorites.navigation.favoriteScreen
 import com.football.score.app.ui.NiaAppState
+import com.football.score.favorites.navigation.favoriteScreen
 import com.football.score.league.navigation.leagueDetailScreen
 import com.football.score.league.navigation.leagueScreen
 import com.football.score.matches.navigation.MatchRoute
@@ -188,8 +188,10 @@ fun NiaNavHost(
             onPlayerClick = navController::navigateToPlayerDetail,
             onFixtureClick = navController::navigateToMatchDetail
         )
-        moreScreen(onWebPage = mainNavHostController::navigateToWebPage,
-            onVideoDetail = mainNavHostController::navigateToVideoDetail)
+        moreScreen(
+            onWebPage = mainNavHostController::navigateToWebPage,
+            onVideoDetail = mainNavHostController::navigateToVideoDetail
+        )
         matchDetailScreen(
             onBack = navController::onBack,
             onFlagClick = navController::navigateToTeamDetail,

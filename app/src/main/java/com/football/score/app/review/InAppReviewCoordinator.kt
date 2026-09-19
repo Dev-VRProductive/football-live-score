@@ -33,7 +33,8 @@ class InAppReviewCoordinator(
                     inAppReview = task.result
                     showInAppReview()
                 } else if (task.exception is ReviewException) {
-                    Timber.tag("InAppReview").e((task.exception as ReviewException), "requestReviewFlow failed")
+                    Timber.tag("InAppReview")
+                        .e((task.exception as ReviewException), "requestReviewFlow failed")
                 }
             }
         } catch (e: Exception) {

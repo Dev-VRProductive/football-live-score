@@ -3,36 +3,35 @@ package com.football.score.matches.ui.detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsHelper
 import com.football.common.MatchItem
-import com.football.common.result.Result
-import com.football.common.extensions.toIntOrDefault
+import com.football.common.MatchStats
+import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.shouldShowEventsTab
+import com.football.common.extensions.toIntOrDefault
+import com.football.common.result.Result
 import com.football.domain.domain.MatchUseCase
 import com.football.domain.domain.StandingUseCase
 import com.football.model.FixtureDetail
+import com.football.model.FixtureH2H
+import com.football.model.FixturePredictions
 import com.football.model.FixtureQuery
-import com.football.model.StandingQuery
-import com.football.model.Standings
+import com.football.model.H2HQuery
 import com.football.model.Odds
 import com.football.model.OddsQuery
-import com.football.common.MatchStats
-import com.football.common.extensions.MatchDetailRoute
-import androidx.navigation.toRoute
-import com.football.model.FixturePredictions
-import com.football.model.FixtureH2H
-import com.football.model.H2HQuery
-import com.football.model.Injuries
 import com.football.model.PollStats
+import com.football.model.StandingQuery
+import com.football.model.Standings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -57,18 +56,35 @@ class MatchDetailViewModel @Inject constructor(
     val matchDetails: StateFlow<Result<FixtureDetail.Response>> = _matchDetails.asStateFlow()
 
     private fun seedMatchDetails(route: MatchDetailRoute): Result<FixtureDetail.Response> {
-        if (route.team1Name.isBlank() || route.team2Name.isBlank()) return Result.Loading()
+        // statusShort is only ever blank when this route came from a source that doesn't carry
+        // the extra fields at all (e.g. NiaNavHost's deep-link parsing for a push notification or
+        // widget tap) — a real fixture's status is never blank. Gating on it too (not just team
+        // names, which deep links *do* have) keeps that path on the old Result.Loading() behavior
+        // instead of seeding a header with a wrong kickoff time and blank score/status.
+        // kickoffTimezone matters beyond display: for a not-yet-started match today,
+        // MatchHeader's countdown timer calls ZoneId.of(timezone) — an empty string there throws
+        // DateTimeException and crashes the screen, so it's gated here too, not just cosmetic.
+        if (route.team1Name.isBlank() || route.team2Name.isBlank() ||
+            route.statusShort.isBlank() || route.kickoffTimezone.isBlank()
+        ) {
+            return Result.Loading()
+        }
         return Result.Success(
             FixtureDetail.Response(
                 fixture = FixtureDetail.Response.Fixture(
                     id = route.matchId.toIntOrNull() ?: 0,
                     date = route.kickoffDate,
+                    timestamp = route.kickoffTimestamp,
+                    timezone = route.kickoffTimezone,
                     status = FixtureDetail.Response.Fixture.Status(
                         elapsed = route.statusElapsed,
                         short = route.statusShort
                     )
                 ),
-                goals = FixtureDetail.Response.Goals(home = route.homeGoals, away = route.awayGoals),
+                goals = FixtureDetail.Response.Goals(
+                    home = route.homeGoals,
+                    away = route.awayGoals
+                ),
                 league = FixtureDetail.Response.League(
                     name = route.leagueName,
                     logo = route.leagueLogo,
@@ -134,7 +150,10 @@ class MatchDetailViewModel @Inject constructor(
 
     fun loadRewardedAd(context: android.content.Context) {
         viewModelScope.launch {
-            com.football.score.app.ads.manager.RewardedAdManager.loadAd(context, adUnit = rewardedAdModel)
+            com.football.score.app.ads.manager.RewardedAdManager.loadAd(
+                context,
+                adUnit = rewardedAdModel
+            )
         }
     }
 
@@ -208,9 +227,11 @@ class MatchDetailViewModel @Inject constructor(
                             _matchDetails.value = Result.Success(result.data)
                             updateTabs(result.data)
                         }
+
                         is Result.Loading -> {
                             _matchDetails.value = Result.Loading()
                         }
+
                         is Result.Error -> {
                             _matchDetails.value = Result.Error(result.exception)
                         }
@@ -222,7 +243,7 @@ class MatchDetailViewModel @Inject constructor(
     private fun updateTabs(detail: FixtureDetail.Response) {
         val status = detail.fixture?.status?.short ?: ""
         val availableTabs = mutableListOf<MatchItem>()
-        
+
         if (status.shouldShowEventsTab()) {
             availableTabs.add(MatchItem.SUMMARY)
         } else {
@@ -264,7 +285,12 @@ class MatchDetailViewModel @Inject constructor(
     }
 
     fun logEvent(name: String) {
-        analyticsHelper.logEvent(AnalyticsEvent(AnalyticsEvent.Types.SCREEN_VIEW, listOf(AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.SCREEN_NAME, name))))
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.SCREEN_NAME, name))
+            )
+        )
     }
 
     fun logPollView() {
@@ -272,7 +298,10 @@ class MatchDetailViewModel @Inject constructor(
             AnalyticsEvent(
                 AnalyticsEvent.Types.POLL_ACTION,
                 listOf(
-                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, AnalyticsEvent.Action.POLL_VIEW),
+                    AnalyticsEvent.Param(
+                        AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.POLL_VIEW
+                    ),
                     AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId)
                 )
             )
@@ -284,7 +313,10 @@ class MatchDetailViewModel @Inject constructor(
             AnalyticsEvent(
                 AnalyticsEvent.Types.POLL_ACTION,
                 listOf(
-                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, AnalyticsEvent.Action.POLL_VOTE),
+                    AnalyticsEvent.Param(
+                        AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.POLL_VOTE
+                    ),
                     AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId),
                     AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VOTE_OPTION, option)
                 )
@@ -297,7 +329,10 @@ class MatchDetailViewModel @Inject constructor(
             AnalyticsEvent(
                 AnalyticsEvent.Types.POLL_ACTION,
                 listOf(
-                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, AnalyticsEvent.Action.POLL_SKIP),
+                    AnalyticsEvent.Param(
+                        AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.POLL_SKIP
+                    ),
                     AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId)
                 )
             )
@@ -309,7 +344,10 @@ class MatchDetailViewModel @Inject constructor(
             AnalyticsEvent(
                 AnalyticsEvent.Types.POLL_ACTION,
                 listOf(
-                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ACTION, "poll_prediction_unlock_clicked"),
+                    AnalyticsEvent.Param(
+                        AnalyticsEvent.ParamKeys.ACTION,
+                        "poll_prediction_unlock_clicked"
+                    ),
                     AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId)
                 )
             )
@@ -321,8 +359,12 @@ class MatchDetailViewModel @Inject constructor(
         if (stats == null || stats.size < 2) return statMap
 
         MatchStats.entries.forEach { matchStat ->
-            val homeStatStr = stats[0]?.statistics?.find { it?.type == matchStat.key }?.value?.replace("%", "") ?: "0"
-            val awayStatStr = stats[1]?.statistics?.find { it?.type == matchStat.key }?.value?.replace("%", "") ?: "0"
+            val homeStatStr =
+                stats[0]?.statistics?.find { it?.type == matchStat.key }?.value?.replace("%", "")
+                    ?: "0"
+            val awayStatStr =
+                stats[1]?.statistics?.find { it?.type == matchStat.key }?.value?.replace("%", "")
+                    ?: "0"
 
             val homeStat = homeStatStr.toIntOrDefault()
             val awayStat = awayStatStr.toIntOrDefault()

@@ -1,6 +1,7 @@
 package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,13 +22,11 @@ import com.football.common.result.Result
 import com.football.model.Standings
 import com.football.model.navigation.TeamNav
 import com.football.score.league.detail.LeagueDetailViewModel
-import com.football.ui.TableListing
 import com.football.ui.ItemError
+import com.football.ui.TableListing
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.TableLoading
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -43,28 +43,29 @@ fun LeagueTableScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle()
     val season = selectedYear.toStringOrEmpty()
-    
-    LaunchedEffect(Unit){
+
+    LaunchedEffect(Unit) {
         viewModel.logEvent(AnalyticsEvent.TabName.TABLE)
     }
 
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            if(season.isNotEmpty()){
-                viewModel.getStanding(leagueId = viewModel.leagueId, season = season).collectLatest {
-                    standingsResult = it
-                    delay(1000)
-                    isRefreshing = false
-                }
+            if (season.isNotEmpty()) {
+                viewModel.getStanding(leagueId = viewModel.leagueId, season = season)
+                    .collectLatest {
+                        standingsResult = it
+                        delay(1000)
+                        isRefreshing = false
+                    }
             } else {
-                 isRefreshing = false
+                isRefreshing = false
             }
         }
     }
 
     LaunchedEffect(season) {
-        if(season.isNotEmpty()){
+        if (season.isNotEmpty()) {
             standingsResult = Result.Loading()
             viewModel.getStanding(leagueId = viewModel.leagueId, season = season).collectLatest {
                 standingsResult = it
@@ -117,7 +118,11 @@ fun LeagueTableScreen(
 // ==========================================
 
 @Preview(name = "LeagueTable Loading (Light)", showBackground = true)
-@Preview(name = "LeagueTable Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "LeagueTable Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun LeagueTableLoadingPreview() {
     FootballTheme {

@@ -15,8 +15,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <attribution
-        android:tag="data_sync"
-        android:label="@string/attribution_data_sync_label" />
+        android:label="@string/attribution_data_sync_label"
+        android:tag="data_sync" />
 
     <queries>
         <package android:name="com.google.android.gms" />
@@ -26,7 +26,6 @@
         android:name=".Format11App"
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="true"
-        tools:targetApi="33"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:networkSecurityConfig="@xml/network_security_config"
@@ -34,7 +33,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Nia.Splash"
         android:usesCleartextTraffic="true"
-       >
+        tools:targetApi="33">
 
         <meta-data
             android:name="com.mixpanel.android.MPConfig.EnableDebugLogging"
@@ -94,8 +93,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="format11"
-                    android:host="fixture" />
+                    android:host="fixture"
+                    android:scheme="format11" />
 
 
             </intent-filter>
@@ -106,8 +105,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="format11"
-                    android:host="team" />
+                    android:host="team"
+                    android:scheme="format11" />
 
 
             </intent-filter>
@@ -118,8 +117,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="format11"
-                    android:host="league" />
+                    android:host="league"
+                    android:scheme="format11" />
 
 
             </intent-filter>
@@ -130,19 +129,21 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="format11"
-                    android:host="player" />
+                    android:host="player"
+                    android:scheme="format11" />
 
 
             </intent-filter>
-            
+
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
+
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+
                 <data
-                    android:scheme="format11"
-                    android:host="video" />
+                    android:host="video"
+                    android:scheme="format11" />
             </intent-filter>
         </activity>
 
@@ -247,7 +248,6 @@
             android:name="com.facebook.sdk.ApplicationId"
             android:value="2456590351518076" />
         -->
-
 
 
     </application>

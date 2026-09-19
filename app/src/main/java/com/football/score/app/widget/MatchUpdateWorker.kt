@@ -68,8 +68,20 @@ class MatchUpdateWorker @AssistedInject constructor(
             val requestedMatchId = inputData.getString(AppWidgetKeys.MATCH_ID)
             val requestedWidgetType = inputData.getString(AppWidgetKeys.APP_WIDGET_TYPE)
 
-            refreshPinnedWidgets(MatchAppWidget(), BIG, requestedMatchId, requestedWidgetType, entryPoint)
-            refreshPinnedWidgets(MatchAppSmallWidget(), SMALL, requestedMatchId, requestedWidgetType, entryPoint)
+            refreshPinnedWidgets(
+                MatchAppWidget(),
+                BIG,
+                requestedMatchId,
+                requestedWidgetType,
+                entryPoint
+            )
+            refreshPinnedWidgets(
+                MatchAppSmallWidget(),
+                SMALL,
+                requestedMatchId,
+                requestedWidgetType,
+                entryPoint
+            )
 
             Result.success()
         } catch (e: Exception) {
@@ -88,9 +100,14 @@ class MatchUpdateWorker @AssistedInject constructor(
         // A targeted request for the other size doesn't concern this size's widgets at all.
         if (requestedWidgetType != null && requestedWidgetType != sizeLabel) return
 
-        val glanceIds: List<GlanceId> = GlanceAppWidgetManager(context).getGlanceIds(widget::class.java)
+        val glanceIds: List<GlanceId> =
+            GlanceAppWidgetManager(context).getGlanceIds(widget::class.java)
         for (glanceId in glanceIds) {
-            val currentMatchId = getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId)[PreferencesKeys.MATCH_ID]
+            val currentMatchId = getAppWidgetState(
+                context,
+                PreferencesGlanceStateDefinition,
+                glanceId
+            )[PreferencesKeys.MATCH_ID]
             if (currentMatchId.isNullOrBlank() || currentMatchId == "Unknown") continue
             // In targeted mode, only touch the widget(s) actually showing the requested match.
             if (requestedMatchId != null && currentMatchId != requestedMatchId) continue
@@ -107,20 +124,25 @@ class MatchUpdateWorker @AssistedInject constructor(
         entryPoint: AppWidgetEntryPoint
     ) {
         try {
-            val query = FixtureQuery(id = matchId.toIntOrNull(), timezone = ZoneId.systemDefault().toString())
+            val query = FixtureQuery(
+                id = matchId.toIntOrNull(),
+                timezone = ZoneId.systemDefault().toString()
+            )
             val result = entryPoint.getRepository().getWidgetDetail(query).response?.firstOrNull()
 
             updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
                 prefs.toMutablePreferences().apply {
                     this[PreferencesKeys.MATCH_ID] = matchId
                     this[PreferencesKeys.WIDGET_TYPE] = sizeLabel
-                    this[PreferencesKeys.MATCH_DATA] = Json { ignoreUnknownKeys = true }.encodeToString(result)
+                    this[PreferencesKeys.MATCH_DATA] =
+                        Json { ignoreUnknownKeys = true }.encodeToString(result)
                     this[PreferencesKeys.WIDGET_FETCH_ERROR] = false
                 }
             }
             widget.update(context, glanceId)
         } catch (e: IllegalArgumentException) {
-            Timber.tag(tag).w("Attempted to update a deleted widget $glanceId: ${e.localizedMessage}")
+            Timber.tag(tag)
+                .w("Attempted to update a deleted widget $glanceId: ${e.localizedMessage}")
         } catch (e: Exception) {
             Timber.tag(tag).e(e, "Error updating widget $glanceId for match $matchId")
             // Without this, a failed fetch left MATCH_DATA empty with no signal that a fetch was
@@ -134,7 +156,8 @@ class MatchUpdateWorker @AssistedInject constructor(
                 }
                 widget.update(context, glanceId)
             } catch (e: IllegalArgumentException) {
-                Timber.tag(tag).w("Attempted to update a deleted widget $glanceId: ${e.localizedMessage}")
+                Timber.tag(tag)
+                    .w("Attempted to update a deleted widget $glanceId: ${e.localizedMessage}")
             }
         }
     }

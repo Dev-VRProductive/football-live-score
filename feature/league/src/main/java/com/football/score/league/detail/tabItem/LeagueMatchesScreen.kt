@@ -1,19 +1,42 @@
 package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,20 +52,18 @@ import com.football.model.Fixtures
 import com.football.model.ListItem
 import com.football.model.MatchUiModel
 import com.football.score.league.detail.LeagueDetailViewModel
+import com.football.ui.ItemError
 import com.football.ui.MatchItem
 import com.football.ui.stability.StableMatchUiModel
-import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.ShimmerLoading
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Locale
 
 @Composable
 fun LeagueMatchesScreen(
@@ -63,9 +84,10 @@ fun LeagueMatchesScreen(
     LaunchedEffect(season) {
         if (season.isNotEmpty()) {
             fixtures = Result.Loading()
-            viewModel.getMatches(leagueId = viewModel.leagueId, season = season).collectLatest { result ->
-                fixtures = result
-            }
+            viewModel.getMatches(leagueId = viewModel.leagueId, season = season)
+                .collectLatest { result ->
+                    fixtures = result
+                }
         }
     }
     val onRefresh: () -> Unit = {
@@ -92,6 +114,7 @@ fun LeagueMatchesScreen(
                     onRetry = onRefresh
                 )
             }
+
             is Result.Success -> {
                 val allItems = (fixtures as Result.Success).data
                 if (allItems.isNotEmpty()) {
@@ -103,6 +126,7 @@ fun LeagueMatchesScreen(
                     LeagueMatchError(onRetry = onRefresh)
                 }
             }
+
             is Result.Loading -> {
                 ShimmerLoading(
                     modifier = Modifier
@@ -199,6 +223,7 @@ private fun LeagueMatchList(
                     }
                     currentDate = item.date
                 }
+
                 is MatchUiModel -> currentMatches.add(item)
                 else -> Unit
             }
@@ -217,7 +242,9 @@ private fun LeagueMatchList(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 8.dp)
     ) {
-        itemsIndexed(groups, key = { index, group -> "group_${group.dateLabel}_$index" }) { index, group ->
+        itemsIndexed(
+            groups,
+            key = { index, group -> "group_${group.dateLabel}_$index" }) { index, group ->
             F11Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -258,7 +285,6 @@ private fun LeagueMatchList(
         }
     }
 }
-
 
 
 // ---------------------------------------------------------------------------
@@ -305,12 +331,16 @@ private fun FilterRow(
                     DropdownMenu(
                         expanded = showRoundDropdown,
                         onDismissRequest = { showRoundDropdown = false },
-                        modifier = Modifier.heightIn(max = 300.dp).width(180.dp)
+                        modifier = Modifier
+                            .heightIn(max = 300.dp)
+                            .width(180.dp)
                     ) {
                         if (selectedRound != null) {
                             DropdownMenuItem(
                                 text = { Text("All Rounds") },
-                                onClick = { onRoundSelected(selectedRound); showRoundDropdown = false }
+                                onClick = {
+                                    onRoundSelected(selectedRound); showRoundDropdown = false
+                                }
                             )
                             HorizontalDivider()
                         }
@@ -349,7 +379,9 @@ private fun FilterRow(
                     DropdownMenu(
                         expanded = showTeamDropdown,
                         onDismissRequest = { showTeamDropdown = false },
-                        modifier = Modifier.heightIn(max = 300.dp).width(180.dp)
+                        modifier = Modifier
+                            .heightIn(max = 300.dp)
+                            .width(180.dp)
                     ) {
                         if (selectedTeam != null) {
                             DropdownMenuItem(
@@ -384,7 +416,9 @@ private fun FilterRow(
             ) {
                 Text(
                     text = buildString {
-                        if (selectedRound != null) append(formatRoundLabel(selectedRound) ?: selectedRound)
+                        if (selectedRound != null) append(
+                            formatRoundLabel(selectedRound) ?: selectedRound
+                        )
                         if (selectedRound != null && selectedTeam != null) append(" · ")
                         if (selectedTeam != null) append(selectedTeam)
                     },
@@ -439,14 +473,18 @@ private fun buildFilteredList(
         try {
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(match.date)
                 ?.let { keyFmt.format(it) } ?: match.date.take(10)
-        } catch (_: Exception) { match.date.take(10) }
+        } catch (_: Exception) {
+            match.date.take(10)
+        }
     }.toSortedMap()
 
     return buildList {
         grouped.forEach { (dateKey, matches) ->
             val label = try {
                 keyFmt.parse(dateKey)?.let { displayFmt.format(it) } ?: dateKey
-            } catch (_: Exception) { dateKey }
+            } catch (_: Exception) {
+                dateKey
+            }
             add(DateHeader(date = label))
             addAll(matches)
         }
@@ -475,7 +513,11 @@ private fun LeagueMatchError(throwable: Throwable? = Exception(), onRetry: () ->
 // ==========================================
 
 @Preview(name = "LeagueMatches Loading (Light)", showBackground = true)
-@Preview(name = "LeagueMatches Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "LeagueMatches Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun LeagueMatchesLoadingPreview() {
     FootballTheme {

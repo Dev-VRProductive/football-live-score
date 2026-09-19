@@ -164,7 +164,9 @@ fun CurrentCountryTeams(
                     val items = (currentTeams as Result.Success<Teams>).data.response
                     if (items.isNotEmpty()) {
                         LazyColumn(Modifier.fillMaxSize()) {
-                            items(items, key = { team -> team.team?.id ?: team.hashCode() }) { team ->
+                            items(
+                                items,
+                                key = { team -> team.team?.id ?: team.hashCode() }) { team ->
                                 TeamItem(teamItem = team.team)
                             }
                         }
@@ -211,7 +213,11 @@ fun SuggestedCountryTeams(
 
                 } else {
                     LazyColumn {
-                        items(items.teams, key = { suggestedTeam -> suggestedTeam?.id ?: suggestedTeam.hashCode() }) { suggestedTeam ->
+                        items(
+                            items.teams,
+                            key = { suggestedTeam ->
+                                suggestedTeam?.id ?: suggestedTeam.hashCode()
+                            }) { suggestedTeam ->
                             TeamItem(teamItem = suggestedTeam)
                         }
                     }

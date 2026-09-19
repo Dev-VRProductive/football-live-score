@@ -18,7 +18,11 @@ fun TopYellowScreen(modifier: Modifier = Modifier) {
 // ==========================================
 
 @Preview(name = "TopYellow (Light)", showBackground = true)
-@Preview(name = "TopYellow (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TopYellow (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TopYellowScreenPreview() {
     FootballTheme {

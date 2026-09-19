@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +22,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -66,7 +65,6 @@ import com.football.model.League
 import com.football.model.Teams
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
-import com.football.score.teams.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.teams.ui.detail.tabItem.TeamMatchesScreen
@@ -80,13 +78,11 @@ import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
-import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.debounceClick
 import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,109 +146,109 @@ fun TeamDetailScreen(
                     .fillMaxSize()
                     .nestedScroll(nestedScrollConnection)
             ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = toolbarHeight)
-                    .then(
-                        if (scrollOffset == 0f) {
-                            Modifier.wrapContentHeight()
-                        } else {
-                            Modifier.height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = toolbarHeight)
+                        .then(
+                            if (scrollOffset == 0f) {
+                                Modifier.wrapContentHeight()
+                            } else {
+                                Modifier.height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                            }
+                        )
+                        .background(Color(teamColor.value))
+                        .clipToBounds()
+                ) {
+                    TeamHeaderContent(
+                        viewModel = viewModel,
+                        progress = scrollProgress,
+                        onHeightMeasured = {
+                            headerHeight = it
                         }
                     )
-                    .background(Color(teamColor.value))
-                    .clipToBounds()
-            ) {
-                TeamHeaderContent(
-                    viewModel = viewModel,
-                    progress = scrollProgress,
-                    onHeightMeasured = {
-                        headerHeight = it
-                    }
-                )
 
-                val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
-                val appBarColor = Color(teamColor.value).copy(alpha = appBarAlpha)
+                    val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
+                    val appBarColor = Color(teamColor.value).copy(alpha = appBarAlpha)
 
-                FootballTopAppBar(
-                    title = {
-                        if (appBarAlpha > 0.5f) {
-                            Text(
-                                text = viewModel.teamDetailInfo.teamName,
-                                color = Color.White.copy(alpha = appBarAlpha),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        if (onBack != null) {
-                            BackItem(onBack)
-                        }
-                    },
-                    // Show background when collapsed for button visibility
-                    color = appBarColor,
-                    actions = {
-                        Row {
-                            Icon(
-                                imageVector = NiaIcons.Search,
-                                modifier = Modifier
-                                    .padding(
-                                        start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
-                                    )
-                                    .align(Alignment.CenterVertically)
-                                    .debounceClick {
-                                        onTeamSearch.invoke("Teams")
-                                    },
-                                contentDescription = "", tint = Color.White
-                            )
-
-                            MinSpace()
-                            teamInfo?.team?.apply {
-                                FavUnFavBtn(
-                                    onFollowClick = {
-                                        if (it) {
-                                            viewModel.logFavoriteAction()
-                                            viewModel.addTeamToFollowing(this)
-                                        } else {
-                                            viewModel.removeTeamToFollowing(this)
-
-                                        }
-                                    }, modifier = Modifier.align(Alignment.CenterVertically),
-                                    isFollowing = isFollowing
+                    FootballTopAppBar(
+                        title = {
+                            if (appBarAlpha > 0.5f) {
+                                Text(
+                                    text = viewModel.teamDetailInfo.teamName,
+                                    color = Color.White.copy(alpha = appBarAlpha),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp
                                 )
                             }
-                            SmallSpace()
-                        }
+                        },
+                        navigationIcon = {
+                            if (onBack != null) {
+                                BackItem(onBack)
+                            }
+                        },
+                        // Show background when collapsed for button visibility
+                        color = appBarColor,
+                        actions = {
+                            Row {
+                                Icon(
+                                    imageVector = NiaIcons.Search,
+                                    modifier = Modifier
+                                        .padding(
+                                            start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
+                                        )
+                                        .align(Alignment.CenterVertically)
+                                        .debounceClick {
+                                            onTeamSearch.invoke("Teams")
+                                        },
+                                    contentDescription = "", tint = Color.White
+                                )
 
-                    },
-                    modifier = Modifier
-                        .statusBarsPadding()
-                        .testTag("niaTopAppBar"),
-                )
-            }
+                                MinSpace()
+                                teamInfo?.team?.apply {
+                                    FavUnFavBtn(
+                                        onFollowClick = {
+                                            if (it) {
+                                                viewModel.logFavoriteAction()
+                                                viewModel.addTeamToFollowing(this)
+                                            } else {
+                                                viewModel.removeTeamToFollowing(this)
 
-            // Tabs and Pager
-            Box(modifier = Modifier.weight(1f)) {
-                TeamPage(
-                    viewModel = viewModel,
-                    onFixtureClick = onFixtureClick,
-                    onPlayerClick = onPlayerClick,
-                    onTeamClick = onTeamClick,
-                    onLeagueClick = onLeagueClick,
-                    dominantColor = teamColor.value
-                )
+                                            }
+                                        }, modifier = Modifier.align(Alignment.CenterVertically),
+                                        isFollowing = isFollowing
+                                    )
+                                }
+                                SmallSpace()
+                            }
+
+                        },
+                        modifier = Modifier
+                            .statusBarsPadding()
+                            .testTag("niaTopAppBar"),
+                    )
+                }
+
+                // Tabs and Pager
+                Box(modifier = Modifier.weight(1f)) {
+                    TeamPage(
+                        viewModel = viewModel,
+                        onFixtureClick = onFixtureClick,
+                        onPlayerClick = onPlayerClick,
+                        onTeamClick = onTeamClick,
+                        onLeagueClick = onLeagueClick,
+                        dominantColor = teamColor.value
+                    )
+                }
             }
         }
-    }
-        
+
         if (adUnit != null) {
             FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                
+
                 adUnit = adUnit
             )
         }
@@ -267,7 +263,7 @@ fun TeamHeaderContent(
 ) {
     val teamInfo = viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = null)
     val density = LocalDensity.current
-    
+
     // Animate content opacity
     Column(
         modifier = Modifier
@@ -426,7 +422,11 @@ fun getBitmapFromAsyncImage(imageUrl: String): Bitmap? {
 // ==========================================
 
 @Preview(name = "Team Detail Loading (Light)", showBackground = true)
-@Preview(name = "Team Detail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Team Detail Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TeamDetailLoadingPreview() {
     FootballTheme {

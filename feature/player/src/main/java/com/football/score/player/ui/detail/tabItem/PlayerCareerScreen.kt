@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,8 +38,6 @@ import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.FootImage
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -101,7 +101,11 @@ fun PlayerCareerScreen(
 // ==========================================
 
 @Preview(name = "PlayerCareer Loading (Light)", showBackground = true)
-@Preview(name = "PlayerCareer Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "PlayerCareer Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun PlayerCareerLoadingPreview() {
     FootballTheme {
@@ -112,6 +116,7 @@ fun PlayerCareerLoadingPreview() {
         }
     }
 }
+
 @Composable
 private fun CareerError(throwable: Throwable? = null, onRetry: () -> Unit = {}) {
     ItemError(

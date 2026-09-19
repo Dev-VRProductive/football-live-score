@@ -36,7 +36,7 @@ class PollRepositoryImp @Inject constructor(
             val deviceModel = Build.MODEL
             val deviceBrand = Build.BRAND
             val location = Locale.getDefault().country
-            
+
             networkDataSource.submitVote(
                 PollVoteRequest(
                     fixtureId = fixtureId,

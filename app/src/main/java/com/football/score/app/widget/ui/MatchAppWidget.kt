@@ -86,7 +86,9 @@ fun Content(context1: Context) {
 
     if (matchId != "Unknown" && widgetType != "Unknown" && matchData != "") {
         fixtureDetailResult = try {
-            val data = Json { ignoreUnknownKeys = true }.decodeFromString<FixtureDetail.Response>(matchData)
+            val data = Json {
+                ignoreUnknownKeys = true
+            }.decodeFromString<FixtureDetail.Response>(matchData)
             Result.Success(data)
         } catch (e: Exception) {
             Result.Error(Exception("No Data Found"))
@@ -96,7 +98,8 @@ fun Content(context1: Context) {
         // matchData is still blank because the fetch itself failed (e.g. a backend error), not
         // because it hasn't run yet — without this branch that's indistinguishable from the
         // pending-first-fetch state and the widget shows a spinner forever.
-        fixtureDetailResult = Result.Error(Exception("Couldn't load match data. Will retry automatically."))
+        fixtureDetailResult =
+            Result.Error(Exception("Couldn't load match data. Will retry automatically."))
     }
 
     GlanceTheme {

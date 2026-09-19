@@ -6,11 +6,10 @@ import com.football.data.repository.following.FavoriteRepositoryImp
 import com.football.data.repository.league.LeagueRepositoryImp
 import com.football.data.repository.match.MatchRepositoryImp
 import com.football.data.repository.player.PlayerRepositoryImp
+import com.football.data.repository.poll.PollRepositoryImp
 import com.football.data.repository.standing.StandingsRepositoryImp
 import com.football.data.repository.team.TeamRepositoryImp
-import com.football.data.repository.poll.PollRepositoryImp
 import com.football.data.repository.venue.VenueRepositoryImp
-import com.football.domain.repository.PollRepository
 import com.football.data.util.ConnectivityManagerNetworkMonitor
 import com.football.data.util.NetworkMonitor
 import com.football.data.util.TimeZoneBroadcastMonitor
@@ -21,6 +20,7 @@ import com.football.domain.repository.FireStoreRepository
 import com.football.domain.repository.LeagueRepository
 import com.football.domain.repository.MatchRepository
 import com.football.domain.repository.PlayerRepository
+import com.football.domain.repository.PollRepository
 import com.football.domain.repository.StandingRepository
 import com.football.domain.repository.TeamRepository
 import com.football.domain.repository.VenueRepository

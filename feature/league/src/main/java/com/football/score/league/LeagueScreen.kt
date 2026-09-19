@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,7 +80,6 @@ import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import androidx.compose.ui.tooling.preview.Preview
 
 
 @Composable
@@ -125,9 +125,11 @@ internal fun LeagueScreenContent(
     onToggleFavorite: (League, Boolean) -> Unit
 ) {
     Column(modifier = modifier) {
-        Row(Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.primaryContainer)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.primaryContainer)
+        ) {
             MinSpace()
             LeagueChip(
                 modifier = Modifier
@@ -246,7 +248,7 @@ fun LeaguesItems(
                 is AdItem -> "ad_$index"
                 else -> "item_$index"
             }
-        }){  index, leagues ->
+        }) { index, leagues ->
             when (leagues) {
                 is CountryLeagues -> {
                     CountryLeagues(
@@ -280,7 +282,7 @@ fun LeaguesItems(
 
                 is AdItem -> {
                     if (adUnit.isNotEmpty()) {
-                        AdmobAdaptiveInline( adUnit = adUnit)
+                        AdmobAdaptiveInline(adUnit = adUnit)
                     }
                 }
             }
@@ -577,7 +579,11 @@ val mockSuccessResult = Result.Success(
 )
 
 @Preview(name = "Light Mode", showBackground = true)
-@Preview(name = "Dark Mode", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Dark Mode",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun LeagueScreenPreview() {
     designsystem.theme.FootballTheme {

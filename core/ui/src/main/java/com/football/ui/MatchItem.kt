@@ -62,8 +62,14 @@ fun MatchItem(
     fixtureItem.value.apply {
         val homeColor = getTeamColor(homeTeamName)
         val awayColor = getTeamColor(awayTeamName)
-        val startColor = if (homeColor != Color.Transparent) homeColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.04f)
-        val endColor = if (awayColor != Color.Transparent) awayColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.04f)
+        val startColor =
+            if (homeColor != Color.Transparent) homeColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(
+                alpha = 0.04f
+            )
+        val endColor =
+            if (awayColor != Color.Transparent) awayColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(
+                alpha = 0.04f
+            )
         val cardBrush = Brush.horizontalGradient(listOf(startColor, endColor))
 
         Column(
@@ -78,8 +84,12 @@ fun MatchItem(
                     width = 1.dp,
                     brush = Brush.horizontalGradient(
                         listOf(
-                            if (homeColor != Color.Transparent) homeColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-                            if (awayColor != Color.Transparent) awayColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
+                            if (homeColor != Color.Transparent) homeColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onSurface.copy(
+                                alpha = 0.06f
+                            ),
+                            if (awayColor != Color.Transparent) awayColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onSurface.copy(
+                                alpha = 0.06f
+                            )
                         )
                     ),
                     shape = RoundedCornerShape(12.dp)
@@ -100,7 +110,11 @@ fun MatchItem(
                 ) {
                     Text(
                         text = date.toDayDateFormatYear().toStringOrEmpty(),
-                        style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Normal, color = Color.Gray)
+                        style = TextStyle(
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = Color.Gray
+                        )
                     )
 
                     if (fixtureType != FixtureType.H2H) {
@@ -109,10 +123,14 @@ fun MatchItem(
                             modifier = Modifier
                                 .background(Color(0xFF2C2C2C), RoundedCornerShape(12.dp))
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = Color.LightGray)
+                            style = TextStyle(
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.LightGray
+                            )
                         )
                     } else {
-                         Row(
+                        Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .background(Color(0xFF2C2C2C), RoundedCornerShape(12.dp))
@@ -125,7 +143,11 @@ fun MatchItem(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = leagueName.uppercase(),
-                                style = TextStyle(fontSize = 9.sp, fontWeight = FontWeight.SemiBold, color = Color.LightGray)
+                                style = TextStyle(
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.LightGray
+                                )
                             )
                         }
                     }
@@ -155,7 +177,10 @@ fun MatchItem(
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                                    .background(
+                                        MaterialTheme.colorScheme.surfaceVariant,
+                                        CircleShape
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -213,9 +238,11 @@ fun MatchItem(
                         modifier = Modifier.width(62.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        val isPostponedOrCancelled = statusShort.uppercase() in listOf("PST", "CANC", "ABD")
+                        val isPostponedOrCancelled =
+                            statusShort.uppercase() in listOf("PST", "CANC", "ABD")
                         val isNotStarted = statusShort.uppercase() in listOf("NS", "TBD")
-                        val shouldShowScore = homeTeamScore.isNotEmpty() && awayTeamScore.isNotEmpty() && !isPostponedOrCancelled && !isNotStarted
+                        val shouldShowScore =
+                            homeTeamScore.isNotEmpty() && awayTeamScore.isNotEmpty() && !isPostponedOrCancelled && !isNotStarted
 
                         if (shouldShowScore) {
                             val backgroundColor = if (teamId != null) {
@@ -312,42 +339,44 @@ private fun getTeamColor(teamName: String): Color {
 @Composable
 fun MatchItemPreview() {
     MatchItem(
-        fixtureItem = StableMatchUiModel(MatchUiModel(
-            id = 1,
-            date = "2023-10-21T15:00:00+00:00",
-            status = "Match Finished",
-            statusShort = "FT",
-            time = "2023-10-21T15:00:00+00:00",
-            homeTeamName = "Home Team",
-            homeTeamLogo = "",
-            homeTeamScore = "2",
-            homeTeamId = 10,
-            homeWinner = true,
-            awayTeamName = "Away Team",
-            awayTeamLogo = "",
-            awayTeamScore = "1",
-            awayTeamId = 11,
-            awayWinner = false,
-            homeRedCards = 0,
-            awayRedCards = 0,
-            leagueName = "Premier League",
-            leagueLogo = "",
-            originalData = Fixtures.Response(
-                fixture = Fixtures.Response.Fixture(
-                    date = "2023-10-21T15:00:00+00:00",
-                    id = 1,
-                    periods = null,
-                    status = null,
-                    timestamp = 1666364400,
-                    timezone = "UTC",
-                    venue = null
-                ),
-                goals = Fixtures.Response.Goals(home = 2, away = 1),
-                league = League(name = "Premier League"),
-                score = null,
-                teams = Fixtures.Response.Teams()
+        fixtureItem = StableMatchUiModel(
+            MatchUiModel(
+                id = 1,
+                date = "2023-10-21T15:00:00+00:00",
+                status = "Match Finished",
+                statusShort = "FT",
+                time = "2023-10-21T15:00:00+00:00",
+                homeTeamName = "Home Team",
+                homeTeamLogo = "",
+                homeTeamScore = "2",
+                homeTeamId = 10,
+                homeWinner = true,
+                awayTeamName = "Away Team",
+                awayTeamLogo = "",
+                awayTeamScore = "1",
+                awayTeamId = 11,
+                awayWinner = false,
+                homeRedCards = 0,
+                awayRedCards = 0,
+                leagueName = "Premier League",
+                leagueLogo = "",
+                originalData = Fixtures.Response(
+                    fixture = Fixtures.Response.Fixture(
+                        date = "2023-10-21T15:00:00+00:00",
+                        id = 1,
+                        periods = null,
+                        status = null,
+                        timestamp = 1666364400,
+                        timezone = "UTC",
+                        venue = null
+                    ),
+                    goals = Fixtures.Response.Goals(home = 2, away = 1),
+                    league = League(name = "Premier League"),
+                    score = null,
+                    teams = Fixtures.Response.Teams()
+                )
             )
-        )),
+        ),
         onFixtureClick = {}
     )
 }

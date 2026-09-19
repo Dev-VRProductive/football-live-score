@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -31,6 +32,8 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +52,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -67,8 +72,6 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun MatchHeader(
@@ -403,6 +406,61 @@ fun MatchHeader(
                 }
             }
         }
+
+        // Live progress strip: flush against the bottom edge of the whole header block, below the
+        // scorers section when it is showing. Hidden entirely while match data hasn't loaded yet.
+        if (matchData != null) {
+            MatchProgressBar(fixture = matchData.fixture)
+        }
+    }
+}
+
+/**
+ * Thin brand-green strip along the bottom of the header showing how far through the match we are.
+ * `matchProgressFraction` (not `progress`) because this composable's enclosing scope already has a
+ * `progress: Float` parameter driving the unrelated header-collapse/scroll animation above — reusing
+ * that name here would shadow it and silently read the wrong value.
+ */
+@Composable
+private fun MatchProgressBar(
+    fixture: FixtureDetail.Response.Fixture?,
+    modifier: Modifier = Modifier
+) {
+    val liveTimeFraction = matchProgressFraction(fixture)
+    val animatedFraction by animateFloatAsState(
+        targetValue = liveTimeFraction,
+        label = "matchProgress"
+    )
+    LinearProgressIndicator(
+        progress = { animatedFraction },
+        modifier = modifier
+            .fillMaxWidth()
+            .height(3.dp),
+        color = Color.White, // Distinct from the header's primaryContainer background (DarkPurpleGray10 / 0xFF1DB954) so the fill is actually visible.
+        trackColor = Color.White.copy(alpha = 0.25f),
+        strokeCap = StrokeCap.Square
+    )
+}
+
+/**
+ * Maps a fixture's status code + elapsed minutes to a 0f..1f completion fraction.
+ */
+private fun matchProgressFraction(fixture: FixtureDetail.Response.Fixture?): Float {
+    val statusShort = fixture?.status?.short.toStringOrEmpty().lowercase()
+    val elapsed = fixture?.status?.elapsed ?: 0
+    return when (statusShort) {
+        // Not started yet, or will never start/complete: nothing to show progress for.
+        "tbd", "ns", "pst", "canc" -> 0f
+        // Match has concluded by every route (full/extra time, penalties, walkover, admin award).
+        "ft", "aet", "pen", "wo", "awd" -> 1f
+        // Regulation play: 90 nominal minutes; coerced so injury time can't overflow the bar.
+        "1h", "ht", "2h", "live" -> (elapsed / 90f).coerceIn(0f, 1f)
+        // Extra time and its break/penalty prelude: 120 nominal minutes since ET runs past 90.
+        "et", "bt", "p" -> (elapsed / 120f).coerceIn(0f, 1f)
+        // Play stopped mid-match (suspended/interrupted/abandoned): freeze at wherever it stopped.
+        "susp", "int", "abd" -> (elapsed / 90f).coerceIn(0f, 1f)
+        // Unmapped status code: defensive default instead of crashing.
+        else -> 0f
     }
 }
 

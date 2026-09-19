@@ -16,14 +16,13 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.navOptions
 import com.football.data.util.NetworkMonitor
-import com.football.score.favorites.navigation.navigateToFavorite
 import com.football.score.app.navigation.TopLevelDestination
+import com.football.score.favorites.navigation.navigateToFavorite
 import com.football.score.league.navigation.navigateToLeague
 import com.football.score.matches.navigation.navigateToMatches
 import com.football.score.more.navigation.navigateToMore
 import com.football.score.news.navigation.navigateToNews
 import com.football.score.video.navigation.navigateToVideoHub
-
 import com.football.ui.TrackDisposableJank
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted

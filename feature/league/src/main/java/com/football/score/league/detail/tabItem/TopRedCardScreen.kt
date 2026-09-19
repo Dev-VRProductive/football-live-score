@@ -18,7 +18,11 @@ fun TopRedCardScreen(modifier: Modifier = Modifier) {
 // ==========================================
 
 @Preview(name = "TopRedCard (Light)", showBackground = true)
-@Preview(name = "TopRedCard (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TopRedCard (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TopRedCardScreenPreview() {
     FootballTheme {

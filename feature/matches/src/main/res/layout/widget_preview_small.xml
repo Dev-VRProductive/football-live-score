@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
   Rendered live by the system (API 31+ android:previewLayout) in the widget picker. Mirrors
   MatchMiniWidgetContent's real layout and solid brand-green background (core/designsystem's
   AppWidget.kt greenColor, #1DB954) rather than the pitch image the big widget uses.
@@ -8,46 +7,46 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#1DB954"
-    android:orientation="vertical"
     android:gravity="center"
+    android:orientation="vertical"
     android:padding="10dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:maxLines="1"
         android:text="Premier League"
         android:textColor="#FFFFFF"
-        android:textStyle="bold"
         android:textSize="11sp"
-        android:maxLines="1" />
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
+                android:contentDescription="@null"
                 android:src="@drawable/ic_team_crest_placeholder"
-                android:tint="#6CABDD"
-                android:contentDescription="@null" />
+                android:tint="#6CABDD" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
                 android:text="Man City"
                 android:textColor="#FFFFFF"
-                android:maxLines="1"
                 android:textSize="10sp" />
         </LinearLayout>
 
@@ -55,32 +54,32 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center"
             android:text="2 - 1"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
             android:textSize="14sp"
-            android:gravity="center" />
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
+                android:contentDescription="@null"
                 android:src="@drawable/ic_team_crest_placeholder"
-                android:tint="#EF0107"
-                android:contentDescription="@null" />
+                android:tint="#EF0107" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:maxLines="1"
                 android:text="Arsenal"
                 android:textColor="#FFFFFF"
-                android:maxLines="1"
                 android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>

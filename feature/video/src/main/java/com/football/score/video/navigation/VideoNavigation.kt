@@ -17,7 +17,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 object VideoHubRoute
 
-fun NavController.navigateToVideoHub(navOptions: androidx.navigation.NavOptions) = navigate(route = VideoHubRoute, navOptions)
+fun NavController.navigateToVideoHub(navOptions: androidx.navigation.NavOptions) =
+    navigate(route = VideoHubRoute, navOptions)
 
 fun NavGraphBuilder.videoHubScreen(
     onVideoClick: (String) -> Unit

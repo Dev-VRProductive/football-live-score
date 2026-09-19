@@ -40,7 +40,8 @@ internal object NetworkModule {
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
         return HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+            level =
+                if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
         }
     }
 
@@ -89,7 +90,8 @@ internal object NetworkModule {
             Timber.d("API_Logger Request URL: ${request.url}")
             Timber.d("API_Logger Request Method: ${request.method}")
             Timber.d("API_Logger Request Headers: ${request.headers}")
-            val appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            val appVersion =
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName
             // Add headers to the request
             val newRequest = request.newBuilder()
                 .addHeader("x-rapidapi-key", apiKey.ifEmpty { TOKEN })
@@ -105,8 +107,6 @@ internal object NetworkModule {
             return chain.proceed(newRequest)
         }
     }
-
-
 
 
     @Provides

@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,19 +42,17 @@ import com.football.common.result.Result
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
 import com.football.score.matches.ui.detail.MatchDetailViewModel
+import com.football.ui.ItemError
 import com.football.ui.MatchItem
+import com.football.ui.SegmentedControl
 import com.football.ui.stability.StableMatchUiModel
 import com.football.ui.toUiModel
-import com.football.ui.ItemError
-import com.football.ui.SegmentedControl
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.H2HLoading
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -336,7 +336,11 @@ fun TopH2HHeaderItem(
 // ==========================================
 
 @Preview(name = "H2H Loading (Light)", showBackground = true)
-@Preview(name = "H2H Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "H2H Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun H2HLoadingPreview() {
     FootballTheme {

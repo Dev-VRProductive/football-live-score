@@ -59,11 +59,24 @@ fun liveMatchesShortTags(): List<String> {
     return listOf("1H", "HT", "2H", "ET", "P", "BT", "SUSP", "INT", "LIVE")
 }
 
-fun String.canShowElapsedTime(): Boolean{
+fun String.canShowElapsedTime(): Boolean {
     return this in liveMatchesShortTags()
 }
+
 fun String.shouldShowPredictionsTab(): Boolean {
-    return this == "NS" || this in listOf("1H", "HT", "2H", "ET", "P", "BT", "LIVE", "INT", "FT", "AET", "PEN")
+    return this == "NS" || this in listOf(
+        "1H",
+        "HT",
+        "2H",
+        "ET",
+        "P",
+        "BT",
+        "LIVE",
+        "INT",
+        "FT",
+        "AET",
+        "PEN"
+    )
 }
 
 fun String.shouldNotPollFixture(): Boolean {

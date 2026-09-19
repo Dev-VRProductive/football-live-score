@@ -21,7 +21,8 @@ object InterstitialAdManager {
     fun loadAd(context: Context, isDebuggable: Boolean = AdConfig.isDebug, adUnit: String?) {
         this.adUnit = adUnit
         isDebug = isDebuggable
-        val effectiveAdUnitId = if (isDebug) "ca-app-pub-3940256099942544/1033173712" else adUnit.toStringOrEmpty()
+        val effectiveAdUnitId =
+            if (isDebug) "ca-app-pub-3940256099942544/1033173712" else adUnit.toStringOrEmpty()
         val adRequest = AdRequest.Builder(effectiveAdUnitId).build()
         InterstitialAd.load(
             adRequest,
@@ -53,9 +54,10 @@ object InterstitialAdManager {
             onAdClosedOrSkipped.invoke() // just proceed with navigation or action
         }
     }
+
     fun showAdImmediately(activity: Activity, onAdClosedOrSkipped: () -> Unit) {
         Timber.tag("InterstitialAdManager").d("ShowAdIFReady")
-        if ( interstitialAd != null) {
+        if (interstitialAd != null) {
             showAd(activity, onAdClosedOrSkipped)
         } else {
             onAdClosedOrSkipped.invoke() // just proceed with navigation or action

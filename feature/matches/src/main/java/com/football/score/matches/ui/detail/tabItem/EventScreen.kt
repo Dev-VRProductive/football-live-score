@@ -1,5 +1,9 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,12 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
@@ -62,8 +64,8 @@ import com.football.model.navigation.PlayerNav
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.score.matches.ui.detail.tabItem.component.BettingOddsCard
 import com.football.score.matches.ui.detail.tabItem.component.MOTMCard
-import com.football.score.matches.ui.detail.tabItem.component.TopPlayersCard
 import com.football.score.matches.ui.detail.tabItem.component.MatchInfoCard
+import com.football.score.matches.ui.detail.tabItem.component.TopPlayersCard
 import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
@@ -71,8 +73,6 @@ import designsystem.component.FootPlayerImage
 import designsystem.component.StatsLoading
 import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -89,7 +89,7 @@ fun EventScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle(initialValue = Result.Loading())
-    
+
     matchDetailViewModel.logEvent(AnalyticsEvent.TabName.EVENTS)
 
     val onRefresh: () -> Unit = {
@@ -258,12 +258,14 @@ fun FixtureEventList(
                             lineup?.startXI?.forEach { p ->
                                 val id = p?.player?.id
                                 val num = p?.player?.number
-                                if (id != null && num != null && num > 0) if (!map.containsKey(id)) map[id] = num
+                                if (id != null && num != null && num > 0) if (!map.containsKey(id)) map[id] =
+                                    num
                             }
                             lineup?.substitutes?.forEach { p ->
                                 val id = p?.player?.id
                                 val num = p?.player?.number
-                                if (id != null && num != null && num > 0) if (!map.containsKey(id)) map[id] = num
+                                if (id != null && num != null && num > 0) if (!map.containsKey(id)) map[id] =
+                                    num
                             }
                         }
                         map
@@ -312,7 +314,12 @@ fun FixtureTimelineLeftRightEvent(
             contentAlignment = Alignment.CenterEnd
         ) {
             if (isHome) {
-                EventContent(event = event, isHome = true, onPlayerClick = onPlayerClick, playerNumbers = playerNumbers)
+                EventContent(
+                    event = event,
+                    isHome = true,
+                    onPlayerClick = onPlayerClick,
+                    playerNumbers = playerNumbers
+                )
             }
         }
 
@@ -326,7 +333,12 @@ fun FixtureTimelineLeftRightEvent(
             contentAlignment = Alignment.CenterStart
         ) {
             if (!isHome) {
-                EventContent(event = event, isHome = false, onPlayerClick = onPlayerClick, playerNumbers = playerNumbers)
+                EventContent(
+                    event = event,
+                    isHome = false,
+                    onPlayerClick = onPlayerClick,
+                    playerNumbers = playerNumbers
+                )
             }
         }
     }
@@ -383,12 +395,15 @@ private fun EventContent(
             .fillMaxWidth()
             .debounceClick {
                 event.player?.apply {
-                    onPlayerClick(PlayerNav(
-                        id.toStringOrEmpty(),
-                        teamId = "",
-                        teamName = "",
-                        name = name.toStringOrEmpty(),
-                        logo = photo.toStringOrEmpty()))
+                    onPlayerClick(
+                        PlayerNav(
+                            id.toStringOrEmpty(),
+                            teamId = "",
+                            teamName = "",
+                            name = name.toStringOrEmpty(),
+                            logo = photo.toStringOrEmpty()
+                        )
+                    )
                 }
             }
     ) {
@@ -487,7 +502,7 @@ private fun EventContent(
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 textAlign = if (isHome) TextAlign.Start else TextAlign.End
             )
-            
+
             if (event.type == EventType.SUBSTITUTION.eventType) {
                 val assistName = event.assist?.name?.takeIf { it.isNotBlank() } ?: "Player"
                 Text(
@@ -509,11 +524,11 @@ private fun EventContent(
                     textAlign = if (isHome) TextAlign.Start else TextAlign.End
                 )
             }
-            
+
             // Additional Information (detail/comments)
-            val extraInfo = event.detail?.takeIf { it.isNotBlank() } 
+            val extraInfo = event.detail?.takeIf { it.isNotBlank() }
                 ?: event.comments?.takeIf { it.isNotBlank() }
-            
+
             if (extraInfo != null && extraInfo != event.assist?.name) {
                 Text(
                     text = extraInfo,
@@ -558,7 +573,11 @@ val headerColor = Color("#0000001A".toColorInt())
 // ==========================================
 
 @Preview(name = "Event Loading (Light)", showBackground = true)
-@Preview(name = "Event Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Event Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun EventScreenLoadingPreview() {
     FootballTheme {

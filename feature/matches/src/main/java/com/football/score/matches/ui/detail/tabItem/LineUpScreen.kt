@@ -1,5 +1,9 @@
 package com.football.score.matches.ui.detail.tabItem
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,10 +32,6 @@ import androidx.compose.material.icons.filled.GMobiledata
 import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -465,7 +465,10 @@ private fun Ground(
     }
 }
 
-private fun getSortedPlayersByRow(lineup: FixtureDetail.Response.Lineup, row: Int): List<FixtureDetail.Response.Lineup.StartXI> {
+private fun getSortedPlayersByRow(
+    lineup: FixtureDetail.Response.Lineup,
+    row: Int
+): List<FixtureDetail.Response.Lineup.StartXI> {
     return lineup.startXI?.filterNotNull()?.filter { playerItem ->
         val grid = playerItem.player?.grid
         if (grid.isNullOrBlank()) return@filter false
@@ -599,7 +602,11 @@ private fun TeamLineupHeader(lineup: FixtureDetail.Response.Lineup) {
                     .clip(RoundedCornerShape(50))
                     .background(lineupRatingColorFor(avgRating))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
-                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White)
+                style = TextStyle(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = Color.White
+                )
             )
             SmallSpace()
         }
@@ -847,7 +854,15 @@ fun PlayerLayout(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .clip(CircleShape)
-                            .background(Color("#${if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor("1DB954") else playerColor?.player?.primary.defaultPersonColor("1DB954")}".toColorInt()))
+                            .background(
+                                Color(
+                                    "#${
+                                        if (isGoalKeeper) playerColor?.goalkeeper?.primary.defaultPersonColor(
+                                            "1DB954"
+                                        ) else playerColor?.player?.primary.defaultPersonColor("1DB954")
+                                    }".toColorInt()
+                                )
+                            )
                             .padding(4.dp),
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,

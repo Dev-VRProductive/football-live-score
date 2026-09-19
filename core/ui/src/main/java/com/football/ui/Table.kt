@@ -15,6 +15,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,12 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.standingFormColor
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun TableItem(title: String, modifier: Modifier = Modifier) {
@@ -83,7 +83,6 @@ fun CompactTableItem(title: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurface
     )
 }
-
 
 
 @Composable
@@ -196,7 +195,11 @@ fun FillSegmentedControl(
 // ==========================================
 
 @Preview(name = "TableItem (Light)", showBackground = true)
-@Preview(name = "TableItem (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TableItem (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TableItemPreview() {
     FootballTheme {
@@ -205,7 +208,11 @@ fun TableItemPreview() {
 }
 
 @Preview(name = "SegmentedControl (Light)", showBackground = true)
-@Preview(name = "SegmentedControl (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "SegmentedControl (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun SegmentedControlPreview() {
     FootballTheme {

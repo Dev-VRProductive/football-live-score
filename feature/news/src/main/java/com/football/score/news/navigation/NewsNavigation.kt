@@ -11,8 +11,8 @@ import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import com.football.common.extensions.NewsDetailRoute
 import com.football.score.news.ui.detail.NewsDetailScreen
-import com.football.score.news.ui.list.NewsRoute as NewsScreenComposable
 import kotlinx.serialization.Serializable
+import com.football.score.news.ui.list.NewsRoute as NewsScreenComposable
 
 fun NavController.navigateToNews(navOptions: NavOptions) = navigate(NewsRoute, navOptions)
 

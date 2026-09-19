@@ -18,12 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,10 +29,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
@@ -53,10 +55,7 @@ import com.football.ui.ItemError
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 
@@ -298,6 +297,7 @@ fun MatchMomentumChart(
                                 eventImpact += multiplier * 0.9f
                             }
                         }
+
                         "card" -> {
                             if (detail.contains("red")) {
                                 // Red card penalizes the team for the REST of the game
@@ -311,6 +311,7 @@ fun MatchMomentumChart(
                                 eventImpact += multiplier * -0.1f // minor yellow card hit
                             }
                         }
+
                         "penalty" -> {
                             // Penalty awarded/shootout
                             eventImpact += multiplier * 0.7f
@@ -320,9 +321,11 @@ fun MatchMomentumChart(
             }
 
             // Apply red card penalties
-            val penaltyImpact = (awayRedCardPenalty - homeRedCardPenalty) // away penalty helps home, home penalty helps away
+            val penaltyImpact =
+                (awayRedCardPenalty - homeRedCardPenalty) // away penalty helps home, home penalty helps away
 
-            currentDominance = (currentDominance + step + bias + eventImpact + penaltyImpact).coerceIn(-1f, 1f)
+            currentDominance =
+                (currentDominance + step + bias + eventImpact + penaltyImpact).coerceIn(-1f, 1f)
             list.add(Pair(min, currentDominance))
         }
         list.add(Pair(90, 0f))
@@ -365,154 +368,168 @@ fun MatchMomentumChart(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(8.dp).background(Color(0xFF4CAF50), CircleShape))
+                    Box(modifier = Modifier
+                        .size(8.dp)
+                        .background(Color(0xFF4CAF50), CircleShape))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(text = homeTeamName, fontSize = 10.sp, color = Color.Gray, maxLines = 1)
-                    
+
                     Spacer(modifier = Modifier.width(12.dp))
-                    
-                    Box(modifier = Modifier.size(8.dp).background(Color(0xFFE91E63), CircleShape))
+
+                    Box(modifier = Modifier
+                        .size(8.dp)
+                        .background(Color(0xFFE91E63), CircleShape))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(text = awayTeamName, fontSize = 10.sp, color = Color.Gray, maxLines = 1)
                 }
             }
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-        val onSurfaceColor = MaterialTheme.colorScheme.onSurface
-        val gridColor = onSurfaceColor.copy(alpha = 0.06f)
-        val homeChartColor = Color(0xFF4CAF50)
-        val awayChartColor = Color(0xFFE91E63)
-        val centerLineColor = onSurfaceColor.copy(alpha = 0.15f)
+            val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+            val gridColor = onSurfaceColor.copy(alpha = 0.06f)
+            val homeChartColor = Color(0xFF4CAF50)
+            val awayChartColor = Color(0xFFE91E63)
+            val centerLineColor = onSurfaceColor.copy(alpha = 0.15f)
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(130.dp)
-        ) {
-            Canvas(
-                modifier = Modifier.fillMaxSize()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(130.dp)
             ) {
-                val canvasWidth = size.width
-                val canvasHeight = size.height
-                val centerY = canvasHeight / 2f
+                Canvas(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    val canvasWidth = size.width
+                    val canvasHeight = size.height
+                    val centerY = canvasHeight / 2f
 
-                drawLine(
-                    color = centerLineColor,
-                    start = Offset(0f, centerY),
-                    end = Offset(canvasWidth, centerY),
-                    strokeWidth = 1.5.dp.toPx()
-                )
-
-                val gridMinutes = listOf(15, 30, 45, 60, 75)
-                gridMinutes.forEach { min ->
-                    val x = (min / 90f) * canvasWidth
                     drawLine(
-                        color = gridColor,
-                        start = Offset(x, 0f),
-                        end = Offset(x, canvasHeight),
-                        strokeWidth = 1.dp.toPx(),
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+                        color = centerLineColor,
+                        start = Offset(0f, centerY),
+                        end = Offset(canvasWidth, centerY),
+                        strokeWidth = 1.5.dp.toPx()
                     )
-                }
 
-                val homePath = Path()
-                val awayPath = Path()
-                
-                homePath.moveTo(0f, centerY)
-                awayPath.moveTo(0f, centerY)
-
-                points.forEach { (min, dominance) ->
-                    val x = (min / 90f) * canvasWidth
-                    if (dominance >= 0) {
-                        val y = centerY - (dominance * (centerY - 10.dp.toPx()))
-                        homePath.lineTo(x, y)
-                        awayPath.lineTo(x, centerY)
-                    } else {
-                        val y = centerY + (-dominance * (centerY - 10.dp.toPx()))
-                        awayPath.lineTo(x, y)
-                        homePath.lineTo(x, centerY)
+                    val gridMinutes = listOf(15, 30, 45, 60, 75)
+                    gridMinutes.forEach { min ->
+                        val x = (min / 90f) * canvasWidth
+                        drawLine(
+                            color = gridColor,
+                            start = Offset(x, 0f),
+                            end = Offset(x, canvasHeight),
+                            strokeWidth = 1.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+                        )
                     }
-                }
 
-                homePath.lineTo(canvasWidth, centerY)
-                homePath.close()
+                    val homePath = Path()
+                    val awayPath = Path()
 
-                awayPath.lineTo(canvasWidth, centerY)
-                awayPath.close()
+                    homePath.moveTo(0f, centerY)
+                    awayPath.moveTo(0f, centerY)
 
-                drawPath(
-                    path = homePath,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(homeChartColor.copy(alpha = 0.35f), homeChartColor.copy(alpha = 0.02f)),
-                        startY = 0f,
-                        endY = centerY
-                    )
-                )
-                
-                drawPath(
-                    path = awayPath,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(awayChartColor.copy(alpha = 0.02f), awayChartColor.copy(alpha = 0.35f)),
-                        startY = centerY,
-                        endY = canvasHeight
-                    )
-                )
-
-                val homeOutline = Path()
-                val awayOutline = Path()
-                homeOutline.moveTo(0f, centerY)
-                awayOutline.moveTo(0f, centerY)
-
-                points.forEach { (min, dominance) ->
-                    val x = (min / 90f) * canvasWidth
-                    if (dominance >= 0) {
-                        val y = centerY - (dominance * (centerY - 10.dp.toPx()))
-                        homeOutline.lineTo(x, y)
-                        awayOutline.lineTo(x, centerY)
-                    } else {
-                        val y = centerY + (-dominance * (centerY - 10.dp.toPx()))
-                        awayOutline.lineTo(x, y)
-                        homeOutline.lineTo(x, centerY)
+                    points.forEach { (min, dominance) ->
+                        val x = (min / 90f) * canvasWidth
+                        if (dominance >= 0) {
+                            val y = centerY - (dominance * (centerY - 10.dp.toPx()))
+                            homePath.lineTo(x, y)
+                            awayPath.lineTo(x, centerY)
+                        } else {
+                            val y = centerY + (-dominance * (centerY - 10.dp.toPx()))
+                            awayPath.lineTo(x, y)
+                            homePath.lineTo(x, centerY)
+                        }
                     }
+
+                    homePath.lineTo(canvasWidth, centerY)
+                    homePath.close()
+
+                    awayPath.lineTo(canvasWidth, centerY)
+                    awayPath.close()
+
+                    drawPath(
+                        path = homePath,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                homeChartColor.copy(alpha = 0.35f),
+                                homeChartColor.copy(alpha = 0.02f)
+                            ),
+                            startY = 0f,
+                            endY = centerY
+                        )
+                    )
+
+                    drawPath(
+                        path = awayPath,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                awayChartColor.copy(alpha = 0.02f),
+                                awayChartColor.copy(alpha = 0.35f)
+                            ),
+                            startY = centerY,
+                            endY = canvasHeight
+                        )
+                    )
+
+                    val homeOutline = Path()
+                    val awayOutline = Path()
+                    homeOutline.moveTo(0f, centerY)
+                    awayOutline.moveTo(0f, centerY)
+
+                    points.forEach { (min, dominance) ->
+                        val x = (min / 90f) * canvasWidth
+                        if (dominance >= 0) {
+                            val y = centerY - (dominance * (centerY - 10.dp.toPx()))
+                            homeOutline.lineTo(x, y)
+                            awayOutline.lineTo(x, centerY)
+                        } else {
+                            val y = centerY + (-dominance * (centerY - 10.dp.toPx()))
+                            awayOutline.lineTo(x, y)
+                            homeOutline.lineTo(x, centerY)
+                        }
+                    }
+
+                    drawPath(
+                        path = homeOutline,
+                        color = homeChartColor.copy(alpha = 0.7f),
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                    drawPath(
+                        path = awayOutline,
+                        color = awayChartColor.copy(alpha = 0.7f),
+                        style = Stroke(width = 2.dp.toPx())
+                    )
                 }
-                
-                drawPath(
-                    path = homeOutline,
-                    color = homeChartColor.copy(alpha = 0.7f),
-                    style = Stroke(width = 2.dp.toPx())
-                )
-                drawPath(
-                    path = awayOutline,
-                    color = awayChartColor.copy(alpha = 0.7f),
-                    style = Stroke(width = 2.dp.toPx())
-                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "0'", fontSize = 9.sp, color = Color.Gray)
+                Text(text = "15'", fontSize = 9.sp, color = Color.Gray)
+                Text(text = "30'", fontSize = 9.sp, color = Color.Gray)
+                Text(text = "HT", fontSize = 9.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
+                Text(text = "60'", fontSize = 9.sp, color = Color.Gray)
+                Text(text = "75'", fontSize = 9.sp, color = Color.Gray)
+                Text(text = "90'", fontSize = 9.sp, color = Color.Gray)
             }
         }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "0'", fontSize = 9.sp, color = Color.Gray)
-            Text(text = "15'", fontSize = 9.sp, color = Color.Gray)
-            Text(text = "30'", fontSize = 9.sp, color = Color.Gray)
-            Text(text = "HT", fontSize = 9.sp, color = Color.Gray, fontWeight = FontWeight.Bold)
-            Text(text = "60'", fontSize = 9.sp, color = Color.Gray)
-            Text(text = "75'", fontSize = 9.sp, color = Color.Gray)
-            Text(text = "90'", fontSize = 9.sp, color = Color.Gray)
-        }
     }
-}
 }
 // ==========================================
 // PREVIEWS
 // ==========================================
 
 @Preview(name = "Stats Loading (Light)", showBackground = true)
-@Preview(name = "Stats Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Stats Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun StatsScreenLoadingPreview() {
     FootballTheme {

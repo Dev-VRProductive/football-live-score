@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
   Rendered live by the system (API 31+ android:previewLayout) in the widget picker, instead of
   a static image, so the preview actually looks like the real widget instead of just the app
   logo. Sample text only — mirrors MatchWidgetContent's real layout (core/designsystem's
@@ -13,47 +12,47 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
         android:gravity="center"
+        android:orientation="vertical"
         android:padding="16dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:maxLines="1"
             android:text="Premier League - Round 4"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
             android:textSize="14sp"
-            android:maxLines="1" />
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center">
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <ImageView
                     android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_team_crest_placeholder"
-                    android:tint="#6CABDD"
-                    android:contentDescription="@null" />
+                    android:tint="#6CABDD" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:maxLines="1"
                     android:text="Man City"
                     android:textColor="#FFFFFF"
-                    android:maxLines="1"
                     android:textSize="13sp" />
             </LinearLayout>
 
@@ -61,33 +60,33 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:gravity="center"
                 android:text="2 - 1"
                 android:textColor="#FFFFFF"
-                android:textStyle="bold"
                 android:textSize="26sp"
-                android:gravity="center" />
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center">
+                android:gravity="center"
+                android:orientation="vertical">
 
                 <ImageView
                     android:layout_width="36dp"
                     android:layout_height="36dp"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_team_crest_placeholder"
-                    android:tint="#EF0107"
-                    android:contentDescription="@null" />
+                    android:tint="#EF0107" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:maxLines="1"
                     android:text="Arsenal"
                     android:textColor="#FFFFFF"
-                    android:maxLines="1"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>

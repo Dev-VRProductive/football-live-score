@@ -1,6 +1,7 @@
 package com.football.score.app.ads.manager
 
 import android.content.Context
+import com.football.score.app.ads.manager.NativeAdManager.MAX_POOL_SIZE
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
@@ -10,10 +11,13 @@ import timber.log.Timber
 
 object NativeAdManager {
     private const val MAX_POOL_SIZE = 3
+
     // Map of AdUnitId -> Queue of Loaded Native Ads
     private val adCache = mutableMapOf<String, ArrayDeque<NativeAd>>()
+
     // Track last failure time to implement backoff. Map of AdUnitId -> Long (timestamp)
     private val lastFailureTime = mutableMapOf<String, Long>()
+
     // Track loading state to prevent redundant calls. Map of AdUnitId -> Boolean (isLoading)
     private val loadingState = mutableMapOf<String, Boolean>()
     private const val RETRY_DELAY_MS = 10000L // 10 seconds backoff on failure
@@ -26,10 +30,10 @@ object NativeAdManager {
         val shouldLoad = synchronized(this) {
             val lastFail = lastFailureTime[adUnitId] ?: 0L
             val isBackingOff = (System.currentTimeMillis() - lastFail) < RETRY_DELAY_MS
-            
+
             val queue = adCache.getOrPut(adUnitId) { ArrayDeque() }
             val isAlreadyLoading = loadingState[adUnitId] == true
-            
+
             if (queue.size >= MAX_POOL_SIZE || isAlreadyLoading || isBackingOff) {
                 false
             } else {
@@ -41,7 +45,8 @@ object NativeAdManager {
 
         if (!shouldLoad) return
 
-        val request = NativeAdRequest.Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE)).build()
+        val request =
+            NativeAdRequest.Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE)).build()
         NativeAdLoader.load(request, object : NativeAdLoaderCallback {
             override fun onNativeAdLoaded(nativeAd: NativeAd) {
                 synchronized(this@NativeAdManager) {
@@ -74,11 +79,11 @@ object NativeAdManager {
             val queue = adCache[adUnitId]
             queue?.removeFirstOrNull()
         }
-        
+
         // Always try to replenish the pool after consumption
         // Use application context to avoid leaks if activity context is passed
         loadAd(context.applicationContext, adUnitId)
-        
+
         return ad
     }
 

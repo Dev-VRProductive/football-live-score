@@ -122,7 +122,7 @@ class FireStoreRepositoryImp @Inject constructor(
     ) {
         Timber.d("Firestore Attempting to remove: $leagueId")
         dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            if (it){
+            if (it) {
                 db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
                     .collection(FAVORITES).document(type) // "teams", "players", "leagues"
                     .collection(ITEMS).document(leagueId) // Locate the favorite item

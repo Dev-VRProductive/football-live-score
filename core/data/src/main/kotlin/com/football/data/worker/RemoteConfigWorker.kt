@@ -112,7 +112,8 @@ class RemoteConfigWorker @AssistedInject constructor(
         val secondaryUrls = Firebase.remoteConfig.getString(SECONDARY_APP_URLS)
         Timber.tag(TAG).d("SecondaryUrls -> ${secondaryUrls} ")
 
-        val secondaryUrlsObj = myEntryPoint.provideJson().decodeFromString<List<SecondaryUrl>>(secondaryUrls)
+        val secondaryUrlsObj =
+            myEntryPoint.provideJson().decodeFromString<List<SecondaryUrl>>(secondaryUrls)
         secondaryUrlsObj.forEach {
             Timber.tag(TAG).d("SecondaryUrls -> ${it.key.toStringOrEmpty()} ")
             myEntryPoint.provideDataStore()

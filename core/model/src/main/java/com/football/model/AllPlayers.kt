@@ -12,7 +12,7 @@ data class AllPlayers(
     val results: Int? // 250
 ) {
 
-@Serializable
+    @Serializable
     data class Response(
         @SerialName("player")
         val player: Player?

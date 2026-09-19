@@ -40,7 +40,11 @@ fun BackItem(onBack: () -> Unit) {
 // ==========================================
 
 @Preview(name = "BackItem (Light)", showBackground = true)
-@Preview(name = "BackItem (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "BackItem (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun BackItemPreview() {
     FootballTheme {

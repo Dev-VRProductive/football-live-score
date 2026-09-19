@@ -20,6 +20,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -53,8 +55,6 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
 
 @Composable
@@ -256,32 +256,59 @@ fun PlayerDetailedStats(stats: PlayerStatistics.Response.Statistic?) {
     if (stats == null) return
 
     // Matches Detail
-    F11Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)) {
+    F11Card(Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 10.dp, vertical = 5.dp)) {
         Column(Modifier.padding(10.dp)) {
-            Text(text = stringResource(id = R.string.matches).uppercase(), fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(id = R.string.matches).uppercase(),
+                fontWeight = FontWeight.Bold
+            )
             MinSpace()
             androidx.compose.material3.HorizontalDivider()
             SmallSpace()
-            SimpleStatRow(stringResource(id = R.string.matches_played), (stats.games?.appearences ?: 0).toString())
-            SimpleStatRow(stringResource(id = R.string.started), (stats.games?.lineups ?: 0).toString())
-            SimpleStatRow(stringResource(id = R.string.substitute), (stats.substitutes?.inX ?: 0).toString())
+            SimpleStatRow(
+                stringResource(id = R.string.matches_played),
+                (stats.games?.appearences ?: 0).toString()
+            )
+            SimpleStatRow(
+                stringResource(id = R.string.started),
+                (stats.games?.lineups ?: 0).toString()
+            )
+            SimpleStatRow(
+                stringResource(id = R.string.substitute),
+                (stats.substitutes?.inX ?: 0).toString()
+            )
         }
     }
 
     // Distribution
-    F11Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)) {
+    F11Card(Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 10.dp, vertical = 5.dp)) {
         Column(Modifier.padding(10.dp)) {
-            Text(text = stringResource(id = R.string.distribution).uppercase(), fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(id = R.string.distribution).uppercase(),
+                fontWeight = FontWeight.Bold
+            )
             MinSpace()
             androidx.compose.material3.HorizontalDivider()
             SmallSpace()
-            SimpleStatRow(stringResource(id = R.string.total_passes), (stats.passes?.total ?: 0).toString())
-            SimpleStatRow(stringResource(id = R.string.pass_accuracy), (stats.passes?.accuracy ?: 0).toString() + "%")
+            SimpleStatRow(
+                stringResource(id = R.string.total_passes),
+                (stats.passes?.total ?: 0).toString()
+            )
+            SimpleStatRow(
+                stringResource(id = R.string.pass_accuracy),
+                (stats.passes?.accuracy ?: 0).toString() + "%"
+            )
         }
     }
 
     // Defending & Duels
-    F11Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)) {
+    F11Card(Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 10.dp, vertical = 5.dp)) {
         Column(Modifier.padding(10.dp)) {
             Text(text = "DEFENDING", fontWeight = FontWeight.Bold)
             MinSpace()
@@ -295,14 +322,25 @@ fun PlayerDetailedStats(stats: PlayerStatistics.Response.Statistic?) {
     }
 
     // Discipline
-    F11Card(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp)) {
+    F11Card(Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 10.dp, vertical = 5.dp)) {
         Column(Modifier.padding(10.dp)) {
-            Text(text = stringResource(id = R.string.discipline).uppercase(), fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(id = R.string.discipline).uppercase(),
+                fontWeight = FontWeight.Bold
+            )
             MinSpace()
             androidx.compose.material3.HorizontalDivider()
             SmallSpace()
-            SimpleStatRow(stringResource(id = R.string.yellow_cards), (stats.cards?.yellow ?: 0).toString())
-            SimpleStatRow(stringResource(id = R.string.red_cards), (stats.cards?.red ?: 0).toString())
+            SimpleStatRow(
+                stringResource(id = R.string.yellow_cards),
+                (stats.cards?.yellow ?: 0).toString()
+            )
+            SimpleStatRow(
+                stringResource(id = R.string.red_cards),
+                (stats.cards?.red ?: 0).toString()
+            )
             SimpleStatRow("Fouls Committed", (stats.fouls?.committed ?: 0).toString())
         }
     }
@@ -378,7 +416,11 @@ private fun PlayerLeagueOption(
 // ==========================================
 
 @Preview(name = "PlayerStats Loading (Light)", showBackground = true)
-@Preview(name = "PlayerStats Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "PlayerStats Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun PlayerStatsLoadingPreview() {
     FootballTheme {

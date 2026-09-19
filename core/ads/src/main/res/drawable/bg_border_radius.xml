@@ -12,8 +12,6 @@
     </stroke>
 
     <!-- The radius makes the corners rounded -->
-    <corners
-        android:radius="22dp"   >
-    </corners>
+    <corners android:radius="22dp"></corners>
 
 </shape>

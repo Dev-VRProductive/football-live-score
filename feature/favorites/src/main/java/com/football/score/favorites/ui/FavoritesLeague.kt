@@ -1,5 +1,6 @@
 package com.football.score.favorites.ui
 
+// ... (skipping some lines, actually I'll use multi_replace to be precise)
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,14 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.common.extensions.toStringOrEmpty
 import com.football.model.League
 import com.football.ui.Error
-
-// ... (skipping some lines, actually I'll use multi_replace to be precise)
 import com.football.ui.ErrorType
 import com.football.ui.FavBtn
 import designsystem.F11Card
@@ -39,8 +40,6 @@ import designsystem.component.MinSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -129,7 +128,8 @@ private fun FollowingLeagueItem(
                         url = logo.toStringOrEmpty(),
                         contentDescription = "Away",
                         modifier = Modifier
-                            .size(50.dp).align(Alignment.CenterHorizontally)
+                            .size(50.dp)
+                            .align(Alignment.CenterHorizontally)
                     )
 
                     MinSpace()
@@ -154,7 +154,11 @@ private fun FollowingLeagueItem(
 // ==========================================
 
 @Preview(name = "FavoritesLeague Empty (Light)", showBackground = true)
-@Preview(name = "FavoritesLeague Empty (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "FavoritesLeague Empty (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun FavoritesLeaguePreview() {
     FootballTheme {

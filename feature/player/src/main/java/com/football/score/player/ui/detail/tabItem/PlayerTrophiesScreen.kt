@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -31,8 +33,6 @@ import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.Space
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -115,7 +115,7 @@ fun TrophiesListScreen(
             .fillMaxSize()
             .padding(10.dp),
     ) {
-        
+
         trophies.response?.filterNotNull()?.forEach { trophy ->
             item {
                 F11Card(
@@ -123,13 +123,15 @@ fun TrophiesListScreen(
                         .fillMaxWidth()
                         .padding(4.dp)
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                    Column(Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp)) {
                         Text(
                             text = "${trophy.league ?: ""} - ${trophy.season ?: ""}",
                             style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         )
                         Space()
-                         Text(
+                        Text(
                             text = "Place: ${trophy.place ?: ""}",
                             style = TextStyle(fontSize = 14.sp)
                         )
@@ -149,7 +151,11 @@ fun TrophiesListScreen(
 // ==========================================
 
 @Preview(name = "PlayerTrophies Loading (Light)", showBackground = true)
-@Preview(name = "PlayerTrophies Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "PlayerTrophies Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun PlayerTrophiesLoadingPreview() {
     FootballTheme {

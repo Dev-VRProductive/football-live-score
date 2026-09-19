@@ -18,15 +18,19 @@ class TeamRepositoryImp @Inject constructor(
 ) : TeamRepository {
     override suspend fun getTeams(query: com.football.model.TeamQuery) = api.getTeams(query)
 
-    override suspend fun getMatches(query: com.football.model.FixtureQuery): Fixtures = api.getFixtures(query)
+    override suspend fun getMatches(query: com.football.model.FixtureQuery): Fixtures =
+        api.getFixtures(query)
 
-    override suspend fun getTeamStatistics(query: com.football.model.TeamQuery) = api.getTeamStatistics(query)
+    override suspend fun getTeamStatistics(query: com.football.model.TeamQuery) =
+        api.getTeamStatistics(query)
 
     override suspend fun getTeamCoachs(teamId: Int) = api.getCoachs(teamId)
 
-    override suspend fun getTeamTransfers(query: com.football.model.TransferQuery) = api.getTransfers(query)
+    override suspend fun getTeamTransfers(query: com.football.model.TransferQuery) =
+        api.getTransfers(query)
 
-    override suspend fun getSquads(query: com.football.model.PlayerQuery) = api.getPlayerSquads(query)
+    override suspend fun getSquads(query: com.football.model.PlayerQuery) =
+        api.getPlayerSquads(query)
 
     override suspend fun getTrophies(query: com.football.model.TrophyQuery) = api.getTrophies(query)
 

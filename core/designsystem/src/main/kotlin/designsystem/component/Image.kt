@@ -74,7 +74,7 @@ fun FootImage(
     )
 }
 
-suspend fun loadBitmapFromUrl(url: String,context: Context): Bitmap? {
+suspend fun loadBitmapFromUrl(url: String, context: Context): Bitmap? {
     val imageLoader = ImageLoader(context) // context is the ApplicationContext or Activity context
 
     val request = ImageRequest.Builder(context)
@@ -89,6 +89,7 @@ suspend fun loadBitmapFromUrl(url: String,context: Context): Bitmap? {
         null
     }
 }
+
 @Composable
 
 fun FootPlayerImage(
@@ -197,7 +198,11 @@ fun SmallFlagIcon(url: String, contentDescription: String?, modifier: Modifier =
 // ==========================================
 
 @Preview(name = "FootImage (Light)", showBackground = true)
-@Preview(name = "FootImage (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "FootImage (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun FootImagePreview() {
     designsystem.theme.FootballTheme {

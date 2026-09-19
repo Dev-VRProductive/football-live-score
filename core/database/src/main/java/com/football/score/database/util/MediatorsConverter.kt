@@ -2,7 +2,6 @@ package com.football.score.database.util
 
 import androidx.room.TypeConverter
 import com.football.score.database.model.AdMediator
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class MediatorsConverter {

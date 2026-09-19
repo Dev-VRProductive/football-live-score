@@ -43,7 +43,9 @@ fun MatchWidgetContentPreview(
     Timber.d("MatchWidgetContent composing")
     val context = LocalContext.current
 
-    val parentModifier= Modifier.height(150.dp).width(250.dp)
+    val parentModifier = Modifier
+        .height(150.dp)
+        .width(250.dp)
     Box(
         modifier = parentModifier.clip(RoundedCornerShape(4.dp))
     ) {
@@ -187,7 +189,9 @@ fun MatchMiniWidgetContentPreview(
     val textColor = Color.White
     val yellowColor = Color.Yellow
     val logoSize = 20.dp
-    val parentModifier= Modifier.height(70.dp).width(120.dp)
+    val parentModifier = Modifier
+        .height(70.dp)
+        .width(120.dp)
     Timber.d("MatchWidgetContent composing")
     val context = LocalContext.current
     Box(
@@ -197,7 +201,9 @@ fun MatchMiniWidgetContentPreview(
         // Background Images
 
         Column(
-            modifier = parentModifier.clip(RoundedCornerShape(4.dp)).background(greenColor),
+            modifier = parentModifier
+                .clip(RoundedCornerShape(4.dp))
+                .background(greenColor),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -217,7 +223,7 @@ fun MatchMiniWidgetContentPreview(
             Spacer(modifier = Modifier.size(2.dp))
             // Teams Row
             Row(
-                modifier =parentModifier,
+                modifier = parentModifier,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 data.teams?.apply {

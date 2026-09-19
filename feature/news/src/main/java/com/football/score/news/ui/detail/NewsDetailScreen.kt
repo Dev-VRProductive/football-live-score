@@ -12,7 +12,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.extensions.WebRoute
-import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.ui.WebViewContent
 import designsystem.theme.FootballTheme
@@ -42,13 +41,26 @@ fun NewsDetailScreenContent(
                 CircularProgressIndicator()
             }
         }
+
         is Result.Success<*> -> {
             val data = result.data
             // Use reflection-free access via the model
             if (data != null) {
-                val url = try { data.javaClass.getMethod("getUrl").invoke(data) as? String ?: "" } catch (e: Exception) { "" }
-                val content = try { data.javaClass.getMethod("getContent").invoke(data) as? String } catch (e: Exception) { null }
-                val image = try { data.javaClass.getMethod("getImage").invoke(data) as? String } catch (e: Exception) { null }
+                val url = try {
+                    data.javaClass.getMethod("getUrl").invoke(data) as? String ?: ""
+                } catch (e: Exception) {
+                    ""
+                }
+                val content = try {
+                    data.javaClass.getMethod("getContent").invoke(data) as? String
+                } catch (e: Exception) {
+                    null
+                }
+                val image = try {
+                    data.javaClass.getMethod("getImage").invoke(data) as? String
+                } catch (e: Exception) {
+                    null
+                }
                 WebViewContent(
                     webInfo = WebRoute(
                         url = url,
@@ -62,6 +74,7 @@ fun NewsDetailScreenContent(
                 onBack()
             }
         }
+
         else -> {
             onBack()
         }
@@ -73,7 +86,11 @@ fun NewsDetailScreenContent(
 // ==========================================
 
 @Preview(name = "NewsDetail Loading (Light)", showBackground = true)
-@Preview(name = "NewsDetail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "NewsDetail Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun NewsDetailLoadingPreview() {
     FootballTheme {

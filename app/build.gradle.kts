@@ -27,7 +27,7 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
         vectorDrawables {
             useSupportLibrary = true
         }
-        androidResources.localeFilters += listOf("en", "pl", "pt-rBR","es")
+        androidResources.localeFilters += listOf("en", "pl", "pt-rBR", "es")
 
     }
     lint {
@@ -51,9 +51,12 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
             }
 
             storeFile = file("keystore/format11.jks")
-            storePassword = System.getenv("RELEASE_STORE_PASSWORD") ?: keystoreProperties["RELEASE_STORE_PASSWORD"] as String?
-            keyAlias = System.getenv("RELEASE_KEY_ALIAS") ?: keystoreProperties["RELEASE_KEY_ALIAS"] as String?
-            keyPassword = System.getenv("RELEASE_KEY_PASSWORD") ?: keystoreProperties["RELEASE_KEY_PASSWORD"] as String?
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                ?: keystoreProperties["RELEASE_STORE_PASSWORD"] as String?
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                ?: keystoreProperties["RELEASE_KEY_ALIAS"] as String?
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                ?: keystoreProperties["RELEASE_KEY_PASSWORD"] as String?
         }
     }
     buildTypes {

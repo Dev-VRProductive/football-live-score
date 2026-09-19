@@ -55,9 +55,17 @@ class ScoreWidgetReceiver : GlanceAppWidgetReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             try {
                 withContext(Dispatchers.IO) {
-                    WidgetRefreshScheduler.onWidgetPinned(context, matchId, intent.getStringExtra(APP_WIDGET_TYPE) ?: "")
+                    WidgetRefreshScheduler.onWidgetPinned(
+                        context,
+                        matchId,
+                        intent.getStringExtra(APP_WIDGET_TYPE) ?: ""
+                    )
                 }
-                Toast.makeText(context, context.getString(R.string.pin_app_widget_message), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.pin_app_widget_message),
+                    Toast.LENGTH_SHORT
+                ).show()
             } catch (e: Exception) {
                 e.recordException()
             } finally {

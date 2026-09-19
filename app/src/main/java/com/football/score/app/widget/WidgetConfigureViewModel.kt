@@ -51,8 +51,9 @@ class WidgetConfigureViewModel @Inject constructor(
 
             // No live matches right now (or the live query itself failed) — fall back to
             // today's full schedule so the picker isn't left empty.
-            val scheduleResult = matchUseCase.getFixtures(FixtureQuery(date = today, timezone = timezone))
-                .first { it !is Result.Loading }
+            val scheduleResult =
+                matchUseCase.getFixtures(FixtureQuery(date = today, timezone = timezone))
+                    .first { it !is Result.Loading }
             _matches.value = when (scheduleResult) {
                 is Result.Success -> Result.Success(scheduleResult.data.flattenFixtures())
                 is Result.Error -> scheduleResult

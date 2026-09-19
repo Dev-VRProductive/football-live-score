@@ -1,7 +1,12 @@
 package com.football.score.matches.ui.detail.tabItem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -9,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -24,14 +28,14 @@ fun BettingOddsCard(
     modifier: Modifier = Modifier
 ) {
     val response = odds.response?.firstOrNull() ?: return
-    
+
     // Find the first bookmaker that has Match Winner (ID 1) odds
     var matchWinnerBet: Odds.Response.Bookmaker.Bet? = null
     var foundBookmaker: Odds.Response.Bookmaker? = null
-    
+
     response.bookmakers?.filterNotNull()?.forEach { bookmaker ->
         if (matchWinnerBet == null) {
-            val bet = bookmaker.bets?.find { it?.id == 1 } 
+            val bet = bookmaker.bets?.find { it?.id == 1 }
                 ?: bookmaker.bets?.find { it?.name?.lowercase()?.contains("match winner") == true }
             if (bet != null && (bet.values?.size ?: 0) >= 3) {
                 matchWinnerBet = bet
@@ -39,27 +43,27 @@ fun BettingOddsCard(
             }
         }
     }
-    
+
     val bookmaker = foundBookmaker ?: return
     val bet = matchWinnerBet ?: return
     val values = bet.values?.filterNotNull() ?: return
 
     // Robust value matching for Home, Draw, Away
-    val homeValue = values.find { 
+    val homeValue = values.find {
         val v = it.value?.lowercase() ?: ""
-        v == "home" || v == "1" 
+        v == "home" || v == "1"
     }
-    val drawValue = values.find { 
+    val drawValue = values.find {
         val v = it.value?.lowercase() ?: ""
         v == "draw" || v == "x" || v == "n"
     }
-    val awayValue = values.find { 
+    val awayValue = values.find {
         val v = it.value?.lowercase() ?: ""
         v == "away" || v == "2"
     }
 
     val sortedValues = listOfNotNull(homeValue, drawValue, awayValue)
-    
+
     if (sortedValues.size < 3) return
 
     F11Card(

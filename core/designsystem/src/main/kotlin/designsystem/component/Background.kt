@@ -61,10 +61,13 @@ fun NiaBackground(
                     } else Modifier
                 )
         )
-        CompositionLocalProvider(LocalAbsoluteTonalElevation provides 0.dp,LocalBackgroundTheme provides BackgroundTheme(
+        CompositionLocalProvider(
+            LocalAbsoluteTonalElevation provides 0.dp,
+            LocalBackgroundTheme provides BackgroundTheme(
                 color = color, // Light Blue
-            tonalElevation = 4.dp
-        )) {
+                tonalElevation = 4.dp
+            )
+        ) {
             content()
         }
     }

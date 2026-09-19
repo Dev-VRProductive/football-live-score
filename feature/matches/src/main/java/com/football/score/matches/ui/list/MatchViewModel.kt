@@ -58,10 +58,13 @@ class MatchViewModel @Inject constructor(
     private val _leagueExpansionCommand = MutableStateFlow<LeagueExpansionCommand?>(null)
     val leagueExpansionCommand: Flow<LeagueExpansionCommand?> get() = _leagueExpansionCommand
     fun collapseAllLeagues() {
-        _leagueExpansionCommand.value = LeagueExpansionCommand(LeagueExpansionCommand.Type.COLLAPSE_ALL)
+        _leagueExpansionCommand.value =
+            LeagueExpansionCommand(LeagueExpansionCommand.Type.COLLAPSE_ALL)
     }
+
     fun expandAllLeagues() {
-        _leagueExpansionCommand.value = LeagueExpansionCommand(LeagueExpansionCommand.Type.EXPAND_ALL)
+        _leagueExpansionCommand.value =
+            LeagueExpansionCommand(LeagueExpansionCommand.Type.EXPAND_ALL)
     }
 
     data class LeagueExpansionCommand(val type: Type, val id: Long = System.nanoTime()) {
@@ -157,25 +160,26 @@ class MatchViewModel @Inject constructor(
     }.flowOn(ioDispatcher)
 
 
-    fun getMatchesWithPullToRefresh(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> = channelFlow {
-        val status = if (isLive) liveMatches() else null
-        val query = FixtureQuery(
-            date = date,
-            timezone = ZoneId.systemDefault().toString(),
-            status = status
-        )
-        matchUseCase.getFixtures(query).collectLatest { result ->
-            if (result is Result.Success) {
-                val flattenedList = withContext(defaultDispatcher) {
-                    mapToFlattenedList(result.data)
+    fun getMatchesWithPullToRefresh(date: String, isLive: Boolean): Flow<Result<List<ListItem>>> =
+        channelFlow {
+            val status = if (isLive) liveMatches() else null
+            val query = FixtureQuery(
+                date = date,
+                timezone = ZoneId.systemDefault().toString(),
+                status = status
+            )
+            matchUseCase.getFixtures(query).collectLatest { result ->
+                if (result is Result.Success) {
+                    val flattenedList = withContext(defaultDispatcher) {
+                        mapToFlattenedList(result.data)
+                    }
+                    fetchedQueryKeys.add(fetchedQueryKey(date, isLive))
+                    send(Result.Success(flattenedList))
+                } else {
+                    send(result)
                 }
-                fetchedQueryKeys.add(fetchedQueryKey(date, isLive))
-                send(Result.Success(flattenedList))
-            } else {
-                send(result)
             }
-        }
-    }.flowOn(ioDispatcher)
+        }.flowOn(ioDispatcher)
 
     // internal (rather than private) so it's directly unit-testable from this module's test
     // source set without needing to fake the whole MatchUseCase graph just to reach it.

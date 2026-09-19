@@ -205,7 +205,7 @@ fun LiveChip(
                 label()
             }
         },
-        leadingIcon= {
+        leadingIcon = {
             leadingIcon()
         },
         modifier = modifier,
@@ -238,7 +238,7 @@ fun LiveChip(
             disabledLabelColor = Color.White,
             disabledLeadingIconColor = MaterialTheme.colorScheme.primary.copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
             selectedContainerColor = Color(0xFFFF3322),
-            disabledSelectedContainerColor= Color.White,
+            disabledSelectedContainerColor = Color.White,
             containerColor = Color.White, // 🔥 This sets unselected chip background to white
         ),
     )

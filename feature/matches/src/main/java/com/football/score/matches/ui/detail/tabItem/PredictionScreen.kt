@@ -1,19 +1,20 @@
 package com.football.score.matches.ui.detail.tabItem
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -40,7 +41,7 @@ fun PredictionScreen(
     val predictionsByResult: Result<FixturePredictions> by viewModel.predictions.collectAsStateWithLifecycle()
     val h2hByResult: Result<FixtureH2H> by viewModel.h2h.collectAsStateWithLifecycle()
     val isUnlocked by viewModel.isPredictionUnlocked.collectAsStateWithLifecycle()
-    
+
     val context = androidx.compose.ui.platform.LocalContext.current
     val activity = context as? android.app.Activity
 
@@ -128,8 +129,10 @@ fun PredictionScreen(
                                 title = "Form",
                                 homeValue = it.home ?: "0%",
                                 awayValue = it.away ?: "0%",
-                                homeProgress = (it.home?.replace("%", "")?.toFloatOrNull() ?: 0f) / 100f,
-                                awayProgress = (it.away?.replace("%", "")?.toFloatOrNull() ?: 0f) / 100f,
+                                homeProgress = (it.home?.replace("%", "")?.toFloatOrNull()
+                                    ?: 0f) / 100f,
+                                awayProgress = (it.away?.replace("%", "")?.toFloatOrNull()
+                                    ?: 0f) / 100f,
                                 homeColor = homeColor
                             )
                         }
@@ -138,8 +141,10 @@ fun PredictionScreen(
                                 title = "Attack",
                                 homeValue = it.home ?: "0%",
                                 awayValue = it.away ?: "0%",
-                                homeProgress = (it.home?.replace("%", "")?.toFloatOrNull() ?: 0f) / 100f,
-                                awayProgress = (it.away?.replace("%", "")?.toFloatOrNull() ?: 0f) / 100f,
+                                homeProgress = (it.home?.replace("%", "")?.toFloatOrNull()
+                                    ?: 0f) / 100f,
+                                awayProgress = (it.away?.replace("%", "")?.toFloatOrNull()
+                                    ?: 0f) / 100f,
                                 homeColor = homeColor
                             )
                         }
@@ -148,8 +153,10 @@ fun PredictionScreen(
                                 title = "Defense",
                                 homeValue = it.home ?: "0%",
                                 awayValue = it.away ?: "0%",
-                                homeProgress = (it.home?.replace("%", "")?.toFloatOrNull() ?: 0f) / 100f,
-                                awayProgress = (it.away?.replace("%", "")?.toFloatOrNull() ?: 0f) / 100f,
+                                homeProgress = (it.home?.replace("%", "")?.toFloatOrNull()
+                                    ?: 0f) / 100f,
+                                awayProgress = (it.away?.replace("%", "")?.toFloatOrNull()
+                                    ?: 0f) / 100f,
                                 homeColor = homeColor
                             )
                         }
@@ -159,7 +166,7 @@ fun PredictionScreen(
                         Surface(
                             modifier = Modifier
                                 .matchParentSize()
-                                .clickable { 
+                                .clickable {
                                     activity?.let {
                                         com.football.score.app.ads.manager.RewardedAdManager.showAd(
                                             activity = it,

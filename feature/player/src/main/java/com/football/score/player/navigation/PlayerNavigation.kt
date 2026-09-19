@@ -19,7 +19,7 @@ fun NavGraphBuilder.playerDetailScreen(
     onPlayerClick: ((PlayerNav) -> Unit),
     onLeagueClick: (League) -> Unit
 ) {
-    composable<PlayerDetailRoute> (
+    composable<PlayerDetailRoute>(
         deepLinks = listOf(navDeepLink {
             uriPattern =
                 "format11://player?playerId={playerId}&teamName={teamName}&playerName={playerName}&playerImage={playerImage}"
@@ -48,7 +48,7 @@ fun NavGraphBuilder.playerDetailScreen(
                 animationSpec = tween(300)
             ) + fadeOut(animationSpec = tween(300))
         }
-    ){ backStackEntry ->
+    ) { backStackEntry ->
         PlayerDetailScreen(
             onBack = onBack,
             onPlayerClick = onPlayerClick,

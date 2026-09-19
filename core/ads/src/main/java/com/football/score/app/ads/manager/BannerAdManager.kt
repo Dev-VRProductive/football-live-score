@@ -2,13 +2,13 @@ package com.football.score.app.ads.manager
 
 import android.content.Context
 import android.os.Bundle
+import com.football.score.app.ads.util.AdConfig
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
-import com.football.score.app.ads.util.AdConfig
 import timber.log.Timber
 
 object BannerAdManager {
@@ -81,10 +81,10 @@ object BannerAdManager {
         val shouldLoad = synchronized(this) {
             val lastFail = lastFailureTime[cacheKey] ?: 0L
             val isBackingOff = (System.currentTimeMillis() - lastFail) < RETRY_DELAY_MS
-            
+
             val queue = adCache.getOrPut(cacheKey) { ArrayDeque() }
             val isAlreadyLoading = loadingState[cacheKey] == true
-            
+
             if (queue.size >= MAX_POOL_SIZE || isAlreadyLoading || isBackingOff) {
                 false
             } else {
@@ -142,7 +142,11 @@ object BannerAdManager {
         }
     }
 
-    internal fun buildRequest(adUnitId: String, adSize: AdSize, collapsible: Boolean): BannerAdRequest {
+    internal fun buildRequest(
+        adUnitId: String,
+        adSize: AdSize,
+        collapsible: Boolean
+    ): BannerAdRequest {
         val builder = BannerAdRequest.Builder(adUnitId, adSize)
         if (collapsible) {
             val extras = Bundle()
@@ -162,20 +166,25 @@ object BannerAdManager {
             }
             queue?.removeFirstOrNull()
         }
-        
+
         if (ad != null) {
             Timber.d("Retrieved pool ad for $cacheKey")
             // Replenish the pool
             loadAd(context.applicationContext, adUnitId, collapsible)
         }
-        
+
         return ad
     }
 
-    fun createFreshAd(context: Context, adUnitId: String, collapsible: Boolean = false, callback: AdLoadCallback<BannerAd>? = null): AdView {
+    fun createFreshAd(
+        context: Context,
+        adUnitId: String,
+        collapsible: Boolean = false,
+        callback: AdLoadCallback<BannerAd>? = null
+    ): AdView {
         val adView = AdView(context)
         val effectiveUnitId = if (AdConfig.isDebug) {
-            if (collapsible) "ca-app-pub-3940256099942544/2014213617" 
+            if (collapsible) "ca-app-pub-3940256099942544/2014213617"
             else "ca-app-pub-3940256099942544/6300978111"
         } else {
             adUnitId

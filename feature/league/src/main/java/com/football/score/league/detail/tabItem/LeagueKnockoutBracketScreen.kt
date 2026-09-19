@@ -1,55 +1,71 @@
 package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
-import androidx.compose.material3.Surface
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.tooling.preview.Preview
-import designsystem.F11Card
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.football.common.extensions.toKnockoutDisplayDate
+import com.football.common.extensions.toKnockoutDisplayTime
+import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.score.league.detail.LeagueDetailViewModel
+import designsystem.F11Card
 import designsystem.component.ShimmerLoading
-import com.football.common.extensions.toStringOrEmpty
 import designsystem.component.SmallTeamIcon
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.launch
-import com.football.common.extensions.toKnockoutDisplayDate
-import com.football.common.extensions.toKnockoutDisplayTime
 
 /** Height of one base match slot. All geometry derives from this. */
 private val CARD_SLOT_HEIGHT: Dp = 134.dp
+
 /** Width of each round column (match card area). */
 private val COLUMN_WIDTH: Dp = 280.dp
+
 /** Gap between rounds in the pager. */
 private val PAGE_SPACING: Dp = 16.dp
+
 /** Vertical padding top/bottom. */
 private val BRACKET_PADDING: Dp = 16.dp
+
 /** Card height (must be < CARD_SLOT_HEIGHT). */
 private val CARD_HEIGHT: Dp = 110.dp
 
@@ -73,7 +89,8 @@ fun LeagueKnockoutBracketScreen(
         return
     }
 
-    val finalRoundsLayout = (fixturesResult as? com.football.common.result.Result.Success)?.data ?: emptyList()
+    val finalRoundsLayout =
+        (fixturesResult as? com.football.common.result.Result.Success)?.data ?: emptyList()
 
     if (finalRoundsLayout.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -84,7 +101,7 @@ fun LeagueKnockoutBracketScreen(
 
     val pagerState = androidx.compose.foundation.pager.rememberPagerState { finalRoundsLayout.size }
     val coroutineScope = rememberCoroutineScope()
-    
+
     Column(modifier = Modifier.fillMaxSize()) {
         // Tab-like Round selections (Synchronized with Pager)
         LazyRow(
@@ -118,12 +135,15 @@ fun LeagueKnockoutBracketScreen(
             val roundPair = finalRoundsLayout[pageIndex]
             val roundName = roundPair.first
             val roundMatches = roundPair.second
-            
+
             val isWinnerRound = roundName.lowercase().contains("winner")
-            val isFinal = (roundName.lowercase().contains("final") && !roundName.lowercase().contains("quarter") && !roundName.lowercase().contains("semi")) || isWinnerRound
-            
-            val firstSingleRoundIndex = finalRoundsLayout.indexOfFirst { it.second.size == 1 }.takeIf { it != -1 } ?: (finalRoundsLayout.size - 1)
-            
+            val isFinal = (roundName.lowercase().contains("final") && !roundName.lowercase()
+                .contains("quarter") && !roundName.lowercase().contains("semi")) || isWinnerRound
+
+            val firstSingleRoundIndex =
+                finalRoundsLayout.indexOfFirst { it.second.size == 1 }.takeIf { it != -1 }
+                    ?: (finalRoundsLayout.size - 1)
+
             // Focus Factor calculation (compatible with older Compose versions)
             val pageOffsetFraction = pagerState.currentPageOffsetFraction
             val distance = kotlin.math.abs(pagerState.currentPage - pageIndex + pageOffsetFraction)
@@ -141,14 +161,16 @@ fun LeagueKnockoutBracketScreen(
                     .padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                val currentCardHeight = if (isFinal || isWinnerRound) CARD_HEIGHT * 1.5f else CARD_HEIGHT
+                val currentCardHeight =
+                    if (isFinal || isWinnerRound) CARD_HEIGHT * 1.5f else CARD_HEIGHT
                 val initialOffset = (animatedSlotHeight / 2) - (currentCardHeight / 2)
-                
+
                 Spacer(modifier = Modifier.height(initialOffset))
 
                 roundMatches.forEachIndexed { matchIndex, matchPair ->
                     val match = matchPair.first
-                    val stableMatch = match?.let { com.football.ui.stability.StableMatchUiModel(it) }
+                    val stableMatch =
+                        match?.let { com.football.ui.stability.StableMatchUiModel(it) }
 
                     Box(
                         modifier = Modifier
@@ -157,8 +179,10 @@ fun LeagueKnockoutBracketScreen(
                     ) {
                         // Drawing connectors from WITHIN the page to stay precisely aligned
                         if (pageIndex < finalRoundsLayout.size - 1) {
-                            val nextDistance = kotlin.math.abs(pagerState.currentPage - (pageIndex + 1) + pageOffsetFraction)
-                            val nextFocusFactor = (1.0f - (nextDistance * 0.4f)).coerceIn(0.6f, 1.0f)
+                            val nextDistance =
+                                kotlin.math.abs(pagerState.currentPage - (pageIndex + 1) + pageOffsetFraction)
+                            val nextFocusFactor =
+                                (1.0f - (nextDistance * 0.4f)).coerceIn(0.6f, 1.0f)
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -187,7 +211,7 @@ fun LeagueKnockoutBracketScreen(
                             )
                         }
                     }
-                    
+
                     if (matchIndex < roundMatches.size - 1) {
                         Spacer(modifier = Modifier.height(animatedSlotHeight - currentCardHeight))
                     }
@@ -209,25 +233,45 @@ private fun Modifier.drawConnectorLinesOnPage(
     val strokeWidth = 1.5.dp.toPx()
     val w = size.width
     val h = size.height
-    
+
     val slotPx = CARD_SLOT_HEIGHT.toPx() * step * focusFactor
-    
+
     // Start point is middle-right of current card
     val startX = w
     val startY = h / 2
-    
+
     // Gap in Pager coordinate space (page gap + spacing to touch the next card center)
-    val endX = w + 42.dp.toPx() 
-    
+    val endX = w + 42.dp.toPx()
+
     if (isSingle) {
-        drawLine(color, start = androidx.compose.ui.geometry.Offset(startX, startY), end = androidx.compose.ui.geometry.Offset(endX, startY), strokeWidth = strokeWidth)
+        drawLine(
+            color,
+            start = androidx.compose.ui.geometry.Offset(startX, startY),
+            end = androidx.compose.ui.geometry.Offset(endX, startY),
+            strokeWidth = strokeWidth
+        )
     } else {
         val midX = startX + 12.dp.toPx()
         val nextCenterY = if (isUpper) startY + (slotPx / 2) else startY - (slotPx / 2)
-        
-        drawLine(color, start = androidx.compose.ui.geometry.Offset(startX, startY), end = androidx.compose.ui.geometry.Offset(midX, startY), strokeWidth = strokeWidth)
-        drawLine(color, start = androidx.compose.ui.geometry.Offset(midX, startY), end = androidx.compose.ui.geometry.Offset(midX, nextCenterY), strokeWidth = strokeWidth)
-        drawLine(color, start = androidx.compose.ui.geometry.Offset(midX, nextCenterY), end = androidx.compose.ui.geometry.Offset(endX, nextCenterY), strokeWidth = strokeWidth)
+
+        drawLine(
+            color,
+            start = androidx.compose.ui.geometry.Offset(startX, startY),
+            end = androidx.compose.ui.geometry.Offset(midX, startY),
+            strokeWidth = strokeWidth
+        )
+        drawLine(
+            color,
+            start = androidx.compose.ui.geometry.Offset(midX, startY),
+            end = androidx.compose.ui.geometry.Offset(midX, nextCenterY),
+            strokeWidth = strokeWidth
+        )
+        drawLine(
+            color,
+            start = androidx.compose.ui.geometry.Offset(midX, nextCenterY),
+            end = androidx.compose.ui.geometry.Offset(endX, nextCenterY),
+            strokeWidth = strokeWidth
+        )
     }
 }
 
@@ -319,7 +363,8 @@ fun KnockoutFinalCard(
                         )
                     } else {
                         Text(
-                            text = match?.originalData?.fixture?.date?.toKnockoutDisplayDate() ?: "TBD",
+                            text = match?.originalData?.fixture?.date?.toKnockoutDisplayDate()
+                                ?: "TBD",
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
@@ -329,7 +374,7 @@ fun KnockoutFinalCard(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            
+
             // Venue Info
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -481,7 +526,7 @@ fun KnockoutWinnerCard(
                 tint = Color(0xFFFFD700),
                 modifier = Modifier.size(48.dp)
             )
-            
+
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
@@ -491,8 +536,10 @@ fun KnockoutWinnerCard(
                 fontWeight = FontWeight.Black
             )
 
-            val winnerName = if (match?.homeWinner == true) match.homeTeamName else if (match?.awayWinner == true) match.awayTeamName else "TBD"
-            val winnerLogo = if (match?.homeWinner == true) match.homeTeamLogo else if (match?.awayWinner == true) match.awayTeamLogo else ""
+            val winnerName =
+                if (match?.homeWinner == true) match.homeTeamName else if (match?.awayWinner == true) match.awayTeamName else "TBD"
+            val winnerLogo =
+                if (match?.homeWinner == true) match.homeTeamLogo else if (match?.awayWinner == true) match.awayTeamLogo else ""
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -519,7 +566,11 @@ fun KnockoutWinnerCard(
 // ==========================================
 
 @Preview(name = "KnockoutBracket Loading (Light)", showBackground = true)
-@Preview(name = "KnockoutBracket Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "KnockoutBracket Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun LeagueKnockoutBracketLoadingPreview() {
     FootballTheme {

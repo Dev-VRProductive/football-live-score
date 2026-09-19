@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.paging.LoadState
@@ -19,17 +21,15 @@ import com.football.analytics.AnalyticsEvent
 import com.football.common.FixtureType
 import com.football.common.R
 import com.football.model.Fixtures
+import com.football.score.teams.ui.detail.TeamDetailViewModel
+import com.football.ui.ItemError
 import com.football.ui.MatchItem
 import com.football.ui.stability.StableMatchUiModel
 import com.football.ui.toUiModel
-import com.football.score.teams.ui.detail.TeamDetailViewModel
-import com.football.ui.ItemError
+import designsystem.F11Card
 import designsystem.component.BaseLayout
 import designsystem.component.TeamMatchesLoading
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
-import designsystem.F11Card
 
 @Composable
 fun TeamMatchesScreen(
@@ -126,7 +126,11 @@ private fun MatchError(modifier: Modifier = Modifier) {
 // ==========================================
 
 @Preview(name = "TeamMatches Loading (Light)", showBackground = true)
-@Preview(name = "TeamMatches Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TeamMatches Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TeamMatchesLoadingPreview() {
     FootballTheme {

@@ -1,7 +1,16 @@
 package com.football.score.matches.ui.detail.tabItem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -21,8 +30,6 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.model.FixtureDetail
 import designsystem.F11Card
 import designsystem.component.FootPlayerImage
-import designsystem.component.MinSpace
-import designsystem.component.SmallSpace
 
 @Composable
 fun TopPlayersCard(
@@ -37,13 +44,17 @@ fun TopPlayersCard(
     val topPlayersTeam1 = team1?.players
         ?.filterNotNull()
         ?.filter { it.statistics?.firstOrNull()?.games?.rating != null && it.statistics?.firstOrNull()?.games?.rating != "null" }
-        ?.sortedByDescending { it.statistics?.firstOrNull()?.games?.rating?.toDoubleOrNull() ?: 0.0 }
+        ?.sortedByDescending {
+            it.statistics?.firstOrNull()?.games?.rating?.toDoubleOrNull() ?: 0.0
+        }
         ?.take(2) ?: emptyList()
 
     val topPlayersTeam2 = team2?.players
         ?.filterNotNull()
         ?.filter { it.statistics?.firstOrNull()?.games?.rating != null && it.statistics?.firstOrNull()?.games?.rating != "null" }
-        ?.sortedByDescending { it.statistics?.firstOrNull()?.games?.rating?.toDoubleOrNull() ?: 0.0 }
+        ?.sortedByDescending {
+            it.statistics?.firstOrNull()?.games?.rating?.toDoubleOrNull() ?: 0.0
+        }
         ?.take(2) ?: emptyList()
 
     if (topPlayersTeam1.isEmpty() && topPlayersTeam2.isEmpty()) return
@@ -114,7 +125,7 @@ private fun TopPlayerItem(
 ) {
     val stats = player.statistics?.firstOrNull()
     val rating = stats?.games?.rating ?: "-"
-    
+
     val ratingColor = try {
         val r = rating.toDouble()
         when {

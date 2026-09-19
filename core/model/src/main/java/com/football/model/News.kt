@@ -12,7 +12,7 @@ data class News(
     val pagination: Pagination?
 ) {
 
-@Serializable
+    @Serializable
     data class Data(
         @SerialName("author")
         val author: String? = null,
@@ -40,7 +40,7 @@ data class News(
         val id: String? = null
     )
 
-@Serializable
+    @Serializable
     data class Pagination(
         @SerialName("count")
         val count: Int?, // 100

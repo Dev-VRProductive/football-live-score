@@ -18,7 +18,6 @@ import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.util.AdConfig
 import com.football.score.app.ads.util.MobileAdsInitialization
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
-import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
@@ -47,7 +46,7 @@ fun AdmobBanner(
             onAdFailed?.invoke()
             return@remember null
         }
-        
+
         // Try to get from cache first for maximum performance
         val cachedAd = BannerAdManager.getAd(context, adUnitId, collapsible)
         if (cachedAd != null) {
@@ -56,15 +55,19 @@ fun AdmobBanner(
 
         val effectiveUnitId = if (isDebug) "ca-app-pub-3940256099942544/6300978111" else adUnitId
         val adSize = if (adaptive) BannerAdManager.getAdaptiveSize(context) else AdSize.BANNER
-        
-        BannerAdManager.createFreshAd(context, effectiveUnitId, collapsible, object : AdLoadCallback<BannerAd> {
-            override fun onAdLoaded(ad: BannerAd) {}
-            override fun onAdFailedToLoad(adError: LoadAdError) {
-                Timber.e("AdmobBanner failed: ${adError.message}")
-                adFailed = true
-                onAdFailed?.invoke()
-            }
-        })
+
+        BannerAdManager.createFreshAd(
+            context,
+            effectiveUnitId,
+            collapsible,
+            object : AdLoadCallback<BannerAd> {
+                override fun onAdLoaded(ad: BannerAd) {}
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    Timber.e("AdmobBanner failed: ${adError.message}")
+                    adFailed = true
+                    onAdFailed?.invoke()
+                }
+            })
     }
 
     if (adView != null && !adFailed) {
@@ -131,8 +134,10 @@ fun UnityBannerAdView(
             isAdLoaded = false
             isFailed = true
             Timber.tag("UnityAdsExample")
-                .e("Unity Ads failed to load banner for %s with error: [%s] %s", 
-                    bannerAdView.placementId, errorInfo.errorCode, errorInfo.errorMessage)
+                .e(
+                    "Unity Ads failed to load banner for %s with error: [%s] %s",
+                    bannerAdView.placementId, errorInfo.errorCode, errorInfo.errorMessage
+                )
             onAdFailed?.invoke()
         }
 
@@ -154,8 +159,8 @@ fun UnityBannerAdView(
                 bannerView.load()
                 bannerView
             },
-            onRelease = { view -> 
-                view.destroy() 
+            onRelease = { view ->
+                view.destroy()
             }
         )
     }

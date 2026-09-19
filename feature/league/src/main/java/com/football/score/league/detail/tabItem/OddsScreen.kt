@@ -18,7 +18,11 @@ fun OddsScreen(modifier: Modifier = Modifier) {
 // ==========================================
 
 @Preview(name = "Odds (Light)", showBackground = true)
-@Preview(name = "Odds (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Odds (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun OddsScreenPreview() {
     FootballTheme {

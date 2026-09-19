@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +56,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -72,22 +72,21 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
-import com.football.ui.ItemError
-import com.football.score.league.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.league.detail.tabItem.InjuriesScreen
+import com.football.score.league.detail.tabItem.LeagueKnockoutBracketScreen
 import com.football.score.league.detail.tabItem.LeagueMatchesScreen
 import com.football.score.league.detail.tabItem.LeaguePlayerStatsScreen
 import com.football.score.league.detail.tabItem.LeaguePlayersScreen
-import com.football.score.league.detail.tabItem.LeagueTableScreen
-import com.football.score.league.detail.tabItem.LeagueKnockoutBracketScreen
 import com.football.score.league.detail.tabItem.LeagueSeasonsScreen
+import com.football.score.league.detail.tabItem.LeagueTableScreen
 import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
 import com.football.ui.FavUnFavBtn
+import com.football.ui.ItemError
 import com.football.ui.getLeagueColor
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
@@ -95,7 +94,6 @@ import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
 fun LeagueDetailScreen(
@@ -112,7 +110,7 @@ fun LeagueDetailScreen(
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
     var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
-    val context= LocalContext.current
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getDetailAdUnit().collectLatest {
             if (it != null) {
@@ -159,110 +157,110 @@ fun LeagueDetailScreen(
                     .fillMaxSize()
                     .nestedScroll(nestedScrollConnection)
             ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = toolbarHeight)
-                    .then(
-                        if (scrollOffset == 0f) {
-                            Modifier.wrapContentHeight()
-                        } else {
-                            Modifier.height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = toolbarHeight)
+                        .then(
+                            if (scrollOffset == 0f) {
+                                Modifier.wrapContentHeight()
+                            } else {
+                                Modifier.height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                            }
+                        )
+                        .background(Color(teamColor))
+                        .clipToBounds()
+                ) {
+                    LeagueHeaderContent(
+                        viewModel = viewModel,
+                        progress = scrollProgress,
+                        onHeightMeasured = {
+                            headerHeight = it
                         }
                     )
-                    .background(Color(teamColor))
-                    .clipToBounds()
-            ) {
-                LeagueHeaderContent(
-                    viewModel = viewModel,
-                    progress = scrollProgress,
-                    onHeightMeasured = {
-                        headerHeight = it
-                    }
-                )
 
-                val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
-                val appBarColor = Color(teamColor).copy(alpha = appBarAlpha)
-                val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
-                val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
+                    val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
+                    val appBarColor = Color(teamColor).copy(alpha = appBarAlpha)
+                    val seasons by viewModel.seasons.collectAsStateWithLifecycle(null)
+                    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle(null)
 
-                FootballTopAppBar(
-                    color = appBarColor,
-                    title = {
-                        // Title is empty because we move the dropdown to navigationIcon for tight alignment
-                    },
-                    navigationIcon = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 4.dp)
-                        ) {
-                            onBack?.let { backFunc ->
-                                IconButton(onClick = backFunc) {
-                                    Icon(
-                                        imageVector = designsystem.icon.NiaIcons.ArrowBack,
-                                        contentDescription = "Back",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(24.dp)
+                    FootballTopAppBar(
+                        color = appBarColor,
+                        title = {
+                            // Title is empty because we move the dropdown to navigationIcon for tight alignment
+                        },
+                        navigationIcon = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(start = 4.dp)
+                            ) {
+                                onBack?.let { backFunc ->
+                                    IconButton(onClick = backFunc) {
+                                        Icon(
+                                            imageVector = designsystem.icon.NiaIcons.ArrowBack,
+                                            contentDescription = "Back",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
+
+                                LeagueYearDropdown(
+                                    selectedYear = selectedYear,
+                                    seasons = seasons,
+                                    fullSeasons = leagueItem?.seasons,
+                                    onYearSelected = { viewModel.updateSelectedYear(it) }
+                                )
+                            }
+                        },
+                        actions = {
+                            leagueItem?.league?.let { league ->
+                                Row {
+                                    SmallSpace()
+                                    FavUnFavBtn(
+                                        onFollowClick = {
+                                            if (it) {
+                                                viewModel.logFavoriteAction()
+                                                viewModel.addLeagueToFollowing(league)
+                                            } else {
+                                                viewModel.removeLeagueToFollowing(league)
+                                            }
+                                        }, modifier = Modifier.align(Alignment.CenterVertically),
+                                        isFollowing = isFollowing
                                     )
+                                    SmallSpace()
                                 }
                             }
-                            
-                            LeagueYearDropdown(
-                                selectedYear = selectedYear,
-                                seasons = seasons,
-                                fullSeasons = leagueItem?.seasons,
-                                onYearSelected = { viewModel.updateSelectedYear(it) }
-                            )
-                        }
-                    },
-                    actions = {
-                        leagueItem?.league?.let { league ->
-                            Row {
-                                SmallSpace()
-                                FavUnFavBtn(
-                                    onFollowClick = {
-                                        if (it) {
-                                            viewModel.logFavoriteAction()
-                                            viewModel.addLeagueToFollowing(league)
-                                        } else {
-                                            viewModel.removeLeagueToFollowing(league)
-                                        }
-                                    }, modifier = Modifier.align(Alignment.CenterVertically),
-                                    isFollowing = isFollowing
-                                )
-                                SmallSpace()
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .statusBarsPadding()
-                        .testTag("niaTopAppBar"),
-                )
-            }
+                        },
+                        modifier = Modifier
+                            .statusBarsPadding()
+                            .testTag("niaTopAppBar"),
+                    )
+                }
 
-            // League content with tabs
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                LeaguePage(
-                    viewModel = viewModel,
-                    onFixtureClick = onFixtureClick,
-                    onPlayerClick = onPlayerClick,
-                    onTeamClick = onTeamClick,
-                    dominantColor = teamColor
-                )
+                // League content with tabs
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
+                    LeaguePage(
+                        viewModel = viewModel,
+                        onFixtureClick = onFixtureClick,
+                        onPlayerClick = onPlayerClick,
+                        onTeamClick = onTeamClick,
+                        dominantColor = teamColor
+                    )
+                }
             }
         }
-    }
-        
+
         if (adUnit != null) {
             FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                
+
                 adUnit = adUnit
             )
         }
@@ -514,7 +512,11 @@ fun LeaguePage(
 // ==========================================
 
 @Preview(name = "LeagueDetail Loading (Light)", showBackground = true)
-@Preview(name = "LeagueDetail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "LeagueDetail Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun LeagueDetailLoadingPreview() {
     FootballTheme {

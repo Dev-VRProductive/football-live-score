@@ -18,7 +18,11 @@ fun TeamOverviewScreen(modifier: Modifier = Modifier, teamId: Int = 0) {
 // ==========================================
 
 @Preview(name = "TeamOverview (Light)", showBackground = true)
-@Preview(name = "TeamOverview (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TeamOverview (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TeamOverviewScreenPreview() {
     FootballTheme {

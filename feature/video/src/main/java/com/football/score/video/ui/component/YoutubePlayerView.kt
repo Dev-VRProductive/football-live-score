@@ -23,7 +23,8 @@ fun YoutubePlayerView(
     onPlayerError: (Int) -> Unit = {}
 ) {
     val configuration = LocalConfiguration.current
-    val isLandscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val isLandscape =
+        configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val playerWebView = remember { mutableStateOf<WebView?>(null) }
 
     class VideoAnalyticsBridge {
@@ -52,7 +53,10 @@ fun YoutubePlayerView(
                 }
                 webChromeClient = object : WebChromeClient() {
                     override fun onConsoleMessage(consoleMessage: android.webkit.ConsoleMessage?): Boolean {
-                        Log.d("YoutubePlayerWeb", consoleMessage?.message() ?: "Empty console message")
+                        Log.d(
+                            "YoutubePlayerWeb",
+                            consoleMessage?.message() ?: "Empty console message"
+                        )
                         return true
                     }
                 }
@@ -61,7 +65,8 @@ fun YoutubePlayerView(
             }
         },
         update = { webView ->
-            val currentVideoId = webView.getTag(com.football.score.video.R.id.video_id_tag) as? String
+            val currentVideoId =
+                webView.getTag(com.football.score.video.R.id.video_id_tag) as? String
             if (currentVideoId != videoId) {
                 val htmlData = """
                     <!DOCTYPE html>

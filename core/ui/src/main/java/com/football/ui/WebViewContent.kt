@@ -69,7 +69,7 @@ fun WebViewContent(
     val surfaceColor = MaterialTheme.colorScheme.surface
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
     val primaryColor = MaterialTheme.colorScheme.primary
-    
+
     fun Color.toHex(): String = String.format("#%06X", 0xFFFFFF and (this.value shr 32).toInt())
 
     val webView = remember {
@@ -78,7 +78,7 @@ fun WebViewContent(
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            
+
             setOnScrollChangeListener { _, _, y, _, _ ->
                 scrollY = y
             }
@@ -96,7 +96,7 @@ fun WebViewContent(
                     canGoBack = view?.canGoBack() ?: false
                 }
             }
-            
+
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
     }
@@ -104,11 +104,11 @@ fun WebViewContent(
     LaunchedEffect(webInfo, surfaceColor, onSurfaceColor) {
         val content = webInfo.content
         if (!content.isNullOrBlank()) {
-             val headerSpacer = if (hasImage) "<div style='height: 250px;'></div>" else ""
-             val textColorHtml = onSurfaceColor.toHex()
-             val accentColorHtml = primaryColor.toHex()
-             
-             val styledContent = """
+            val headerSpacer = if (hasImage) "<div style='height: 250px;'></div>" else ""
+            val textColorHtml = onSurfaceColor.toHex()
+            val accentColorHtml = primaryColor.toHex()
+
+            val styledContent = """
                 <html>
                 <head>
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -144,12 +144,12 @@ fun WebViewContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { 
+                title = {
                     val titleAlpha = if (hasImage) (1f - imageAlpha).coerceIn(0f, 1f) else 1f
                     Text(
                         text = webInfo.title,
                         modifier = Modifier.graphicsLayer { alpha = titleAlpha }
-                    ) 
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = {
@@ -164,7 +164,12 @@ fun WebViewContent(
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = if (hasImage) {
-                        MaterialTheme.colorScheme.surface.copy(alpha = (1f - imageAlpha).coerceIn(0f, 1f))
+                        MaterialTheme.colorScheme.surface.copy(
+                            alpha = (1f - imageAlpha).coerceIn(
+                                0f,
+                                1f
+                            )
+                        )
                     } else {
                         MaterialTheme.colorScheme.surface
                     }
@@ -190,7 +195,7 @@ fun WebViewContent(
                     contentScale = ContentScale.Crop
                 )
             }
-            
+
             AndroidView(
                 factory = { webView },
                 modifier = Modifier

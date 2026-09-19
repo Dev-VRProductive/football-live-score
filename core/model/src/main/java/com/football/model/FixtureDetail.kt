@@ -56,7 +56,7 @@ data class FixtureDetail(
                 @SerialName("name")
                 override val name: String? = "",
                 override val photo: String? = null
-            ):PlayerInfo
+            ) : PlayerInfo
 
             @Serializable
             data class Player(
@@ -65,7 +65,8 @@ data class FixtureDetail(
                 @SerialName("name")
                 override val name: String? = "",
                 override var photo: String? = null
-            ):PlayerInfo
+            ) : PlayerInfo
+
             interface PlayerInfo {
                 val id: Int?
                 val name: String?
@@ -86,9 +87,9 @@ data class FixtureDetail(
             data class Time(
                 @SerialName("elapsed")
                 val elapsed: Int? = 0,
-            @Serializable(with = StringOrIntSerializer::class)
-            @SerialName("extra")
-            val extra: String? = "0"
+                @Serializable(with = StringOrIntSerializer::class)
+                @SerialName("extra")
+                val extra: String? = "0"
             )
         }
 
@@ -463,45 +464,45 @@ data class FixtureDetail(
             @SerialName("team")
             val team: Team? = Team()
         ) {
-                @Serializable
-                data class Statistic(
-                    @SerialName("type")
-                    val type: String? = "",
-                    @Serializable(with = StringOrIntSerializer::class)
-                    @SerialName("value")
-                    val value: String? = ""
-                )
-
-                @Serializable
-                data class Team(
-                    @SerialName("id")
-                    val id: Int? = 0,
-                    @SerialName("logo")
-                    val logo: String? = "",
-                    @SerialName("name")
-                    val name: String? = ""
-                )
-            }
+            @Serializable
+            data class Statistic(
+                @SerialName("type")
+                val type: String? = "",
+                @Serializable(with = StringOrIntSerializer::class)
+                @SerialName("value")
+                val value: String? = ""
+            )
 
             @Serializable
-            data class Teams(
-                @SerialName("away")
-                val away: Away? = Away(),
-                @SerialName("home")
-                val home: Away? = Away()
-            ) {
-                @Serializable
-                data class Away(
-                    @SerialName("id")
-                    val id: Int? = 0,
-                    @SerialName("logo")
-                    val logo: String? = "",
-                    @SerialName("name")
-                    val name: String? = "",
-                    @SerialName("winner")
-                    val winner: Boolean? = false
-                )
+            data class Team(
+                @SerialName("id")
+                val id: Int? = 0,
+                @SerialName("logo")
+                val logo: String? = "",
+                @SerialName("name")
+                val name: String? = ""
+            )
+        }
 
-            }
+        @Serializable
+        data class Teams(
+            @SerialName("away")
+            val away: Away? = Away(),
+            @SerialName("home")
+            val home: Away? = Away()
+        ) {
+            @Serializable
+            data class Away(
+                @SerialName("id")
+                val id: Int? = 0,
+                @SerialName("logo")
+                val logo: String? = "",
+                @SerialName("name")
+                val name: String? = "",
+                @SerialName("winner")
+                val winner: Boolean? = false
+            )
+
         }
     }
+}

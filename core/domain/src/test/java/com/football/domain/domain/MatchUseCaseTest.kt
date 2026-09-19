@@ -36,10 +36,16 @@ class MatchUseCaseTest {
     fun `getMatchStatSum sums both teams and keeps per-team values in order`() {
         val stats = listOf(
             FixtureDetail.Response.Statistic(
-                statistics = listOf(statistic("Ball Possession", "60%"), statistic("Shots on Goal", "5"))
+                statistics = listOf(
+                    statistic("Ball Possession", "60%"),
+                    statistic("Shots on Goal", "5")
+                )
             ),
             FixtureDetail.Response.Statistic(
-                statistics = listOf(statistic("Ball Possession", "40%"), statistic("Shots on Goal", "3"))
+                statistics = listOf(
+                    statistic("Ball Possession", "40%"),
+                    statistic("Shots on Goal", "3")
+                )
             )
         )
 
@@ -93,10 +99,16 @@ class MatchUseCaseTest {
     fun `getMatchStatSum orders results by MatchStats declaration order, not input order`() {
         val stats = listOf(
             FixtureDetail.Response.Statistic(
-                statistics = listOf(statistic("Red Cards", "1"), statistic("Ball Possession", "50%"))
+                statistics = listOf(
+                    statistic("Red Cards", "1"),
+                    statistic("Ball Possession", "50%")
+                )
             ),
             FixtureDetail.Response.Statistic(
-                statistics = listOf(statistic("Red Cards", "0"), statistic("Ball Possession", "50%"))
+                statistics = listOf(
+                    statistic("Red Cards", "0"),
+                    statistic("Ball Possession", "50%")
+                )
             )
         )
 
@@ -114,7 +126,11 @@ class MatchUseCaseTest {
     @Test
     fun `getTabsToBeActive shows PREVIEW for a not-started match`() {
         val match = FixtureDetail.Response(
-            fixture = FixtureDetail.Response.Fixture(status = FixtureDetail.Response.Fixture.Status(short = "NS"))
+            fixture = FixtureDetail.Response.Fixture(
+                status = FixtureDetail.Response.Fixture.Status(
+                    short = "NS"
+                )
+            )
         )
 
         val tabs = matchUseCase.getTabsToBeActive(match)
@@ -127,7 +143,11 @@ class MatchUseCaseTest {
     @Test
     fun `getTabsToBeActive shows SUMMARY for a finished match`() {
         val match = FixtureDetail.Response(
-            fixture = FixtureDetail.Response.Fixture(status = FixtureDetail.Response.Fixture.Status(short = "FT"))
+            fixture = FixtureDetail.Response.Fixture(
+                status = FixtureDetail.Response.Fixture.Status(
+                    short = "FT"
+                )
+            )
         )
 
         val tabs = matchUseCase.getTabsToBeActive(match)
@@ -140,7 +160,11 @@ class MatchUseCaseTest {
     @Test
     fun `getTabsToBeActive shows EVENTS for a live match`() {
         val match = FixtureDetail.Response(
-            fixture = FixtureDetail.Response.Fixture(status = FixtureDetail.Response.Fixture.Status(short = "1H"))
+            fixture = FixtureDetail.Response.Fixture(
+                status = FixtureDetail.Response.Fixture.Status(
+                    short = "1H"
+                )
+            )
         )
 
         val tabs = matchUseCase.getTabsToBeActive(match)
@@ -162,7 +186,16 @@ class MatchUseCaseTest {
     fun `getTabsToBeActive only adds STATS when statistics are present`() {
         val withoutStats = FixtureDetail.Response(statistics = emptyList())
         val withStats = FixtureDetail.Response(
-            statistics = listOf(FixtureDetail.Response.Statistic(statistics = listOf(statistic("Fouls", "1"))))
+            statistics = listOf(
+                FixtureDetail.Response.Statistic(
+                    statistics = listOf(
+                        statistic(
+                            "Fouls",
+                            "1"
+                        )
+                    )
+                )
+            )
         )
 
         assertFalse(matchUseCase.getTabsToBeActive(withoutStats).contains(MatchItem.STATS))

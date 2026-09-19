@@ -48,11 +48,13 @@ class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: Fo
     }
 
     override suspend fun getAllLeagues(): Flow<List<League>> {
-        return footKickDatabase.leagueDao().getAllLeagues().map { list -> list.map { it.toDomain() } }
+        return footKickDatabase.leagueDao().getAllLeagues()
+            .map { list -> list.map { it.toDomain() } }
     }
 
     override suspend fun getAllPlayers(): Flow<List<Player>> {
-        return footKickDatabase.playerDao().getAllPlayers().map { list -> list.map { it.toDomain() } }
+        return footKickDatabase.playerDao().getAllPlayers()
+            .map { list -> list.map { it.toDomain() } }
     }
 
     override suspend fun getAllTeams(): Flow<List<Team>> {

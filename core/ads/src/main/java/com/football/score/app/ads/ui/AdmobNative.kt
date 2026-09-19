@@ -47,7 +47,6 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
 import timber.log.Timber
-import androidx.core.graphics.toColorInt
 
 @Composable
 fun AdmobNative(
@@ -70,7 +69,8 @@ fun AdmobNative(
         }
 
         LaunchedEffect(adUnit) {
-            val request = NativeAdRequest.Builder(adUnit, listOf(NativeAd.NativeAdType.NATIVE)).build()
+            val request =
+                NativeAdRequest.Builder(adUnit, listOf(NativeAd.NativeAdType.NATIVE)).build()
             NativeAdLoader.load(request, object : NativeAdLoaderCallback {
                 override fun onNativeAdLoaded(loadedNativeAd: NativeAd) {
                     nativeAd = loadedNativeAd
@@ -154,7 +154,7 @@ private fun ExcellentNativeAdContent(
                     fontWeight = FontWeight.Bold
                 )
             }
-            
+
             nativeAd.store?.let {
                 Text(
                     text = it,
@@ -179,7 +179,9 @@ private fun ExcellentNativeAdContent(
                         update = { imageView ->
                             imageView.setImageDrawable(icon.drawable)
                         },
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
                     )
                 }
             }
@@ -294,7 +296,9 @@ private fun ExcellentNativeAdContent(
                 update = { button ->
                     button.text = cta
                 },
-                modifier = Modifier.fillMaxWidth().height(48.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
             )
         }
     }
@@ -310,7 +314,7 @@ fun NativeAdShimmer() {
     )
     val shimmerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
     val shimmerHighlight = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-    
+
     val colors = listOf(
         shimmerColor,
         shimmerHighlight,
@@ -321,26 +325,53 @@ fun NativeAdShimmer() {
     )
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Box(modifier = Modifier.width(30.dp).height(12.dp).background(brush, RoundedCornerShape(2.dp)))
+        Box(
+            modifier = Modifier
+                .width(30.dp)
+                .height(12.dp)
+                .background(brush, RoundedCornerShape(2.dp))
+        )
         SmallSpace()
-        
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Icon shimmer
-            Box(modifier = Modifier.size(44.dp).background(brush, RoundedCornerShape(8.dp)))
+            Box(modifier = Modifier
+                .size(44.dp)
+                .background(brush, RoundedCornerShape(8.dp)))
             MinSpace()
             Column {
                 // Headline shimmer
-                Box(modifier = Modifier.width(150.dp).height(16.dp).background(brush, RoundedCornerShape(4.dp)))
+                Box(
+                    modifier = Modifier
+                        .width(150.dp)
+                        .height(16.dp)
+                        .background(brush, RoundedCornerShape(4.dp))
+                )
                 MinSpace()
                 // Body shimmer
-                Box(modifier = Modifier.fillMaxWidth(0.7f).height(12.dp).background(brush, RoundedCornerShape(4.dp)))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.7f)
+                        .height(12.dp)
+                        .background(brush, RoundedCornerShape(4.dp))
+                )
             }
         }
         SmallSpace()
         // Media shimmer
-        Box(modifier = Modifier.fillMaxWidth().height(200.dp).background(brush, RoundedCornerShape(8.dp)))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .background(brush, RoundedCornerShape(8.dp))
+        )
         SmallSpace()
         // CTA shimmer
-        Box(modifier = Modifier.fillMaxWidth().height(48.dp).background(brush, RoundedCornerShape(12.dp)))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .background(brush, RoundedCornerShape(12.dp))
+        )
     }
 }

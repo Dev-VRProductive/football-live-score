@@ -18,7 +18,11 @@ fun TopScoresScreen(modifier: Modifier = Modifier) {
 // ==========================================
 
 @Preview(name = "TopScores (Light)", showBackground = true)
-@Preview(name = "TopScores (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TopScores (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TopScoresScreenPreview() {
     FootballTheme {

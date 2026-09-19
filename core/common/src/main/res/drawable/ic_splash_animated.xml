@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="utf-8"?><!--
   windowSplashScreenAnimatedIcon target — wraps the static ic_splash.xml mark in a scale
   pop-in (0.4x -> 1.0x with an overshoot interpolator) driven by its "logo_group" group.
   Only plays via the real platform SplashScreen (API 31+); the core-splashscreen compat
@@ -14,21 +13,21 @@
         <aapt:attr name="android:animation">
             <set android:ordering="together">
                 <objectAnimator
+                    android:duration="450"
+                    android:interpolator="@android:interpolator/overshoot"
                     android:propertyName="scaleX"
                     android:startOffset="50"
-                    android:duration="450"
                     android:valueFrom="0.4"
                     android:valueTo="1.0"
-                    android:valueType="floatType"
-                    android:interpolator="@android:interpolator/overshoot" />
+                    android:valueType="floatType" />
                 <objectAnimator
+                    android:duration="450"
+                    android:interpolator="@android:interpolator/overshoot"
                     android:propertyName="scaleY"
                     android:startOffset="50"
-                    android:duration="450"
                     android:valueFrom="0.4"
                     android:valueTo="1.0"
-                    android:valueType="floatType"
-                    android:interpolator="@android:interpolator/overshoot" />
+                    android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>

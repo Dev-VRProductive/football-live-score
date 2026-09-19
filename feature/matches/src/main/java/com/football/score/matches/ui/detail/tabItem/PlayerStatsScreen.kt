@@ -47,24 +47,31 @@ fun PlayerStatsScreen(
     team2Id: Int
 ) {
     if (players.isNullOrEmpty()) {
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp), contentAlignment = Alignment.Center) {
-            Text(text = stringResource(R.string.no_stats_found), color = MaterialTheme.colorScheme.onSurface)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp), contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.no_stats_found),
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
         return
     }
 
     var selectedTeamId by remember { mutableIntStateOf(team1Id) }
-    
+
     // Find the selected team's player list
     val currentTeamPlayers = players.find { it?.team?.id == selectedTeamId }
     val homeTeam = players.find { it?.team?.id == team1Id }?.team
     val awayTeam = players.find { it?.team?.id == team2Id }?.team
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         // Team Toggle
         Row(
             modifier = Modifier
@@ -101,7 +108,10 @@ fun PlayerStatsScreen(
             items(items = currentTeamPlayers?.players ?: emptyList()) { playerItem ->
                 if (playerItem != null) {
                     PlayerStatRow(playerItem)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), thickness = 0.5.dp)
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        thickness = 0.5.dp
+                    )
                 }
             }
         }
@@ -195,7 +205,7 @@ fun RowScope.StatHeaderCell(text: String, weight: Float) {
 fun PlayerStatRow(item: FixtureDetail.Response.MatchPlayer.PlayerItem) {
     val stats = item.statistics?.firstOrNull()
     val rating = stats?.games?.rating ?: "-"
-    
+
     // Rating Color Logic
     val ratingColor = try {
         val r = rating.toFloat()
@@ -239,7 +249,7 @@ fun PlayerStatRow(item: FixtureDetail.Response.MatchPlayer.PlayerItem) {
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                 Text(
+                Text(
                     text = stats?.games?.position.toStringOrEmpty(),
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.secondary
@@ -273,7 +283,7 @@ fun PlayerStatRow(item: FixtureDetail.Response.MatchPlayer.PlayerItem) {
 @Composable
 fun RowScope.StatCell(text: String, weight: Float) {
     Text(
-        text = if(text == "0") "-" else text,
+        text = if (text == "0") "-" else text,
         modifier = Modifier.weight(weight),
         fontSize = 11.sp,
         textAlign = TextAlign.Center,

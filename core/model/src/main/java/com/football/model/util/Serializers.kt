@@ -10,7 +10,8 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
 
 object StringOrIntSerializer : KSerializer<String?> {
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("StringOrIntSerializer", PrimitiveKind.STRING)
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("StringOrIntSerializer", PrimitiveKind.STRING)
 
     override fun deserialize(decoder: Decoder): String? {
         val input = decoder as? JsonDecoder ?: return decoder.decodeString()

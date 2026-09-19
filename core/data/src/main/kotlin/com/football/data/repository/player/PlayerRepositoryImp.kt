@@ -21,13 +21,17 @@ class PlayerRepositoryImp @Inject constructor(
 
     override suspend fun getPlayerSeason(player: String) = api.getPlayersSeason(player)
 
-    override suspend fun getPlayersProfile(query: com.football.model.PlayerQuery) = api.getPlayersProfile(query)
+    override suspend fun getPlayersProfile(query: com.football.model.PlayerQuery) =
+        api.getPlayersProfile(query)
 
-    override suspend fun getPlayerStatistics(query: com.football.model.PlayerQuery) = api.getPlayerStatistics(query)
+    override suspend fun getPlayerStatistics(query: com.football.model.PlayerQuery) =
+        api.getPlayerStatistics(query)
 
-    override suspend fun getPlayerTransfers(query: com.football.model.TransferQuery): Transfers = api.getTransfers(query)
+    override suspend fun getPlayerTransfers(query: com.football.model.TransferQuery): Transfers =
+        api.getTransfers(query)
 
-    override suspend fun getFixtures(query: com.football.model.FixtureQuery) = api.getFixtures(query)
+    override suspend fun getFixtures(query: com.football.model.FixtureQuery) =
+        api.getFixtures(query)
 
     override suspend fun getSuggestedPlayers(): Result<SuggestedPlayers> {
         return api.getSuggestedPlayers()
@@ -40,9 +44,11 @@ class PlayerRepositoryImp @Inject constructor(
 
     override suspend fun getTrophies(query: com.football.model.TrophyQuery) = api.getTrophies(query)
 
-    override suspend fun getPlayerSquad(query: com.football.model.PlayerQuery) = api.getPlayerSquads(query)
+    override suspend fun getPlayerSquad(query: com.football.model.PlayerQuery) =
+        api.getPlayerSquads(query)
 
-    override suspend fun getAllPlayers(query: com.football.model.PlayerQuery): AllPlayers = api.getAllPlayer(query)
+    override suspend fun getAllPlayers(query: com.football.model.PlayerQuery): AllPlayers =
+        api.getAllPlayer(query)
 }
 
 private fun DbAdUnit.toDomain() = AdUnit(

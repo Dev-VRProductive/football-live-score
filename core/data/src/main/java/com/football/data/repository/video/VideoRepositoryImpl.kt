@@ -1,10 +1,10 @@
 package com.football.data.repository.video
 
+import com.football.datastore.keys.PreferencesKeys
 import com.football.model.AdUnit
 import com.football.model.YoutubeVideo
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.score.database.FootKickDatabase
-import com.football.datastore.keys.PreferencesKeys
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -17,7 +17,12 @@ class VideoRepositoryImpl @Inject constructor(
     private val footKickDatabase: FootKickDatabase
 ) : VideoRepository {
 
-    override fun getVideos(type: String, id: String, query: String?, isShorts: Boolean?): Flow<List<YoutubeVideo>> = flow {
+    override fun getVideos(
+        type: String,
+        id: String,
+        query: String?,
+        isShorts: Boolean?
+    ): Flow<List<YoutubeVideo>> = flow {
         // Emit the fetched list
         try {
             val response = networkDataSource.getYouTubeVideos(type, id, query, isShorts)

@@ -18,9 +18,12 @@ class LeagueRepositoryImp @Inject constructor(
     private val footKickDatabase: FootKickDatabase
 ) : LeagueRepository {
     override suspend fun getLeagues(query: com.football.model.LeagueQuery) = api.getLeagues(query)
-    override suspend fun getLeagueById(query: com.football.model.LeagueQuery) = api.getLeagues(query)
-    override suspend fun getInjuries(query: com.football.model.FixtureQuery): Injuries = api.getInjuries(query)
-    
+    override suspend fun getLeagueById(query: com.football.model.LeagueQuery) =
+        api.getLeagues(query)
+
+    override suspend fun getInjuries(query: com.football.model.FixtureQuery): Injuries =
+        api.getInjuries(query)
+
     override suspend fun getListingUnit(): Flow<AdUnit?> {
         return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.LEAGUES_LISTING_AD_UNIT)
             .map { it?.toDomain() }

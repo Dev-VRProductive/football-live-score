@@ -23,7 +23,7 @@ object RewardedAdManager {
     private var isUnityAdLoaded = false
     private var currentAdNetwork: String? = null
     private var currentPlacementId: String? = null
-    
+
     // Fallback queue variables
     private var adQueue: List<Pair<String, String>> = emptyList()
     private var currentQueueIndex = 0
@@ -31,9 +31,9 @@ object RewardedAdManager {
 
     fun loadAd(context: Context, adUnit: AdUnit?, isDebuggable: Boolean = AdConfig.isDebug) {
         if (adUnit == null) return
-        
+
         this.isDebug = isDebuggable
-        
+
         // Build ad queue based on mediators priority
         adQueue = if (adUnit.mediators.isNotEmpty()) {
             adUnit.mediators
@@ -75,7 +75,7 @@ object RewardedAdManager {
     private fun loadAdmobAd(context: Context, adUnitId: String) {
         val finalAdUnitId = if (isDebug) "ca-app-pub-3940256099942544/5224354917" else adUnitId
         val adRequest = AdRequest.Builder(finalAdUnitId).build()
-        
+
         RewardedAd.load(
             adRequest,
             object : AdLoadCallback<RewardedAd> {
@@ -110,7 +110,11 @@ object RewardedAdManager {
                 Timber.tag("RewardedAdManager").d("Unity Loaded: $id")
             }
 
-            override fun onUnityAdsFailedToLoad(id: String, error: UnityAds.UnityAdsLoadError, message: String) {
+            override fun onUnityAdsFailedToLoad(
+                id: String,
+                error: UnityAds.UnityAdsLoadError,
+                message: String
+            ) {
                 isUnityAdLoaded = false
                 Timber.tag("RewardedAdManager").e("Unity failed to load: $id, $error, $message")
                 currentQueueIndex++
@@ -122,7 +126,13 @@ object RewardedAdManager {
     fun showAd(activity: Activity, onRewardEarned: () -> Unit, onAdClosed: () -> Unit) {
         when {
             admobRewardedAd != null -> showAdmobAd(activity, onRewardEarned, onAdClosed)
-            isUnityAdLoaded -> showUnityAd(activity, currentPlacementId ?: "", onRewardEarned, onAdClosed)
+            isUnityAdLoaded -> showUnityAd(
+                activity,
+                currentPlacementId ?: "",
+                onRewardEarned,
+                onAdClosed
+            )
+
             else -> {
                 Timber.tag("RewardedAdManager").e("No ad ready")
                 onAdClosed.invoke()
@@ -131,7 +141,11 @@ object RewardedAdManager {
         }
     }
 
-    private fun showAdmobAd(activity: Activity, onRewardEarned: () -> Unit, onAdClosed: () -> Unit) {
+    private fun showAdmobAd(
+        activity: Activity,
+        onRewardEarned: () -> Unit,
+        onAdClosed: () -> Unit
+    ) {
         admobRewardedAd?.adEventCallback = object : RewardedAdEventCallback {
             override fun onAdDismissedFullScreenContent() {
                 admobRewardedAd = null
@@ -143,15 +157,24 @@ object RewardedAdManager {
                 onAdClosed.invoke()
             }
         }
-        
+
         admobRewardedAd?.show(activity, OnUserEarnedRewardListener {
             onRewardEarned.invoke()
         })
     }
 
-    private fun showUnityAd(activity: Activity, placementId: String, onRewardEarned: () -> Unit, onAdClosed: () -> Unit) {
+    private fun showUnityAd(
+        activity: Activity,
+        placementId: String,
+        onRewardEarned: () -> Unit,
+        onAdClosed: () -> Unit
+    ) {
         UnityAds.show(activity, placementId, object : IUnityAdsShowListener {
-            override fun onUnityAdsShowFailure(id: String, error: UnityAdsShowError, message: String) {
+            override fun onUnityAdsShowFailure(
+                id: String,
+                error: UnityAdsShowError,
+                message: String
+            ) {
                 Timber.tag("RewardedAdManager").e("Unity show failure: $error, $message")
                 isUnityAdLoaded = false
                 onAdClosed.invoke()
@@ -161,7 +184,10 @@ object RewardedAdManager {
 
             override fun onUnityAdsShowClick(id: String) {}
 
-            override fun onUnityAdsShowComplete(id: String, state: UnityAds.UnityAdsShowCompletionState) {
+            override fun onUnityAdsShowComplete(
+                id: String,
+                state: UnityAds.UnityAdsShowCompletionState
+            ) {
                 isUnityAdLoaded = false
                 if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
                     onRewardEarned.invoke()

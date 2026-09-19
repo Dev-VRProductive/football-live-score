@@ -2,13 +2,13 @@ package com.football.score.app.ads.manager
 
 import android.app.Activity
 import android.content.Context
+import com.football.score.app.ads.util.AdConfig
 import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAd
 import com.google.android.libraries.ads.mobile.sdk.appopen.AppOpenAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
-import com.football.score.app.ads.util.AdConfig
 
 object AppOpenAdManager {
 
@@ -20,7 +20,8 @@ object AppOpenAdManager {
     fun loadAd(context: Context, isDebuggable: Boolean = AdConfig.isDebug) {
         if (appOpenAd != null) return
         this.isDebug = isDebuggable
-        val adUnitId = if (isDebug) "ca-app-pub-3940256099942544/9257395921" else "ca-app-pub-1480118359142929/1249503454"
+        val adUnitId =
+            if (isDebug) "ca-app-pub-3940256099942544/9257395921" else "ca-app-pub-1480118359142929/1249503454"
         val adRequest = AdRequest.Builder(adUnitId).build()
         AppOpenAd.load(
             adRequest,

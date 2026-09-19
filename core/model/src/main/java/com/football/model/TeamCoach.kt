@@ -20,20 +20,20 @@ data class TeamCoach(
     @SerialName("team") val team: Team,
     @SerialName("weight") val weight: String
 ) {
-@Serializable
+    @Serializable
     data class Birth(
         @SerialName("country") val country: String,
         @SerialName("date") val date: String,
         @SerialName("place") val place: String
     )
 
-@Serializable
+    @Serializable
     data class Career(
         @SerialName("end") val end: String,
         @SerialName("start") val start: String,
         @SerialName("team") val team: Team
     ) {
-@Serializable
+        @Serializable
         data class Team(
             @SerialName("id") val id: Int,
             @SerialName("logo") val logo: String,
@@ -41,7 +41,7 @@ data class TeamCoach(
         )
     }
 
-@Serializable
+    @Serializable
     data class Team(
         @SerialName("id") val id: Int,
         @SerialName("logo") val logo: String,

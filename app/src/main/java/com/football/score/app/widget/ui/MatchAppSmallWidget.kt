@@ -69,7 +69,9 @@ fun SmallContent(context1: Context) {
 
     if (matchId != "Unknown" && widgetType != "Unknown" && matchData != "") {
         fixtureDetailResult = try {
-            val data = Json { ignoreUnknownKeys = true }.decodeFromString<FixtureDetail.Response>(matchData)
+            val data = Json {
+                ignoreUnknownKeys = true
+            }.decodeFromString<FixtureDetail.Response>(matchData)
             Result.Success(data)
         } catch (e: Exception) {
             Result.Error(Exception("No Data Found"))
@@ -78,7 +80,8 @@ fun SmallContent(context1: Context) {
     } else if (matchId != "Unknown" && widgetType != "Unknown" && fetchFailed) {
         // See MatchAppWidget.Content's identical branch: without this, a failed fetch is
         // indistinguishable from the pending-first-fetch state and shows a spinner forever.
-        fixtureDetailResult = Result.Error(Exception("Couldn't load match data. Will retry automatically."))
+        fixtureDetailResult =
+            Result.Error(Exception("Couldn't load match data. Will retry automatically."))
     }
     GlanceTheme {
         var data by remember { mutableStateOf<FixtureDetail.Response?>(null) }

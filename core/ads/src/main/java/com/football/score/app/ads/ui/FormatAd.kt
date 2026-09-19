@@ -6,7 +6,12 @@ import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.football.model.AdUnit
@@ -39,11 +44,11 @@ fun FormatAd(
     val adQueue = remember(adUnit) {
         val mediators = adUnit.mediators
         if (mediators.isNotEmpty()) {
-            mediators.filter { 
-                it.role.equals("PRIMARY", ignoreCase = true) || 
-                it.role.equals("FALLBACK", ignoreCase = true) || 
-                it.role.equals("BACKFILL", ignoreCase = true) ||
-                it.role.equals("BIDDING", ignoreCase = true)
+            mediators.filter {
+                it.role.equals("PRIMARY", ignoreCase = true) ||
+                        it.role.equals("FALLBACK", ignoreCase = true) ||
+                        it.role.equals("BACKFILL", ignoreCase = true) ||
+                        it.role.equals("BIDDING", ignoreCase = true)
             }
                 .sortedBy { it.priority }
                 .map { Pair(it.id.lowercase(), it.unitId) }
@@ -65,12 +70,15 @@ fun FormatAd(
         val unitId = currentAd.second
 
         LaunchedEffect(currentIndex, adUnit) {
-            Timber.tag("FormatAd").d("Attempting to load ad ${currentIndex + 1}/${adQueue.size}: $networkId ($unitId)")
+            Timber.tag("FormatAd")
+                .d("Attempting to load ad ${currentIndex + 1}/${adQueue.size}: $networkId ($unitId)")
         }
 
-        Box(modifier = modifier
-            .fillMaxWidth()
-            .wrapContentHeight()) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .wrapContentHeight()
+        ) {
             when (adUnit.adType.uppercase()) {
                 "BANNER", "BOTTOM" -> {
                     if (networkId == "unity") {
@@ -84,7 +92,8 @@ fun FormatAd(
                             )
                         } else {
                             if (!isUnityReady) {
-                                Timber.tag("FormatAd").d("Unity Ads not ready, skipping to next mediator")
+                                Timber.tag("FormatAd")
+                                    .d("Unity Ads not ready, skipping to next mediator")
                             } else {
                                 Timber.e("FormatAd: Could not find activity context for UnityAds")
                             }
@@ -98,6 +107,7 @@ fun FormatAd(
                         )
                     }
                 }
+
                 "INLINE" -> {
                     if (networkId == "unity") {
                         // Unity Ads doesn't support true Native, so inline falls back to a Banner.
@@ -120,6 +130,7 @@ fun FormatAd(
                         )
                     }
                 }
+
                 "NATIVE_ADVANCED", "NATIVE" -> {
                     if (networkId == "unity") {
                         // Unity doesn't have true native ads, and NativeAdView requires
@@ -134,6 +145,7 @@ fun FormatAd(
                         )
                     }
                 }
+
                 else -> {
                     Timber.w("FormatAd: Unsupported ad type ${adUnit.adType}")
                     AdmobBanner(

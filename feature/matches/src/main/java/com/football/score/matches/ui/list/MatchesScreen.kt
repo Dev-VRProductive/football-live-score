@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -44,12 +44,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.foundation.border
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -62,7 +60,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -72,11 +69,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.FixtureType
 import com.football.common.R
 import com.football.common.Utils
-import com.football.common.extensions.DrawColor
-import com.football.common.extensions.GreenColor
-import com.football.common.extensions.RedColor
-import com.football.common.extensions.toDayDateFormatYear
-import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.AdItem
@@ -95,8 +87,8 @@ import com.football.score.app.ads.ui.FormatAd
 import com.football.ui.Error
 import com.football.ui.ErrorType
 import com.football.ui.MatchItem
-import com.football.ui.stability.StableMatchUiModel
 import com.football.ui.stability.StableLeagueHeader
+import com.football.ui.stability.StableMatchUiModel
 import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.DynamicTabRow
@@ -104,8 +96,6 @@ import designsystem.component.LiveChip
 import designsystem.component.NotificationPermissionRequest
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallFlagIcon
-import designsystem.component.SmallTeamIcon
-import designsystem.component.debounceClick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -487,7 +477,11 @@ val mockMatchUiModel = MatchUiModel(
 val mockFixturesList = listOf(mockLeagueHeader, mockMatchUiModel)
 
 @Preview(name = "Light Mode", showBackground = true)
-@Preview(name = "Dark Mode", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Dark Mode",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun MatchListingPreview() {
     designsystem.theme.FootballTheme {
@@ -545,7 +539,8 @@ fun TodayMatchListing(
     isSelected: Boolean
 ) {
     val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
-    val hasCache = remember(date.second, liveMatch) { matchViewModel.hasFetchedBefore(date.second, liveMatch) }
+    val hasCache =
+        remember(date.second, liveMatch) { matchViewModel.hasFetchedBefore(date.second, liveMatch) }
     val shouldLoad = isSelected || hasCache
 
     val matchFlow = remember(date.second, liveMatch, shouldLoad) {
@@ -687,7 +682,10 @@ fun TodayMatchListingContent(
 }
 
 @Preview(name = "Today Match Listing (Light Mode)")
-@Preview(name = "Today Match Listing (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Today Match Listing (Dark Mode)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun TodayMatchListingPreview() {
     designsystem.theme.FootballTheme {
@@ -746,11 +744,11 @@ fun FixtureItems(
             }
         }
     }
-    
+
     LaunchedEffect(Unit) {
         NativeAdManager.loadAd(context, "ca-app-pub-1480118359142929/6342060374")
     }
-    
+
 
     LaunchedEffect(Unit) {
         matchViewModel?.getDetailAdListing()?.collectLatest {
@@ -766,7 +764,8 @@ fun FixtureItems(
         }
     }
     val collapsedLeagueIds = remember(fixtures) {
-        val initialCollapsed = fixtures.filterIsInstance<LeagueHeader>().filter { !it.isExpanded }.mapNotNull { it.league?.id }
+        val initialCollapsed = fixtures.filterIsInstance<LeagueHeader>().filter { !it.isExpanded }
+            .mapNotNull { it.league?.id }
         mutableStateListOf<Int>().apply { addAll(initialCollapsed) }
     }
 
@@ -781,14 +780,18 @@ fun FixtureItems(
     // collapse-all/expand-all menu commands are one-shot signals applied to this screen's own
     // per-fixtures-list collapsed state, which is why they're observed here rather than owned
     // by the ViewModel directly.
-    val sortByTime = matchViewModel?.sortByTime?.collectAsStateWithLifecycle(initialValue = false)?.value ?: false
-    val expansionCommand = matchViewModel?.leagueExpansionCommand?.collectAsStateWithLifecycle(initialValue = null)?.value
+    val sortByTime =
+        matchViewModel?.sortByTime?.collectAsStateWithLifecycle(initialValue = false)?.value
+            ?: false
+    val expansionCommand =
+        matchViewModel?.leagueExpansionCommand?.collectAsStateWithLifecycle(initialValue = null)?.value
     LaunchedEffect(expansionCommand) {
         when (expansionCommand?.type) {
             MatchViewModel.LeagueExpansionCommand.Type.COLLAPSE_ALL -> {
                 collapsedLeagueIds.clear()
                 collapsedLeagueIds.addAll(leagueIds)
             }
+
             MatchViewModel.LeagueExpansionCommand.Type.EXPAND_ALL -> collapsedLeagueIds.clear()
             null -> Unit
         }
@@ -817,23 +820,161 @@ fun FixtureItems(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-                if (sortByTime) {
-                    // Flattened chronological view across all leagues — kickoff time is a
-                    // parseable ISO-8601 offset datetime, so sorting the raw fixtures (not
-                    // visibleFixtures, since per-league collapse state has no meaning once
-                    // leagues aren't grouped) by parsed instant gives a real time-of-day order.
-                    val timeSorted = remember(fixtures) {
-                        fixtures.filterIsInstance<MatchUiModel>().sortedBy { match ->
-                            runCatching { java.time.OffsetDateTime.parse(match.date).toInstant() }
-                                .getOrDefault(java.time.Instant.MAX)
+        if (sortByTime) {
+            // Flattened chronological view across all leagues — kickoff time is a
+            // parseable ISO-8601 offset datetime, so sorting the raw fixtures (not
+            // visibleFixtures, since per-league collapse state has no meaning once
+            // leagues aren't grouped) by parsed instant gives a real time-of-day order.
+            val timeSorted = remember(fixtures) {
+                fixtures.filterIsInstance<MatchUiModel>().sortedBy { match ->
+                    runCatching { java.time.OffsetDateTime.parse(match.date).toInstant() }
+                        .getOrDefault(java.time.Instant.MAX)
+                }
+            }
+            LazyColumn(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 96.dp)
+            ) {
+                itemsIndexed(timeSorted, key = { _, item -> "fixture_${item.id}" }) { _, fixture ->
+                    F11Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                    ) {
+                        MatchItem(
+                            fixtureItem = StableMatchUiModel(fixture),
+                            onFixtureClick = onFixtureClick,
+                            teamId = teamId,
+                            fixtureType = fixtureType
+                        )
+                    }
+                }
+            }
+        } else if (fixtureType == FixtureType.LISTING) {
+            val groupedItems = visibleFixtures.fold(mutableListOf<Any>()) { acc, item ->
+                if (item is LeagueHeader) {
+                    acc.add(item)
+                    acc.add(mutableListOf<MatchUiModel>()) // Prepare list for matches
+                } else if (item is MatchUiModel) {
+                    val last = acc.lastOrNull()
+                    if (last is MutableList<*>) {
+                        (last as MutableList<MatchUiModel>).add(item)
+                    } else {
+                        acc.add(item) // Fallback if no header seen
+                    }
+                } else {
+                    acc.add(item)
+                }
+                acc
+            }
+
+            if (groupedItems.isNotEmpty()) {
+                LazyColumn(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxSize(),
+                    // Clears the FAB/ad-banner/bottom-nav stack so the last rows aren't
+                    // left sitting under the FAB once scrolled to the end.
+                    contentPadding = PaddingValues(bottom = 96.dp)
+                ) {
+                    itemsIndexed(groupedItems) { index, item ->
+                        when (item) {
+                            is LeagueHeader -> {
+                                // Find the matches associated with this header (next item in list)
+                                val nextItem = groupedItems.getOrNull(index + 1)
+                                val matches = nextItem as? List<MatchUiModel> ?: emptyList()
+
+                                // We render the Card here containing Header + Matches
+                                LeagueCardGroup(
+                                    leagueHeader = StableLeagueHeader(item),
+                                    matches = matches,
+                                    onLeagueClick = onLeagueClick,
+                                    onFixtureClick = onFixtureClick,
+                                    isExpanded = !collapsedLeagueIds.contains(item.league?.id),
+                                    onToggleExpand = {
+                                        val id = item.league?.id ?: return@LeagueCardGroup
+                                        if (collapsedLeagueIds.contains(id)) {
+                                            collapsedLeagueIds.remove(id)
+                                        } else {
+                                            collapsedLeagueIds.add(id)
+                                        }
+                                    },
+                                    teamId = teamId,
+                                    fixtureType = fixtureType
+                                )
+                            }
+
+                            is List<*> -> {
+                                // Skip, already rendered inside LeagueCardGroup
+                            }
+
+                            is AdItem -> {
+                                if (inlineAdUnit != null) {
+                                    FormatAd(adUnit = inlineAdUnit)
+                                }
+                            }
+
+                            is HideAll -> {
+                                HideAll(
+                                    modifier = Modifier,
+                                    onTap = {
+                                        if (areAllCollapsed) {
+                                            collapsedLeagueIds.clear()
+                                        } else {
+                                            collapsedLeagueIds.clear()
+                                            collapsedLeagueIds.addAll(leagueIds)
+                                        }
+                                    },
+                                    isHidden = areAllCollapsed,
+                                    count = item.count
+                                )
+                            }
+                            // Handle other types if necessary
                         }
                     }
-                    LazyColumn(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 96.dp)
-                    ) {
-                        itemsIndexed(timeSorted, key = { _, item -> "fixture_${item.id}" }) { _, fixture ->
+                }
+            }
+        } else {
+            val listState = rememberLazyListState()
+            LaunchedEffect(visibleFixtures.size) {
+                if (visibleFixtures.isNotEmpty() && fixtureType == FixtureType.LEAGUES) {
+                    listState.scrollToItem(visibleFixtures.size - 1)
+                }
+            }
+
+            // Fallback for non-listing types (maintain old behavior if needed, or unify)
+            LazyColumn(
+                state = listState,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 96.dp)
+            ) {
+                itemsIndexed(visibleFixtures, key = { index, item ->
+                    when (item) {
+                        is MatchUiModel -> "fixture_${item.id}_$index"
+                        is LeagueHeader -> "header_${item.league?.id}_$index"
+                        is com.football.model.DateHeader -> "date_${item.date}_$index"
+                        is AdItem -> "ad_$index"
+                        else -> "item_$index"
+                    }
+                }) { index, fixture ->
+                    when (fixture) {
+                        is com.football.model.DateHeader -> {
+                            Text(
+                                text = fixture.date,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        is MatchUiModel -> {
                             F11Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -847,197 +988,67 @@ fun FixtureItems(
                                 )
                             }
                         }
-                    }
-                } else if (fixtureType == FixtureType.LISTING) {
-                    val groupedItems = visibleFixtures.fold(mutableListOf<Any>()) { acc, item ->
-                        if (item is LeagueHeader) {
-                            acc.add(item)
-                            acc.add(mutableListOf<MatchUiModel>()) // Prepare list for matches
-                        } else if (item is MatchUiModel) {
-                            val last = acc.lastOrNull()
-                            if (last is MutableList<*>) {
-                                (last as MutableList<MatchUiModel>).add(item)
-                            } else {
-                                acc.add(item) // Fallback if no header seen
-                            }
-                        } else {
-                            acc.add(item)
-                        }
-                        acc
-                    }
 
-                    if (groupedItems.isNotEmpty()) {
-                        LazyColumn(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxSize(),
-                            // Clears the FAB/ad-banner/bottom-nav stack so the last rows aren't
-                            // left sitting under the FAB once scrolled to the end.
-                            contentPadding = PaddingValues(bottom = 96.dp)
-                        ) {
-                            itemsIndexed(groupedItems) { index, item ->
-                                when (item) {
-                                    is LeagueHeader -> {
-                                        // Find the matches associated with this header (next item in list)
-                                        val nextItem = groupedItems.getOrNull(index + 1)
-                                        val matches = nextItem as? List<MatchUiModel> ?: emptyList()
-                                        
-                                        // We render the Card here containing Header + Matches
-                                        LeagueCardGroup(
-                                            leagueHeader = StableLeagueHeader(item),
-                                            matches = matches,
-                                            onLeagueClick = onLeagueClick,
-                                            onFixtureClick = onFixtureClick,
-                                            isExpanded = !collapsedLeagueIds.contains(item.league?.id),
-                                            onToggleExpand = {
-                                                val id = item.league?.id ?: return@LeagueCardGroup
-                                                if (collapsedLeagueIds.contains(id)) {
-                                                    collapsedLeagueIds.remove(id)
-                                                } else {
-                                                    collapsedLeagueIds.add(id)
-                                                }
-                                            },
-                                            teamId = teamId,
-                                            fixtureType = fixtureType
-                                        )
+                        is LeagueHeader -> {
+                            LeagueCardGroup(
+                                leagueHeader = StableLeagueHeader(fixture),
+                                matches = emptyList(), // No matches in this view in collapsed/fallback mode or handled differently
+                                onLeagueClick = onLeagueClick,
+                                onFixtureClick = onFixtureClick,
+                                isExpanded = !collapsedLeagueIds.contains(fixture.league?.id),
+                                onToggleExpand = {
+                                    val id = fixture.league?.id ?: return@LeagueCardGroup
+                                    if (collapsedLeagueIds.contains(id)) {
+                                        collapsedLeagueIds.remove(id)
+                                    } else {
+                                        collapsedLeagueIds.add(id)
                                     }
-                                    is List<*> -> {
-                                        // Skip, already rendered inside LeagueCardGroup
-                                    }
-                                    is AdItem -> {
-                                         if (inlineAdUnit != null) {
-                                            FormatAd(adUnit = inlineAdUnit)
-                                        }
-                                    }
-                                    is HideAll -> {
-                                        HideAll(
-                                            modifier = Modifier,
-                                            onTap = { 
-                                                if (areAllCollapsed) {
-                                                    collapsedLeagueIds.clear()
-                                                } else {
-                                                    collapsedLeagueIds.clear()
-                                                    collapsedLeagueIds.addAll(leagueIds)
-                                                }
-                                            },
-                                            isHidden = areAllCollapsed,
-                                            count = item.count
-                                        )
-                                    }
-                                    // Handle other types if necessary
-                                }
+                                },
+                                teamId = teamId,
+                                fixtureType = fixtureType
+                            )
+                        }
+                        // ... other cases ...
+                        is AdItem -> {
+                            if (fixture.adType == 1) {
+                                AdmobNative(
+                                    adUnit = "ca-app-pub-1480118359142929/6342060374",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 8.dp)
+                                )
+                            } else if (inlineAdUnit != null) {
+                                FormatAd(adUnit = inlineAdUnit)
                             }
                         }
-                    }
-                } else {
-                    val listState = rememberLazyListState()
-                    LaunchedEffect(visibleFixtures.size) {
-                        if (visibleFixtures.isNotEmpty() && fixtureType == FixtureType.LEAGUES) {
-                            listState.scrollToItem(visibleFixtures.size - 1)
-                        }
-                    }
 
-                    // Fallback for non-listing types (maintain old behavior if needed, or unify)
-                     LazyColumn(
-                        state = listState,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(bottom = 96.dp)
-                    ) {
-                        itemsIndexed(visibleFixtures, key = { index, item ->
-                             when (item) {
-                                is MatchUiModel -> "fixture_${item.id}_$index"
-                                is LeagueHeader -> "header_${item.league?.id}_$index"
-                                is com.football.model.DateHeader -> "date_${item.date}_$index"
-                                is AdItem -> "ad_$index"
-                                else -> "item_$index"
-                            }
-                        }) { index, fixture -> 
-                             when (fixture) {
-                                is com.football.model.DateHeader -> {
-                                    Text(
-                                        text = fixture.date,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                                        style = TextStyle(
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        ),
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                                is MatchUiModel -> {
-                                      F11Card(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(8.dp),
-                                    ) {
-                                        MatchItem(
-                                            fixtureItem = StableMatchUiModel(fixture),
-                                            onFixtureClick = onFixtureClick,
-                                            teamId = teamId,
-                                            fixtureType = fixtureType
-                                        )
+                        is HideAll -> {
+                            HideAll(
+                                modifier = Modifier,
+                                onTap = {
+                                    if (areAllCollapsed) {
+                                        collapsedLeagueIds.clear()
+                                    } else {
+                                        collapsedLeagueIds.clear()
+                                        collapsedLeagueIds.addAll(leagueIds)
                                     }
-                                }
-                                is LeagueHeader -> {
-                                     LeagueCardGroup(
-                                            leagueHeader = StableLeagueHeader(fixture),
-                                            matches = emptyList(), // No matches in this view in collapsed/fallback mode or handled differently
-                                            onLeagueClick = onLeagueClick,
-                                            onFixtureClick = onFixtureClick,
-                                            isExpanded = !collapsedLeagueIds.contains(fixture.league?.id),
-                                            onToggleExpand = {
-                                                val id = fixture.league?.id ?: return@LeagueCardGroup
-                                                if (collapsedLeagueIds.contains(id)) {
-                                                    collapsedLeagueIds.remove(id)
-                                                } else {
-                                                    collapsedLeagueIds.add(id)
-                                                }
-                                            },
-                                            teamId = teamId,
-                                            fixtureType = fixtureType
-                                        )
-                                }
-                                // ... other cases ...
-                                is AdItem -> {
-                                    if (fixture.adType == 1) {
-                                        AdmobNative(
-                                            adUnit = "ca-app-pub-1480118359142929/6342060374",
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 8.dp)
-                                        )
-                                    } else if (inlineAdUnit != null) {
-                                        FormatAd(adUnit = inlineAdUnit)
-                                    }
-                                }
-                                is HideAll -> {
-                                     HideAll(
-                                            modifier = Modifier,
-                                            onTap = { 
-                                                if (areAllCollapsed) {
-                                                    collapsedLeagueIds.clear()
-                                                } else {
-                                                    collapsedLeagueIds.clear()
-                                                    collapsedLeagueIds.addAll(leagueIds)
-                                                }
-                                            },
-                                            isHidden = areAllCollapsed,
-                                            count = fixture.count
-                                        )
-                                }
-                                is Filter -> {
-                                    //FilterItem()
-                                }
-                                is SignIn -> {
-                                    // SignInItem()
-                                }
-                             }
+                                },
+                                isHidden = areAllCollapsed,
+                                count = fixture.count
+                            )
+                        }
+
+                        is Filter -> {
+                            //FilterItem()
+                        }
+
+                        is SignIn -> {
+                            // SignInItem()
                         }
                     }
                 }
+            }
+        }
 
     }
 
@@ -1045,7 +1056,10 @@ fun FixtureItems(
 }
 
 @Preview(name = "Fixture Items (Light Mode)")
-@Preview(name = "Fixture Items (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(
+    name = "Fixture Items (Dark Mode)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun FixtureItemsPreview() {
     designsystem.theme.FootballTheme {
@@ -1170,7 +1184,10 @@ fun HideAll(modifier: Modifier = Modifier, onTap: () -> Unit, isHidden: Boolean,
             }) {
 
         if (isHidden) {
-            Text(text = "${stringResource(id = R.string.expand_all)} ($count)", modifier = Modifier.padding(5.dp))
+            Text(
+                text = "${stringResource(id = R.string.expand_all)} ($count)",
+                modifier = Modifier.padding(5.dp)
+            )
 
         } else {
             Text(text = stringResource(id = R.string.hide_all), modifier = Modifier.padding(5.dp))

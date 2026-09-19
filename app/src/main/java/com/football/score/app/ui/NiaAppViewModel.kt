@@ -33,6 +33,7 @@ class NiaAppViewModel @Inject constructor(
     suspend fun getHomeAdUnit(): Flow<AdUnit?> {
         return matchRepository.getHomeAdUnit()
     }
+
     fun logEventForSearchAction() {
         analyticsHelper.logEvent(
             AnalyticsEvent(

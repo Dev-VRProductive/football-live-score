@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,8 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -276,7 +276,11 @@ private fun SinglePlayerContent(
                 .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState())
         ) {
-            PlayerHeaderCard(player = player, rating = stat?.games?.rating ?: player?.rating, colors = colors)
+            PlayerHeaderCard(
+                player = player,
+                rating = stat?.games?.rating ?: player?.rating,
+                colors = colors
+            )
             MinSpace()
             InfoRow(player = player, colors = colors)
             SmallSpace()
@@ -298,7 +302,12 @@ private fun SinglePlayerContent(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(text = row.label, fontSize = 14.sp, color = colors.textSecondary)
-                    Text(text = row.display(stat), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.textPrimary)
+                    Text(
+                        text = row.display(stat),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = colors.textPrimary
+                    )
                 }
             }
         }
@@ -320,7 +329,12 @@ private fun SinglePlayerContent(
 }
 
 @Composable
-private fun PillButton(text: String, colors: SheetColors, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PillButton(
+    text: String,
+    colors: SheetColors,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier
             .shadow(elevation = 3.dp, shape = RoundedCornerShape(50), clip = false)
@@ -331,7 +345,12 @@ private fun PillButton(text: String, colors: SheetColors, onClick: () -> Unit, m
             .padding(horizontal = 16.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(
+            text = text,
+            color = colors.textPrimary,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp
+        )
     }
 }
 
@@ -356,14 +375,28 @@ private fun PlayerHeaderCard(player: ComparablePlayer?, rating: String?, colors:
                     .border(2.dp, colors.bg, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = rating, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    text = rating,
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
             }
         }
     }
     SmallSpace()
-    Text(text = player?.name.toStringOrEmpty(), fontWeight = FontWeight.Bold, fontSize = 19.sp, color = colors.textPrimary)
+    Text(
+        text = player?.name.toStringOrEmpty(),
+        fontWeight = FontWeight.Bold,
+        fontSize = 19.sp,
+        color = colors.textPrimary
+    )
     if (!player?.teamName.isNullOrBlank()) {
-        Text(text = player?.teamName.toStringOrEmpty(), fontSize = 13.sp, color = colors.textSecondary)
+        Text(
+            text = player?.teamName.toStringOrEmpty(),
+            fontSize = 13.sp,
+            color = colors.textSecondary
+        )
     }
 }
 
@@ -378,7 +411,11 @@ private fun PlayerHeaderCard(player: ComparablePlayer?, rating: String?, colors:
 @Composable
 private fun InfoRow(player: ComparablePlayer?, colors: SheetColors) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        InfoColumn(value = player?.position.toStringOrEmpty().ifBlank { "-" }, label = "Position", colors = colors)
+        InfoColumn(
+            value = player?.position.toStringOrEmpty().ifBlank { "-" },
+            label = "Position",
+            colors = colors
+        )
         if (player?.age != null && player.age > 0) {
             InfoColumn(value = player.age.toString(), label = "Age", colors = colors)
         }
@@ -388,7 +425,12 @@ private fun InfoRow(player: ComparablePlayer?, colors: SheetColors) {
 @Composable
 private fun InfoColumn(value: String, label: String, colors: SheetColors) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = value, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.textPrimary)
+        Text(
+            text = value,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            color = colors.textPrimary
+        )
         Text(text = label, fontSize = 11.sp, color = colors.textSecondary)
     }
 }
@@ -428,7 +470,12 @@ private fun PlayerPickerContent(
         MinSpace()
         HorizontalDivider(color = colors.divider)
         SmallSpace()
-        Text(text = "Select player", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = colors.textPrimary)
+        Text(
+            text = "Select player",
+            fontWeight = FontWeight.Bold,
+            fontSize = 17.sp,
+            color = colors.textPrimary
+        )
         SmallSpace()
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             teams.forEach { team ->
@@ -445,7 +492,9 @@ private fun PlayerPickerContent(
         SmallSpace()
         HorizontalDivider(color = colors.divider)
         LazyColumn(Modifier.heightIn(max = 420.dp)) {
-            items(rosterByTeam[selectedTeam].orEmpty().filter { it.id != excludingPlayerId }) { player ->
+            items(
+                rosterByTeam[selectedTeam].orEmpty()
+                    .filter { it.id != excludingPlayerId }) { player ->
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -471,7 +520,11 @@ private fun PlayerPickerContent(
                             overflow = TextOverflow.Ellipsis
                         )
                         if (!player.position.isNullOrBlank()) {
-                            Text(text = player.position.toStringOrEmpty(), fontSize = 11.sp, color = colors.textSecondary)
+                            Text(
+                                text = player.position.toStringOrEmpty(),
+                                fontSize = 11.sp,
+                                color = colors.textSecondary
+                            )
                         }
                     }
                     if (!player.rating.isNullOrBlank() && player.rating != "0" && player.rating != "0.0") {
@@ -545,7 +598,11 @@ private fun TeamToggle(
         modifier
             .clip(RoundedCornerShape(50))
             .background(if (selected) colors.toggleSelectedBg else Color.Transparent)
-            .border(1.dp, if (selected) colors.textPrimary else colors.divider, RoundedCornerShape(50))
+            .border(
+                1.dp,
+                if (selected) colors.textPrimary else colors.divider,
+                RoundedCornerShape(50)
+            )
             .clickable { onClick() }
             .padding(vertical = 10.dp, horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
@@ -650,7 +707,12 @@ private fun MiniPlayerCard(
                         .border(2.dp, colors.surface, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = rating, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(
+                        text = rating,
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
                 }
             }
         }
@@ -665,7 +727,11 @@ private fun MiniPlayerCard(
             textAlign = TextAlign.Center
         )
         if (!player?.position.isNullOrBlank()) {
-            Text(text = player?.position.toStringOrEmpty(), fontSize = 11.sp, color = colors.textSecondary)
+            Text(
+                text = player?.position.toStringOrEmpty(),
+                fontSize = 11.sp,
+                color = colors.textSecondary
+            )
         }
         Icon(
             Icons.Filled.SwapHoriz,
@@ -697,13 +763,18 @@ private fun RatingPill(rating: String) {
 }
 
 @Composable
-private fun CompareStatRow(row: CompareStat, statA: MatchStat?, statB: MatchStat?, colors: SheetColors) {
+private fun CompareStatRow(
+    row: CompareStat,
+    statA: MatchStat?,
+    statB: MatchStat?,
+    colors: SheetColors
+) {
     val valueA = row.numericValue(statA)
     val valueB = row.numericValue(statB)
     val aWins = row.higherIsBetter != null && valueA != valueB &&
-        (if (row.higherIsBetter) valueA > valueB else valueA < valueB)
+            (if (row.higherIsBetter) valueA > valueB else valueA < valueB)
     val bWins = row.higherIsBetter != null && valueA != valueB &&
-        (if (row.higherIsBetter) valueB > valueA else valueB < valueA)
+            (if (row.higherIsBetter) valueB > valueA else valueB < valueA)
 
     Row(
         Modifier
@@ -741,7 +812,12 @@ private fun StatValue(text: String, highlighted: Boolean, colors: SheetColors) {
             Text(text = text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     } else {
-        Text(text = text, color = colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Normal)
+        Text(
+            text = text,
+            color = colors.textPrimary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Normal
+        )
     }
 }
 
@@ -760,20 +836,70 @@ private data class CompareStat(
 private fun statRowsFor(position: String?): List<CompareStat> {
     val isGoalkeeper = position?.startsWith("G", ignoreCase = true) == true
     val common = listOf(
-        CompareStat("Rating", { it?.games?.rating.orDash() }, { it?.games?.rating?.toDoubleOrNull() ?: 0.0 }, true),
-        CompareStat("Minutes", { it?.games?.minutes.orZero() }, { (it?.games?.minutes ?: 0).toDouble() }, true),
+        CompareStat(
+            "Rating",
+            { it?.games?.rating.orDash() },
+            { it?.games?.rating?.toDoubleOrNull() ?: 0.0 },
+            true
+        ),
+        CompareStat(
+            "Minutes",
+            { it?.games?.minutes.orZero() },
+            { (it?.games?.minutes ?: 0).toDouble() },
+            true
+        ),
     )
     val goalkeeperOnly = listOf(
-        CompareStat("Saves", { it?.goals?.saves.orZero() }, { (it?.goals?.saves ?: 0).toDouble() }, true),
-        CompareStat("Goals conceded", { it?.goals?.conceded.orZero() }, { (it?.goals?.conceded ?: 0).toDouble() }, false),
+        CompareStat(
+            "Saves",
+            { it?.goals?.saves.orZero() },
+            { (it?.goals?.saves ?: 0).toDouble() },
+            true
+        ),
+        CompareStat(
+            "Goals conceded",
+            { it?.goals?.conceded.orZero() },
+            { (it?.goals?.conceded ?: 0).toDouble() },
+            false
+        ),
     )
     val outfieldOnly = listOf(
-        CompareStat("Goals", { it?.goals?.total.orZero() }, { (it?.goals?.total ?: 0).toDouble() }, true),
-        CompareStat("Assists", { it?.goals?.assists.orZero() }, { (it?.goals?.assists ?: 0).toDouble() }, true),
-        CompareStat("Shots on target", { it?.shots?.on.orZero() }, { (it?.shots?.on ?: 0).toDouble() }, true),
-        CompareStat("Total shots", { it?.shots?.total.orZero() }, { (it?.shots?.total ?: 0).toDouble() }, true),
-        CompareStat("Dribbles success", { it?.dribbles?.success.orZero() }, { (it?.dribbles?.success ?: 0).toDouble() }, true),
-        CompareStat("Tackles", { it?.tackles?.total.orZero() }, { (it?.tackles?.total ?: 0).toDouble() }, true),
+        CompareStat(
+            "Goals",
+            { it?.goals?.total.orZero() },
+            { (it?.goals?.total ?: 0).toDouble() },
+            true
+        ),
+        CompareStat(
+            "Assists",
+            { it?.goals?.assists.orZero() },
+            { (it?.goals?.assists ?: 0).toDouble() },
+            true
+        ),
+        CompareStat(
+            "Shots on target",
+            { it?.shots?.on.orZero() },
+            { (it?.shots?.on ?: 0).toDouble() },
+            true
+        ),
+        CompareStat(
+            "Total shots",
+            { it?.shots?.total.orZero() },
+            { (it?.shots?.total ?: 0).toDouble() },
+            true
+        ),
+        CompareStat(
+            "Dribbles success",
+            { it?.dribbles?.success.orZero() },
+            { (it?.dribbles?.success ?: 0).toDouble() },
+            true
+        ),
+        CompareStat(
+            "Tackles",
+            { it?.tackles?.total.orZero() },
+            { (it?.tackles?.total ?: 0).toDouble() },
+            true
+        ),
         CompareStat(
             "Duels won",
             { "${it?.duels?.won.orZero()}/${it?.duels?.total.orZero()}" },
@@ -788,8 +914,18 @@ private fun statRowsFor(position: String?): List<CompareStat> {
             { it?.passes?.accuracy?.toDoubleOrNull() ?: 0.0 },
             true
         ),
-        CompareStat("Key passes", { it?.passes?.key.orZero() }, { (it?.passes?.key ?: 0).toDouble() }, true),
-        CompareStat("Fouls committed", { it?.fouls?.committed.orZero() }, { (it?.fouls?.committed ?: 0).toDouble() }, null),
+        CompareStat(
+            "Key passes",
+            { it?.passes?.key.orZero() },
+            { (it?.passes?.key ?: 0).toDouble() },
+            true
+        ),
+        CompareStat(
+            "Fouls committed",
+            { it?.fouls?.committed.orZero() },
+            { (it?.fouls?.committed ?: 0).toDouble() },
+            null
+        ),
         CompareStat(
             "Cards",
             { statCards(it) },

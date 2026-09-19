@@ -59,7 +59,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.football.common.AppTheme
 import com.football.common.LocaleHelper
 import com.football.common.R
-import designsystem.theme.FootballTheme
 import com.football.common.extensions.openGmailForFeedback
 import com.football.common.extensions.openPlayStoreRating
 import com.football.common.extensions.shareApp
@@ -68,6 +67,7 @@ import designsystem.F11Card
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
 import designsystem.component.SmallSpace
+import designsystem.theme.FootballTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -77,7 +77,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     onWebPage: (String, String) -> Unit,
-    onVideoDetail: (String) ->Unit,
+    onVideoDetail: (String) -> Unit,
     settingViewModel: SettingViewModel = hiltViewModel()
 ) {
     val canShowLanguageDialog = remember { mutableStateOf(false) }
@@ -132,8 +132,12 @@ fun SettingsScreen(
         onSaveTheme = { settingViewModel.saveTheme(it) },
         onLanguageDialogDismiss = { canShowLanguageDialog.value = false },
         onThemeDialogDismiss = { canShowAppThemeDialog.value = false },
-        onLanguageDialogOpen = { settingViewModel.logEventForLanguage(); canShowLanguageDialog.value = true },
-        onThemeDialogOpen = { settingViewModel.logEventForTheme(); canShowAppThemeDialog.value = true }
+        onLanguageDialogOpen = {
+            settingViewModel.logEventForLanguage(); canShowLanguageDialog.value = true
+        },
+        onThemeDialogOpen = {
+            settingViewModel.logEventForTheme(); canShowAppThemeDialog.value = true
+        }
     )
 }
 
@@ -606,7 +610,7 @@ private fun AppVersion(onVideoDetail: (String) -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(4.dp)
-            .clickable{
+            .clickable {
                 //onVideoDetail.invoke("npoZmPWSAGQ")
             }
     ) {
@@ -635,7 +639,11 @@ private fun AppVersion(onVideoDetail: (String) -> Unit) {
 // ==========================================
 
 @Preview(name = "Settings (Light Mode)", showBackground = true)
-@Preview(name = "Settings (Dark Mode)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Settings (Dark Mode)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun SettingsScreenPreview() {
     FootballTheme {

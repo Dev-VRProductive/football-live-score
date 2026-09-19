@@ -23,7 +23,6 @@ import com.football.model.Team
 import com.football.model.Teams
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -136,7 +135,6 @@ class OnboardingViewModel @Inject constructor(
     }
 
 
-
     fun addTeamToFollowing(team: Team) = viewModelScope.launch {
         followingUseCase.addTeamToFavorite(team)
     }
@@ -172,8 +170,10 @@ class OnboardingViewModel @Inject constructor(
 
         viewModelScope.launch(ioDispatcher) {
             val totalFavTeams = (followingUseCase.getAllTeams().firstOrNull() ?: emptyList()).size
-            val totalFavLeagues = (followingUseCase.getAllLeagues().firstOrNull() ?: emptyList()).size
-            val totalFavPlayers = (followingUseCase.getAllPlayers().firstOrNull() ?: emptyList()).size
+            val totalFavLeagues =
+                (followingUseCase.getAllLeagues().firstOrNull() ?: emptyList()).size
+            val totalFavPlayers =
+                (followingUseCase.getAllPlayers().firstOrNull() ?: emptyList()).size
 
             val selectedFavs = mutableListOf<String>().apply {
                 if (totalFavLeagues > 0) add("leagues")

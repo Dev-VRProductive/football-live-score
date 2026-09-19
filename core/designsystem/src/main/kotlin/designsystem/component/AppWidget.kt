@@ -41,6 +41,7 @@ import timber.log.Timber
 val greenColor = Color(0xFF1DB954)
 val textColor = ColorProvider(Color.White)
 val yellowColor = ColorProvider(Color.Yellow)
+
 @Composable
 @GlanceComposable
 fun MatchWidgetContent(
@@ -173,7 +174,7 @@ fun MatchWidgetContent(
                 modifier = GlanceModifier.fillMaxWidth()
             )
             Spacer(modifier = GlanceModifier.height(4.dp))
-            val moreInfo= context.getString(R.string.tap_for_more_information)
+            val moreInfo = context.getString(R.string.tap_for_more_information)
             Text(
                 text = moreInfo,
                 style = TextStyle(

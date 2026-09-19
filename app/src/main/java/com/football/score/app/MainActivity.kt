@@ -53,12 +53,12 @@ import com.football.data.util.TimeZoneMonitor
 import com.football.model.AppSetting
 import com.football.score.app.ads.manager.InterstitialAdManager
 import com.football.score.app.ads.util.AdConfig
+import com.football.score.app.navigation.MainNiaNavHost
 import com.football.score.app.referral.ReferralTracker
 import com.football.score.app.review.InAppReviewCoordinator
 import com.football.score.app.ui.isSystemInDarkTheme
 import com.football.score.app.update.InAppUpdateCoordinator
 import com.football.score.app.widget.WidgetPinRequester
-import com.football.score.app.navigation.MainNiaNavHost
 import com.google.firebase.perf.trace
 import dagger.hilt.android.AndroidEntryPoint
 import designsystem.component.NiaBackground
@@ -105,7 +105,8 @@ class MainActivity : ComponentActivity() {
     // Constructed as properties (not lazily in onCreate) so any ActivityResult launcher they own
     // is registered before this Activity reaches STARTED, per the Activity Result API contract.
     private val inAppReview = InAppReviewCoordinator(this) { mainViewModel.inAppReviewShown() }
-    private val inAppUpdate = InAppUpdateCoordinator(this) { mainViewModel.showAppUpdateCompleted() }
+    private val inAppUpdate =
+        InAppUpdateCoordinator(this) { mainViewModel.showAppUpdateCompleted() }
     private val widgetPinRequester = WidgetPinRequester(this) { widgetType, matchId ->
         mainViewModel.logEventForAppWidgetSelected(widgetType, matchId)
     }
@@ -159,7 +160,10 @@ class MainActivity : ComponentActivity() {
             mainViewModel.inAppUpdateConfig.collectLatest { config ->
                 config?.let { appUpdateConfig ->
                     val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+                        packageManager.getPackageInfo(
+                            packageName,
+                            PackageManager.PackageInfoFlags.of(0)
+                        )
                     } else {
                         @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0)
                     }
@@ -286,7 +290,9 @@ class MainActivity : ComponentActivity() {
                             }
                             if (isOnboardingDone != null) {
                                 MainNiaNavHost(
-                                    modifier = Modifier.padding(padding0).fillMaxSize(),
+                                    modifier = Modifier
+                                        .padding(padding0)
+                                        .fillMaxSize(),
                                     isDarkMode = themeSettings.isDarkTheme,
                                     networkMonitor = networkMonitor,
                                     windowSizeClass = calculateWindowSizeClass(this@MainActivity),

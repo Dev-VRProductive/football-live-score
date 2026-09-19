@@ -1,7 +1,16 @@
 package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,13 +18,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -25,14 +41,10 @@ import com.football.model.Leagues
 import com.football.model.Standings
 import com.football.score.league.detail.LeagueDetailViewModel
 import designsystem.F11Card
-import designsystem.component.TeamMatchesLoading
 import designsystem.component.SmallTeamIcon
+import designsystem.component.TeamMatchesLoading
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 /**
  * Seasons tab for the League Detail screen.
@@ -48,7 +60,8 @@ fun LeagueSeasonsScreen(
     val seasons = leagueItem?.seasons ?: emptyList()
 
     // Map: year -> (winner, runnerUp) once loaded
-    val seasonWinners = remember { mutableStateMapOf<Int, Pair<Standings.Response.League.Standing?, Standings.Response.League.Standing?>?>() }
+    val seasonWinners =
+        remember { mutableStateMapOf<Int, Pair<Standings.Response.League.Standing?, Standings.Response.League.Standing?>?>() }
 
 
 
@@ -72,7 +85,8 @@ fun LeagueSeasonsScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -80,30 +94,33 @@ fun LeagueSeasonsScreen(
         items(sorted) { season ->
             season ?: return@items
             val year = season.year ?: return@items
-            
+
             LaunchedEffect(year) {
                 if (season.coverage?.standings == true && seasonWinners[year] == null) {
-                    viewModel.getStanding(viewModel.leagueId, year.toString()).collectLatest { result ->
-                        when (result) {
-                            is com.football.common.result.Result.Success -> {
-                                val flat = result.data.response
-                                    ?.flatMap { it?.league?.standings.orEmpty() }
-                                    ?.flatten()
-                                    ?.sortedBy { it.rank }
-                                seasonWinners[year] = Pair(
-                                    flat?.firstOrNull { it.rank == 1 },
-                                    flat?.firstOrNull { it.rank == 2 }
-                                )
-                            }
-                            is com.football.common.result.Result.Error -> {
-                                // Stop shimmering on error by setting non-null result
-                                seasonWinners[year] = Pair(null, null)
-                            }
-                            else -> {
-                                // Handle loading or other states if necessary
+                    viewModel.getStanding(viewModel.leagueId, year.toString())
+                        .collectLatest { result ->
+                            when (result) {
+                                is com.football.common.result.Result.Success -> {
+                                    val flat = result.data.response
+                                        ?.flatMap { it?.league?.standings.orEmpty() }
+                                        ?.flatten()
+                                        ?.sortedBy { it.rank }
+                                    seasonWinners[year] = Pair(
+                                        flat?.firstOrNull { it.rank == 1 },
+                                        flat?.firstOrNull { it.rank == 2 }
+                                    )
+                                }
+
+                                is com.football.common.result.Result.Error -> {
+                                    // Stop shimmering on error by setting non-null result
+                                    seasonWinners[year] = Pair(null, null)
+                                }
+
+                                else -> {
+                                    // Handle loading or other states if necessary
+                                }
                             }
                         }
-                    }
                 }
             }
 
@@ -154,7 +171,10 @@ private fun SeasonRow(
                                 fontWeight = FontWeight.Medium
                             ),
                             modifier = Modifier
-                                .background(Color(0xFF4CAF50).copy(alpha = 0.15f), RoundedCornerShape(4.dp))
+                                .background(
+                                    Color(0xFF4CAF50).copy(alpha = 0.15f),
+                                    RoundedCornerShape(4.dp)
+                                )
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
@@ -195,7 +215,9 @@ private fun SeasonRow(
             } else if (season.coverage?.standings == true) {
                 // Standings available but loading
                 Spacer(Modifier.height(8.dp))
-                TeamMatchesLoading(Modifier.fillMaxWidth().height(36.dp))
+                TeamMatchesLoading(Modifier
+                    .fillMaxWidth()
+                    .height(36.dp))
             }
 
             // Coverage badges
@@ -271,7 +293,11 @@ private fun CoverageBadges(coverage: Leagues.Response.Season.Coverage?) {
 // ==========================================
 
 @Preview(name = "LeagueSeasons Loading (Light)", showBackground = true)
-@Preview(name = "LeagueSeasons Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "LeagueSeasons Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun LeagueSeasonsLoadingPreview() {
     FootballTheme {

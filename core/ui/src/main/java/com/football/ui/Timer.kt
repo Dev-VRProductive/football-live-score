@@ -2,6 +2,7 @@ package com.football.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,12 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import com.football.common.extensions.formatTimeStamp
 import designsystem.component.MinSpace
 import designsystem.theme.FootballTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.tooling.preview.Preview
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -92,7 +92,11 @@ fun getTimeDifference(futureTimestamp: Long, timeZone: String): String {
 // ==========================================
 
 @Preview(name = "TimerCountdown (Light)", showBackground = true)
-@Preview(name = "TimerCountdown (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "TimerCountdown (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun TimerWithFutureTimestampPreview() {
     FootballTheme {
@@ -102,9 +106,20 @@ fun TimerWithFutureTimestampPreview() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(text = "20:00", fontWeight = FontWeight.Light, color = Color.White, textAlign = TextAlign.Center)
+                Text(
+                    text = "20:00",
+                    fontWeight = FontWeight.Light,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
                 MinSpace()
-                Text(text = "01:30:00", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center)
+                Text(
+                    text = "01:30:00",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }

@@ -9,7 +9,7 @@ data class PlayerTeams(
     @SerialName("response")
     val response: List<Response> = arrayListOf()
 ) {
-@Serializable
+    @Serializable
     data class Response(
         @SerialName("seasons")
         val seasons: List<Int> = arrayListOf(),

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -73,7 +72,6 @@ import com.football.common.result.Result
 import com.football.model.League
 import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
-import com.football.score.player.BuildConfig
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
@@ -87,7 +85,6 @@ import designsystem.component.SmallSpace
 import designsystem.component.SmallTeamIcon
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
-import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,7 +107,7 @@ fun PlayerDetailScreen(
     var profileInfo by remember { mutableStateOf<PlayerStatistics.Response?>(null) }
     var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
-    val context= LocalContext.current
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.getAdListing().collectLatest {
             if (it != null) {
@@ -180,110 +177,110 @@ fun PlayerDetailScreen(
                     .fillMaxSize()
                     .nestedScroll(nestedScrollConnection)
             ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = toolbarHeight)
-                    .then(
-                        if (scrollOffset == 0f) {
-                            Modifier.wrapContentHeight()
-                        } else {
-                            Modifier.height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = toolbarHeight)
+                        .then(
+                            if (scrollOffset == 0f) {
+                                Modifier.wrapContentHeight()
+                            } else {
+                                Modifier.height(toolbarHeight + (headerHeight - toolbarHeight) * scrollProgress)
+                            }
+                        )
+                        .background(Color(viewModel.colorCode.defaultColor()))
+                        .clipToBounds()
+                ) {
+                    PlayerHeaderContent(
+                        viewModel = viewModel,
+                        profile = profileInfo,
+                        progress = scrollProgress,
+                        onHeightMeasured = {
+                            headerHeight = it
                         }
                     )
-                    .background(Color(viewModel.colorCode.defaultColor()))
-                    .clipToBounds()
-            ) {
-                PlayerHeaderContent(
-                    viewModel = viewModel,
-                    profile = profileInfo,
-                    progress = scrollProgress,
-                    onHeightMeasured = {
-                        headerHeight = it
-                    }
-                )
 
-                val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
-                val appBarColor =
-                    Color(viewModel.colorCode.defaultColor()).copy(alpha = appBarAlpha)
+                    val appBarAlpha = (1f - scrollProgress * 2f).coerceIn(0f, 1f)
+                    val appBarColor =
+                        Color(viewModel.colorCode.defaultColor()).copy(alpha = appBarAlpha)
 
-                FootballTopAppBar(
-                    color = appBarColor,
-                    title = {
-                        if (appBarAlpha > 0.5f) {
-                            Text(
-                                text = viewModel.name.toStringOrEmpty(),
-                                color = Color.White.copy(alpha = appBarAlpha),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 4.dp)
-                        ) {
-                            onBack?.let { backFunc ->
-                                IconButton(onClick = backFunc) {
-                                    Icon(
-                                        imageVector = designsystem.icon.NiaIcons.ArrowBack,
-                                        contentDescription = "Back",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
-                            }
-
-                            PlayerYearDropdown(
-                                selectedYear = selectedYear.value,
-                                seasons = items.value,
-                                onYearSelected = { viewModel.updateSelectedYear(it) }
-                            )
-                        }
-                    },
-                    actions = {
-                        Row {
-                            SmallSpace()
-                            profileInfo?.player?.apply {
-                                FavUnFavBtn(
-                                    onFollowClick = {
-                                        if (it) {
-                                            viewModel.logFavoriteAction()
-                                            viewModel.addPlayerToFollowing(this)
-                                        } else {
-                                            viewModel.removePlayerToFollowing(this)
-                                        }
-                                    }, modifier = Modifier.align(Alignment.CenterVertically),
-                                    isFollowing = isFollowing
+                    FootballTopAppBar(
+                        color = appBarColor,
+                        title = {
+                            if (appBarAlpha > 0.5f) {
+                                Text(
+                                    text = viewModel.name.toStringOrEmpty(),
+                                    color = Color.White.copy(alpha = appBarAlpha),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp
                                 )
                             }
-                            SmallSpace()
-                        }
+                        },
+                        navigationIcon = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(start = 4.dp)
+                            ) {
+                                onBack?.let { backFunc ->
+                                    IconButton(onClick = backFunc) {
+                                        Icon(
+                                            imageVector = designsystem.icon.NiaIcons.ArrowBack,
+                                            contentDescription = "Back",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                    }
+                                }
 
-                    },
-                    modifier = Modifier
-                        .statusBarsPadding()
-                        .testTag("niaTopAppBar"),
-                )
-            }
+                                PlayerYearDropdown(
+                                    selectedYear = selectedYear.value,
+                                    seasons = items.value,
+                                    onYearSelected = { viewModel.updateSelectedYear(it) }
+                                )
+                            }
+                        },
+                        actions = {
+                            Row {
+                                SmallSpace()
+                                profileInfo?.player?.apply {
+                                    FavUnFavBtn(
+                                        onFollowClick = {
+                                            if (it) {
+                                                viewModel.logFavoriteAction()
+                                                viewModel.addPlayerToFollowing(this)
+                                            } else {
+                                                viewModel.removePlayerToFollowing(this)
+                                            }
+                                        }, modifier = Modifier.align(Alignment.CenterVertically),
+                                        isFollowing = isFollowing
+                                    )
+                                }
+                                SmallSpace()
+                            }
 
-            Box(modifier = Modifier.weight(1f)) {
-                PlayerPage(
-                    viewModel = viewModel,
-                    onPlayerClick = onPlayerClick,
-                    onLeagueClick = onLeagueClick
-                )
+                        },
+                        modifier = Modifier
+                            .statusBarsPadding()
+                            .testTag("niaTopAppBar"),
+                    )
+                }
+
+                Box(modifier = Modifier.weight(1f)) {
+                    PlayerPage(
+                        viewModel = viewModel,
+                        onPlayerClick = onPlayerClick,
+                        onLeagueClick = onLeagueClick
+                    )
+                }
             }
         }
-    }
-        
+
         if (adUnit != null) {
             FormatAd(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding(),
-                
+
                 adUnit = adUnit
             )
         }
@@ -482,6 +479,7 @@ fun PlayerPage(
                     2 -> PlayerTransferScreen(
                         onPlayerClick = onPlayerClick
                     )
+
                     3 -> PlayerTrophiesScreen()
 
                 }
@@ -497,7 +495,11 @@ fun PlayerPage(
 // ==========================================
 
 @Preview(name = "Player Detail Loading (Light)", showBackground = true)
-@Preview(name = "Player Detail Loading (Dark)", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Preview(
+    name = "Player Detail Loading (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
 @Composable
 fun PlayerDetailLoadingPreview() {
     FootballTheme {

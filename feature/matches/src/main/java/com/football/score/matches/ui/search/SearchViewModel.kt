@@ -91,7 +91,7 @@ class SearchViewModel @Inject constructor(
                 }?.let {
                     _items.value = Result.Success(it)
                 }
-            }else{
+            } else {
                 leagueUseCase.getLeaguesData().collectLatest { result ->
                     if (result is Result.Success) {
                         cachedLeagues = result.data

@@ -41,6 +41,8 @@ data class MatchDetailRoute(
     val statusShort: String = "",
     val statusElapsed: Int = 0,
     val kickoffDate: String = "",
+    val kickoffTimestamp: Long = 0,
+    val kickoffTimezone: String = "",
     val leagueName: String = "",
     val leagueLogo: String = "",
     val leagueRound: String = "",
@@ -96,6 +98,8 @@ fun NavController.navigateToMatchDetail(
             statusShort = match.fixture?.status?.short.toStringOrEmpty(),
             statusElapsed = match.fixture?.status?.elapsed ?: 0,
             kickoffDate = match.fixture?.date.toStringOrEmpty(),
+            kickoffTimestamp = match.fixture?.timestamp ?: 0,
+            kickoffTimezone = match.fixture?.timezone.toStringOrEmpty(),
             leagueName = match.league?.name.toStringOrEmpty(),
             leagueLogo = match.league?.logo.toStringOrEmpty(),
             leagueRound = match.league?.round.toStringOrEmpty()
