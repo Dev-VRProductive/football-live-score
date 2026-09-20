@@ -77,6 +77,7 @@ import designsystem.theme.FootballTheme
 fun MatchHeader(
     matchDetailArgs: MatchDetailRoute,
     matchDetailsResult: Result<FixtureDetail.Response>,
+    isFetchingFreshData: Boolean = false,
     progress: Float = 1f,
     onFlagClick: ((TeamNav) -> Unit)?,
     onHeightMeasured: ((androidx.compose.ui.unit.Dp) -> Unit)? = null
@@ -413,6 +414,22 @@ fun MatchHeader(
         // a permanently-empty or permanently-full bar isn't "progress", it's just a static line.
         if (matchData != null && isMatchProgressVisible(matchData.fixture)) {
             MatchProgressBar(fixture = matchData.fixture)
+        }
+
+        // Thin indeterminate bar confirming the seeded header (team names/score already painted
+        // from nav args) is still waiting on the real fixtures?id= response — placed at the very
+        // bottom of the header, below everything else (including MatchProgressBar), not at the
+        // top. Never shown for the no-seed fallback path (matchData null), which already has its
+        // own full MatchHeaderCenterSkeleton above.
+        if (matchData != null && isFetchingFreshData) {
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp),
+                color = Color.White.copy(alpha = 0.85f),
+                trackColor = Color.White.copy(alpha = 0.2f),
+                strokeCap = StrokeCap.Square
+            )
         }
     }
 }

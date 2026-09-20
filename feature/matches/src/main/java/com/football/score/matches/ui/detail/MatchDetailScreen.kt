@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -156,6 +158,7 @@ fun FixtureDetailScreen(
 
     val tabs = matchDetailViewModel.tabs.collectAsStateWithLifecycle()
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
+    val isFetchingFreshData by matchDetailViewModel.isFetchingFreshData.collectAsStateWithLifecycle()
 
     val toolbarHeight = 80.dp
     var headerHeight by remember { mutableStateOf(260.dp) }
@@ -196,6 +199,7 @@ fun FixtureDetailScreen(
             MatchHeader(
                 matchDetailArgs = matchDetailViewModel.matchDetail,
                 matchDetailsResult = matchDetails,
+                isFetchingFreshData = isFetchingFreshData,
                 progress = scrollProgress,
                 onFlagClick = onFlagClick,
                 onHeightMeasured = {
@@ -342,6 +346,7 @@ private fun FixtureDetailAppBar(
 ) {
 
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
+    val isFetchingFreshData by matchDetailViewModel.isFetchingFreshData.collectAsStateWithLifecycle()
     val canShowPinWidget = remember(matchDetails) {
         (matchDetails as? Result.Success)?.data?.fixture?.status?.short?.canShowElapsedTime()
             ?: false
@@ -350,70 +355,90 @@ private fun FixtureDetailAppBar(
     // Show background when collapsed for button visibility
     val appBarColor = Color.Transparent
 
-    FootballTopAppBar(
-        modifier = Modifier.statusBarsPadding(),
-        color = appBarColor,
-        navigationIcon = {
-            if (onBack != null) {
-                BackItem(onBack)
-            }
-        },
-        title = {
-            // Compact bar snaps to fully opaque well before the hero below is done fading out
-            // (starts at 50% collapsed, fully formed by 80%), so it reads as a crisp toolbar
-            // rather than lingering half-transparent alongside the fading hero content.
-            val titleAlpha = ((progress - 0.5f) / 0.3f).coerceIn(0f, 1f)
-            if (titleAlpha > 0f && matchDetails is Result.Success) {
-                val data = (matchDetails as Result.Success).data
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 16.dp)
-                        .graphicsLayer { alpha = titleAlpha.coerceIn(0f, 1f) },
-                    horizontalArrangement = Arrangement.spacedBy(
-                        16.dp,
-                        Alignment.CenterHorizontally
-                    ),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    FootImage(
-                        url = data.teams?.home?.logo.toStringOrEmpty(),
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Text(
-                        text = "${data.goals?.home ?: 0}",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = data.fixture?.status?.short ?: "FT",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = "${data.goals?.away ?: 0}",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    )
-                    FootImage(
-                        url = data.teams?.away?.logo.toStringOrEmpty(),
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
-        },
-        actions = {
-            Row {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canShowPinWidget) {
-                    PinMatchWidgetButton()
-                }
-                MinSpace()
-            }
+    // Compact bar snaps to fully opaque well before the hero below is done fading out (starts at
+    // 50% collapsed, fully formed by 80%), so it reads as a crisp toolbar rather than lingering
+    // half-transparent alongside the fading hero content.
+    val titleAlpha = ((progress - 0.5f) / 0.3f).coerceIn(0f, 1f)
 
-        },
-    )
+    Box {
+        FootballTopAppBar(
+            modifier = Modifier.statusBarsPadding(),
+            color = appBarColor,
+            navigationIcon = {
+                if (onBack != null) {
+                    BackItem(onBack)
+                }
+            },
+            title = {
+                if (titleAlpha > 0f && matchDetails is Result.Success) {
+                    val data = (matchDetails as Result.Success).data
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = 16.dp)
+                            .graphicsLayer { alpha = titleAlpha.coerceIn(0f, 1f) },
+                        horizontalArrangement = Arrangement.spacedBy(
+                            16.dp,
+                            Alignment.CenterHorizontally
+                        ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FootImage(
+                            url = data.teams?.home?.logo.toStringOrEmpty(),
+                            modifier = Modifier.size(28.dp)
+                        )
+                        Text(
+                            text = "${data.goals?.home ?: 0}",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = data.fixture?.status?.short ?: "FT",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.7f)
+                        )
+                        Text(
+                            text = "${data.goals?.away ?: 0}",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        FootImage(
+                            url = data.teams?.away?.logo.toStringOrEmpty(),
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+            },
+            actions = {
+                Row {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canShowPinWidget) {
+                        PinMatchWidgetButton()
+                    }
+                    MinSpace()
+                }
+
+            },
+        )
+
+        // Same "still confirming real data" signal as MatchHeader's own bar, moved here too —
+        // MatchHeader fades out once the hero has scrolled mostly out of view, and this compact
+        // bar is the only thing left on screen at that point, so without this the indicator would
+        // simply vanish partway through a scroll instead of handing off to the collapsed toolbar.
+        if (isFetchingFreshData && titleAlpha > 0f) {
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .graphicsLayer { alpha = titleAlpha },
+                color = Color.White.copy(alpha = 0.85f),
+                trackColor = Color.White.copy(alpha = 0.2f),
+                strokeCap = StrokeCap.Square
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

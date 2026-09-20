@@ -681,14 +681,19 @@ fun TodayMatchListingContent(
                     leadingIcon = {
                         // A plain coral dot instead of the ball icon — matches the reference look
                         // and reads as a "status" indicator (like a recording/live dot) rather
-                        // than a decorative icon.
+                        // than a decorative icon. Once the chip itself turns red (selected), the
+                        // coral dot would nearly disappear against it, so it switches to white too.
                         Box(
                             modifier = Modifier
                                 .size(8.dp)
-                                .background(designsystem.component.liveChipDotColor(), CircleShape)
+                                .background(
+                                    if (liveMatch) Color.White else designsystem.component.liveChipDotColor(),
+                                    CircleShape
+                                )
                         )
                     }, label = {
-                        val labelColor = designsystem.component.liveChipLabelColor()
+                        val labelColor =
+                            if (liveMatch) Color.White else designsystem.component.liveChipLabelColor()
                         // Only append a count once there's something to show — "Live 0" reads as
                         // broken/discouraging, plain "Live" doesn't.
                         if (liveMatchCount > 0) {

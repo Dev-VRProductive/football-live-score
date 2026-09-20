@@ -64,6 +64,17 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
+            // proguard-rules.pro was never actually wired into the build — R8 ran with none of
+            // its keep rules applied, only whatever consumer rules ship inside dependency AARs.
+            // That silently stripped the no-arg constructor Firestore's toObject() reflection
+            // needs on this app's own model classes (rule #12 in that file exists specifically
+            // to prevent this), breaking every Firestore-backed POJO read in release builds only
+            // — RuntimeException: "Could not deserialize object ... does not define a
+            // no-argument constructor" — while debug (unminified) was unaffected.
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             optimization {
                 enable = true // Enables code and resource optimizations.
             }

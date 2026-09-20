@@ -55,6 +55,14 @@ class MatchDetailViewModel @Inject constructor(
     private val _matchDetails = MutableStateFlow(seedMatchDetails(matchDetail))
     val matchDetails: StateFlow<Result<FixtureDetail.Response>> = _matchDetails.asStateFlow()
 
+    // True only for the gap between painting the seed and the first real fixtures?id= response
+    // landing — the loader that used to cover the whole "data is fetching" wait now only needs to
+    // cover this narrower window, since the seed itself already answers "is data fetching" for
+    // everything else. Starts false when there was no seed to begin with (matchDetails already
+    // Result.Loading()), since that path keeps its own full loader (MatchHeaderCenterSkeleton).
+    private val _isFetchingFreshData = MutableStateFlow(_matchDetails.value is Result.Success)
+    val isFetchingFreshData: StateFlow<Boolean> = _isFetchingFreshData.asStateFlow()
+
     private fun seedMatchDetails(route: MatchDetailRoute): Result<FixtureDetail.Response> {
         // statusShort is only ever blank when this route came from a source that doesn't carry
         // the extra fields at all (e.g. NiaNavHost's deep-link parsing for a push notification or
@@ -226,6 +234,7 @@ class MatchDetailViewModel @Inject constructor(
                         is Result.Success -> {
                             _matchDetails.value = Result.Success(result.data)
                             updateTabs(result.data)
+                            _isFetchingFreshData.value = false
                         }
 
                         is Result.Loading -> {
@@ -234,6 +243,7 @@ class MatchDetailViewModel @Inject constructor(
 
                         is Result.Error -> {
                             _matchDetails.value = Result.Error(result.exception)
+                            _isFetchingFreshData.value = false
                         }
                     }
                 }

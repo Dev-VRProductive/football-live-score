@@ -204,6 +204,11 @@ private fun isAppInDarkTheme(): Boolean = MaterialTheme.colorScheme.background.l
 fun liveChipContainerColor(): Color =
     if (isAppInDarkTheme()) Color(0xFF1C1C1E) else Color(0xFFF5F5F5)
 
+// Same solid red in both themes — a deliberate departure from this chip's usual light/dark
+// pairing, since "the live filter is on" is a state change, not a theme-dependent surface.
+@Composable
+fun liveChipSelectedContainerColor(): Color = Color(0xFFE53935)
+
 @Composable
 fun liveChipLabelColor(): Color =
     if (isAppInDarkTheme()) Color.White else Color(0xFF2B2B2B)
@@ -262,19 +267,20 @@ fun LiveChip(
             focusedElevation = 6.dp,
             hoveredElevation = 8.dp
         ),
-        // Same pill regardless of selected state — the toggle still works, it just no longer
-        // needs a jarring color swap to communicate it; the leading dot (colored at the call
-        // site) and the match list itself already carry that signal.
+        // Selecting the chip (tapping it to filter down to live matches) turns it red — a clear
+        // "this is active" signal — while the unselected state keeps the existing theme-aware
+        // pill color unchanged. White label/icon on selected since the theme-aware colors
+        // (built for a light/dark pill, not a red one) wouldn't contrast reliably against it.
         colors = FilterChipDefaults.filterChipColors(
             labelColor = liveChipLabelColor(),
-            selectedLabelColor = liveChipLabelColor(),
+            selectedLabelColor = Color.White,
             iconColor = liveChipLabelColor(),
-            selectedLeadingIconColor = liveChipLabelColor(),
+            selectedLeadingIconColor = Color.White,
             disabledContainerColor = liveChipContainerColor(),
             disabledLabelColor = liveChipLabelColor(),
             disabledLeadingIconColor = liveChipLabelColor().copy(alpha = NiaChipDefaults.DISABLED_CHIP_CONTENT_ALPHA),
-            selectedContainerColor = liveChipContainerColor(),
-            disabledSelectedContainerColor = liveChipContainerColor(),
+            selectedContainerColor = liveChipSelectedContainerColor(),
+            disabledSelectedContainerColor = liveChipSelectedContainerColor(),
             containerColor = liveChipContainerColor(),
         ),
     )
