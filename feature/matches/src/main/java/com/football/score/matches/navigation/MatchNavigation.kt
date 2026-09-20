@@ -13,14 +13,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.football.common.extensions.MatchDetailRoute
-import com.football.common.extensions.SearchRoute
 import com.football.model.Fixtures
 import com.football.model.League
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
 import com.football.score.matches.ui.detail.MatchDetailScreen
 import com.football.score.matches.ui.list.MatchesScreen
-import com.football.score.matches.ui.search.SearchScreen
 import kotlinx.serialization.Serializable
 
 
@@ -108,51 +106,6 @@ fun NavGraphBuilder.matchDetailScreen(
             // You can pass `args` to the screen if needed
         )
     }
-}
-
-
-fun NavGraphBuilder.searchScreen(
-    onLeagueClick: (League) -> Unit,
-    onTeamClick: (TeamNav?) -> Unit,
-    onPlayerClick: (PlayerNav) -> Unit,
-    onFixtureClick: (Fixtures.Response) -> Unit,
-    onBack: () -> Unit
-) {
-    composable<SearchRoute>(
-        enterTransition = {
-            slideInHorizontally(
-                initialOffsetX = { it },
-                animationSpec = tween(300)
-            ) + fadeIn(animationSpec = tween(300))
-        },
-        exitTransition = {
-            slideOutHorizontally(
-                targetOffsetX = { -it / 4 },
-                animationSpec = tween(300)
-            ) + fadeOut(animationSpec = tween(300))
-        },
-        popEnterTransition = {
-            slideInHorizontally(
-                initialOffsetX = { -it / 4 },
-                animationSpec = tween(300)
-            ) + fadeIn(animationSpec = tween(300))
-        },
-        popExitTransition = {
-            slideOutHorizontally(
-                targetOffsetX = { it },
-                animationSpec = tween(300)
-            ) + fadeOut(animationSpec = tween(300))
-        }
-    ) { backStackEntry ->
-        SearchScreen(
-            onBack = onBack,
-            onLeagueClick = onLeagueClick,
-            onTeamClick = onTeamClick,
-            onPlayerClick = onPlayerClick,
-            onFixtureClick = onFixtureClick
-        )
-    }
-
 }
 
 

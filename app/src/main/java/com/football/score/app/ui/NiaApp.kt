@@ -2,21 +2,29 @@ package com.football.score.app.ui
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +36,7 @@ import androidx.compose.material3.SnackbarDuration.Short
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult.ActionPerformed
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -63,13 +72,21 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.football.common.Utils
-import com.football.common.extensions.navigateToSearch
+import com.football.common.extensions.navigateToLeagueDetail
+import com.football.common.extensions.navigateToMatchDetail
+import com.football.common.extensions.navigateToPlayerDetail
+import com.football.common.extensions.navigateToTeamDetail
 import com.football.common.extensions.toStringOrEmpty
 import com.football.data.util.NetworkMonitor
+import com.football.model.Fixtures
+import com.football.model.League
+import com.football.model.navigation.PlayerNav
+import com.football.model.navigation.TeamNav
 import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.app.navigation.NiaNavHost
 import com.football.score.app.navigation.TopLevelDestination
+import com.football.score.matches.ui.search.SearchScreen
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
 import designsystem.component.NiaNavigationSuiteScaffold
@@ -111,6 +128,13 @@ fun NiaApp(
     var matchDateChange by remember { mutableStateOf("") }
     var currentMatch by remember { mutableStateOf("") }
     var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
+
+    // Search used to be its own nav destination (navController.navigateToSearch), replacing
+    // whatever screen was underneath. It's now an in-place overlay — same pattern as showSheet/
+    // DatePickerBottomSheet below — so it draws on top of the current screen instead of
+    // navigating away from it.
+    var showSearch by remember { mutableStateOf(false) }
+    var searchType by remember { mutableStateOf("") }
 
     // Matches screen's overflow menu (⋮ next to the calendar icon) lives in the shared top app
     // bar, outside MatchesScreen's own composition — MatchesScreen pushes its sortByTime state
@@ -155,7 +179,8 @@ fun NiaApp(
         },
         onNavigateToNews = { appState.navigateToNews() },
         onSearch = { query ->
-            navController.navigateToSearch(query, currentMatch)
+            searchType = query
+            showSearch = true
             niaAppViewModel.logEventForSearchAction()
         },
         onMatchScheduleClick = {
@@ -165,7 +190,27 @@ fun NiaApp(
         matchesSortByTime = matchesSortByTime,
         onToggleMatchesSortByTime = onToggleMatchesSortByTime,
         onCollapseAllLeagues = onCollapseAllLeagues,
-        onExpandAllLeagues = onExpandAllLeagues
+        onExpandAllLeagues = onExpandAllLeagues,
+        showSearch = showSearch,
+        searchType = searchType,
+        searchDate = currentMatch,
+        onDismissSearch = { showSearch = false },
+        onSearchLeagueClick = { league ->
+            showSearch = false
+            navController.navigateToLeagueDetail(league)
+        },
+        onSearchTeamClick = { team ->
+            showSearch = false
+            navController.navigateToTeamDetail(team)
+        },
+        onSearchPlayerClick = { player ->
+            showSearch = false
+            navController.navigateToPlayerDetail(player)
+        },
+        onSearchFixtureClick = { fixture ->
+            showSearch = false
+            navController.navigateToMatchDetail(fixture)
+        }
     ) { padding, shouldShowTopAppBar ->
         // This lambda holds the actual NavHost content injection
         NiaNavHost(
@@ -185,6 +230,11 @@ fun NiaApp(
                 onToggleMatchesSortByTime = toggle
                 onCollapseAllLeagues = collapseAll
                 onExpandAllLeagues = expandAll
+            },
+            onSearch = { query ->
+                searchType = query
+                showSearch = true
+                niaAppViewModel.logEventForSearchAction()
             },
             uri = deeplink
         )
@@ -213,6 +263,14 @@ fun NiaAppContent(
     onToggleMatchesSortByTime: () -> Unit = {},
     onCollapseAllLeagues: () -> Unit = {},
     onExpandAllLeagues: () -> Unit = {},
+    showSearch: Boolean = false,
+    searchType: String = "",
+    searchDate: String = "",
+    onDismissSearch: () -> Unit = {},
+    onSearchLeagueClick: (League) -> Unit = {},
+    onSearchTeamClick: (TeamNav?) -> Unit = {},
+    onSearchPlayerClick: (PlayerNav) -> Unit = {},
+    onSearchFixtureClick: (Fixtures.Response) -> Unit = {},
     content: @Composable (PaddingValues, Boolean) -> Unit // NavHost injection
 ) {
     val topLevelDestinations = TopLevelDestination.entries
@@ -294,6 +352,11 @@ fun NiaAppContent(
         modifier = Modifier.fillMaxSize(),
         windowAdaptiveInfo = windowAdaptiveInfo,
     ) {
+      // Search overlays only this content slot, not the navigation suite item strip that
+      // NiaNavigationSuiteScaffold draws around it (the real bottom nav bar/rail) — mirrors
+      // FotMob, where the bottom tab bar stays fully visible and interactive while its search
+      // panel is open, instead of the panel burying it under a full-screen replacement.
+      Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.semantics {
                 testTagsAsResourceId = true
@@ -391,6 +454,64 @@ fun NiaAppContent(
                 }
             }
         }
+
+        // The overlay isn't a real nav destination, so nothing normally consumes system back
+        // while it's open. SearchScreen's own SearchBar registers its own back handler while
+        // expanded and is usually the first to see the press (redirected to onDismissSearch —
+        // see its onExpandedChange), but that handler only exists while the SearchBar is
+        // actually composed and expanded; if it isn't (e.g. mid-recomposition), an unhandled
+        // back press falls through to the Activity's default behavior and exits the whole app
+        // instead of just closing search. This is the guaranteed fallback for that gap.
+        androidx.activity.compose.BackHandler(enabled = showSearch) {
+            onDismissSearch()
+        }
+
+        // FotMob-style search: a top-anchored panel that overlaps the current screen instead of
+        // replacing it — a dim scrim over the content below (tapping it dismisses, like tapping
+        // outside any dropdown), the panel itself capped short of the full height so the scrim
+        // remains visible and reachable beneath it, and rounded only at the bottom edge since it
+        // sits flush against the top of this content area.
+        AnimatedVisibility(
+            visible = showSearch,
+            enter = fadeIn(tween(200)),
+            exit = fadeOut(tween(200)),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.6f))
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) { onDismissSearch() }
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(0.8f)
+                        .align(Alignment.TopCenter)
+                        // Consumes taps so they don't fall through to the scrim's dismiss handler
+                        // behind it.
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) {},
+                    shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    SearchScreen(
+                        type = searchType,
+                        date = searchDate,
+                        onBack = onDismissSearch,
+                        onLeagueClick = onSearchLeagueClick,
+                        onTeamClick = onSearchTeamClick,
+                        onPlayerClick = onSearchPlayerClick,
+                        onFixtureClick = onSearchFixtureClick
+                    )
+                }
+            }
+        }
+      }
     }
 
 }

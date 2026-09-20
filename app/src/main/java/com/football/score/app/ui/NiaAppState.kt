@@ -157,7 +157,6 @@ class NiaAppState(
         )
     }
 
-    fun navigateToSearch() /*= navController.navigateToSearch()*/ {}
 }
 
 /**

@@ -25,7 +25,6 @@ import com.football.common.extensions.navigateToLeagueDetail
 import com.football.common.extensions.navigateToMatchDetail
 import com.football.common.extensions.navigateToNewsDetail
 import com.football.common.extensions.navigateToPlayerDetail
-import com.football.common.extensions.navigateToSearch
 import com.football.common.extensions.navigateToTeamDetail
 import com.football.common.extensions.navigateToVideoDetail
 import com.football.common.extensions.navigateToWebPage
@@ -39,7 +38,6 @@ import com.football.score.league.navigation.leagueScreen
 import com.football.score.matches.navigation.MatchRoute
 import com.football.score.matches.navigation.matchDetailScreen
 import com.football.score.matches.navigation.matchesScreen
-import com.football.score.matches.navigation.searchScreen
 import com.football.score.more.navigation.moreScreen
 import com.football.score.news.navigation.newsDetailScreen
 import com.football.score.news.navigation.newsScreen
@@ -63,6 +61,7 @@ fun NiaNavHost(
         onCollapseAllLeagues: () -> Unit,
         onExpandAllLeagues: () -> Unit
     ) -> Unit = { _, _, _, _ -> },
+    onSearch: (String) -> Unit = {},
     uri: Uri? = null
 ) {
     val navController = appState.navController
@@ -181,13 +180,6 @@ fun NiaNavHost(
             onOverflowState = onMatchesOverflowState
         )
         leagueScreen(navController::navigateToLeagueDetail)
-        searchScreen(
-            onBack = navController::onBack,
-            onLeagueClick = navController::navigateToLeagueDetail,
-            onTeamClick = navController::navigateToTeamDetail,
-            onPlayerClick = navController::navigateToPlayerDetail,
-            onFixtureClick = navController::navigateToMatchDetail
-        )
         moreScreen(
             onWebPage = mainNavHostController::navigateToWebPage,
             onVideoDetail = mainNavHostController::navigateToVideoDetail
@@ -212,7 +204,7 @@ fun NiaNavHost(
             onFixtureClick = navController::navigateToMatchDetail,
             onPlayerClick = navController::navigateToPlayerDetail,
             onLeagueClick = navController::navigateToLeagueDetail,
-            onTeamSearch = navController::navigateToSearch,
+            onTeamSearch = onSearch,
             onTeamClick = navController::navigateToTeamDetail
         )
         playerDetailScreen(

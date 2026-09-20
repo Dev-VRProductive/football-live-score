@@ -3,11 +3,9 @@ package com.football.score.matches.ui.search
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SEARCH_TYPE
 import com.football.analytics.AnalyticsHelper
-import com.football.common.extensions.SearchRoute
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.domain.domain.LeagueUseCase
@@ -46,8 +44,6 @@ class SearchViewModel @Inject constructor(
     private val _selectedDate = MutableStateFlow(savedStateHandle.get<String>("date") ?: "")
     val selectedDate: StateFlow<String> = _selectedDate
     private var searchType: String = ""
-
-    val search = savedStateHandle.toRoute<SearchRoute>()
 
     // Backs the "trending" chip row shown on the empty Players search state — reuses the
     // same suggested-players source the onboarding flow already uses, rather than a

@@ -89,6 +89,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
+    type: String = "",
+    date: String = "",
     onLeagueClick: (League) -> Unit,
     onTeamClick: (TeamNav?) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
@@ -101,9 +103,29 @@ fun SearchScreen(
     val trendingPlayers by viewModel.trendingPlayers.collectAsStateWithLifecycle()
     val selectedDate = viewModel.selectedDate.collectAsStateWithLifecycle(null)
     var query by remember { mutableStateOf("") }
+
+    // SearchScreen is shown as an in-place overlay (not a nav destination), so there's no
+    // NavBackStackEntry to source these from — the overlay's opener passes them directly, and
+    // this seeds the ViewModel's own date state once per time the overlay is opened (this whole
+    // composable is torn down when the overlay is dismissed, so LaunchedEffect(Unit) re-runs
+    // fresh on every reopen).
+    LaunchedEffect(Unit) {
+        if (date.isNotBlank()) {
+            viewModel.updateDate(date)
+        }
+    }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     var isActive by remember { mutableStateOf(true) }
+    // SearchScreen is always shown already-expanded (it's a full-screen overlay, not a docked
+    // bar that grows into one) — Material3's SearchBar installs its own back handler while
+    // expanded and calls this with `false` on system back, which used to just collapse the bar
+    // in place, leaving an empty husk floating over a blank screen (the overlay itself stayed
+    // open with nothing in it). Since there's no "collapsed" state we ever want to show, a
+    // collapse request means the user backed out of search entirely.
+    val onExpandedChange: (Boolean) -> Unit = { active ->
+        if (active) isActive = true else onBack()
+    }
     var showSheet by remember { mutableStateOf(false) }
 
     var selectedHint by remember { mutableStateOf("") }
@@ -131,7 +153,7 @@ fun SearchScreen(
     var selectedChip by remember {
         mutableStateOf(
             viewModel.getType(
-                viewModel.search.type, chipItems
+                type, chipItems
             )
         )
     }
@@ -175,7 +197,7 @@ fun SearchScreen(
                     onQueryChange = { query = it },
                     onSearch = { keyboardController?.hide() },
                     expanded = isActive,
-                    onExpandedChange = { isActive = it },
+                    onExpandedChange = onExpandedChange,
                     placeholder = { Text(selectedHint) },
                     leadingIcon = {
                         Icon(
@@ -193,11 +215,21 @@ fun SearchScreen(
                                     onBack()
                                 })
                     },
-                    colors = SearchBarDefaults.colors().inputFieldColors
+                    // A separate SearchBarDefaults.colors() call defaults back to the tinted
+                    // container color even though the outer SearchBar below is set to
+                    // transparent — the input field paints its own container independently, so
+                    // it needs the same override or the cream tint reappears just on this row.
+                    colors = SearchBarDefaults.colors(containerColor = Color.Transparent).inputFieldColors
                 )
             },
             expanded = isActive,
-            onExpandedChange = { isActive = it },
+            onExpandedChange = onExpandedChange,
+            // Material3's default expanded-panel container is a tinted surface color (reads as
+            // a faint cream/lavender tint against this app's near-white background), not pure
+            // white. This panel is always shown inside the overlay's own Surface (see NiaApp.kt),
+            // so making it transparent lets that Surface's background show through directly
+            // instead of layering a second, mismatched tint on top — correct in both themes.
+            colors = SearchBarDefaults.colors(containerColor = Color.Transparent),
             modifier = Modifier
                 .focusRequester(focusRequester)
                 .focusable(),
@@ -237,14 +269,16 @@ fun SearchScreen(
                                     modifier = Modifier
                                         .size(15.dp)
                                         .align(Alignment.CenterVertically),
-                                    contentDescription = ""
+                                    contentDescription = "",
+                                    tint = Color.White
                                 )
                                 MinSpace()
                                 Text(
                                     Utils.getReadableMatchDate(
                                         context = context,
                                         selectedDate.value
-                                    ), modifier = Modifier
+                                    ), modifier = Modifier,
+                                    color = Color.White
                                 )
                             }
                             MinSpace()

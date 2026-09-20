@@ -408,8 +408,10 @@ fun MatchHeader(
         }
 
         // Live progress strip: flush against the bottom edge of the whole header block, below the
-        // scorers section when it is showing. Hidden entirely while match data hasn't loaded yet.
-        if (matchData != null) {
+        // scorers section when it is showing. Hidden while match data hasn't loaded yet, and also
+        // hidden for matches with nothing dynamic to show (not started yet, or already finished) —
+        // a permanently-empty or permanently-full bar isn't "progress", it's just a static line.
+        if (matchData != null && isMatchProgressVisible(matchData.fixture)) {
             MatchProgressBar(fixture = matchData.fixture)
         }
     }
@@ -435,11 +437,26 @@ private fun MatchProgressBar(
         progress = { animatedFraction },
         modifier = modifier
             .fillMaxWidth()
-            .height(3.dp),
-        color = Color.White, // Distinct from the header's primaryContainer background (DarkPurpleGray10 / 0xFF1DB954) so the fill is actually visible.
-        trackColor = Color.White.copy(alpha = 0.25f),
+            .height(6.dp),
+        // A bright lime green, not the brand green (DarkPurpleGray10 / 0xFF1DB954) the header
+        // background already uses — that exact color was tried first and was invisible against
+        // itself. This reads as clearly green while actually contrasting against the header.
+        color = Color(0xFFB2FF59),
+        // Thin (3.dp) and low-contrast (0.25 alpha) made the live fill hard to notice at a glance
+        // — thicker plus a more visible track gives it real presence instead of reading as a hairline.
+        trackColor = Color.White.copy(alpha = 0.4f),
         strokeCap = StrokeCap.Square
     )
+}
+
+/**
+ * Whether there's anything meaningful for [MatchProgressBar] to show. A match that hasn't
+ * started or has already finished renders as a permanently-empty or permanently-full static
+ * line — not actual "progress" — so the bar is hidden entirely rather than showing that.
+ */
+private fun isMatchProgressVisible(fixture: FixtureDetail.Response.Fixture?): Boolean {
+    val statusShort = fixture?.status?.short.toStringOrEmpty().lowercase()
+    return statusShort !in setOf("tbd", "ns", "pst", "canc", "ft", "aet", "pen", "wo", "awd")
 }
 
 /**

@@ -43,6 +43,28 @@ class MatchViewModel @Inject constructor(
     private var _isLive: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val live: Flow<Boolean> get() = _isLive
 
+    // Independent of whatever the LIVE toggle/date tab is currently showing, so the count on the
+    // LIVE button itself stays stable instead of flipping between toggle states — each toggle
+    // state's own fixtures?status=... query can land on a different upstream cache snapshot (seen
+    // elsewhere in this app's API), which would otherwise make the same button show a different
+    // count depending on whether the user had already tapped it.
+    private val _liveMatchCount = MutableStateFlow(0)
+    val liveMatchCount: Flow<Int> get() = _liveMatchCount
+
+    fun refreshLiveMatchCount(date: String) {
+        viewModelScope.launch {
+            matchUseCase.getFixtures(
+                FixtureQuery(date = date, timezone = ZoneId.systemDefault().toString(), status = liveMatches())
+            ).collectLatest { result ->
+                if (result is Result.Success) {
+                    _liveMatchCount.value = result.data
+                        .filterIsInstance<LeagueResponse>()
+                        .sumOf { it.leagueFixtures?.size ?: 0 }
+                }
+            }
+        }
+    }
+
     // "By time" view mode — flattens the date-grouped-by-league list into one chronological
     // list across all leagues, matching FotMob's "By time" toggle in its overflow menu.
     private val _sortByTime = MutableStateFlow(false)

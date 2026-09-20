@@ -539,6 +539,17 @@ fun TodayMatchListing(
     isSelected: Boolean
 ) {
     val liveMatch by matchViewModel.live.collectAsStateWithLifecycle(false)
+
+    // The LIVE button's count is independent of this page's own toggle/date-driven fetch above —
+    // see MatchViewModel.refreshLiveMatchCount's doc comment for why it needs its own query
+    // rather than being derived from whatever `fixtures` this page happens to be showing.
+    val isTodayOrOngoing = date.first == stringResource(R.string.today) || date.first == stringResource(R.string.ongoing)
+    LaunchedEffect(date.second, isTodayOrOngoing) {
+        if (isTodayOrOngoing) {
+            matchViewModel.refreshLiveMatchCount(date.second)
+        }
+    }
+
     val hasCache =
         remember(date.second, liveMatch) { matchViewModel.hasFetchedBefore(date.second, liveMatch) }
     val shouldLoad = isSelected || hasCache
@@ -596,6 +607,13 @@ fun TodayMatchListingContent(
     onToggleLive: () -> Unit,
     matchViewModel: MatchViewModel? = null
 ) {
+    // Sourced from MatchViewModel's own independent query (see refreshLiveMatchCount) rather than
+    // derived from `fixtures` above — deriving it from whichever list is currently on screen made
+    // the same button show a different count depending on whether the LIVE toggle was already on,
+    // since each toggle state's query can land on a different upstream cache snapshot.
+    val liveMatchCount by (matchViewModel?.liveMatchCount ?: kotlinx.coroutines.flow.flowOf(0))
+        .collectAsStateWithLifecycle(initialValue = 0)
+
     CommonPullToRefresh(isRefreshing, onRefresh) {
         when (fixtures) {
             is Result.Error -> MatchError(
@@ -661,20 +679,52 @@ fun TodayMatchListingContent(
                     selected = liveMatch,
                     onSelectedChange = { onToggleLive() },
                     leadingIcon = {
-                        Image(
-                            painter = painterResource(R.drawable.ic_live_ball),
-                            contentDescription = "Live",
-                            modifier = Modifier.size(15.dp)
+                        // A plain coral dot instead of the ball icon — matches the reference look
+                        // and reads as a "status" indicator (like a recording/live dot) rather
+                        // than a decorative icon.
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(designsystem.component.liveChipDotColor(), CircleShape)
                         )
                     }, label = {
-                        Text(
-                            stringResource(R.string.live).uppercase(),
-                            style = TextStyle(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = if (liveMatch) Color.White else Color.Black,
-
+                        val labelColor = designsystem.component.liveChipLabelColor()
+                        // Only append a count once there's something to show — "Live 0" reads as
+                        // broken/discouraging, plain "Live" doesn't.
+                        if (liveMatchCount > 0) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    stringResource(R.string.live),
+                                    style = TextStyle(fontWeight = FontWeight.Bold),
+                                    color = labelColor
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .background(
+                                            designsystem.component.liveChipBadgeContainerColor(),
+                                            CircleShape
+                                        )
+                                        .padding(horizontal = 7.dp, vertical = 2.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        "$liveMatchCount",
+                                        style = TextStyle(
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 11.sp
+                                        ),
+                                        color = designsystem.component.liveChipBadgeTextColor()
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(
+                                stringResource(R.string.live),
+                                style = TextStyle(fontWeight = FontWeight.Bold),
+                                color = labelColor
                             )
+                        }
                     })
             }
         }

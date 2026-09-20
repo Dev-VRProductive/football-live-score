@@ -20,9 +20,6 @@ data class PlayerDetailRoute(
 )
 
 @Serializable
-data class SearchRoute(val type: String, val date: String)
-
-@Serializable
 data class MatchDetailRoute(
     val matchId: String,
     val teamId1: String,
@@ -149,9 +146,6 @@ fun NavController.navigateToLeagueDetail(league: League) {
 fun NavController.navigateToVideoDetail(videoId: String) {
     navigate(route = VideoDetailRoute(videoId = videoId))
 }
-
-fun NavController.navigateToSearch(type: String, date: String = "") =
-    navigate(SearchRoute(type = type, date = date))
 
 fun NavController.onBack() {
     this.navigateUp()
