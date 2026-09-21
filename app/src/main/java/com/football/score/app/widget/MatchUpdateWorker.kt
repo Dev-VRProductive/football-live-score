@@ -26,7 +26,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import timber.log.Timber
-import java.time.ZoneId
 
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -124,10 +123,7 @@ class MatchUpdateWorker @AssistedInject constructor(
         entryPoint: AppWidgetEntryPoint
     ) {
         try {
-            val query = FixtureQuery(
-                id = matchId.toIntOrNull(),
-                timezone = ZoneId.systemDefault().toString()
-            )
+            val query = FixtureQuery(id = matchId.toIntOrNull())
             val result = entryPoint.getRepository().getWidgetDetail(query).response?.firstOrNull()
 
             updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->

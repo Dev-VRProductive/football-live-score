@@ -572,11 +572,6 @@ class MatchUseCase @Inject constructor(
     ) =
         query.id != null || query.teamId != null || query.season != null
 
-    fun getFixtureDetailOnce(query: FixtureQuery) = flow {
-        mapFixtureDetailOnce(query)
-    }.execute()
-
-
     class MatchesPagingSource(
         private val playerRepository: MatchRepository,
         private val query: FixtureQuery
@@ -614,39 +609,6 @@ class MatchUseCase @Inject constructor(
     //
     fun getFixtureDetail(query: FixtureQuery) = callApiEveryMinute {
         mapFixtureDetail(query)
-    }
-
-    private suspend fun FlowCollector<Result.Success<FixtureDetail.Response>>.mapFixtureDetailOnce(
-        query: FixtureQuery
-    ) {
-        matchRepository.getFixtureDetail(query).response?.firstOrNull()?.apply {
-            team1Id = this.teams?.home?.id ?: 0
-            var totalRows = 0
-            this.lineups?.forEach { lineup ->
-                totalRows += lineup?.formation?.split("-")?.size ?: 0
-                val player = players?.firstOrNull { player ->
-                    player?.team?.id == lineup?.team?.id
-                }
-                lineup?.startXI = mapLineupPlayers(lineup.startXI, player?.players, player?.team)
-                lineup?.substitutes =
-                    mapSubsPlayers(lineup.substitutes, player?.players, player?.team)
-
-            }
-
-            this.events?.forEach { event ->
-                val player = players?.firstOrNull { player ->
-                    player?.team?.id == event?.team?.id
-                }
-                event?.player = event.player.apply {
-                    this?.photo =
-                        player?.players?.firstOrNull { it?.player?.id == this.id }?.player?.photo
-                }
-
-            }
-            this.events = this.events?.reversed()
-            this.totalGroundRow = totalRows
-            emit(Result.Success(this))
-        }
     }
 
     private suspend fun mapFixtureDetail(

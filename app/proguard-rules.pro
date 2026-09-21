@@ -36,13 +36,19 @@
 }
 
 # 7. Firebase & Google Play Services Keep Rules
-# Prevents R8 from stripping/obfuscating Firebase and GMS classes used for IPC and reflection.
--keep class com.google.firebase.** { *; }
+# Both blanket `-keep .** { *; }` wildcards were removed here (r8-analyzer flagged them as the
+# #1 and #2 largest keep rules in the whole app — 11.2% and 7.2% of the codebase respectively).
+# Every Firebase/GMS artifact this app depends on (analytics, crashlytics, firestore, config,
+# messaging, installations, appcheck-playintegrity) has shipped its own bundled consumer
+# proguard rules for years — that's Firebase's own official guidance for why manual blanket
+# keeps like these are unnecessary. `-dontwarn` is kept as a harmless warning suppressor (it
+# retains nothing, it just quiets missing-reference build warnings from optional code paths
+# these libraries reference but don't require at runtime).
 -dontwarn com.google.firebase.**
-
--keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
 
+# Narrow, specific keep — NOT a package wildcard — for a known R8 corner case: GMS's
+# SafeParcelable serialization reflectively reads this static NULL sentinel field.
 -keep public class com.google.android.gms.common.internal.safeparcel.SafeParcelable {
     public static final *** NULL;
 }
@@ -72,10 +78,23 @@
 -dontwarn com.google.ads.**
 
 # 12. Core Models & Database Entity Keeps
-# Prevents R8 from obfuscating properties that are mapped to Room columns and Firestore fields.
--keep class com.football.model.** { *; }
+# `-keep class com.football.model.** { *; }` was removed here (r8-analyzer: 4.1-4.4% of the
+# codebase, 14961 items — the largest first-party rule in the app). Audited every class in that
+# package: the network-response models are all @Serializable and already protected by
+# kotlinx-serialization-json's own bundled consumer rules (the `-if @kotlinx.serialization...`
+# rules elsewhere in the merged config); the handful that aren't (AppConfiguration, AppSetting,
+# AdUnit/AdMediator, DateHeader, the *Nav UI convenience classes, etc.) are either constructed
+# in-memory, mapped from an already-protected Room entity, or never round-tripped through
+# reflection at all. No Gson, no Parcelable, no manual reflection touches this package.
+# com.football.score.database.model.** stays — this is the one that broke favorites restore in
+# release builds (see git history), confirmed load-bearing for Firestore's toObject() reflection.
 -keep class com.football.score.database.model.** { *; }
 
 # 13. Navigation & Screen Parameters Keeps
-# Keeps the navigation configurations and serializable classes passed between screens.
--keep class com.football.score.**.navigation.** { *; }
+# `-keep class com.football.score.**.navigation.** { *; }` was removed here (r8-analyzer: 0.1%,
+# 442 items) for the same reason: every actual Route class in every feature module's .navigation
+# package (MatchRoute, LeagueRoute, NewsRoute, SettingRoute, VideoHubRoute, FavoriteRoute, etc.)
+# is @Serializable and already covered by kotlinx-serialization's bundled rules — required for
+# Compose Navigation's type-safe routes to work at all. This rule's only other effect was keeping
+# the NavGraphBuilder extension functions living in the same packages, which are called directly
+# by compiled bytecode, not reflection, and never needed protection.

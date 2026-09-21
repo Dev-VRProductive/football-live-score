@@ -10,6 +10,9 @@ data class FixtureQuery(
     val season: Int? = null,
     val teamId: Int? = null,
     val date: String? = null,
+    // Only reformats fixture.date's offset in the response; has no effect on which fixture is
+    // matched by id, and fixture.timestamp is zone-independent regardless. Omit when querying by
+    // id — API-Football's own docs only pass it alongside date-range/list queries.
     val timezone: String? = null,
     val status: String? = null,
     val search: String? = null,
