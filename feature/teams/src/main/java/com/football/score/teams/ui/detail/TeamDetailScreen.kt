@@ -72,7 +72,7 @@ import com.football.score.teams.ui.detail.tabItem.TeamSquadScreen
 import com.football.score.teams.ui.detail.tabItem.TeamStatsScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTableScreen
 import com.football.score.teams.ui.detail.tabItem.TeamTransferScreen
-import com.football.ui.FavUnFavBtn
+import com.football.ui.HeaderFavUnFavBtn
 import com.football.ui.getDominantColor
 import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
@@ -206,7 +206,7 @@ fun TeamDetailScreen(
 
                                 MinSpace()
                                 teamInfo?.team?.apply {
-                                    FavUnFavBtn(
+                                    HeaderFavUnFavBtn(
                                         onFollowClick = {
                                             if (it) {
                                                 viewModel.logFavoriteAction()

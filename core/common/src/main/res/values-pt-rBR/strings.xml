@@ -262,4 +262,17 @@
     <string name="Big_widget">Widget grande</string>
     <string name="tap_for_more_information">Toque aqui para mais informações</string>
     <string name="match_highlights">Destaques da Partida</string>
+    <string name="notification_prompt_title">Receber alertas de %1$s?</string>
+    <string name="notification_prompt_body">Gols, início das partidas e novidades de tudo o que você segue.</string>
+    <string name="notification_prompt_confirm">Ativar alertas</string>
+    <string name="notifications_off_title">Os alertas estão desativados</string>
+    <string name="notifications_off_body">Ative-os para receber gols e novidades das partidas do que você segue.</string>
+    <string name="notifications_off_action">Ativar</string>
+    <string name="draw">Empate</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%1$s voto</item>
+        <item quantity="other">%1$s votos</item>
+    </plurals>
+    <string name="share_match">Compartilhar partida</string>
+    <string name="share_match_text">%1$s\nAcompanhe ao vivo no Format: %2$s</string>
 </resources>

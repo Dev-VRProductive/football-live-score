@@ -94,7 +94,7 @@ fun VideoHubScreenContent(
     shortsUiState: VideoUiState,
     hubUiState: HubUiState,
     onVideoClick: (String) -> Unit,
-    videoViewModel: VideoViewModel
+    videoViewModel: VideoViewModel? = null
 ) {
     val tabs = listOf(stringResource(R.string.video), stringResource(R.string.shorts))
     val pagerState = rememberPagerState(pageCount = { tabs.size })
@@ -114,7 +114,7 @@ fun VideoHubScreenContent(
                     VideoHubContent(
                         uiState = hubUiState,
                         onVideoClick = { videoId, title ->
-                            videoViewModel.logVideoPlayback(videoId, title, "video_clicked")
+                            videoViewModel?.logVideoPlayback(videoId, title, "video_clicked")
                             onVideoClick(videoId)
                         }
                     )
@@ -153,7 +153,7 @@ fun VideoHubScreenContent(
                     ),
                     modifier = Modifier
                         .clickable {
-                            videoViewModel.logEvent(
+                            videoViewModel?.logEvent(
                                 AnalyticsEvent.Types.SCREEN_TAB,
                                 listOf(
                                     AnalyticsEvent.Param(
@@ -313,7 +313,7 @@ private fun ShortsFeed(
     uiState: VideoUiState,
     onVideoClick: (String) -> Unit,
     isTabActive: Boolean,
-    videoViewModel: VideoViewModel
+    videoViewModel: VideoViewModel? = null
 ) {
     Box(modifier = Modifier
         .fillMaxSize()
@@ -340,7 +340,7 @@ private fun ShortsFeed(
                                 isTabActive = isTabActive,
                                 modifier = Modifier.fillMaxSize(),
                                 logPlayback = { action ->
-                                    videoViewModel.logVideoPlayback(
+                                    videoViewModel?.logVideoPlayback(
                                         item.video.videoId,
                                         item.video.title,
                                         action
@@ -777,8 +777,7 @@ fun VideoHubScreenPreview() {
         VideoHubScreenContent(
             shortsUiState = VideoUiState.Loading,
             hubUiState = HubUiState.Loading,
-            onVideoClick = {},
-            videoViewModel = hiltViewModel()
+            onVideoClick = {}
         )
     }
 }
@@ -929,8 +928,7 @@ fun ShortsFeedSuccessPreview() {
                 )
             ),
             onVideoClick = {},
-            isTabActive = true,
-            videoViewModel = hiltViewModel()
+            isTabActive = true
         )
     }
 }
@@ -942,8 +940,7 @@ fun ShortsFeedLoadingPreview() {
         ShortsFeed(
             uiState = VideoUiState.Loading,
             onVideoClick = {},
-            isTabActive = true,
-            videoViewModel = hiltViewModel()
+            isTabActive = true
         )
     }
 }
@@ -955,8 +952,7 @@ fun ShortsFeedErrorPreview() {
         ShortsFeed(
             uiState = VideoUiState.Error("Failed to fetch Shorts"),
             onVideoClick = {},
-            isTabActive = true,
-            videoViewModel = hiltViewModel()
+            isTabActive = true
         )
     }
 }

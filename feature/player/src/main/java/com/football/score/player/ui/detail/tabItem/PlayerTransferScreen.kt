@@ -220,27 +220,28 @@ fun TeamPlayerTransferItem(
                         )
                     }
                     Spacer(modifier = Modifier.size(10.dp))
+                    // teams.out is the club the player left and teams.inX the club they joined.
                     if (isIN) {
                         FootImage(
-                            url = transferItem?.teams?.inX?.logo.toStringOrEmpty(),
+                            url = transferItem?.teams?.out?.logo.toStringOrEmpty(),
                             contentDescription = null,
                             modifier = Modifier.size(25.dp)
                         )
                         Spacer(modifier = Modifier.size(5.dp))
                         Text(
-                            text = transferItem?.teams?.inX?.name.toStringOrEmpty(),
+                            text = transferItem?.teams?.out?.name.toStringOrEmpty(),
                             textAlign = TextAlign.Center,
                             fontSize = 14.sp
                         )
                     } else {
                         FootImage(
-                            url = transferItem?.teams?.out?.logo,
+                            url = transferItem?.teams?.inX?.logo,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.size(5.dp))
                         Text(
-                            text = transferItem?.teams?.out?.name.toStringOrEmpty(),
+                            text = transferItem?.teams?.inX?.name.toStringOrEmpty(),
                             textAlign = TextAlign.Center,
                             fontSize = 14.sp
                         )

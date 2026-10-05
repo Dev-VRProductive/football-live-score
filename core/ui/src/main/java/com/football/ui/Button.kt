@@ -2,6 +2,7 @@ package com.football.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -14,6 +15,7 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.football.common.R
 
@@ -32,7 +35,10 @@ import com.football.common.R
 fun FavUnFavBtn(
     modifier: Modifier = Modifier,
     onFollowClick: (Boolean) -> Unit = {},
-    isFollowing: Boolean = false
+    isFollowing: Boolean = false,
+    containerColor: Color = Color.Transparent,
+    unfollowedTint: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+    iconSize: Dp = 30.dp,
 ) {
     val scale = remember { Animatable(1f) }
 
@@ -60,9 +66,7 @@ fun FavUnFavBtn(
     }
 
     val iconColor by androidx.compose.animation.animateColorAsState(
-        targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.onSurfaceVariant.copy(
-            alpha = 0.4f
-        ),
+        targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer else unfollowedTint,
         animationSpec = tween(200),
         label = "fav_color"
     )
@@ -71,6 +75,7 @@ fun FavUnFavBtn(
         modifier = modifier
             .size(40.dp)
             .clip(CircleShape)
+            .background(containerColor)
             .clickable(
                 onClick = {
                     onFollowClick(!isFollowing)
@@ -80,13 +85,30 @@ fun FavUnFavBtn(
     ) {
         Icon(
             modifier = Modifier
-                .size(30.dp)
+                .size(iconSize)
                 .scale(scale.value),
             imageVector = if (isFollowing) Icons.Filled.Star else Icons.TwoTone.Star,
             tint = iconColor,
             contentDescription = if (isFollowing) "Favorite" else "Unfavorite"
         )
     }
+}
+
+/** The star on detail-screen headers: on a light grey circle so it stands out on any header colour. */
+@Composable
+fun HeaderFavUnFavBtn(
+    isFollowing: Boolean,
+    onFollowClick: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FavUnFavBtn(
+        modifier = modifier.minimumInteractiveComponentSize(),
+        onFollowClick = onFollowClick,
+        isFollowing = isFollowing,
+        containerColor = Color(0xFFE8E8E8),
+        unfollowedTint = Color(0xFF5F6368),
+        iconSize = 24.dp,
+    )
 }
 
 @Composable

@@ -48,6 +48,10 @@ class LeagueUseCase @Inject constructor(
     suspend fun getSuggestedCountries() =
         dataStoreRepository.getString(PreferencesKeys.SUGGESTED_COUNTRY)
 
+    /** The device country as API-Football names it ("USA", "England"), for /teams?country=. */
+    fun apiCountryName(leagues: List<ListItem>): String? =
+        leagues.countryNameFor(coreUseCase.getCountryCode())
+
     suspend fun getLeaguesAdUnit() = leagueRepository.getListingUnit()
 
     fun getLeaguesData(): Flow<Result<Pair<List<ListItem>, List<ListItem>>>> = flow {
@@ -58,13 +62,16 @@ class LeagueUseCase @Inject constructor(
             // Single API call to fetch leagues
             val leagues = leagueRepository.getLeagues(LeagueQuery())
             if (leagues is Result.Success) {
+                val sorted = leagues.data.response.orEmpty().filterNotNull()
+                    .sortedForDisplay(coreUseCase.getCountryCode())
+
                 // Process "Leagues By Country"
-                leagues.data.response?.groupBy { it?.country }
-                    ?.map { CountryLeagues(country = it.key, response = it.value) }
-                    ?.let { listItemsByCountry.addAll(it) }
+                sorted.groupBy { it.country }
+                    .map { CountryLeagues(country = it.key, response = it.value) }
+                    .let { listItemsByCountry.addAll(it) }
 
                 // Process "Home Leagues"
-                leagues.data.response?.map { it?.let { homeLeaguesList.add(it as ListItem) } }
+                homeLeaguesList.addAll(sorted)
             }
 
             // Fetch ad positions

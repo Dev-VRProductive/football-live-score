@@ -13,11 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
+import designsystem.theme.isAppInDarkTheme
 
 
 /**
@@ -189,17 +189,7 @@ fun LeagueChip(
 }
 
 // Matches the reference "Live 4" pill look — a distinct chip rather than the app's usual
-// green/white/red chip palette, so it reads as its own persistent status control. Follows the
-// app's actually-applied theme, not the raw OS-level isSystemInDarkTheme() signal — this app has
-// its own in-app theme preference (Settings > Theme) layered on top of system dark mode, so a
-// device with OS dark mode on but the app set to Light (or vice versa) made isSystemInDarkTheme()
-// disagree with what FootballTheme actually rendered, leaving this one chip stuck in the wrong
-// palette while everything else on screen was correctly themed. Checking the resolved
-// MaterialTheme.colorScheme (background is White for every light scheme this app defines, Black
-// for every dark one — see Theme.kt) always matches what's actually on screen.
-@Composable
-private fun isAppInDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
-
+// green/white/red chip palette, so it reads as its own persistent status control.
 @Composable
 fun liveChipContainerColor(): Color =
     if (isAppInDarkTheme()) Color(0xFF1C1C1E) else Color(0xFFF5F5F5)

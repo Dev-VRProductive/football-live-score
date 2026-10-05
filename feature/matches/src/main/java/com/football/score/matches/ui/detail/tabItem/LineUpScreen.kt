@@ -8,7 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
+import designsystem.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -584,7 +584,7 @@ private fun TeamLineupHeader(lineup: FixtureDetail.Response.Lineup) {
     // The strip's background was hardcoded light-grey with no explicit text color, so in dark
     // theme the text fell back to the ambient white and rendered near-invisible against that
     // same light-grey strip — both the fill and the text need to flip together per theme.
-    val isDarkTheme = isSystemInDarkTheme()
+    val isDarkTheme = isAppInDarkTheme()
     val stripColor = if (isDarkTheme) Color(0xFF1E1E1E) else Color(0xFFF2F2F2)
     val textColor = if (isDarkTheme) Color.White else Color.Black
 
@@ -937,19 +937,23 @@ fun PlayerItem(
                         }
 
                 )
-                Text(
-                    text = player.player?.pos.toStringOrEmpty(),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .clip(CircleShape)
-                        .background(Color("#${playerColor?.player?.number.defaultPersonColor("1DB954")}".toColorInt()))
-                        .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
-                    style = TextStyle(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        color = Color("#${playerColor?.player?.border.defaultPersonColor()}".toColorInt())
-                    ),
-                )
+                val position = player.player?.pos
+                // The API leaves pos empty for some substitutes; an empty pill reads as a bug.
+                if (!position.isNullOrBlank()) {
+                    Text(
+                        text = position,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .clip(CircleShape)
+                            .background(Color("#${playerColor?.player?.number.defaultPersonColor("1DB954")}".toColorInt()))
+                            .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                        style = TextStyle(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp,
+                            color = Color("#${playerColor?.player?.border.defaultPersonColor()}".toColorInt())
+                        ),
+                    )
+                }
 
                 if (player.player?.id == motmId && motmId != null) {
                     Icon(

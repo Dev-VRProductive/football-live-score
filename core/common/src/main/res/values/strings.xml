@@ -279,4 +279,17 @@
     <string name="shorts" translatable="false">Shorts</string>
     <string name="match_highlights">Match Highlights</string>
     <string name="attribution_data_sync_label">Data Synchronization</string>
+    <string name="notification_prompt_title">Get alerts for %1$s?</string>
+    <string name="notification_prompt_body">Goals, kick-offs and match updates for everything you follow.</string>
+    <string name="notification_prompt_confirm">Turn on alerts</string>
+    <string name="notifications_off_title">Alerts are off</string>
+    <string name="notifications_off_body">Turn them on to get goals and match updates for what you follow.</string>
+    <string name="notifications_off_action">Turn on</string>
+    <string name="draw">Draw</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <string name="share_match">Share match</string>
+    <string name="share_match_text">%1$s\nFollow it live on Format: %2$s</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,6 +14,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.extensions.WebRoute
 import com.football.common.result.Result
+import com.football.model.News
 import com.football.ui.WebViewContent
 import designsystem.theme.FootballTheme
 
@@ -31,53 +33,30 @@ fun NewsDetailScreen(
 
 @Composable
 fun NewsDetailScreenContent(
-    articleResult: Result<*>,
+    articleResult: Result<News.Data>,
     onBack: () -> Unit,
 ) {
-    @Suppress("UNCHECKED_CAST")
-    when (val result = articleResult) {
-        is Result.Loading<*> -> {
+    when (articleResult) {
+        is Result.Loading -> {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
 
-        is Result.Success<*> -> {
-            val data = result.data
-            // Use reflection-free access via the model
-            if (data != null) {
-                val url = try {
-                    data.javaClass.getMethod("getUrl").invoke(data) as? String ?: ""
-                } catch (e: Exception) {
-                    ""
-                }
-                val content = try {
-                    data.javaClass.getMethod("getContent").invoke(data) as? String
-                } catch (e: Exception) {
-                    null
-                }
-                val image = try {
-                    data.javaClass.getMethod("getImage").invoke(data) as? String
-                } catch (e: Exception) {
-                    null
-                }
-                WebViewContent(
-                    webInfo = WebRoute(
-                        url = url,
-                        title = "News",
-                        content = content,
-                        imageUrl = image
-                    ),
-                    onBack = onBack
-                )
-            } else {
-                onBack()
-            }
+        is Result.Success -> {
+            val article = articleResult.data
+            WebViewContent(
+                webInfo = WebRoute(
+                    url = article.url.orEmpty(),
+                    title = "News",
+                    content = article.content,
+                    imageUrl = article.image
+                ),
+                onBack = onBack
+            )
         }
 
-        else -> {
-            onBack()
-        }
+        is Result.Error -> LaunchedEffect(Unit) { onBack() }
     }
 }
 

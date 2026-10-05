@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import designsystem.component.FootballTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -78,6 +79,7 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     onWebPage: (String, String) -> Unit,
     onVideoDetail: (String) -> Unit,
+    onBack: () -> Unit = {},
     settingViewModel: SettingViewModel = hiltViewModel()
 ) {
     val canShowLanguageDialog = remember { mutableStateOf(false) }
@@ -115,6 +117,7 @@ fun SettingsScreen(
     SettingsScreenContent(
         onWebPage = onWebPage,
         onVideoDetail = onVideoDetail,
+        onBack = onBack,
         currentLanguage = currentLanguage,
         currentAppTheme = currentAppTheme,
         canShowLanguageDialog = canShowLanguageDialog,
@@ -145,6 +148,7 @@ fun SettingsScreen(
 fun SettingsScreenContent(
     onWebPage: (String, String) -> Unit,
     onVideoDetail: (String) -> Unit,
+    onBack: () -> Unit = {},
     currentLanguage: String,
     currentAppTheme: String,
     canShowLanguageDialog: MutableState<Boolean>,
@@ -178,11 +182,15 @@ fun SettingsScreenContent(
         )
     }
     Column {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer)
+        FootballTopAppBar(
+            title = {
+                Text(
+                    text = stringResource(id = R.string.settings),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color.White
+                )
+            },
+            navigationIcon = { designsystem.component.BackItem(onBack) }
         )
         Column(
             modifier = Modifier

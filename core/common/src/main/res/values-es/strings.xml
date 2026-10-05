@@ -259,4 +259,17 @@
     <string name="small_widget">Widget pequeño</string>
     <string name="Big_widget">Widget grande</string>
     <string name="tap_for_more_information">Toca aquí para más información</string>
+    <string name="notification_prompt_title">¿Recibir alertas de %1$s?</string>
+    <string name="notification_prompt_body">Goles, inicios de partido y novedades de todo lo que sigues.</string>
+    <string name="notification_prompt_confirm">Activar alertas</string>
+    <string name="notifications_off_title">Las alertas están desactivadas</string>
+    <string name="notifications_off_body">Actívalas para recibir goles y novedades de los partidos de lo que sigues.</string>
+    <string name="notifications_off_action">Activar</string>
+    <string name="draw">Empate</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%1$s voto</item>
+        <item quantity="other">%1$s votos</item>
+    </plurals>
+    <string name="share_match">Compartir partido</string>
+    <string name="share_match_text">%1$s\nSíguelo en vivo en Format: %2$s</string>
 </resources>

@@ -26,8 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -85,7 +83,7 @@ import com.football.score.league.detail.tabItem.TopAssistsScreen
 import com.football.score.league.detail.tabItem.TopRedCardScreen
 import com.football.score.league.detail.tabItem.TopScoresScreen
 import com.football.score.league.detail.tabItem.TopYellowScreen
-import com.football.ui.FavUnFavBtn
+import com.football.ui.HeaderFavUnFavBtn
 import com.football.ui.ItemError
 import com.football.ui.getLeagueColor
 import designsystem.component.DynamicTabRow
@@ -190,19 +188,10 @@ fun LeagueDetailScreen(
                             // Title is empty because we move the dropdown to navigationIcon for tight alignment
                         },
                         navigationIcon = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 4.dp)
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 onBack?.let { backFunc ->
-                                    IconButton(onClick = backFunc) {
-                                        Icon(
-                                            imageVector = designsystem.icon.NiaIcons.ArrowBack,
-                                            contentDescription = "Back",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
+                                    designsystem.component.BackItem(backFunc)
+                                    Spacer(modifier = Modifier.width(8.dp))
                                 }
 
                                 LeagueYearDropdown(
@@ -217,7 +206,7 @@ fun LeagueDetailScreen(
                             leagueItem?.league?.let { league ->
                                 Row {
                                     SmallSpace()
-                                    FavUnFavBtn(
+                                    HeaderFavUnFavBtn(
                                         onFollowClick = {
                                             if (it) {
                                                 viewModel.logFavoriteAction()

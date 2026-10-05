@@ -47,7 +47,6 @@ import com.football.common.result.Result
 import com.football.model.News
 import designsystem.F11Card
 import designsystem.component.FootImage
-import designsystem.component.MyTopAppBarWithNavigation
 
 @Composable
 fun NewsRoute(modifier: Modifier = Modifier, navigateToNews: (String) -> Unit) {
@@ -78,18 +77,11 @@ fun NewsScreen(
     onLoadMore: () -> Unit,
     navigateToNews: (String) -> Unit
 ) {
-    Scaffold(
-        topBar = {
-            MyTopAppBarWithNavigation()
-        }
-    ) { paddingValues ->
-        PullToRefreshBox(
-            isRefreshing = isRefreshing,
-            onRefresh = onRefresh,
-            modifier = modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        modifier = modifier.fillMaxSize()
+    ) {
             val isLoading = viewState is Result.Loading && newsItems.isEmpty() && !isRefreshing
             val isError = viewState is Result.Error && newsItems.isEmpty()
             val isEmpty = viewState is Result.Success<*> && newsItems.isEmpty()
@@ -147,7 +139,6 @@ fun NewsScreen(
             }
         }
     }
-}
 
 fun formatDisplayDate(apiDate: String?): String {
     if (apiDate == null) return "N/A"

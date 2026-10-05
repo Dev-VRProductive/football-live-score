@@ -767,9 +767,6 @@ class MatchUseCase @Inject constructor(
         mapFixturePredictions(fixtureId)
     }.execute()
 
-
-    suspend fun isNotificationEventTriggered() = dataStoreRepository.isNotificationEventTriggered()
-    suspend fun notificationEventTriggered() = dataStoreRepository.notificationEventTriggered()
     private suspend fun FlowCollector<Result.Success<FixturePredictions>>.mapFixturePredictions(
         fixtureId: String
     ) {

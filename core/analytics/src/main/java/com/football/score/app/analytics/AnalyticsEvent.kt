@@ -78,6 +78,7 @@ data class AnalyticsEvent(
             const val VIDEO_TITLE = "video_title"
             const val POLL_ID = "poll_id"
             const val VOTE_OPTION = "vote_option"
+            const val MATCH_ID = "match_id"
 
         }
     }
@@ -107,6 +108,7 @@ data class AnalyticsEvent(
             const val POLL_VOTE = "poll_vote"
             const val POLL_SKIP = "poll_skip"
             const val POLL_VIEW = "poll_view"
+            const val SHARE_MATCH = "share_match"
 
         }
     }

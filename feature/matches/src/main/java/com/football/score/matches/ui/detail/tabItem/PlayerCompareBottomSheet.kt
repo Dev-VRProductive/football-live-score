@@ -3,7 +3,7 @@ package com.football.score.matches.ui.detail.tabItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
+import designsystem.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,14 +52,9 @@ import designsystem.component.SmallSpace
 private typealias MatchStat = FixtureDetail.Response.MatchPlayer.PlayerItem.Statistic
 
 /**
- * Explicit light/dark palette for this sheet, picked from [isSystemInDarkTheme] rather than
- * `MaterialTheme.colorScheme` — this app's own theme has several inverted/misconfigured
- * semantic tokens (`colorScheme.primary` is literally Color.Black in light mode and
- * Color.White in dark mode; `onSurfaceVariant` is White in light mode — see the bottom-nav and
- * jersey-badge fixes earlier this session), so reading those tokens here would silently break
- * on whichever theme wasn't tested. isSystemInDarkTheme() is the same signal MainActivity.kt
- * already uses for edge-to-edge theming, so this stays consistent with how the app decides
- * light vs dark everywhere else, without inheriting the broken color roles.
+ * Explicit light/dark palette for this sheet rather than `MaterialTheme.colorScheme` roles, some of
+ * which this app's theme sets unconventionally (`primary` is black in light mode). Chosen with
+ * [isAppInDarkTheme] so it follows the in-app Theme setting, not the phone's.
  */
 private data class SheetColors(
     val bg: Color,
@@ -72,7 +67,7 @@ private data class SheetColors(
 
 @Composable
 private fun rememberSheetColors(): SheetColors {
-    val dark = isSystemInDarkTheme()
+    val dark = isAppInDarkTheme()
     return remember(dark) {
         if (dark) {
             SheetColors(

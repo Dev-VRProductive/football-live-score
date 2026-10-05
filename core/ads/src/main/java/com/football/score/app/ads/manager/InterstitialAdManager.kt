@@ -2,6 +2,9 @@ package com.football.score.app.ads.manager
 
 import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.SystemClock
 import com.football.common.extensions.toStringOrEmpty
 import com.football.score.app.ads.util.AdConfig
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
@@ -11,13 +14,17 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
 import timber.log.Timber
+import java.util.concurrent.TimeUnit
 
 object InterstitialAdManager {
     private var interstitialAd: InterstitialAd? = null
-    private var displayCounter = 0
-    private const val DISPLAY_THRESHOLD = 7 // show ad every 7 navigations
     private var adUnit: String? = null
     private var isDebug = AdConfig.isDebug
+    private var pacing = InterstitialPacing.DEFAULT
+    private var navigationsSinceLastAd = 0
+    private var lastShownAtElapsedMs = 0L
+    private var installTimeMs: Long? = null
+
     fun loadAd(context: Context, isDebuggable: Boolean = AdConfig.isDebug, adUnit: String?) {
         this.adUnit = adUnit
         isDebug = isDebuggable
@@ -41,18 +48,23 @@ object InterstitialAdManager {
         )
     }
 
-    fun showAdIfReady(activity: Activity, onAdClosedOrSkipped: () -> Unit) {
-        Timber.tag("InterstitialAdManager").d("ShowAdIFReady")
+    fun configurePacing(secondaryValue: String?) {
+        pacing = InterstitialPacing.parse(secondaryValue)
+    }
 
-        displayCounter++
-        if (displayCounter >= DISPLAY_THRESHOLD && interstitialAd != null) {
-            displayCounter = 0 // reset counter after showing ad
-            showAd(activity, onAdClosedOrSkipped)
-        } else {
-            Timber.tag("InterstitialAdManager").e("Skiped")
+    fun onForwardNavigation(activity: Activity, isAdSlot: Boolean) {
+        navigationsSinceLastAd++
+        if (!isAdSlot || interstitialAd == null) return
+        if (navigationsSinceLastAd < pacing.navigationsBetweenAds) return
+        val now = SystemClock.elapsedRealtime()
+        if (lastShownAtElapsedMs != 0L && now - lastShownAtElapsedMs < pacing.minIntervalMs) return
+        val installedAt =
+            installTimeMs ?: activity.firstInstallTimeMillis().also { installTimeMs = it }
+        if (System.currentTimeMillis() - installedAt < pacing.newUserGraceMs) return
 
-            onAdClosedOrSkipped.invoke() // just proceed with navigation or action
-        }
+        navigationsSinceLastAd = 0
+        lastShownAtElapsedMs = now
+        showAd(activity) {}
     }
 
     fun showAdImmediately(activity: Activity, onAdClosedOrSkipped: () -> Unit) {
@@ -86,4 +98,48 @@ object InterstitialAdManager {
         interstitialAd?.show(activity)
     }
 }
+
+// The interstitial unit's secondary_value, e.g. "grace_hours=24,interval_min=5,every=4".
+// Named keys so a value written for some other purpose falls back to defaults, not misread.
+internal data class InterstitialPacing(
+    val newUserGraceMs: Long,
+    val minIntervalMs: Long,
+    val navigationsBetweenAds: Int,
+) {
+    companion object {
+        val DEFAULT = InterstitialPacing(
+            newUserGraceMs = TimeUnit.HOURS.toMillis(24),
+            minIntervalMs = TimeUnit.MINUTES.toMillis(5),
+            navigationsBetweenAds = 4,
+        )
+
+        fun parse(value: String?): InterstitialPacing {
+            val config = value.orEmpty().split(",").mapNotNull { pair ->
+                val parts = pair.split("=", limit = 2)
+                if (parts.size != 2) return@mapNotNull null
+                parts[1].trim().toIntOrNull()?.let { parts[0].trim() to it.coerceAtLeast(0) }
+            }.toMap()
+            return InterstitialPacing(
+                newUserGraceMs = config["grace_hours"]
+                    ?.let { TimeUnit.HOURS.toMillis(it.toLong()) }
+                    ?: DEFAULT.newUserGraceMs,
+                minIntervalMs = config["interval_min"]
+                    ?.let { TimeUnit.MINUTES.toMillis(it.toLong()) }
+                    ?: DEFAULT.minIntervalMs,
+                navigationsBetweenAds = config["every"]?.coerceAtLeast(1)
+                    ?: DEFAULT.navigationsBetweenAds,
+            )
+        }
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun Context.firstInstallTimeMillis(): Long = runCatching {
+    val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+    } else {
+        packageManager.getPackageInfo(packageName, 0)
+    }
+    info.firstInstallTime
+}.getOrDefault(0L)
 

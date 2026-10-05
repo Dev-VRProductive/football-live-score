@@ -93,7 +93,6 @@ import designsystem.F11Card
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.DynamicTabRow
 import designsystem.component.LiveChip
-import designsystem.component.NotificationPermissionRequest
 import designsystem.component.ShimmerLoading
 import designsystem.component.SmallFlagIcon
 import kotlinx.coroutines.delay
@@ -154,19 +153,6 @@ fun MatchesScreen(
         }
     }
 
-    var showPermissionRequest by remember { mutableStateOf(false) }
-
-    // Delay the permission request by 1 second
-    LaunchedEffect(Unit) {
-        delay(1000) // 1 second delay
-        showPermissionRequest = true
-    }
-    if (showPermissionRequest) {
-        NotificationPermissionRequest {
-            matchViewModel.logEventForEnableNotifications()
-            Timber.d("Permission Notification permission granted!")
-        }
-    }
     // ✅ Sync `tabIndex` with `pagerState.currentPage`
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }.collect { page ->
@@ -665,17 +651,11 @@ fun TodayMatchListingContent(
         Box(modifier = Modifier.fillMaxSize()) {
             if (date.first == stringResource(R.string.today) || date.first == stringResource(R.string.ongoing)) {
                 LiveChip(
-                    // Sits at the true bottom-end corner; the "News" FAB (Scaffold's
-                    // floatingActionButton slot in NiaApp.kt) is offset further up to stack
-                    // above it instead of both anchoring to the same spot and overlapping.
-                    // Sized and inset a bit more generously than the old FAB-adjacent spot it
-                    // used to occupy — a bigger, better-cleared touch target with real elevation
-                    // (see LiveChip in Chip.kt) reads as an inviting button, not fine print.
                     modifier = Modifier
                         .wrapContentWidth()
-                        .heightIn(min = 44.dp)
-                        .align(Alignment.BottomEnd)
-                        .offset(y = (-20).dp, x = (-12).dp),
+                        .heightIn(min = 40.dp)
+                        .align(Alignment.TopEnd)
+                        .padding( end = 12.dp),
                     selected = liveMatch,
                     onSelectedChange = { onToggleLive() },
                     leadingIcon = {

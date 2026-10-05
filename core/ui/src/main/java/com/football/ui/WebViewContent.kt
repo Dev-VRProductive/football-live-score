@@ -12,11 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -33,10 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import designsystem.component.CircleIconButtonDefaults
 import designsystem.component.FootImage
 
 /**
@@ -152,15 +150,28 @@ fun WebViewContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        if (canGoBack) {
-                            webView.goBack()
-                        } else {
-                            onBack()
-                        }
-                    }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    // Over the article image the default dark tint keeps the white arrow
+                    // legible; on the plain bar a faint dark tint wouldn't, so blend to a
+                    // light circle with a dark arrow as the image scrolls away.
+                    designsystem.component.BackItem(
+                        onBack = {
+                            if (canGoBack) {
+                                webView.goBack()
+                            } else {
+                                onBack()
+                            }
+                        },
+                        containerColor = lerp(
+                            onSurfaceColor.copy(alpha = 0.08f),
+                            CircleIconButtonDefaults.ContainerColor,
+                            imageAlpha
+                        ),
+                        contentColor = lerp(
+                            onSurfaceColor,
+                            CircleIconButtonDefaults.ContentColor,
+                            imageAlpha
+                        )
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = if (hasImage) {

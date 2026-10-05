@@ -3,7 +3,6 @@ package com.football.score.app.ui
 import android.annotation.SuppressLint
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,9 +25,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -86,6 +83,7 @@ import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.app.navigation.NiaNavHost
 import com.football.score.app.navigation.TopLevelDestination
+import com.football.score.app.notifications.NotificationOptInHost
 import com.football.score.matches.ui.search.SearchScreen
 import designsystem.component.DatePickerBottomSheet
 import designsystem.component.MyTopAppBarWithNavigation
@@ -156,6 +154,8 @@ fun NiaApp(
         }
     }
 
+    NotificationOptInHost()
+
     NiaAppContent(
         adUnit = adUnit,
         appState = appState,
@@ -177,7 +177,7 @@ fun NiaApp(
             }
             lastClickTime = currentTime
         },
-        onNavigateToNews = { appState.navigateToNews() },
+        onSettingsClick = { appState.navigateToSettings() },
         onSearch = { query ->
             searchType = query
             showSearch = true
@@ -256,7 +256,7 @@ fun NiaAppContent(
     currentMatch: String,
     onCurrentMatchChange: (String) -> Unit,
     onNavigateToTopLevel: (TopLevelDestination) -> Unit,
-    onNavigateToNews: () -> Unit,
+    onSettingsClick: () -> Unit = {},
     onSearch: (String) -> Unit,
     onMatchScheduleClick: () -> Unit,
     matchesSortByTime: Boolean = false,
@@ -275,18 +275,6 @@ fun NiaAppContent(
 ) {
     val topLevelDestinations = TopLevelDestination.entries
     val currentTopLevelDestination = appState?.currentTopLevelDestination
-
-    // The "LIVE" toggle chip (MatchesScreen.kt's LiveChip) only renders on the Matches
-    // destination's "Today" pager page — mirror that exact condition here so the FAB only
-    // moves up when the chip it's stacking above is actually on screen, not for the whole
-    // Matches destination regardless of which date tab is selected.
-    val isLiveChipVisible = currentTopLevelDestination == TopLevelDestination.MATCHES &&
-            Utils.isTodayDate(currentMatch)
-    val newsFabBottomPadding by animateDpAsState(
-        targetValue = if (isLiveChipVisible) 64.dp else 16.dp,
-        animationSpec = tween(durationMillis = 250),
-        label = "newsFabBottomPadding"
-    )
 
     NiaNavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -365,38 +353,6 @@ fun NiaAppContent(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
-            floatingActionButton = {
-                if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO) {
-                    // Scaffold already lifts the FAB above bottomBar (bottom nav + ad banner)
-                    // automatically. The Matches destination previously added an extra 90.dp on
-                    // top of that, which floated the FAB up into the middle of the scrolling
-                    // match list and clipped row content (team names, the LIVE badge) instead of
-                    // sitting just above the ad banner like every other destination.
-                    FloatingActionButton(
-                        onClick = onNavigateToNews,
-                        // Animates between stacking above the Matches tab's "LIVE" toggle chip
-                        // (when it's actually on screen — the Today pager page) and the FAB's
-                        // normal lower position everywhere else, instead of jump-cutting between
-                        // the two or sitting with a dead gap beneath it when the chip is hidden.
-                        modifier = Modifier.padding(
-                            bottom = newsFabBottomPadding,
-                            end = 8.dp
-                        ),
-                        // MaterialTheme.colorScheme.primary is literally Color.Black in this
-                        // app's light theme (and white in dark theme, see Theme.kt) — not the
-                        // brand green — so this rendered as a flat black button. GoalColor is
-                        // the same #1DB954 green used across the header/badges/score accents.
-                        containerColor = GoalColor,
-                        contentColor = Color.White,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Newspaper,
-                            contentDescription = stringResource(com.football.common.R.string.news),
-                            tint = Color.White
-                        )
-                    }
-                }
-            },
             bottomBar = {
                 if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO && adUnit != null) {
                     FormatAd(
@@ -429,7 +385,8 @@ fun NiaAppContent(
                         sortByTime = matchesSortByTime,
                         onToggleSortByTime = onToggleMatchesSortByTime,
                         onCollapseAllLeagues = onCollapseAllLeagues,
-                        onExpandAllLeagues = onExpandAllLeagues
+                        onExpandAllLeagues = onExpandAllLeagues,
+                        onSettingsClick = onSettingsClick
                     )
                 }
 
@@ -547,7 +504,7 @@ fun NiaAppPreview() {
             currentMatch = "",
             onCurrentMatchChange = {},
             onNavigateToTopLevel = {},
-            onNavigateToNews = {},
+            onSettingsClick = {},
             onSearch = {},
             onMatchScheduleClick = {}
         ) { padding, _ ->

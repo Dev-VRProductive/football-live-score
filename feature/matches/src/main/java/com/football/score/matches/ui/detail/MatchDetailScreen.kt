@@ -3,12 +3,15 @@ package com.football.score.matches.ui.detail
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.text.format.DateUtils
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,14 +19,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Shortcut
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,13 +58,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.football.common.MatchItem
+import com.football.common.R
 import com.football.common.extensions.canShowElapsedTime
+import com.football.common.extensions.getLocalizedFixtureStatus
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.data.AppWidgetKeys.APP_WIDGET_TYPE
 import com.football.data.AppWidgetKeys.MATCH_ID
 import com.football.data.AppWidgetKeys.WIDGET_MESSAGE_ACTION
+import com.football.model.FixtureDetail
 import com.football.model.Fixtures
 import com.football.model.navigation.PlayerNav
 import com.football.model.navigation.TeamNav
@@ -74,12 +81,12 @@ import com.football.score.matches.ui.detail.tabItem.PredictionScreen
 import com.football.score.matches.ui.detail.tabItem.StatsScreen
 import com.football.score.matches.ui.detail.tabItem.TableScreen
 import com.football.ui.DevicePreviews
-import designsystem.component.BackItem
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootImage
 import designsystem.component.FootballTopAppBar
+import designsystem.component.BackItem
+import designsystem.component.CircleIconButton
 import designsystem.component.MinSpace
-import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
 
@@ -160,7 +167,8 @@ fun FixtureDetailScreen(
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
     val isFetchingFreshData by matchDetailViewModel.isFetchingFreshData.collectAsStateWithLifecycle()
 
-    val toolbarHeight = 80.dp
+    // A fixed 80dp left as little as 26dp for the bar under tall cutout status bars.
+    val toolbarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
     var headerHeight by remember { mutableStateOf(260.dp) }
     val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
     var scrollOffset by remember { mutableFloatStateOf(0f) }
@@ -413,6 +421,12 @@ private fun FixtureDetailAppBar(
             },
             actions = {
                 Row {
+                    (matchDetails as? Result.Success)?.data?.let { match ->
+                        ShareMatchButton(
+                            match = match,
+                            onShared = matchDetailViewModel::logShareMatch
+                        )
+                    }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && canShowPinWidget) {
                         PinMatchWidgetButton()
                     }
@@ -441,6 +455,45 @@ private fun FixtureDetailAppBar(
     }
 }
 
+@Composable
+private fun ShareMatchButton(match: FixtureDetail.Response, onShared: () -> Unit) {
+    val context = LocalContext.current
+    CircleIconButton(
+        icon = Icons.AutoMirrored.Outlined.Shortcut,
+        contentDescription = stringResource(R.string.share_match),
+        onClick = {
+            onShared()
+            context.shareMatch(match)
+        }
+    )
+}
+
+private fun Context.shareMatch(match: FixtureDetail.Response) {
+    val home = match.teams?.home?.name.orEmpty()
+    val away = match.teams?.away?.name.orEmpty()
+    val status = match.fixture?.status?.short.orEmpty()
+    val homeGoals = match.goals?.home
+    val awayGoals = match.goals?.away
+    val headline = if (status != "NS" && homeGoals != null && awayGoals != null) {
+        "$home $homeGoals-$awayGoals $away · ${getLocalizedFixtureStatus(status)}"
+    } else {
+        val kickoff = match.fixture?.timestamp?.let {
+            DateUtils.formatDateTime(
+                this,
+                it * 1000,
+                DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or
+                    DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL
+            )
+        }
+        listOfNotNull("$home vs $away", kickoff).joinToString(" · ")
+    }
+    val storeLink = "https://play.google.com/store/apps/details?id=$packageName"
+    val intent = Intent(Intent.ACTION_SEND)
+        .setType("text/plain")
+        .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_match_text, headline, storeLink))
+    startActivity(Intent.createChooser(intent, null))
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -452,19 +505,11 @@ fun PinMatchWidgetButton(
     // Small widget is temporarily withdrawn (disabled in the manifest) until its layout is
     // fixed, so tapping this pins the big widget directly instead of opening a size-choice
     // sheet with only one real option in it.
-    Icon(
-        Icons.Outlined.Widgets,
-        modifier = Modifier
-            .padding(5.dp)
-            .size(25.dp)
-            .debounceClick {
-                addWidget(matchDetailViewModel.matchDetail.matchId, "big", context)
-            }, contentDescription = "",
-        tint = Color.White
-
+    CircleIconButton(
+        icon = Icons.Outlined.Widgets,
+        contentDescription = stringResource(R.string.Big_widget),
+        onClick = { addWidget(matchDetailViewModel.matchDetail.matchId, "big", context) }
     )
-
-
 }
 
 // ==========================================

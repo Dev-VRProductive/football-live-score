@@ -2,6 +2,7 @@ package com.football.score.home.ui.onboarding
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +44,6 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,9 +54,7 @@ import com.football.score.home.ui.onboarding.items.OnboardingPlayerScreen
 import com.football.score.home.ui.onboarding.items.OnboardingTeamScreen
 import designsystem.component.MinSpace
 import designsystem.component.NiaChip
-import designsystem.component.Space
 import designsystem.component.SplitHubButton
-import designsystem.component.SplitOutlinedButton
 import designsystem.theme.FootballTheme
 
 
@@ -105,7 +104,18 @@ fun OnboardingScreen(
                     ),
                 )
         ) {
-            Space()
+            Box(Modifier.fillMaxWidth()) {
+                TextButton(
+                    onClick = {
+                        onboardingViewModel.onboardingCompleted()
+                        onboardingViewModel.logEventForSkipForOnboarding()
+                        onNavigateToHome.invoke()
+                    },
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                ) {
+                    Text(stringResource(R.string.skip), fontSize = 14.sp)
+                }
+            }
 
             Text(
                 stringResource(R.string.you_are_almost_there),
@@ -170,46 +180,24 @@ fun OnboardingScreen(
             LaunchedEffect(tabIndex) {
                 pagerState.animateScrollToPage(tabIndex)
             }
-            Row {
-                SplitOutlinedButton(
-                    onClick = {
+            SplitHubButton(
+                onClick = {
+                    if (pagerState.currentPage < 2) {
+                        tabIndex = pagerState.currentPage + 1
+                    } else {
                         onboardingViewModel.onboardingCompleted()
-                        onboardingViewModel.logEventForSkipForOnboarding()
                         onNavigateToHome.invoke()
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
-                ) {
-                    Text(
-                        stringResource(R.string.skip),
-                        fontSize = 14.sp,
-                        style = TextStyle(
-                            textDecoration = TextDecoration.Underline
-                        )
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
+            ) {
+                Text(
+                    if (pagerState.currentPage == 2) stringResource(R.string.continue_text) else stringResource(
+                        R.string.next
                     )
-                }
-
-                SplitHubButton(
-                    onClick = {
-                        if (pagerState.currentPage < 2) {
-                            tabIndex = pagerState.currentPage + 1
-                        } else {
-                            onboardingViewModel.onboardingCompleted()
-                            onNavigateToHome.invoke()
-                            // Handle continue action
-                        }
-                    },
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)
-                ) {
-                    Text(
-                        if (pagerState.currentPage == 2) stringResource(R.string.continue_text) else stringResource(
-                            R.string.next
-                        )
-                    )
-                }
+                )
             }
         }
     }

@@ -25,10 +25,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -46,6 +50,12 @@ class OnboardingViewModel @Inject constructor(
     private val _leagues =
         MutableStateFlow<Result<Pair<List<ListItem>, List<ListItem>>>>(Result.Loading())
     val leagues: StateFlow<Result<Pair<List<ListItem>, List<ListItem>>>> = _leagues.asStateFlow()
+
+    /** The device country as API-Football names it ("USA"), once the league data has loaded. */
+    val teamsCountry: StateFlow<String?> = leagues
+        .map { result -> (result as? Result.Success)?.data?.second?.let(leagueUseCase::apiCountryName) }
+        .flowOn(ioDispatcher)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     var location: Location = Location()
 
@@ -143,8 +153,11 @@ class OnboardingViewModel @Inject constructor(
         followingUseCase.addPlayerToFavorite(player)
     }
 
-    fun getCurrentTeams(searchQuery: String): Flow<Result<Teams>> =
-        teamUseCase.getCountryTeams(searchQuery, location.countryFullName)
+    // The display name ("United States") rarely matches the API's ("USA"), so it's only a fallback.
+    fun getCountryTeams(apiCountry: String?): Flow<Result<Teams>> =
+        teamUseCase.getTeamsByCountry(apiCountry ?: location.countryFullName ?: "Brazil")
+
+    fun searchTeams(query: String): Flow<Result<Teams>> = teamUseCase.searchTeams(query)
 
     fun getSuggestedTeams() {
         viewModelScope.launch(ioDispatcher) {

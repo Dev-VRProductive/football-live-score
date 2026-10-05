@@ -26,7 +26,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,7 +77,7 @@ import com.football.score.player.ui.detail.tabItem.PlayerProfileScreen
 import com.football.score.player.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTransferScreen
 import com.football.score.player.ui.detail.tabItem.PlayerTrophiesScreen
-import com.football.ui.FavUnFavBtn
+import com.football.ui.HeaderFavUnFavBtn
 import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.SmallSpace
@@ -217,19 +216,10 @@ fun PlayerDetailScreen(
                             }
                         },
                         navigationIcon = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 4.dp)
-                            ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 onBack?.let { backFunc ->
-                                    IconButton(onClick = backFunc) {
-                                        Icon(
-                                            imageVector = designsystem.icon.NiaIcons.ArrowBack,
-                                            contentDescription = "Back",
-                                            tint = Color.White,
-                                            modifier = Modifier.size(24.dp)
-                                        )
-                                    }
+                                    designsystem.component.BackItem(backFunc)
+                                    Spacer(modifier = Modifier.width(8.dp))
                                 }
 
                                 PlayerYearDropdown(
@@ -243,7 +233,7 @@ fun PlayerDetailScreen(
                             Row {
                                 SmallSpace()
                                 profileInfo?.player?.apply {
-                                    FavUnFavBtn(
+                                    HeaderFavUnFavBtn(
                                         onFollowClick = {
                                             if (it) {
                                                 viewModel.logFavoriteAction()

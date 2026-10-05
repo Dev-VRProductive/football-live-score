@@ -6,14 +6,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -143,22 +145,22 @@ fun NiaNavHost(
     }
     val context = LocalContext.current
     val activity = context as? Activity
-    var navigatedCounter by remember { mutableIntStateOf(0) }
-    // Track the current route.
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-
-    //Effect to show interstitial ad
     val currentActivity by rememberUpdatedState(newValue = activity)
-    LaunchedEffect(currentRoute) {
-        currentActivity?.let { activity ->
-            if (navigatedCounter != 0) {
-                InterstitialAdManager.showAdIfReady(activity) {
-                    // onAdClosedOrSkipped
-                }
-            }
-            navigatedCounter += 1
-        }
+    // An id seen before means Back or a restored tab, not a screen the user just opened.
+    // Saveable because entry ids survive activity recreation (theme or language change).
+    val seenEntryIds = rememberSaveable(
+        saver = listSaver(save = { it.toList() }, restore = { it.toMutableSet() })
+    ) { mutableSetOf<String>() }
+    LaunchedEffect(navBackStackEntry?.id) {
+        val entry = navBackStackEntry ?: return@LaunchedEffect
+        val isStartScreen = seenEntryIds.isEmpty()
+        if (!seenEntryIds.add(entry.id) || isStartScreen) return@LaunchedEffect
+        val host = currentActivity ?: return@LaunchedEffect
+        InterstitialAdManager.onForwardNavigation(
+            host,
+            isAdSlot = !entry.destination.hasRoute<MatchDetailRoute>()
+        )
     }
     NavHost(
         navController = navController,
@@ -182,7 +184,8 @@ fun NiaNavHost(
         leagueScreen(navController::navigateToLeagueDetail)
         moreScreen(
             onWebPage = mainNavHostController::navigateToWebPage,
-            onVideoDetail = mainNavHostController::navigateToVideoDetail
+            onVideoDetail = mainNavHostController::navigateToVideoDetail,
+            onBack = navController::popBackStack
         )
         matchDetailScreen(
             onBack = navController::onBack,

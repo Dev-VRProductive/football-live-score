@@ -45,13 +45,12 @@ class TeamUseCase @Inject constructor(
         emit(Result.Success(response))
     }
 
-    fun getCountryTeams(searchQuery: String, country: String?) = flow {
-        val query = if (searchQuery.trim().isNotEmpty() && searchQuery.length > 3) {
-            TeamQuery(search = searchQuery)
-        } else {
-            TeamQuery(country = country ?: "Brazil")
-        }
-        mapResponse(query)
+    fun getTeamsByCountry(country: String) = flow {
+        mapResponse(TeamQuery(country = country))
+    }.execute()
+
+    fun searchTeams(query: String) = flow {
+        mapResponse(TeamQuery(search = query))
     }.execute()
 
     fun getTeamsById(query: TeamQuery): Flow<Result<Teams>> = flow {

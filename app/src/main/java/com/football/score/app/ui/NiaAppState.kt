@@ -130,14 +130,20 @@ class NiaAppState(
             }
 
             when (topLevelDestination) {
-                TopLevelDestination.LEAGUES -> navController.navigateToLeague(topLevelNavOptions)
                 TopLevelDestination.MATCHES -> navController.navigateToMatches(topLevelNavOptions)
-                TopLevelDestination.FAVORITE -> navController.navigateToFavorite(topLevelNavOptions)
-                TopLevelDestination.SETTINGS -> navController.navigateToMore(topLevelNavOptions)
+                TopLevelDestination.NEWS -> navController.navigateToNews(topLevelNavOptions)
+                TopLevelDestination.LEAGUES -> navController.navigateToLeague(topLevelNavOptions)
                 TopLevelDestination.VIDEO -> navController.navigateToVideoHub(topLevelNavOptions)
+                TopLevelDestination.FAVORITE -> navController.navigateToFavorite(topLevelNavOptions)
             }
         }
 
+    }
+
+    fun navigateToSettings() {
+        navController.navigateToMore(navOptions {
+            launchSingleTop = true
+        })
     }
 
     fun navigateToNews() {
@@ -151,10 +157,8 @@ class NiaAppState(
     }
 
     fun popupBackStack(topLevelDestination: TopLevelDestination) {
-        navController.popBackStack(
-            topLevelDestination.baseRoute.qualifiedName ?: "",
-            inclusive = false
-        )
+        // By class, not qualifiedName: R8 renames route classes in release builds.
+        navController.popBackStack(topLevelDestination.baseRoute, inclusive = false)
     }
 
 }

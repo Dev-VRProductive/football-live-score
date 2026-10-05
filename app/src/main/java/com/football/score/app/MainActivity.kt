@@ -233,6 +233,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 mainViewModel.getInterstitialAdUnit().collectLatest {
                     if (it != null) {
+                        InterstitialAdManager.configurePacing(it.secondaryValue)
                         InterstitialAdManager.loadAd(
                             this@MainActivity,
                             AdConfig.isDebug,

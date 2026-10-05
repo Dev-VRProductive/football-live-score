@@ -84,7 +84,11 @@ fun TeamTransferScreen(
             is Result.Success -> {
                 val transfers = (transfersResult as Result.Success).data.response
                 if (transfers?.isNotEmpty() == true) {
-                    TeamTransferList(transfers = transfers, onPlayerClick = onPlayerClick)
+                    TeamTransferList(
+                        transfers = transfers,
+                        teamId = teamDetailViewModel.teamDetailInfo.teamId,
+                        onPlayerClick = onPlayerClick
+                    )
                 } else {
                     TransfersError(onRetry = {
                         teamDetailViewModel.teamTransfers
@@ -115,6 +119,7 @@ fun TeamTransferScreen(
 fun TeamTransferList(
     modifier: Modifier = Modifier,
     transfers: List<Transfers.Response?>?,
+    teamId: String,
     onPlayerClick: (PlayerNav) -> Unit,
 ) {
     val playersIn = stringResource(R.string.players_in)
@@ -138,6 +143,7 @@ fun TeamTransferList(
         }
         TeamPlayerTransferList(
             transfers = transfers,
+            teamId = teamId,
             isIN = selectedOption == playersIn,
             onPlayerClick = onPlayerClick
         )
@@ -160,17 +166,33 @@ private fun TransfersError(throwable: Throwable? = Exception(), onRetry: () -> U
 fun TeamPlayerTransferList(
     modifier: Modifier = Modifier,
     transfers: List<Transfers.Response?>?,
+    teamId: String,
     isIN: Boolean,
     onPlayerClick: (PlayerNav) -> Unit,
 
     ) {
-    LazyColumn(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
-        items(transfers ?: listOf()) { transfer ->
-            if (transfer != null) {
-                TeamPlayerTransferItem(
-                    transfer = transfer, isIN = isIN, onPlayerClick = onPlayerClick
-                )
+    // The API returns each player's whole transfer history, so keep only the moves where
+    // this team is the buyer (Players in) or the seller (Players out).
+    val rows = remember(transfers, teamId, isIN) {
+        val id = teamId.toIntOrNull()
+        transfers.orEmpty().filterNotNull().mapNotNull { player ->
+            val moves = player.transfers?.filter { move ->
+                (if (isIN) move?.teams?.inX else move?.teams?.out)?.id == id
             }
+            if (moves.isNullOrEmpty()) null else player.copy(transfers = moves)
+        }
+    }
+    if (rows.isEmpty()) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            TransfersError(onRetry = {})
+        }
+        return
+    }
+    LazyColumn(Modifier.padding(top = 10.dp, bottom = 10.dp)) {
+        items(rows) { transfer ->
+            TeamPlayerTransferItem(
+                transfer = transfer, isIN = isIN, onPlayerClick = onPlayerClick
+            )
         }
     }
 }
@@ -287,21 +309,10 @@ fun TeamPlayerTransferItem(
                             textAlign = TextAlign.Center
                         )
                     }
+                    // teams.inX is the buying club and teams.out the selling one, so an incoming
+                    // player shows where they came from and an outgoing one where they went.
                     Row {
                         if (isIN) {
-                            FootImage(
-                                url = transferItem?.teams?.inX?.logo.toStringOrEmpty(),
-                                contentDescription = null,
-                                modifier = Modifier.size(25.dp)
-                            )
-                            MinSpace()
-                            Text(
-                                text = transferItem?.teams?.inX?.name.toStringOrEmpty(),
-                                textAlign = TextAlign.Center,
-                                fontSize = 12.sp,
-                                maxLines = 1
-                            )
-                        } else {
                             FootImage(
                                 url = transferItem?.teams?.out?.logo.toStringOrEmpty(),
                                 contentDescription = null,
@@ -310,6 +321,19 @@ fun TeamPlayerTransferItem(
                             MinSpace()
                             Text(
                                 text = transferItem?.teams?.out?.name.toStringOrEmpty(),
+                                textAlign = TextAlign.Center,
+                                fontSize = 12.sp,
+                                maxLines = 1
+                            )
+                        } else {
+                            FootImage(
+                                url = transferItem?.teams?.inX?.logo.toStringOrEmpty(),
+                                contentDescription = null,
+                                modifier = Modifier.size(25.dp)
+                            )
+                            MinSpace()
+                            Text(
+                                text = transferItem?.teams?.inX?.name.toStringOrEmpty(),
                                 textAlign = TextAlign.Center,
                                 fontSize = 12.sp,
                                 maxLines = 1

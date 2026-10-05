@@ -27,9 +27,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -67,11 +64,16 @@ import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.navigation.TeamNav
 import com.football.ui.LiveStatus
+import com.football.ui.KickoffTime
 import com.football.ui.TimerWithFutureTimestamp
+import com.football.ui.toKickoffDate
 import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
+
+// The API fills score.halftime while the first half is still running.
+private val STATUSES_AFTER_HALF_TIME = setOf("HT", "2H", "ET", "BT", "P", "FT", "AET", "PEN")
 
 @Composable
 fun MatchHeader(
@@ -170,19 +172,13 @@ fun MatchHeader(
                                     )
                                 } else {
                                     Text(
-                                        text = this.fixture?.timestamp?.formatTimeStamp()
-                                            .toStringOrEmpty(),
-                                        textAlign = TextAlign.Center,
-                                        color = Color.White,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    Text(
-                                        text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
-                                        color = Color.White,
+                                        text = it.toKickoffDate(),
+                                        color = Color.White.copy(alpha = 0.85f),
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier.fillMaxWidth(),
-                                        fontSize = 14.sp
+                                        fontSize = 15.sp
                                     )
+                                    KickoffTime(it)
                                 }
                             }
                         } else if (this.goals != null && this.goals?.home != null && this.goals?.away != null) {
@@ -249,10 +245,11 @@ fun MatchHeader(
                             )
                         }
 
-                        // Extra Info: HT, Venue, Referee
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        if (this.score?.halftime?.home != null) {
+                        if (this.score?.halftime?.home != null &&
+                            this.fixture?.status?.short.toStringOrEmpty()
+                                .uppercase() in STATUSES_AFTER_HALF_TIME
+                        ) {
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = stringResource(
                                     R.string.ht_score,
@@ -264,47 +261,6 @@ fun MatchHeader(
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
-                        }
-
-                        if (!this.fixture?.venue?.name.isNullOrEmpty()) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                                Icon(
-                                    Icons.Outlined.LocationOn,
-                                    contentDescription = null,
-                                    tint = Color.White.copy(alpha = 0.7f),
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = matchData.fixture?.venue?.city?.let { "${matchData.fixture?.venue?.name}, $it" }
-                                        ?: matchData.fixture?.venue?.name ?: "",
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-
-                        if (!this.fixture?.referee.isNullOrEmpty()) {
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                                Icon(
-                                    Icons.Outlined.Person,
-                                    contentDescription = null,
-                                    tint = Color.White.copy(alpha = 0.7f),
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = matchData.fixture?.referee ?: "",
-                                    color = Color.White.copy(alpha = 0.7f),
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
                         }
                     }
                 } else {

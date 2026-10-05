@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,11 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.football.common.FixtureType
@@ -203,10 +209,11 @@ fun MatchItem(
                     Text(
                         text = homeTeamName,
                         modifier = Modifier.weight(1f),
-                        fontSize = 14.sp,
                         textAlign = TextAlign.End,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         lineHeight = 16.sp,
+                        autoSize = FitLongestWord,
                         style = TextStyle(
                             fontWeight = if (homeWinner) FontWeight.Bold else FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurface
@@ -299,10 +306,11 @@ fun MatchItem(
                     Text(
                         text = awayTeamName,
                         modifier = Modifier.weight(1f),
-                        fontSize = 14.sp,
                         textAlign = TextAlign.Start,
                         maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         lineHeight = 16.sp,
+                        autoSize = FitLongestWord,
                         style = TextStyle(
                             fontWeight = if (awayWinner) FontWeight.Bold else FontWeight.Normal,
                             color = MaterialTheme.colorScheme.onSurface
@@ -311,6 +319,27 @@ fun MatchItem(
                 }
             }
         }
+    }
+}
+
+// Shrinks a team name only until its longest word fits on one line, so names wrap at
+// spaces ("Manchester / City") instead of mid-word ("Bournemo / uth").
+private data object FitLongestWord : TextAutoSize {
+    private const val MAX_SP = 14f
+    private const val MIN_SP = 11f
+
+    override fun TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints,
+        text: AnnotatedString,
+    ): TextUnit {
+        val words = text.text.split(' ').filter { it.isNotEmpty() }.map { AnnotatedString(it) }
+        var size = MAX_SP
+        while (size > MIN_SP &&
+            words.any { performLayout(Constraints(), it, size.sp).size.width > constraints.maxWidth }
+        ) {
+            size -= 1f
+        }
+        return size.sp
     }
 }
 

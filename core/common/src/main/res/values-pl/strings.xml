@@ -261,4 +261,19 @@
     <string name="small_widget">Mały widget</string>
     <string name="Big_widget">Duży widget</string>
     <string name="tap_for_more_information">Kliknij tutaj, aby uzyskać więcej informacji</string>
+    <string name="notification_prompt_title">Włączyć powiadomienia: %1$s?</string>
+    <string name="notification_prompt_body">Gole, rozpoczęcia meczów i aktualności dotyczące wszystkiego, co obserwujesz.</string>
+    <string name="notification_prompt_confirm">Włącz powiadomienia</string>
+    <string name="notifications_off_title">Powiadomienia są wyłączone</string>
+    <string name="notifications_off_body">Włącz je, aby otrzymywać informacje o golach i meczach tego, co obserwujesz.</string>
+    <string name="notifications_off_action">Włącz</string>
+    <string name="draw">Remis</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%1$s głos</item>
+        <item quantity="few">%1$s głosy</item>
+        <item quantity="many">%1$s głosów</item>
+        <item quantity="other">%1$s głosu</item>
+    </plurals>
+    <string name="share_match">Udostępnij mecz</string>
+    <string name="share_match_text">%1$s\nŚledź na żywo w Format: %2$s</string>
 </resources>

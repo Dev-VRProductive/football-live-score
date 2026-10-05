@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
@@ -38,14 +39,20 @@ fun Long.isTimestampToday(): Boolean {
     return timestampDate == today
 }
 
-fun String.toDayDateFormatYear(): String = try {
-    val formatter = DateTimeFormatter.ISO_DATE_TIME
-    val localDateTime = LocalDateTime.parse(this, formatter)
-    // Format to different patterns
-    localDateTime.format(DateTimeFormatter.ofPattern("EEE, MMM dd, yyyy", Locale.ENGLISH))
-} catch (e: Exception) {
-    ""
-}
+// API dates carry the offset of whatever timezone the request sent (UTC when none), so
+// convert to the device zone before formatting or kickoff times differ between screens.
+private fun String.toDeviceDateTime(): ZonedDateTime? = runCatching {
+    ZonedDateTime.parse(this, DateTimeFormatter.ISO_DATE_TIME)
+        .withZoneSameInstant(ZoneId.systemDefault())
+}.recoverCatching {
+    LocalDateTime.parse(this, DateTimeFormatter.ISO_DATE_TIME).atZone(ZoneId.systemDefault())
+}.getOrNull()
+
+private fun String.formatInDeviceZone(formatter: DateTimeFormatter): String =
+    runCatching { toDeviceDateTime()?.format(formatter) }.getOrNull().orEmpty()
+
+fun String.toDayDateFormatYear(): String =
+    formatInDeviceZone(DateTimeFormatter.ofPattern("EEE, MMM dd, yyyy", Locale.ENGLISH))
 
 fun Long.toDayDateTimeFormatYear(): String = try {
     val formatter = SimpleDateFormat("EEE, MMM dd, yyyy, hh:mm a", Locale.ENGLISH)
@@ -55,22 +62,10 @@ fun Long.toDayDateTimeFormatYear(): String = try {
     ""
 }
 
-fun String.toDateFormat(): String = try {
-    val formatter = DateTimeFormatter.ISO_DATE_TIME
-    val localDateTime = LocalDateTime.parse(this, formatter)
-    localDateTime.format(DateTimeFormatter.ofPattern("dd-MMM-yyyy", Locale.ENGLISH))
-} catch (e: Exception) {
-    ""
-}
+fun String.toDateFormat(): String =
+    formatInDeviceZone(DateTimeFormatter.ofPattern("dd-MMM-yyyy", Locale.ENGLISH))
 
-
-fun String.toTimeFormat(): String = try {
-    val formatter = DateTimeFormatter.ISO_DATE_TIME
-    val zonedDateTime = java.time.ZonedDateTime.parse(this, formatter)
-    zonedDateTime.format(DateTimeFormatter.ofPattern("hh:mm a"))
-} catch (e: Exception) {
-    ""
-}
+fun String.toTimeFormat(): String = formatInDeviceZone(DateTimeFormatter.ofPattern("hh:mm a"))
 
 fun String.toCustomDateFormat(): String = try {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -80,31 +75,11 @@ fun String.toCustomDateFormat(): String = try {
     ""
 }
 
-fun String.toKnockoutDisplayDate(): String = try {
-    val formatter = java.time.format.DateTimeFormatter.ISO_DATE_TIME
-    val zonedDateTime = java.time.ZonedDateTime.parse(this, formatter)
-    zonedDateTime.format(
-        java.time.format.DateTimeFormatter.ofPattern(
-            "EEE, d MMM",
-            java.util.Locale.ENGLISH
-        )
-    )
-} catch (e: Exception) {
-    ""
-}
+fun String.toKnockoutDisplayDate(): String =
+    formatInDeviceZone(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.ENGLISH))
 
-fun String.toKnockoutDisplayTime(): String = try {
-    val formatter = java.time.format.DateTimeFormatter.ISO_DATE_TIME
-    val zonedDateTime = java.time.ZonedDateTime.parse(this, formatter)
-    zonedDateTime.format(
-        java.time.format.DateTimeFormatter.ofPattern(
-            "h:mm a",
-            java.util.Locale.ENGLISH
-        )
-    ).lowercase()
-} catch (e: Exception) {
-    ""
-}
+fun String.toKnockoutDisplayTime(): String =
+    formatInDeviceZone(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)).lowercase()
 
 fun Long.toKickoffMessage(): String {
     val instant = Instant.ofEpochSecond(this)

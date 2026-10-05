@@ -2,17 +2,18 @@ package com.football.score.app.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.twotone.Settings
+import androidx.compose.material.icons.twotone.Newspaper
 import androidx.compose.material.icons.twotone.Star
 import androidx.compose.material.icons.twotone.VideoLibrary
 import com.football.common.R
 import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
 import com.football.score.matches.navigation.MatchRoute
-import com.football.score.more.navigation.SettingRoute
+import com.football.score.news.navigation.NewsRoute
+import com.football.score.video.navigation.VideoHubRoute
 import kotlin.reflect.KClass
 
 
@@ -28,6 +29,20 @@ enum class TopLevelDestination(
     @param:StringRes val titleTextId: Int,
     val baseRoute: KClass<*>
 ) {
+    MATCHES(
+        selectedIcon = R.drawable.ic_matches_select,
+        unselectedIcon = R.drawable.ic_matches,
+        iconTextId = R.string.matches,
+        titleTextId = R.string.matches,
+        baseRoute = MatchRoute::class
+    ),
+    NEWS(
+        selectedIcon = Icons.Filled.Newspaper,
+        unselectedIcon = Icons.TwoTone.Newspaper,
+        iconTextId = R.string.news,
+        titleTextId = R.string.news,
+        baseRoute = NewsRoute::class
+    ),
     LEAGUES(
         selectedIcon = R.drawable.ic_league_selected,
         unselectedIcon = R.drawable.ic_league_unselected,
@@ -35,20 +50,12 @@ enum class TopLevelDestination(
         titleTextId = R.string.leagues,
         baseRoute = LeagueRoute::class
     ),
-    MATCHES(
-        selectedIcon = R.drawable.ic_matches_select,
-        unselectedIcon = R.drawable.ic_matches,
-        iconTextId = R.string.matches,
-        titleTextId = R.string.matches,
-        baseRoute = MatchRoute::class
-
-    ),
     VIDEO(
         selectedIcon = Icons.Filled.VideoLibrary,
         unselectedIcon = Icons.TwoTone.VideoLibrary,
         iconTextId = R.string.video,
         titleTextId = R.string.video,
-        baseRoute = com.football.score.video.navigation.VideoHubRoute::class
+        baseRoute = VideoHubRoute::class
     ),
     FAVORITE(
         selectedIcon = Icons.Default.Star,
@@ -56,14 +63,5 @@ enum class TopLevelDestination(
         iconTextId = R.string.my_favorite,
         titleTextId = R.string.my_favorite,
         baseRoute = FavoriteRoute::class
-
-    ),
-    SETTINGS(
-        selectedIcon = Icons.Default.Settings,
-        unselectedIcon = Icons.TwoTone.Settings,
-        iconTextId = R.string.settings,
-        titleTextId = R.string.settings,
-        baseRoute = SettingRoute::class
-
     ),
 }

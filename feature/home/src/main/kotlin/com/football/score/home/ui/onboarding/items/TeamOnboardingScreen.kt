@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -51,7 +52,11 @@ import designsystem.component.ShimmerLoading
 import designsystem.component.SmallSpace
 import designsystem.component.TransparentNiaTab
 import designsystem.component.TransparentTabRow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+
+private const val MIN_SEARCH_LENGTH = 3
+private const val SEARCH_DEBOUNCE_MS = 400L
 
 @OptIn(ExperimentalComposeUiApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -59,9 +64,12 @@ fun OnboardingTeamScreen(
     modifier: Modifier = Modifier,
     onboardingViewModel: OnboardingViewModel = hiltViewModel()
 ) {
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val trimmedQuery = searchQuery.trim()
+    // Suggested first: it always has content, while a country's list can come back empty.
     val tabs = listOf(
-        onboardingViewModel.location.countryFullName ?: "Brazil",
-        stringResource(R.string.suggested)
+        stringResource(R.string.suggested),
+        onboardingViewModel.location.countryFullName ?: "Brazil"
     )
     var tabIndex by remember { mutableIntStateOf(0) }
     val pagerState = rememberPagerState {
@@ -76,37 +84,50 @@ fun OnboardingTeamScreen(
     Column(
         Modifier.fillMaxSize()
     ) {
-        /* Text(
-             stringResource(R.string.choose_your_team), modifier = Modifier.padding(4.dp)
-         )*/
-        TransparentTabRow(selectedTabIndex = tabIndex) {
-            tabs.forEachIndexed { index, title ->
-                TransparentNiaTab(
-                    selected = tabIndex == index,
-                    onClick = { tabIndex = index },
-                    text = title
-                )
-            }
-        }
-        HorizontalPager(
-            state = pagerState,
+        // Above the tabs so it searches every team, whichever tab is open.
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
             modifier = Modifier
-                .fillMaxWidth(),
-        ) { index ->
-            when (index) {
-                0 -> {
-                    CurrentCountryTeams(
-                        modifier = Modifier
-                            .fillMaxSize()
+                .fillMaxWidth()
+                .padding(8.dp)
+                .background(MaterialTheme.colorScheme.background),
+            placeholder = { Text(stringResource(R.string.search_teams)) },
+            singleLine = true
+        )
+        if (trimmedQuery.length >= MIN_SEARCH_LENGTH) {
+            SearchedTeams(query = trimmedQuery, viewModel = onboardingViewModel)
+        } else {
+            TransparentTabRow(selectedTabIndex = tabIndex) {
+                tabs.forEachIndexed { index, title ->
+                    TransparentNiaTab(
+                        selected = tabIndex == index,
+                        onClick = { tabIndex = index },
+                        text = title
                     )
                 }
+            }
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth(),
+            ) { index ->
+                when (index) {
+                    0 -> {
+                        SuggestedCountryTeams(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            viewModel = onboardingViewModel
+                        )
+                    }
 
-                else -> {
-                    SuggestedCountryTeams(
-                        modifier = Modifier
-                            .fillMaxSize(),
-                        viewModel = onboardingViewModel
-                    )
+                    else -> {
+                        CurrentCountryTeams(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            viewModel = onboardingViewModel
+                        )
+                    }
                 }
             }
         }
@@ -120,62 +141,65 @@ fun CurrentCountryTeams(
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var currentTeams by remember { mutableStateOf<Result<Teams>>(Result.Loading()) }
+    val apiCountry by viewModel.teamsCountry.collectAsStateWithLifecycle()
+    var retry by remember { mutableIntStateOf(0) }
+    var teams by remember { mutableStateOf<Result<Teams>>(Result.Loading()) }
 
-    LaunchedEffect(searchQuery) {
-        viewModel.getCurrentTeams(searchQuery).collectLatest {
-            currentTeams = it
-        }
+    LaunchedEffect(apiCountry, retry) {
+        teams = Result.Loading()
+        viewModel.getCountryTeams(apiCountry).collectLatest { teams = it }
     }
 
-    Column(modifier = modifier) {
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(8.dp)
-                .background(MaterialTheme.colorScheme.background),
-            placeholder = { Text(stringResource(R.string.search_teams)) }
-        )
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            when (currentTeams) {
-                is Result.Error -> {
-                    Error(
-                        errorType = ErrorType.NoTeamsFound,
-                        modifier = Modifier.align(Alignment.Center),
-                        throwable = (currentTeams as Result.Error).exception,
-                        onRetry = {
-                            viewModel.getCurrentTeams(searchQuery)
-                        }
-                    )
-                }
+    TeamsResult(result = teams, modifier = modifier, onRetry = { retry++ })
+}
 
-                is Result.Loading -> {
-                    ShimmerLoading(
-                        modifier = Modifier
-                            .size(Dp.Infinity, 100.dp)
-                            .padding(5.dp)
-                    )
-                }
+@Composable
+private fun SearchedTeams(query: String, viewModel: OnboardingViewModel) {
+    var retry by remember { mutableIntStateOf(0) }
+    var teams by remember { mutableStateOf<Result<Teams>>(Result.Loading()) }
 
-                is Result.Success -> {
-                    val items = (currentTeams as Result.Success<Teams>).data.response
-                    if (items.isNotEmpty()) {
-                        LazyColumn(Modifier.fillMaxSize()) {
-                            items(
-                                items,
-                                key = { team -> team.team?.id ?: team.hashCode() }) { team ->
-                                TeamItem(teamItem = team.team)
-                            }
+    // Restarted on every keystroke, so the delay keeps one request per pause in typing.
+    LaunchedEffect(query, retry) {
+        teams = Result.Loading()
+        delay(SEARCH_DEBOUNCE_MS)
+        viewModel.searchTeams(query).collectLatest { teams = it }
+    }
+
+    TeamsResult(result = teams, modifier = Modifier.fillMaxSize(), onRetry = { retry++ })
+}
+
+@Composable
+private fun TeamsResult(result: Result<Teams>, modifier: Modifier, onRetry: () -> Unit) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        when (result) {
+            is Result.Error -> {
+                Error(
+                    errorType = ErrorType.NoTeamsFound,
+                    throwable = result.exception,
+                    onRetry = onRetry
+                )
+            }
+
+            is Result.Loading -> {
+                ShimmerLoading(
+                    modifier = Modifier
+                        .size(Dp.Infinity, 100.dp)
+                        .padding(5.dp)
+                )
+            }
+
+            is Result.Success -> {
+                val items = result.data.response
+                if (items.isNotEmpty()) {
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(
+                            items,
+                            key = { team -> team.team?.id ?: team.hashCode() }) { team ->
+                            TeamItem(teamItem = team.team)
                         }
-                    } else {
-                        Error(
-                            errorType = ErrorType.NoTeamsFound,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
                     }
+                } else {
+                    Error(errorType = ErrorType.NoTeamsFound)
                 }
             }
         }

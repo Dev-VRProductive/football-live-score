@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -104,23 +105,18 @@ fun WelcomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Animated Logo (Zoom In & Out Once)
+                // The vector leaves about a quarter of its height empty above and below the
+                // mark; cropping to the mark keeps its size but lets the tagline sit close to it.
                 Image(
                     painter = painterResource(id = R.drawable.ic_app_header),
                     contentDescription = "App Logo",
                     colorFilter = ColorFilter.tint(Color(0xFF1DB954)),
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(150.dp)
+                        .size(width = 128.dp, height = 76.dp)
                         .graphicsLayer(scaleX = scale, scaleY = scale)
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.your_ultimate_football_companion),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.primary
-                )
             }
 
             Column(

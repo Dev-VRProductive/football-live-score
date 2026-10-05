@@ -303,6 +303,21 @@ class MatchDetailViewModel @Inject constructor(
         )
     }
 
+    fun logShareMatch() {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.COMMON_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.SHARE_MATCH
+                    ),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.MATCH_ID, matchDetail.matchId)
+                )
+            )
+        )
+    }
+
     fun logPollView() {
         analyticsHelper.logEvent(
             AnalyticsEvent(

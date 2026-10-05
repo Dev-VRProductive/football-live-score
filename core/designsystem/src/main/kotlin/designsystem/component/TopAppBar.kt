@@ -11,12 +11,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -155,6 +159,7 @@ fun MyTopAppBarWithNavigation(
     onToggleSortByTime: (() -> Unit)? = null,
     onCollapseAllLeagues: (() -> Unit)? = null,
     onExpandAllLeagues: (() -> Unit)? = null,
+    onSettingsClick: (() -> Unit)? = null,
 ) {
     TopAppBar(
         title = {
@@ -168,77 +173,94 @@ fun MyTopAppBarWithNavigation(
 
         },
         actions = { /*ActionItems() */
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
 
                 if (titleTextId == com.football.common.R.string.leagues) {
                     Icon(
                         imageVector = NiaIcons.Search,
                         modifier = Modifier
-                            .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
                             .clickable {
                                 onSearch?.invoke("Leagues")
                             },
-                        contentDescription = ""
+                        contentDescription = stringResource(id = com.football.common.R.string.search)
                     )
                 } else if (titleTextId == com.football.common.R.string.matches) {
-                    Row {
-                        Icon(
-                            imageVector = NiaIcons.Search,
-                            modifier = Modifier
-                                .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                                .clickable {
-                                    onSearch?.invoke("Matches")
-                                },
-                            contentDescription = ""
-                        )
-                        MinSpace()
-                        Icon(
-                            imageVector = NiaIcons.Calender,
-                            modifier = Modifier
-                                .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                                .clickable {
-                                    onMatchSchedule?.invoke()
-                                },
-                            contentDescription = ""
-                        )
-                        MinSpace()
-                        Box {
-                            var expanded by remember { mutableStateOf(false) }
-                            Icon(
-                                imageVector = NiaIcons.MoreVert,
-                                modifier = Modifier
-                                    .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                                    .clickable { expanded = true },
-                                contentDescription = stringResource(id = com.football.common.R.string.more_options)
-                            )
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(id = com.football.common.R.string.by_time)) },
-                                    trailingIcon = {
-                                        Checkbox(
-                                            checked = sortByTime,
-                                            onCheckedChange = { onToggleSortByTime?.invoke() }
-                                        )
-                                    },
-                                    onClick = { onToggleSortByTime?.invoke() }
+                    Icon(
+                        imageVector = NiaIcons.Search,
+                        modifier = Modifier
+                            .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
+                            .clickable {
+                                onSearch?.invoke("Matches")
+                            },
+                        contentDescription = stringResource(id = com.football.common.R.string.search)
+                    )
+                    MinSpace()
+                    Icon(
+                        imageVector = NiaIcons.Calender,
+                        modifier = Modifier
+                            .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
+                            .clickable {
+                                onMatchSchedule?.invoke()
+                            },
+                        contentDescription = "calender"
+                    )
+                    MinSpace()
+                }
+
+                Box {
+                    var expanded by remember { mutableStateOf(false) }
+                    Icon(
+                        imageVector = NiaIcons.MoreVert,
+                        modifier = Modifier
+                            .padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                            .clickable { expanded = true },
+                        contentDescription = stringResource(id = com.football.common.R.string.more_options)
+                    )
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(id = com.football.common.R.string.settings)) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Settings,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
                                 )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(id = com.football.common.R.string.collapse_all_leagues)) },
-                                    onClick = {
-                                        expanded = false
-                                        onCollapseAllLeagues?.invoke()
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(id = com.football.common.R.string.expand_all_leagues)) },
-                                    onClick = {
-                                        expanded = false
-                                        onExpandAllLeagues?.invoke()
-                                    }
-                                )
+                            },
+                            onClick = {
+                                expanded = false
+                                onSettingsClick?.invoke()
                             }
+                        )
+
+                        if (titleTextId == com.football.common.R.string.matches) {
+                            HorizontalDivider()
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = com.football.common.R.string.by_time)) },
+                                trailingIcon = {
+                                    Checkbox(
+                                        checked = sortByTime,
+                                        onCheckedChange = { onToggleSortByTime?.invoke() }
+                                    )
+                                },
+                                onClick = { onToggleSortByTime?.invoke() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = com.football.common.R.string.collapse_all_leagues)) },
+                                onClick = {
+                                    expanded = false
+                                    onCollapseAllLeagues?.invoke()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(id = com.football.common.R.string.expand_all_leagues)) },
+                                onClick = {
+                                    expanded = false
+                                    onExpandAllLeagues?.invoke()
+                                }
+                            )
                         }
                     }
                 }

@@ -3,6 +3,7 @@ package com.football.score.favorites
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Surface
@@ -15,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.football.common.R
 import com.football.model.League
 import com.football.model.navigation.PlayerNav
@@ -24,6 +26,9 @@ import com.football.score.favorites.ui.FavoritesTeam
 import com.football.score.favorites.ui.FollowingPlayer
 import designsystem.component.NiaTab
 import designsystem.component.NiaTabRow
+import designsystem.component.NotificationsOffCard
+import designsystem.component.rememberEnableNotifications
+import designsystem.component.rememberNotificationsEnabled
 import designsystem.theme.FootballTheme
 
 @Composable
@@ -48,8 +53,16 @@ fun FavoritesScreen(
     LaunchedEffect(key1 = pagerState.currentPage) {
         tabIndex = pagerState.currentPage
     }
+    val notificationsEnabled = rememberNotificationsEnabled()
+    val enableNotifications = rememberEnableNotifications()
 
     Column(modifier = Modifier.fillMaxSize()) {
+        if (!notificationsEnabled) {
+            NotificationsOffCard(
+                onTurnOn = enableNotifications,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
         NiaTabRow(selectedTabIndex = tabIndex) {
             tabs.forEachIndexed { index, title ->
                 NiaTab(
