@@ -119,6 +119,31 @@ fun WebViewContent(
                             background-color: transparent;
                         }
                         img { max-width: 100%; height: auto; border-radius: 8px; }
+                        ${if (hasImage) "figure, picture, .lead-image, img:first-of-type { display: none !important; }" else ""}
+                        .key-takeaways {
+                            background: rgba(128, 128, 128, 0.08);
+                            border-left: 3px solid $accentColorHtml;
+                            border-radius: 8px;
+                            padding: 12px 16px;
+                            margin: 12px 0 18px 0;
+                        }
+                        .key-takeaways h4 {
+                            margin: 0 0 8px 0;
+                            font-size: 13px;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            color: $accentColorHtml;
+                        }
+                        .key-takeaways ul {
+                            margin: 0;
+                            padding-left: 18px;
+                        }
+                        .key-takeaways li {
+                            margin-bottom: 6px;
+                            font-size: 14px;
+                            line-height: 1.45;
+                        }
                         h1, h2, h3, h4, h5, h6 { color: $accentColorHtml; }
                         a { color: $accentColorHtml; }
                     </style>

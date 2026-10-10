@@ -20,8 +20,8 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 29
-        versionName = "3.0.2"
+        versionCode = 30
+        versionName = "3.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

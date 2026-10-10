@@ -12,10 +12,7 @@
     <fields>;
 }
 
-# 3. Parcelable CREATORs
--keepnames class * implements android.os.Parcelable {
-    public static final ** CREATOR;
-}
+# 3. (removed) Parcelable CREATOR keep: proguard-android-optimize.txt already declares it.
 
 # 4. Firestore Properties Mapping
 -keepclassmembers class * {
@@ -53,28 +50,14 @@
     public static final *** NULL;
 }
 
-# 8. WorkManager Workers
-# Keeps class names of background workers so WorkManager can instantiate them by name.
--keep class * extends androidx.work.ListenableWorker { *; }
-
-# 9. Install Referrer Keep Rules
-# Required for campaign download and source attribution tracking.
--keep public class com.android.installreferrer.** { *; }
-
-# 10. AndroidX Credentials (Google Sign-In via Credential Manager)
-# Prevents R8 from stripping Play Services Auth components dynamically loaded by Credential Manager.
--if class androidx.credentials.CredentialManager
--keep class androidx.credentials.playservices.** { *; }
-
-# 11. Google Mobile Ads & GMA Next-Gen SDK Keep Rules
-# Keeps legacy AdMob, Next-Gen GMA SDK, and mediation classes required for dynamic client-side loading.
+# 8-11. Blanket keeps for WorkManager workers, Install Referrer, Credential Manager and the legacy
+# gms.ads / com.google.ads packages were removed: each library ships its own narrower consumer
+# rules, and play-services-ads isn't a dependency. The next-gen ads SDK keep below must stay —
+# without it, release builds never request rewarded ads (verified on device; its bundled rules
+# aren't enough).
 -keep class com.google.android.libraries.ads.mobile.sdk.** { *; }
 -dontwarn com.google.android.libraries.ads.mobile.sdk.**
-
--keep class com.google.android.gms.ads.** { *; }
 -dontwarn com.google.android.gms.ads.**
-
--keep class com.google.ads.** { *; }
 -dontwarn com.google.ads.**
 
 # 12. Core Models & Database Entity Keeps
@@ -86,9 +69,10 @@
 # AdUnit/AdMediator, DateHeader, the *Nav UI convenience classes, etc.) are either constructed
 # in-memory, mapped from an already-protected Room entity, or never round-tripped through
 # reflection at all. No Gson, no Parcelable, no manual reflection touches this package.
-# com.football.score.database.model.** stays — this is the one that broke favorites restore in
-# release builds (see git history), confirmed load-bearing for Firestore's toObject() reflection.
--keep class com.football.score.database.model.** { *; }
+# com.football.score.database.model.** members stay — Firestore's toObject() (favorites restore)
+# maps document keys to these fields/getters/setters by name. Class names aren't needed, so
+# -keepclassmembers lets R8 rename the classes and drop unused ones.
+-keepclassmembers class com.football.score.database.model.** { *; }
 
 # 13. Navigation & Screen Parameters Keeps
 # `-keep class com.football.score.**.navigation.** { *; }` was removed here (r8-analyzer: 0.1%,
