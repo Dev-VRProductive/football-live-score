@@ -110,14 +110,26 @@ class FirebaseMessage : FirebaseMessagingService() {
             val notification = NotificationCompat.Builder(this, type.toStringOrEmpty())
                 .setSmallIcon(R.drawable.ic_app_header)
                 .setColor(ContextCompat.getColor(this, R.color.splash_color))
-                // Use a small icon for status bar
-                .setLargeIcon(largeIcon) // Set the large icon
-                .setContentTitle(title).setContentText(bodyContent).setSubText(subText)
+                .setLargeIcon(largeIcon)
+                .setContentTitle(title)
+                .setContentText(bodyContent)
+                .setSubText(subText)
                 .setGroup(groupKey)
-                .setPriority(NotificationCompat.PRIORITY_HIGH) // Large icon in expanded view
-                .setContentIntent(pendingIntent).setAutoCancel(true).build()
-            val notificationId = System.currentTimeMillis().toInt()
+                .setOnlyAlertOnce(false)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .build()
 
+            // Deduplicate notifications per match so multiple goals/cards update the existing
+            // match card in-place instead of spamming 15 separate items in the user's drawer.
+            val notificationId = if (!groupKey.isNullOrBlank() && groupKey != "default_match_id") {
+                groupKey.hashCode()
+            } else if (!type.isNullOrBlank()) {
+                type.hashCode()
+            } else {
+                System.currentTimeMillis().toInt()
+            }
 
             notificationManager.notify(notificationId, notification)
         } catch (e: Exception) {

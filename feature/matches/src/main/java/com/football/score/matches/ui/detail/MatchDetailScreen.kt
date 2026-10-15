@@ -487,10 +487,11 @@ private fun Context.shareMatch(match: FixtureDetail.Response) {
         }
         listOfNotNull("$home vs $away", kickoff).joinToString(" · ")
     }
-    val storeLink = "https://play.google.com/store/apps/details?id=$packageName"
+    val matchId = match.fixture?.id
+    val shareLink = if (matchId != null) "https://format11.com/match/$matchId" else "https://play.google.com/store/apps/details?id=$packageName"
     val intent = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
-        .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_match_text, headline, storeLink))
+        .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_match_text, headline, shareLink))
     startActivity(Intent.createChooser(intent, null))
 }
 

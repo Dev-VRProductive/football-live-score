@@ -410,7 +410,7 @@ private fun Ground(
     Box(
         modifier = modifier
             .height(115.dp * totalRows)
-            .background(color = Color(0xFF1EBA55))
+            .background(color = Color(0xFF008B00))
     ) {
         Image(
             painter = painterResource(R.drawable.goalkeeper_area),

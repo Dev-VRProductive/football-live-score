@@ -51,7 +51,7 @@ class BaselineProfileGenerator {
         // bar between when a node is found and when it's clicked, invalidating any
         // handle obtained earlier. A per-destination try/catch means one flaky click
         // still lets the rest of the tour — and the profile — go through.
-        listOf("Leagues", "Videos", "Favorites", "Settings", "Matches").forEach { destination ->
+        listOf("Leagues", "Videos", "Favorites", "News", "Matches").forEach { destination ->
             try {
                 device.wait(Until.findObject(By.text(destination)), 5_000)?.click()
                 device.waitForIdle()

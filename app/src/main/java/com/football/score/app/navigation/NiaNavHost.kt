@@ -49,6 +49,8 @@ import com.football.score.video.navigation.videoHubScreen
 import com.football.score.video.ui.MatchHighlightsCarousel
 import timber.log.Timber
 
+import com.football.common.extensions.NewsDetailRoute
+
 @Composable
 fun NiaNavHost(
     appState: NiaAppState,
@@ -70,8 +72,68 @@ fun NiaNavHost(
     var showVideoId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(uri) {
         if (uri != null) {
-            Timber.tag("NiaNavHost: ").e("Uri : ${uri.host}")
-            when (uri.host) {
+            val host = uri.host?.lowercase()
+            Timber.tag("NiaNavHost: ").e("Uri: $uri | Host: $host")
+            when (host) {
+                "format11.com", "www.format11.com" -> {
+                    val segments = uri.pathSegments ?: emptyList()
+                    val root = segments.getOrNull(0)?.lowercase()
+                    when (root) {
+                        "match", "matches", "score" -> {
+                            val matchId = segments.getOrNull(1).toStringOrEmpty()
+                            if (matchId.isNotEmpty()) {
+                                navController.navigate(
+                                    MatchDetailRoute(
+                                        matchId = matchId,
+                                        teamId1 = "",
+                                        teamId2 = "",
+                                        team1Name = "",
+                                        team2Name = "",
+                                        team1Logo = "",
+                                        team2Logo = ""
+                                    )
+                                )
+                            }
+                        }
+                        "team", "teams" -> {
+                            val teamId = segments.getOrNull(1).toStringOrEmpty()
+                            val teamName = segments.getOrNull(2)?.replace("-", " ") ?: ""
+                            if (teamId.isNotEmpty()) {
+                                navController.navigate(
+                                    TeamDetailRoute(
+                                        teamId = teamId,
+                                        teamName = teamName,
+                                        logo = ""
+                                    )
+                                )
+                            }
+                        }
+                        "league", "leagues" -> {
+                            val leagueId = segments.getOrNull(1).toStringOrEmpty()
+                            val leagueName = segments.getOrNull(2)?.replace("-", " ") ?: ""
+                            if (leagueId.isNotEmpty()) {
+                                navController.navigate(
+                                    LeagueDetailRoute(
+                                        leagueId = leagueId,
+                                        name = leagueName,
+                                        logo = ""
+                                    )
+                                )
+                            }
+                        }
+                        "news" -> {
+                            val articleId = segments.getOrNull(1).toStringOrEmpty()
+                            if (articleId.isNotEmpty()) {
+                                navController.navigate(
+                                    NewsDetailRoute(
+                                        articleId = articleId
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+
                 "fixture" -> {
                     val matchId = uri.getQueryParameter("matchId").toStringOrEmpty()
                     val teamId1 = uri.getQueryParameter("teamId1").toStringOrEmpty()

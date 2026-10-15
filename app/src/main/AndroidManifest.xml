@@ -81,10 +81,14 @@
                 <data android:host="www.format11.com" />
                 <data android:host="format11.com" />
 
+                <data android:pathPrefix="/match/" />
                 <data android:pathPrefix="/matches/" />
-                <data android:pathPrefix="/leagues/" />
+                <data android:pathPrefix="/team/" />
                 <data android:pathPrefix="/teams/" />
+                <data android:pathPrefix="/league/" />
+                <data android:pathPrefix="/leagues/" />
                 <data android:pathPrefix="/news/" />
+                <data android:pathPrefix="/score/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

@@ -72,17 +72,14 @@ fun VideoHubScreen(
     videoViewModel: VideoViewModel = hiltViewModel(key = "VideoHubViewModel"),
     onVideoClick: (String) -> Unit
 ) {
-    val shortsUiState by videoViewModel.shortsUiState.collectAsStateWithLifecycle()
     val hubUiState by videoViewModel.hubUiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         videoViewModel.logScreenEvent("video_hub")
-        videoViewModel.fetchShorts("trending", "global", query = "football shorts")
         videoViewModel.fetchVideoHub()
     }
 
     VideoHubScreenContent(
-        shortsUiState = shortsUiState,
         hubUiState = hubUiState,
         onVideoClick = onVideoClick,
         videoViewModel = videoViewModel
@@ -91,85 +88,39 @@ fun VideoHubScreen(
 
 @Composable
 fun VideoHubScreenContent(
-    shortsUiState: VideoUiState,
+    shortsUiState: VideoUiState = VideoUiState.Loading,
     hubUiState: HubUiState,
     onVideoClick: (String) -> Unit,
     videoViewModel: VideoViewModel? = null
 ) {
-    val tabs = listOf(stringResource(R.string.video), stringResource(R.string.shorts))
-    val pagerState = rememberPagerState(pageCount = { tabs.size })
-    val coroutineScope = rememberCoroutineScope()
-
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 0
-        ) { index ->
-            when (index) {
-                0 -> {
-                    // Video Tab: Categorized Feed
-                    VideoHubContent(
-                        uiState = hubUiState,
-                        onVideoClick = { videoId, title ->
-                            videoViewModel?.logVideoPlayback(videoId, title, "video_clicked")
-                            onVideoClick(videoId)
-                        }
-                    )
-                }
-
-                1 -> {
-                    // Shorts Tab: Vertical feed of shorts
-                    ShortsFeed(
-                        uiState = shortsUiState,
-                        onVideoClick = onVideoClick,
-                        isTabActive = pagerState.currentPage == 1,
-                        videoViewModel = videoViewModel
-                    )
-                }
-            }
-        }
-
-        // Overlay Tabs centered at the top
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        // Video Header
         Row(
             modifier = Modifier
-                .align(Alignment.TopCenter)
+                .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(top = 16.dp),
-            horizontalArrangement = Arrangement.Center,
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            tabs.forEachIndexed { index, title ->
-                val isSelected = pagerState.currentPage == index
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                    ),
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground.copy(
-                        alpha = 0.6f
-                    ),
-                    modifier = Modifier
-                        .clickable {
-                            videoViewModel?.logEvent(
-                                AnalyticsEvent.Types.SCREEN_TAB,
-                                listOf(
-                                    AnalyticsEvent.Param(
-                                        AnalyticsEvent.ParamKeys.SCREEN_NAME,
-                                        if (index == 0) "video" else "shorts"
-                                    )
-                                )
-                            )
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(index)
-                            }
-                        }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-            }
+            Text(
+                text = stringResource(R.string.video),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
         }
+
+        VideoHubContent(
+            uiState = hubUiState,
+            onVideoClick = { videoId, title ->
+                videoViewModel?.logVideoPlayback(videoId, title, "video_clicked")
+                onVideoClick(videoId)
+            }
+        )
     }
 }
 
@@ -205,8 +156,8 @@ private fun VideoHubContent(
                         state = listState,
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background)
-                            .padding(top = 110.dp) // Space for top tabs
+                            .background(MaterialTheme.colorScheme.background),
+                        contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp)
                     ) {
                         // Category Sections
                         itemsIndexed(
@@ -268,7 +219,7 @@ fun VideoHubLoadingSkeleton() {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(top = 110.dp)
+            .padding(top = 8.dp)
     ) {
         repeat(5) { // Show 3 fake category rows
             Column(modifier = Modifier.padding(bottom = 24.dp)) {
