@@ -3,6 +3,8 @@
     <string name="matches">Partidas</string>
     <string name="following">Favoritos</string>
     <string name="my_favorite">Favoritos</string>
+    <string name="favorite_matches">Favoritos</string>
+    <string name="all_matches">Todas as partidas</string>
     <string name="following_section_title">Seguindo</string>
     <string name="no_following_matches_today">Nenhuma partida hoje</string>
     <string name="search_idle_prompt">Busque um time, liga ou jogador</string>
@@ -98,6 +100,8 @@
     <string name="hide_all">Ocultar Tudo</string>
     <string name="expand_all">Expandir Tudo</string>
     <string name="more_options">Mais opções</string>
+    <string name="more">Mais</string>
+    <string name="video_description">Assista aos melhores momentos e vídeos de futebol</string>
     <string name="by_time">Por horário</string>
     <string name="collapse_all_leagues">Recolher todas as ligas</string>
     <string name="expand_all_leagues">Expandir todas as ligas</string>
@@ -108,7 +112,6 @@
     <string name="live">Ao Vivo</string>
     <string name="signin">Entrar</string>
     <string name="keep_your_info_safe">Podemos manter seus favoritos e configurações seguros. Fazer login agora?</string>
-    <string name="not_now">Não agora</string>
     <string name="filter">Filtrar:</string>
     <string name="we_can_keep_your_settings_safe">Podemos manter suas configurações seguras para que você possa sincronizá-las com segurança entre dispositivos ou recuperá-las quando adquirir um novo dispositivo</string>
     <string name="remove_ads_exclusive">Remova anúncios e obtenha benefícios exclusivos</string>
@@ -262,9 +265,6 @@
     <string name="Big_widget">Widget grande</string>
     <string name="tap_for_more_information">Toque aqui para mais informações</string>
     <string name="match_highlights">Destaques da Partida</string>
-    <string name="notification_prompt_title">Receber alertas de %1$s?</string>
-    <string name="notification_prompt_body">Gols, início das partidas e novidades de tudo o que você segue.</string>
-    <string name="notification_prompt_confirm">Ativar alertas</string>
     <string name="notifications_off_title">Os alertas estão desativados</string>
     <string name="notifications_off_body">Ative-os para receber gols e novidades das partidas do que você segue.</string>
     <string name="notifications_off_action">Ativar</string>
@@ -275,4 +275,29 @@
     </plurals>
     <string name="share_match">Compartilhar partida</string>
     <string name="share_match_text">%1$s\nAcompanhe ao vivo no Format: %2$s</string>
+    <string name="share_prediction">Compartilhar palpite</string>
+    <string name="insights">Insights</string>
+    <string name="share_my_prediction">Compartilhar meu palpite</string>
+    <string name="share_prediction_title">Compartilhar palpite da partida</string>
+    <string name="share_prediction_text">⚽ Meu palpite é %1$s para %2$s x %3$s no Format! Qual é o seu palpite? Vote aqui: %4$s</string>
+    <string name="format_match_prediction">Palpite da partida Format</string>
+    <string name="expert_advice">Análise de especialistas</string>
+    <string name="prediction_locked">Palpite bloqueado</string>
+    <string name="watch_ad_unlock_desc">Assista a um anúncio rápido para desbloquear a análise</string>
+    <string name="watch_ad_to_unlock">Assistir anúncio para desbloquear</string>
+    <string name="add_to_calendar">Adicionar ao calendário</string>
+    <string name="add_to_calendar_description">Início em %1$s. Acompanhe resultados, escalações e estatísticas ao vivo no Format: %2$s</string>
+    <string name="no_calendar_app_found">Nenhum aplicativo de calendário encontrado</string>
+    <string name="recent_matches">Partidas recentes</string>
+    <string name="upcoming_matches">Próximas partidas</string>
+    <string name="season_current">Atual</string>
+    <string name="season_in_progress">Em andamento</string>
+    <string name="season_leader">Líder</string>
+    <string name="season_runner_up">Vice-campeão</string>
+    <string name="season_champions">Campeões</string>
+    <string name="season_points">%d pts</string>
+    <string name="season_no_result">Sem resultado</string>
+    <string name="more_section_watch">Assistir</string>
+    <string name="more_section_support">Apoie-nos</string>
+    <string name="more_section_about">Sobre</string>
 </resources>

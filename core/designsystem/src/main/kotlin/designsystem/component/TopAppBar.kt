@@ -11,15 +11,12 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -159,7 +156,6 @@ fun MyTopAppBarWithNavigation(
     onToggleSortByTime: (() -> Unit)? = null,
     onCollapseAllLeagues: (() -> Unit)? = null,
     onExpandAllLeagues: (() -> Unit)? = null,
-    onSettingsClick: (() -> Unit)? = null,
 ) {
     TopAppBar(
         title = {
@@ -206,37 +202,19 @@ fun MyTopAppBarWithNavigation(
                         contentDescription = "calender"
                     )
                     MinSpace()
-                }
 
-                Box {
-                    var expanded by remember { mutableStateOf(false) }
-                    Icon(
-                        imageVector = NiaIcons.MoreVert,
-                        modifier = Modifier
-                            .padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
-                            .clickable { expanded = true },
-                        contentDescription = stringResource(id = com.football.common.R.string.more_options)
-                    )
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(id = com.football.common.R.string.settings)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Settings,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            },
-                            onClick = {
-                                expanded = false
-                                onSettingsClick?.invoke()
-                            }
+                    Box {
+                        var expanded by remember { mutableStateOf(false) }
+                        Icon(
+                            imageVector = NiaIcons.MoreVert,
+                            modifier = Modifier
+                                .padding(start = 6.dp, end = 10.dp, top = 6.dp, bottom = 6.dp)
+                                .clickable { expanded = true },
+                            contentDescription = stringResource(id = com.football.common.R.string.more_options)
                         )
-
-                        if (titleTextId == com.football.common.R.string.matches) {
-                            HorizontalDivider()
+                        DropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(id = com.football.common.R.string.by_time)) },
                                 trailingIcon = {
@@ -264,7 +242,6 @@ fun MyTopAppBarWithNavigation(
                         }
                     }
                 }
-
             }
         },
 

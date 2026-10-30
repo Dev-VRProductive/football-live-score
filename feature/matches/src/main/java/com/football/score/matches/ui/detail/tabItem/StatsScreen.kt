@@ -59,6 +59,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
+import com.football.score.matches.ui.detail.MatchDetailUiIntent
+
 @Composable
 fun StatsScreen(
     modifier: Modifier = Modifier,
@@ -72,6 +74,22 @@ fun StatsScreen(
         // Fire the screen-view event once per tab visit, not on every recomposition
         // (odds loading / pull-to-refresh / stats updates all recompose this screen).
         matchDetailViewModel.logEvent(AnalyticsEvent.TabName.STATS)
+    }
+
+    LaunchedEffect(matchDetailsResult) {
+        val successData = (matchDetailsResult as? Result.Success)?.data
+        val statsList = successData?.statistics
+        if (statsList != null && statsList.size >= 2) {
+            val homeXg = statsList.getOrNull(0)?.statistics?.find {
+                it?.type.equals("expected_goals", ignoreCase = true) || it?.type.equals("Expected Goals", ignoreCase = true)
+            }?.value?.toDoubleOrNull() ?: 0.0
+            val awayXg = statsList.getOrNull(1)?.statistics?.find {
+                it?.type.equals("expected_goals", ignoreCase = true) || it?.type.equals("Expected Goals", ignoreCase = true)
+            }?.value?.toDoubleOrNull() ?: 0.0
+            if (homeXg > 0.0 || awayXg > 0.0) {
+                matchDetailViewModel.onIntent(MatchDetailUiIntent.LogXgStatsViewed(homeXg, awayXg))
+            }
+        }
     }
 
     val onRefresh: () -> Unit = {

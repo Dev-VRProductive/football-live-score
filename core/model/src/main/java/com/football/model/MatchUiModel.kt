@@ -23,5 +23,8 @@ data class MatchUiModel(
     val awayRedCards: Int = 0,
     val leagueName: String,
     val leagueLogo: String,
-    val originalData: Fixtures.Response
+    val originalData: Fixtures.Response,
+    val elapsed: Int? = null,
+    val latestEventText: String? = null,
+    val latestEventType: String? = null
 ) : ListItem

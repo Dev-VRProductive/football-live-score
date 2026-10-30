@@ -57,18 +57,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <!-- Handle https://yourdomain.com/score/{id} -->
-                <data
-                    android:host="www.format11.com"
-                    android:pathPrefix="/score/"
-                    android:scheme="https" />
-            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
 
             <!-- Website Deep Links -->
             <intent-filter android:autoVerify="true">
@@ -192,6 +183,10 @@
 
             <meta-data
                 android:name="com.football.score.app.appStartup.FirebaseMessagingInitializer"
+                android:value="androidx.startup" />
+
+            <meta-data
+                android:name="com.football.score.app.appStartup.NotificationChannelsInitializer"
                 android:value="androidx.startup" />
 
             <meta-data

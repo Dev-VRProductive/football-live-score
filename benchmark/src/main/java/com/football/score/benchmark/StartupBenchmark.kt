@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
  * macrobenchmark documentation explicitly advises against trusting emulator results here.
  *
  * Run via Android Studio's gutter "Run" action on this class, or:
- *   ./gradlew :benchmark:connectedProdBenchmarkBenchmarkAndroidTest \
+ *   ./gradlew :benchmark:connectedProdBenchmarkReleaseAndroidTest \
  *       -P android.testInstrumentationRunnerArguments.class=com.football.score.benchmark.StartupBenchmark
  *
  * Results land in benchmark/build/outputs/connected_android_test_additional_output/ as JSON,

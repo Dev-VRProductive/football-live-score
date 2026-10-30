@@ -77,7 +77,7 @@
 # 13. Navigation & Screen Parameters Keeps
 # `-keep class com.football.score.**.navigation.** { *; }` was removed here (r8-analyzer: 0.1%,
 # 442 items) for the same reason: every actual Route class in every feature module's .navigation
-# package (MatchRoute, LeagueRoute, NewsRoute, SettingRoute, VideoHubRoute, FavoriteRoute, etc.)
+# package (MatchRoute, LeagueRoute, NewsRoute, MoreRoute, VideoHubRoute, FavoriteRoute, etc.)
 # is @Serializable and already covered by kotlinx-serialization's bundled rules — required for
 # Compose Navigation's type-safe routes to work at all. This rule's only other effect was keeping
 # the NavGraphBuilder extension functions living in the same packages, which are called directly

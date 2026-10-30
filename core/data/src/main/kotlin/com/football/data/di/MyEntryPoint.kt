@@ -19,5 +19,8 @@ interface MyEntryPoint {
     fun provideMatchRepository(): com.football.domain.repository.MatchRepository
     fun provideMatchUseCase(): com.football.domain.domain.MatchUseCase
     fun favoriteRepository(): FavoriteRepository
+    fun favoriteUseCase(): com.football.domain.domain.FavoriteUseCase
+    fun topicSync(): com.football.domain.repository.TopicSync
+    fun alertPreferenceRepository(): com.football.data.repository.alerts.AlertPreferenceRepositoryImp
     fun provideJson(): Json
 }

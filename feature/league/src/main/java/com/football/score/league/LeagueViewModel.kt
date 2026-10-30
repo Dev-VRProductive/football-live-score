@@ -15,13 +15,22 @@ import com.football.model.League
 import com.football.model.ListItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
+
+sealed interface LeagueUiIntent {
+    data object FetchLeagues : LeagueUiIntent
+    data class CheckLeagueFavorite(val leagueId: String) : LeagueUiIntent
+    data class AddLeagueToFollowing(val league: League) : LeagueUiIntent
+    data class RemoveLeagueFromFollowing(val league: League) : LeagueUiIntent
+}
 
 @HiltViewModel
 class LeagueViewModel @Inject constructor(
@@ -31,31 +40,25 @@ class LeagueViewModel @Inject constructor(
     @param:Dispatcher(NiaDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
-    init {
-        fetchLeagues()
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Timber.e(throwable, "LeagueViewModel unhandled coroutine exception")
     }
 
     private var cachedLeagues: Pair<List<ListItem>, List<ListItem>>? = null
 
     private val _favoriteLeagues = MutableStateFlow<Set<String>>(emptySet())
     val favoriteLeagues: StateFlow<Set<String>> = _favoriteLeagues.asStateFlow()
-    private val _followingLeagues =
-        MutableStateFlow<List<League>>(emptyList())
-    val followingLeagues: StateFlow<List<League>> =
-        _followingLeagues.asStateFlow()
+
+    private val _followingLeagues = MutableStateFlow<List<League>>(emptyList())
+    val followingLeagues: StateFlow<List<League>> = _followingLeagues.asStateFlow()
 
     private val _leagues =
         MutableStateFlow<Result<Pair<List<ListItem>, List<ListItem>>>>(Result.Loading())
     val leagues: StateFlow<Result<Pair<List<ListItem>, List<ListItem>>>> = _leagues
 
     init {
-        viewModelScope.launch(ioDispatcher) {
-            followingUseCase.getAllLeagues().collect { leagues ->
-                _favoriteLeagues.value = leagues.map { it.id.toStringOrEmpty() }.toSet()
-                _followingLeagues.value = leagues
-            }
-        }
-
+        fetchLeagues()
+        observeFollowingLeagues()
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 AnalyticsEvent.Types.SCREEN_TAB,
@@ -64,12 +67,31 @@ class LeagueViewModel @Inject constructor(
         )
     }
 
+    private fun observeFollowingLeagues() {
+        viewModelScope.launch(ioDispatcher + exceptionHandler) {
+            followingUseCase.getAllLeagues().collect { leagues ->
+                _favoriteLeagues.value = leagues.map { it.id.toStringOrEmpty() }.toSet()
+                _followingLeagues.value = leagues
+            }
+        }
+    }
+
+    fun dispatch(intent: LeagueUiIntent) {
+        when (intent) {
+            is LeagueUiIntent.FetchLeagues -> fetchLeagues()
+            is LeagueUiIntent.CheckLeagueFavorite -> checkLeagueFavorite(intent.leagueId)
+            is LeagueUiIntent.AddLeagueToFollowing -> addLeagueToFollowing(intent.league)
+            is LeagueUiIntent.RemoveLeagueFromFollowing -> removeLeagueFromFollowing(intent.league)
+        }
+    }
+
     fun fetchLeagues() {
-        if (cachedLeagues != null) {
-            _leagues.value = Result.Success(cachedLeagues!!)
+        val cached = cachedLeagues
+        if (cached != null) {
+            _leagues.value = Result.Success(cached)
             return
         }
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             leagueUseCase.getLeaguesData().collectLatest { result ->
                 if (result is Result.Success) {
                     cachedLeagues = result.data
@@ -80,7 +102,7 @@ class LeagueViewModel @Inject constructor(
     }
 
     fun checkLeagueFavorite(leagueId: String) {
-        viewModelScope.launch(ioDispatcher) {
+        viewModelScope.launch(ioDispatcher + exceptionHandler) {
             followingUseCase.isLeagueFavorite(leagueId).collectLatest { favoriteLeague ->
                 val updatedFavorites = _favoriteLeagues.value.toMutableSet()
                 if (favoriteLeague?.id != null) {
@@ -88,19 +110,18 @@ class LeagueViewModel @Inject constructor(
                 } else {
                     updatedFavorites.remove(leagueId)
                 }
-                _favoriteLeagues.value = updatedFavorites // ✅ Directly update value
+                _favoriteLeagues.value = updatedFavorites
             }
         }
     }
 
     fun addLeagueToFollowing(league: League) {
-        viewModelScope.launch(ioDispatcher) {
+        viewModelScope.launch(ioDispatcher + exceptionHandler) {
             followingUseCase.addLeagueToFavorite(league)
-
             val updatedFavorites = _favoriteLeagues.value.toMutableSet().apply {
                 add(league.id.toStringOrEmpty())
             }
-            _favoriteLeagues.value = updatedFavorites // ✅ Ensure UI updates
+            _favoriteLeagues.value = updatedFavorites
 
             val updatedFollowing = _followingLeagues.value.toMutableList().apply {
                 add(league)
@@ -110,18 +131,15 @@ class LeagueViewModel @Inject constructor(
     }
 
     fun removeLeagueFromFollowing(league: League) {
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             followingUseCase.removeLeagueToFavorite(league)
-
-            delay(100) // 🔥 Allow Firestore time to update before reloading
-
+            delay(100)
             followingUseCase.getAllLeagues().collectLatest { leagues ->
                 _favoriteLeagues.value = leagues.map { it.id.toStringOrEmpty() }.toSet()
                 _followingLeagues.value = leagues
             }
         }
     }
-
 
     suspend fun getLeaguesAdUnit() = leagueUseCase.getLeaguesAdUnit()
 }

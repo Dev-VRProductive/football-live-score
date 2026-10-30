@@ -81,11 +81,18 @@ class SyncDataWorker @AssistedInject constructor(
                     val generalJob = async {
                         addGeneralTopic()
                     }
+                    val alertJob = async {
+                        // Per-item alert choices; topics follow from them in TopicSyncWorker, which
+                        // runs after this worker (see SyncInitializer)
+                        runCatching { myEntryPoint.alertPreferenceRepository().restoreFromFirestore() }
+                            .onFailure { e -> Timber.d("$TAG restoreAlertPreferences: ${e.localizedMessage}") }
+                    }
                     // Wait for all jobs to finish
                     teamJob.await()
                     leagueJob.await()
                     playerJob.await()
                     generalJob.await()
+                    alertJob.await()
                     dataStore.onSyncCompleted()
                 }
             }
@@ -139,7 +146,6 @@ class SyncDataWorker @AssistedInject constructor(
                     null
                 }
                 if (dbTeam != null) {
-                    FootballTopic.subscribeTeam(dbTeam.id.toStringOrEmpty())
                     try {
                         val domainTeam = Team(
                             id = dbTeam.id,
@@ -180,7 +186,6 @@ class SyncDataWorker @AssistedInject constructor(
                     null
                 }
                 if (dbPlayer != null) {
-                    FootballTopic.subscribePlayer(dbPlayer.id.toStringOrEmpty())
                     try {
                         val domainPlayer = Player(
                             id = dbPlayer.id,
@@ -225,7 +230,6 @@ class SyncDataWorker @AssistedInject constructor(
                 }
                 if (dbLeague != null) {
                     // dbLeague.synced = true // No need to set on DB entity, we pass true to repo
-                    FootballTopic.subscribeLeague(dbLeague.id.toStringOrEmpty())
                     try {
                         val domainLeague = League(
                             id = dbLeague.id,

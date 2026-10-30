@@ -2,6 +2,7 @@ package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,6 +45,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.football.analytics.AnalyticsEvent
 import com.football.common.R
 import com.football.common.extensions.toStringOrEmpty
+import com.football.model.Player
 import com.football.model.PlayerStatistics
 import com.football.model.navigation.PlayerNav
 import com.football.score.league.detail.LeagueDetailViewModel
@@ -52,6 +56,9 @@ import designsystem.component.FootImage
 import designsystem.component.SmallTeamIcon
 import designsystem.component.debounceClick
 import designsystem.theme.FootballTheme
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 @Composable
 fun LeaguePlayersScreen(
@@ -83,21 +90,30 @@ fun LeaguePlayersListing(
     ) {
     val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle()
     val season = selectedYear.toStringOrEmpty()
+    val tabColor by viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
 
     if (season.isNotEmpty()) {
-        val lazyPagingItems =
+        val playersFlow = remember(leagueId, season) {
             viewModel.getLeaguePlayers(
                 leagueId = leagueId.toIntOrNull(),
                 season = season.toIntOrNull()
             )
-                .collectAsLazyPagingItems()
-
+        }
+        val lazyPagingItems = playersFlow.collectAsLazyPagingItems()
 
         LazyColumn(Modifier.fillMaxSize()) {
-            items(lazyPagingItems.itemCount) { index ->
+            items(
+                count = lazyPagingItems.itemCount,
+                key = { index -> lazyPagingItems[index]?.player?.id ?: index },
+                contentType = { "LeaguePlayerItem" }
+            ) { index ->
                 val item = lazyPagingItems[index]
                 item?.let {
-                    LeaguePlayerItem(players = item, onPlayerClick = onPlayerClick)
+                    LeaguePlayerItem(
+                        players = item,
+                        onPlayerClick = onPlayerClick,
+                        tabColorCode = tabColor
+                    )
                 }
             }
 
@@ -167,10 +183,9 @@ fun LeaguePlayerItem(
     modifier: Modifier = Modifier,
     players: PlayerStatistics.Response?,
     onPlayerClick: ((PlayerNav) -> Unit)? = null,
-    viewModel: LeagueDetailViewModel = hiltViewModel()
+    tabColorCode: Long = 0xFF4CAF50L
 ) {
-    val tabColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
-    val tabColorVal = remember(tabColor.value) { Color(tabColor.value.toLong().or(0xFF000000)) }
+    val tabColorVal = remember(tabColorCode) { Color(tabColorCode.or(0xFF000000)) }
     val player = players?.player
     val statistic = players?.statistics?.firstOrNull()
     val jerseyNumberVal = remember(players) {
@@ -178,13 +193,9 @@ fun LeaguePlayerItem(
         if (num != null && num > 0) num else null
     }
     val ratingString = statistic?.games?.rating ?: ""
-    val ratingValue = ratingString.toDoubleOrNull() ?: 0.0
-    val ratingColor = when {
-        ratingValue >= 7.5 -> Color(0xFF4CAF50) // Green
-        ratingValue >= 6.5 -> Color(0xFFFFA000) // Orange
-        ratingValue > 0.0 -> Color(0xFFF44336)  // Red
-        else -> Color.Gray
-    }
+    val ratingValue = remember(ratingString) { ratingString.toDoubleOrNull() ?: 0.0 }
+    val formattedRating = remember(ratingString) { formatRating(ratingString) }
+    val ratingColor = remember(ratingValue) { ratingColorFor(ratingValue) }
 
     val positionLabel = remember(statistic?.games?.position) {
         when (statistic?.games?.position?.lowercase()) {
@@ -198,8 +209,8 @@ fun LeaguePlayerItem(
     }
 
     F11Card(
-        modifier = Modifier
-            .padding(horizontal = 14.dp, vertical = 6.dp)
+        modifier = modifier
+            .padding(horizontal = 14.dp, vertical = 5.dp)
             .fillMaxWidth()
             .debounceClick {
                 player?.let {
@@ -209,7 +220,7 @@ fun LeaguePlayerItem(
                             teamName = statistic?.team?.name.toStringOrEmpty(),
                             logo = it.photo.toStringOrEmpty(),
                             name = it.name.toStringOrEmpty(),
-                            colorCode = tabColor.value
+                            colorCode = tabColorCode
                         )
                     )
                 }
@@ -217,39 +228,39 @@ fun LeaguePlayerItem(
     ) {
         Row(
             modifier = Modifier
-                .padding(14.dp)
+                .padding(horizontal = 14.dp, vertical = 12.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Player Profile Image Section
             Box(
-                modifier = Modifier.size(62.dp),
+                modifier = Modifier.size(58.dp),
                 contentAlignment = Alignment.Center
             ) {
                 FootImage(
                     url = player?.photo.toStringOrEmpty(),
                     contentDescription = "Photo",
                     modifier = Modifier
-                        .size(58.dp)
+                        .size(54.dp)
                         .clip(CircleShape)
-                        .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.15f), CircleShape)
                 )
 
                 if (jerseyNumberVal != null) {
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .size(22.dp)
+                            .size(20.dp)
                             .clip(CircleShape)
                             .background(tabColorVal)
-                            .border(1.5.dp, Color.White, CircleShape),
+                            .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = jerseyNumberVal.toStringOrEmpty(),
                             color = Color.White,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -259,15 +270,15 @@ fun LeaguePlayerItem(
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .size(20.dp)
+                            .size(18.dp)
                             .clip(CircleShape)
-                            .background(Color.White)
-                            .border(1.dp, Color.Red.copy(alpha = 0.3f), CircleShape),
+                            .background(MaterialTheme.colorScheme.surface)
+                            .border(1.dp, Color.Red.copy(alpha = 0.4f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Filled.Add,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = Color.Red,
                             contentDescription = "Injured"
                         )
@@ -275,7 +286,7 @@ fun LeaguePlayerItem(
                 }
             }
 
-            Spacer(modifier = Modifier.width(18.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
             // Information Center Section
             Column(modifier = Modifier.weight(1f)) {
@@ -283,8 +294,9 @@ fun LeaguePlayerItem(
                     text = player?.name.toStringOrEmpty(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
                     maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 if (positionLabel.isNotEmpty()) {
@@ -293,16 +305,18 @@ fun LeaguePlayerItem(
                         text = positionLabel,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
                         modifier = Modifier
                             .background(
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                androidx.compose.foundation.shape.RoundedCornerShape(6.dp)
+                                RoundedCornerShape(6.dp)
                             )
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                            .padding(horizontal = 7.dp, vertical = 2.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SmallTeamIcon(
@@ -314,34 +328,99 @@ fun LeaguePlayerItem(
                         text = statistic?.team?.name.toStringOrEmpty(),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
-            // Rating Badge (Right-aligned)
-            if (ratingString.isNotEmpty() && ratingValue > 0.0) {
+            // Rating Section (Right-aligned)
+            if (formattedRating.isNotEmpty()) {
                 Spacer(modifier = Modifier.width(12.dp))
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(ratingColor.copy(alpha = 0.12f))
-                        .border(1.5.dp, ratingColor.copy(alpha = 0.6f), CircleShape),
-                    contentAlignment = Alignment.Center
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = ratingString,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = ratingColor
+                        text = "Rating",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        letterSpacing = 0.2.sp
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    PlayerRatingBadge(
+                        rating = formattedRating,
+                        ratingColor = ratingColor
                     )
                 }
             }
         }
     }
+}
 
+@Composable
+fun PlayerRatingBadge(
+    rating: String,
+    ratingColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .background(
+                color = ratingColor,
+                shape = RoundedCornerShape(6.dp)
+            )
+            .border(
+                width = 0.5.dp,
+                color = Color.White.copy(alpha = 0.2f),
+                shape = RoundedCornerShape(6.dp)
+            )
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = rating,
+            color = Color.White,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            letterSpacing = 0.2.sp,
+            lineHeight = 14.sp
+        )
+    }
+}
 
+/**
+ * Format player rating ensuring at most 2 decimal places (e.g. 7.2, 7.35, 6.96),
+ * trimming redundant trailing zeroes beyond 1 decimal place.
+ */
+private fun formatRating(rating: String?): String {
+    if (rating.isNullOrBlank() || rating == "null" || rating == "-") return ""
+    val value = rating.toDoubleOrNull() ?: return ""
+    if (value <= 0.0) return ""
+    val df = DecimalFormat("#0.0#", DecimalFormatSymbols(Locale.US))
+    return df.format(value)
+}
+
+/**
+ * Dynamic rating color matching football analytics standards (Sofascore / FotMob):
+ * >= 8.0: Exceptional (Blue)
+ * >= 7.0: Good (Green)
+ * >= 6.5: Average (Amber)
+ * >= 6.0: Below Average (Orange)
+ * < 6.0:  Low (Red)
+ */
+private fun ratingColorFor(value: Double): Color = when {
+    value >= 8.0 -> Color(0xFF3B82F6) // Blue - Exceptional
+    value >= 7.0 -> Color(0xFF22C55E) // Green - Good
+    value >= 6.5 -> Color(0xFFF59E0B) // Amber - Average
+    value >= 6.0 -> Color(0xFFF97316) // Orange - Below Average
+    value > 0.0 -> Color(0xFFEF4444)  // Red - Poor
+    else -> Color(0xFF757575)
 }
 
 // ==========================================
@@ -359,6 +438,46 @@ fun LeaguePlayersLoadingPreview() {
     FootballTheme {
         Surface {
             ShowLoading()
+        }
+    }
+}
+
+@Preview(name = "LeaguePlayerItem (Light)", showBackground = true)
+@Preview(
+    name = "LeaguePlayerItem (Dark)",
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
+@Composable
+fun LeaguePlayerItemPreview() {
+    FootballTheme {
+        Surface {
+            LeaguePlayerItem(
+                players = PlayerStatistics.Response(
+                    player = Player(
+                        id = 1,
+                        name = "Jorge Cuenca",
+                        number = 4,
+                        photo = "",
+                        injured = false
+                    ),
+                    statistics = listOf(
+                        PlayerStatistics.Response.Statistic(
+                            team = PlayerStatistics.Response.Statistic.Team(
+                                id = 1,
+                                name = "Fulham",
+                                logo = ""
+                            ),
+                            games = PlayerStatistics.Response.Statistic.Games(
+                                position = "Defender",
+                                rating = "7.350",
+                                number = 4
+                            )
+                        )
+                    )
+                ),
+                tabColorCode = 0xFF3D195BL
+            )
         }
     }
 }

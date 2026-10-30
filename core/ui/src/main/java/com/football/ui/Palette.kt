@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.drawable.toBitmap
@@ -38,6 +40,37 @@ fun rememberLogoColor(url: String?, fallback: Color): Color {
         }
     }
     return color ?: fallback
+}
+
+// Black text reads better than white on anything lighter than this (where their contrast ratios meet)
+private const val BLACK_TEXT_ABOVE_LUMINANCE = 0.179f
+
+// Enough for a bar or pill to stand apart from the card behind it
+private const val MIN_CONTRAST_ON_SURFACE = 2f
+
+/** Black or white, whichever is easier to read on this colour: a team colour can be anything. */
+fun Color.readableTextColor(): Color =
+    if (luminance() > BLACK_TEXT_ABOVE_LUMINANCE) Color.Black else Color.White
+
+/**
+ * This colour, moved towards white on a dark [surface] (black on a light one) only as far as needed
+ * to stand out from it, so a black crest on a dark card still shows.
+ */
+fun Color.visibleOn(surface: Color): Color {
+    val towards = if (surface.luminance() < 0.5f) Color.White else Color.Black
+    var adjusted = this
+    var step = 0
+    while (contrastRatio(adjusted, surface) < MIN_CONTRAST_ON_SURFACE && step < 10) {
+        step++
+        adjusted = lerp(this, towards, step / 10f)
+    }
+    return adjusted
+}
+
+private fun contrastRatio(a: Color, b: Color): Float {
+    val lighter = maxOf(a.luminance(), b.luminance())
+    val darker = minOf(a.luminance(), b.luminance())
+    return (lighter + 0.05f) / (darker + 0.05f)
 }
 
 fun getDominantColor(

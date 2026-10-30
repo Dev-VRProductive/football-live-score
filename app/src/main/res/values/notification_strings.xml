@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification categories shown in Android settings (see NotificationChannels) -->
+    <string name="notification_group_match_alerts">Match alerts</string>
+    <string name="notification_channel_goals">Goals</string>
+    <string name="notification_channel_goals_desc">Goals, and goals disallowed by VAR</string>
+    <string name="notification_channel_cards">Red cards</string>
+    <string name="notification_channel_cards_desc">Red cards, including second yellows</string>
+    <string name="notification_channel_match_status">Kick-off, half-time &amp; results</string>
+    <string name="notification_channel_match_status_desc">Kick-off, half-time and final scores</string>
+    <string name="notification_channel_lineups">Lineups</string>
+    <string name="notification_channel_lineups_desc">Starting line-ups before kick-off</string>
+    <string name="notification_channel_match_events">Other match events</string>
+    <string name="notification_channel_match_events_desc">Yellow cards and substitutions</string>
+    <string name="notification_channel_players">Player alerts</string>
+    <string name="notification_channel_players_desc">Goals, assists and cards for players you follow</string>
+    <string name="notification_channel_news">News &amp; updates</string>
+    <string name="notification_channel_news_desc">Football news and app updates</string>
+</resources>

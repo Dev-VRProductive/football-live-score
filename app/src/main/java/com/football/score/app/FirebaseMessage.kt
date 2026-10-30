@@ -1,6 +1,5 @@
 package com.football.score.app
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -8,7 +7,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -17,6 +15,7 @@ import com.football.common.R
 import com.football.common.extensions.recordException
 import com.football.common.extensions.toKickoffMessage
 import com.football.common.extensions.toStringOrEmpty
+import com.football.score.app.notifications.NotificationChannels
 import com.football.score.app.widget.WidgetRefreshScheduler
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -55,6 +54,7 @@ class FirebaseMessage : FirebaseMessagingService() {
             val body = message.data["body"] ?: message.notification?.body
             val type = message.data["type"]
             val subscribe = message.data["subscribe"]
+            val alertKind = message.data["alertKind"]
             val deeplink = message.data["deeplink"]
             val timeStamp = message.data["timestamp"]
             val subText = message.data["subText"]
@@ -66,40 +66,49 @@ class FirebaseMessage : FirebaseMessagingService() {
             Timber.d("📝 Body: $body")
             Timber.d("📦 Data Payload: $data")
             Timber.d("🔗 Deeplink: $deeplink")
-            Timber.d("🔗 Type: $type")
-            val notificationChannel = getNotificationType(subscribe.toStringOrEmpty())
+            Timber.d("🔗 Type: $type, kind: $alertKind")
+            val channelId = NotificationChannels.channelFor(alertKind, subscribe, type)
 
             val largeIcon =
                 if (largeImage.isNullOrEmpty()) {
-                    getLargwIcon(subscribe.toStringOrEmpty(), title.toStringOrEmpty().lowercase())
+                    getLargwIcon(alertKind, subscribe.toStringOrEmpty(), title.toStringOrEmpty().lowercase())
                 } else {
                     getBitmapFromUrl(largeImage) ?: getLargwIcon(
+                        alertKind,
                         subscribe.toStringOrEmpty(),
                         title.toStringOrEmpty().lowercase()
                     )
 
                 }
 
+            // Deduplicate notifications per match so multiple goals/cards update the existing
+            // match card in-place instead of spamming 15 separate items in the user's drawer.
+            val notificationId = if (!groupKey.isNullOrBlank() && groupKey != "default_match_id") {
+                groupKey.hashCode()
+            } else if (!type.isNullOrBlank()) {
+                type.hashCode()
+            } else {
+                System.currentTimeMillis().toInt()
+            }
+
             val intent = Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 putExtra("deeplink", deeplink)
+                putExtra("notification_type", type ?: subscribe ?: "general")
+                putExtra("alert_kind", alertKind)
+                putExtra("fixture_id", groupKey)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
 
+            // One tap target per notification: with a shared request code, tapping an older
+            // match's alert opened whichever match notified last.
             val pendingIntent = PendingIntent.getActivity(
-                this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                this, notificationId, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
             val notificationManager =
                 getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channel = NotificationChannel(
-                    type, notificationChannel, NotificationManager.IMPORTANCE_HIGH
-                )
-                notificationManager.createNotificationChannel(channel)
-            }
 
             val bodyContent = if (type?.lowercase() == "schedule") {
                 timeStamp?.toLongOrNull()?.toKickoffMessage()
@@ -107,7 +116,7 @@ class FirebaseMessage : FirebaseMessagingService() {
                 body
             }
 
-            val notification = NotificationCompat.Builder(this, type.toStringOrEmpty())
+            val notification = NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_app_header)
                 .setColor(ContextCompat.getColor(this, R.color.splash_color))
                 .setLargeIcon(largeIcon)
@@ -121,24 +130,29 @@ class FirebaseMessage : FirebaseMessagingService() {
                 .setAutoCancel(true)
                 .build()
 
-            // Deduplicate notifications per match so multiple goals/cards update the existing
-            // match card in-place instead of spamming 15 separate items in the user's drawer.
-            val notificationId = if (!groupKey.isNullOrBlank() && groupKey != "default_match_id") {
-                groupKey.hashCode()
-            } else if (!type.isNullOrBlank()) {
-                type.hashCode()
-            } else {
-                System.currentTimeMillis().toInt()
-            }
-
             notificationManager.notify(notificationId, notification)
         } catch (e: Exception) {
             e.recordException()
         }
     }
 
-    private fun getLargwIcon(type: String, title: String): Bitmap {
-        val drawableId = when (type.lowercase()) { // Normalize to lowercase
+    private fun getLargwIcon(alertKind: String?, type: String, title: String): Bitmap {
+        val drawableId = when (alertKind?.lowercase()) {
+            "goal", "goal_disallowed", "var", "penmiss", "p_goal", "p_assist" -> R.drawable.ic_notification_goal
+            "red_card", "red", "p_red" -> R.drawable.baseline_red_card
+            "yellow" -> R.drawable.baseline_yellow_card
+            "sub", "p_sub" -> R.drawable.ic_notification_transfer
+            "reminder", "postponed" -> R.drawable.baseline_calendar_month_24
+            null -> legacyIconFor(type, title)
+            else -> R.drawable.ic_app_header
+        }
+
+        return getBitmapFromVectorDrawable(this, drawableId)
+    }
+
+    // Pushes from servers before alertKind existed only carry the API event type
+    private fun legacyIconFor(type: String, title: String): Int {
+        return when (type.lowercase()) { // Normalize to lowercase
             "substitution", "subst" -> R.drawable.ic_notification_transfer
             "red_card" -> R.drawable.baseline_red_card
             "yellow_card" -> R.drawable.baseline_yellow_card
@@ -156,8 +170,6 @@ class FirebaseMessage : FirebaseMessagingService() {
 
             else -> R.drawable.ic_app_header // Default icon
         }
-
-        return getBitmapFromVectorDrawable(this, drawableId)
     }
 
     fun getBitmapFromUrl(imageUrl: String): Bitmap? {
@@ -171,21 +183,6 @@ class FirebaseMessage : FirebaseMessagingService() {
         } catch (e: IOException) {
             e.recordException()
             null
-        }
-    }
-
-    private fun getNotificationType(type: String): String {
-        return when (type) {
-            "league" -> "League Updates"
-            "team" -> "Team Alerts"
-            "fixture" -> "Match Alerts"
-            "player" -> "Player Highlights"
-            "match" -> "Live Match Notifications"
-            "goal" -> "Goal Alerts"
-            "substitution" -> "Substitution Updates"
-            "red_card" -> "Red Card Alerts"
-            "yellow_card" -> "Yellow Card Alerts"
-            else -> "Football Live Updates" // Default channel
         }
     }
 

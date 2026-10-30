@@ -114,7 +114,7 @@ fun WebViewContent(
                         body { 
                             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
                             line-height: 1.6; 
-                            padding: 16px; 
+                            padding: 16px 16px 80px 16px; 
                             color: $textColorHtml; 
                             background-color: transparent;
                         }
@@ -151,6 +151,7 @@ fun WebViewContent(
                 <body>
                     $headerSpacer
                     $content
+                    <div style='height: 80px; clear: both;'></div>
                 </body>
                 </html>
             """.trimIndent()
@@ -236,7 +237,10 @@ fun WebViewContent(
                 factory = { webView },
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = if (hasImage) 0.dp else padding.calculateTopPadding())
+                    .padding(
+                        top = if (hasImage) 0.dp else padding.calculateTopPadding(),
+                        bottom = padding.calculateBottomPadding()
+                    )
             )
         }
     }

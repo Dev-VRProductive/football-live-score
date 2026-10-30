@@ -41,6 +41,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureH2H
 import com.football.model.Fixtures
+import com.football.score.matches.ui.detail.MatchDetailUiIntent
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
 import com.football.ui.MatchItem
@@ -69,26 +70,22 @@ fun H2HScreen(
 
     val h2h =
         fixture?.teams?.home?.id.toStringOrEmpty() + "-" + fixture?.teams?.away?.id.toStringOrEmpty()
-    var fixtureH2HResult by remember { mutableStateOf<Result<FixtureH2H>>(Result.Loading()) }
+    val fixtureH2HResult by matchDetailViewModel.h2h.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
     val onRefresh: () -> Unit = {
         isRefreshing = true
         coroutineScope.launch {
-            matchDetailViewModel.getHead2Head(h2h).collectLatest { result ->
-                fixtureH2HResult = result
+            val teams = h2h.split("-")
+            if (teams.size == 2 && teams[0].isNotBlank() && teams[1].isNotBlank()) {
+                matchDetailViewModel.getHead2Head(h2h).collectLatest {
+                    delay(1000)
+                    isRefreshing = false
+                }
+            } else {
                 delay(1000)
                 isRefreshing = false
             }
         }
-    }
-
-    LaunchedEffect(h2h) {
-        if (fixture != null) {
-            matchDetailViewModel.getHead2Head(h2h).collectLatest { result ->
-                fixtureH2HResult = result
-            }
-        }
-
     }
 
     CommonPullToRefresh(
@@ -112,7 +109,12 @@ fun H2HScreen(
                     H2HListScreen(
                         lineUps = schedule,
                         header = (fixtureH2HResult as Result.Success).data.header,
-                        onFixtureClick = onFixtureClick
+                        onFixtureClick = { clickedFixture ->
+                            matchDetailViewModel.onIntent(
+                                MatchDetailUiIntent.LogFixtureCardClicked(clickedFixture, "h2h")
+                            )
+                            onFixtureClick(clickedFixture)
+                        }
                     )
                 }
             }

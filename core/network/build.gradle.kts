@@ -14,8 +14,6 @@ extensions.configure<com.android.build.api.dsl.LibraryExtension> {
         buildConfig = true
     }
     defaultConfig {
-        buildConfigField("String", "API_KEY_1", "bd76b5dcd87f082bc1966c6d4a04350b")
-        buildConfigField("String", "API_KEY_2", "f2ff1a930186a41d6a77e859201698e0")
         buildConfigField("String", "API_FOOTBALL_API_KEY", "\"\"")
         // Same class of gap as app/proguard-rules.pro had — this file existed but was never
         // referenced, so its -dontwarn suppressions never actually applied to the app's R8 run.
@@ -24,12 +22,8 @@ extensions.configure<com.android.build.api.dsl.LibraryExtension> {
 
     buildTypes {
         debug {
-            buildConfigField("String", "API_KEY_1", "bd76b5dcd87f082bc1966c6d4a04350b")
-            buildConfigField("String", "API_KEY_2", "f2ff1a930186a41d6a77e859201698e0")
         }
         release {
-            buildConfigField("String", "API_KEY_1", "bd76b5dcd87f082bc1966c6d4a04350b")
-            buildConfigField("String", "API_KEY_2", "f2ff1a930186a41d6a77e859201698e0")
         }
     }
 

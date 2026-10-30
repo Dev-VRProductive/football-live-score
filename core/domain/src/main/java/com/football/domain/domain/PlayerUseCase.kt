@@ -244,6 +244,29 @@ class PlayerUseCase @Inject constructor(private val playerRepository: PlayerRepo
 
     suspend fun getListingAdUnit() = playerRepository.getDetailAdUnit()
 
+    fun getAvailablePlayerSeasons(): List<Int> {
+        val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+        return (currentYear downTo 2012).toList()
+    }
+
+    fun getPlayerProfileStats(playerId: Int, season: Int): Flow<Result<PlayerStatistics.Response?>> = flow {
+        emit(Result.Loading())
+        getPlayerStatistics(PlayerQuery(id = playerId, season = season)).collect { result ->
+            when (result) {
+                is Result.Success -> {
+                    val item = result.data.response?.firstOrNull()
+                    if (item != null) {
+                        emit(Result.Success(item))
+                    } else {
+                        emit(Result.Error(Exception("Player stats not found")))
+                    }
+                }
+                is Result.Error -> emit(Result.Error(result.exception))
+                is Result.Loading -> emit(Result.Loading())
+            }
+        }
+    }
+
 
     class PlayerStatisticsPagingSource(
         private val playerRepository: PlayerRepository,

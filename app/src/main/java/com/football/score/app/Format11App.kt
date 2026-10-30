@@ -6,13 +6,18 @@ import android.content.pm.ApplicationInfo
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import androidx.work.ExistingWorkPolicy
+import androidx.work.WorkManager
 import com.football.common.LocaleHelper
 import com.football.common.network.di.ApplicationScope
+import com.football.data.worker.BootstrapFavoritesWorker
+import com.football.datastore.keys.PreferencesKeys
 import com.football.domain.repository.DataStoreRepository
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -38,6 +43,18 @@ class Format11App : Application(), Configuration.Provider {
         applicationScope.launch {
             dataStoreRepository.getAppLanguage().collectLatest {
                 myLang = it
+            }
+        }
+
+        // Once per install: users who never got the bootstrap API's default teams and leagues
+        // (installed before onboarding offered them) get them in the background
+        applicationScope.launch {
+            if (dataStoreRepository.getString(PreferencesKeys.FAVORITES_BOOTSTRAP_APPLIED).first() != true.toString()) {
+                WorkManager.getInstance(this@Format11App).enqueueUniqueWork(
+                    BootstrapFavoritesWorker.UNIQUE_NAME,
+                    ExistingWorkPolicy.KEEP,
+                    BootstrapFavoritesWorker.request(),
+                )
             }
         }
 

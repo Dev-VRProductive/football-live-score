@@ -180,10 +180,10 @@ fun InlineAdShimmer() {
             Box(
                 modifier = Modifier
                     .background(Color(0xFFFFCC00), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                    .padding(horizontal = 2.dp, vertical = 2.dp)
             ) {
                 Text(
-                    text = "SPONSORED",
+                    text = "AD",
                     color = Color.Black,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold

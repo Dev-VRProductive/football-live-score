@@ -18,4 +18,5 @@ interface FavoriteRepository {
     suspend fun getAllLeagues(): Flow<List<League>>
     suspend fun getAllPlayers(): Flow<List<Player>>
     suspend fun getAllTeams(): Flow<List<Team>>
+    suspend fun getFavoritesBootstrap(country: String? = null): com.football.model.FavoritesBootstrapResponse
 }

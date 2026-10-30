@@ -19,6 +19,7 @@ import com.football.model.OddsQuery
 import com.football.model.remoteConfig.AdUnitsItem
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Before
@@ -33,11 +34,14 @@ private class NoOpAnalyticsHelper : AnalyticsHelper {
  * dependencies, so these only exist to satisfy MatchViewModel's constructor — every method
  * below is unreachable from this test and fails loudly if that assumption ever changes.
  */
-private fun unusedMatchUseCase(): MatchUseCase {
+private fun unusedMatchUseCase(
+    teamsFlow: Flow<List<com.football.model.Team>> = flowOf(emptyList()),
+    leaguesFlow: Flow<List<League>> = flowOf(emptyList())
+): Pair<MatchUseCase, com.football.domain.domain.FavoriteUseCase> {
     fun fail(): Nothing = throw AssertionError("Not expected to be called by mapToFlattenedList")
 
     val matchRepository = object : MatchRepository {
-        override suspend fun getFixtures(query: FixtureQuery) = fail()
+        override suspend fun getFixtures(query: FixtureQuery, forceRefresh: Boolean) = fail()
         override suspend fun getFixtureDetail(query: FixtureQuery) = fail()
         override suspend fun getWidgetDetail(query: FixtureQuery) = fail()
         override suspend fun getPredictions(id: String) = fail()
@@ -47,9 +51,11 @@ private fun unusedMatchUseCase(): MatchUseCase {
         override suspend fun getDetailAdUnit(): Flow<AdUnit?> = flowOf(null)
         override suspend fun getRewardedAdUnit(): Flow<AdUnit?> = flowOf(null)
         override suspend fun getHomeAdUnit(): Flow<AdUnit?> = flowOf(null)
+        override suspend fun getInterstitialAdUnit(): Flow<AdUnit?> = flowOf(null)
         override suspend fun getOdds(query: OddsQuery) = fail()
         override suspend fun getOddsLive(query: OddsQuery) = fail()
         override suspend fun getInjuries(query: FixtureQuery) = fail()
+        override fun observeLiveMatch(fixtureId: Long) = fail()
         override suspend fun syncAdUnits() = fail()
         override suspend fun saveFallbackAdUnits(adUnits: List<AdUnitsItem>) = fail()
     }
@@ -69,9 +75,10 @@ private fun unusedMatchUseCase(): MatchUseCase {
 
         override suspend fun removeTeamToFavorite(teams: com.football.model.Team) = fail()
         override suspend fun isTeamFavorite(teamId: String) = fail()
-        override suspend fun getAllLeagues() = fail()
-        override suspend fun getAllPlayers() = fail()
-        override suspend fun getAllTeams() = fail()
+        override suspend fun getAllLeagues() = leaguesFlow
+        override suspend fun getAllPlayers() = flowOf(emptyList<com.football.model.Player>())
+        override suspend fun getAllTeams() = teamsFlow
+        override suspend fun getFavoritesBootstrap(country: String?) = fail()
     }
     val dataStoreRepository = object : DataStoreRepository {
         override suspend fun getString(key: String) = fail()
@@ -102,7 +109,29 @@ private fun unusedMatchUseCase(): MatchUseCase {
         override suspend fun getGlobalStats(fixtureId: Int) = fail()
     }
 
-    return MatchUseCase(matchRepository, favoriteRepository, dataStoreRepository, pollRepository)
+    val matchUseCase = MatchUseCase(matchRepository, favoriteRepository, dataStoreRepository, pollRepository)
+    val favoriteUseCase = com.football.domain.domain.FavoriteUseCase(
+        favoriteRepository = favoriteRepository,
+        dataStoreRepository = dataStoreRepository,
+        fireStoreRepository = object : com.football.domain.repository.FireStoreRepository {
+            override suspend fun addFCMToken(fcmToken: String) = fail()
+            override suspend fun addFavTeam(team: com.football.model.Team, onSuccess: (Boolean) -> Unit) = fail()
+            override suspend fun addFavPlayer(player: com.football.model.Player, onSuccess: (Boolean) -> Unit) = fail()
+            override suspend fun addFavLeague(league: League, onSuccess: (Boolean) -> Unit) = fail()
+            override suspend fun removeFavorite(leagueId: String, type: String, onSuccess: (Boolean) -> Unit) = fail()
+        },
+        topicRepository = object : com.football.domain.repository.TopicRepository {
+            override fun subscribeToPlayer(playerId: String) = fail()
+            override fun unsubscribeFromPlayer(playerId: String) = fail()
+            override fun subscribeToTeam(teamId: String) = fail()
+            override fun unsubscribeFromTeam(teamId: String) = fail()
+            override fun subscribeToLeague(leagueId: String) = fail()
+            override fun unsubscribeFromLeague(leagueId: String) = fail()
+            override fun subscribeGeneralTopic() = fail()
+        },
+        ioDispatcher = UnconfinedTestDispatcher()
+    )
+    return Pair(matchUseCase, favoriteUseCase)
 }
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -112,8 +141,10 @@ class MatchViewModelTest {
 
     @Before
     fun setup() {
+        val (matchUseCase, favoriteUseCase) = unusedMatchUseCase()
         viewModel = MatchViewModel(
-            matchUseCase = unusedMatchUseCase(),
+            matchUseCase = matchUseCase,
+            favoriteUseCase = favoriteUseCase,
             analyticsHelper = NoOpAnalyticsHelper(),
             ioDispatcher = UnconfinedTestDispatcher(),
             defaultDispatcher = UnconfinedTestDispatcher(),
@@ -197,5 +228,24 @@ class MatchViewModelTest {
         assertThat((result[0] as com.football.model.MatchUiModel).homeTeamName).isEqualTo("Milan")
         assertThat((result[1] as LeagueHeader).league?.name).isEqualTo("Serie A")
         assertThat((result[2] as com.football.model.MatchUiModel).homeTeamName).isEqualTo("Roma")
+    }
+
+    @Test
+    fun `favorites updates populate followed IDs and trigger favoritesVersion`() = kotlinx.coroutines.test.runTest {
+        val teamsFlow = kotlinx.coroutines.flow.MutableStateFlow(listOf(com.football.model.Team(id = 541, name = "Real Madrid")))
+        val leaguesFlow = kotlinx.coroutines.flow.MutableStateFlow(listOf(League(id = 39, name = "Premier League")))
+
+        val (matchUseCase, favoriteUseCase) = unusedMatchUseCase(teamsFlow, leaguesFlow)
+        val vm = MatchViewModel(
+            matchUseCase = matchUseCase,
+            favoriteUseCase = favoriteUseCase,
+            analyticsHelper = NoOpAnalyticsHelper(),
+            ioDispatcher = kotlinx.coroutines.test.UnconfinedTestDispatcher(),
+            defaultDispatcher = kotlinx.coroutines.test.UnconfinedTestDispatcher(),
+        )
+
+        assertThat(vm.followedTeamIds.first()).containsExactly(541)
+        assertThat(vm.followedLeagueIds.first()).containsExactly(39)
+        assertThat(vm.favoritesVersion.first()).isGreaterThan(0L)
     }
 }

@@ -48,16 +48,32 @@ import com.football.model.News
 import designsystem.F11Card
 import designsystem.component.FootImage
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import com.football.model.NewsShortsItem
+import com.football.model.NewsViewMode
+import com.football.score.news.ui.shorts.NewsShortsScreen
+import designsystem.theme.FootballTheme
+
 @Composable
 fun NewsRoute(modifier: Modifier = Modifier, navigateToNews: (String) -> Unit) {
     val newsViewModel: NewsViewModel = hiltViewModel()
     val newsItems by newsViewModel.newsItems.collectAsStateWithLifecycle()
+    val shortsItems by newsViewModel.shortsItems.collectAsStateWithLifecycle()
+    val viewMode by newsViewModel.viewMode.collectAsStateWithLifecycle()
     val viewState by newsViewModel.viewState.collectAsStateWithLifecycle()
     val isRefreshing by newsViewModel.isRefreshing.collectAsStateWithLifecycle()
 
     NewsScreen(
         modifier = modifier,
         newsItems = newsItems,
+        shortsItems = shortsItems,
+        viewMode = viewMode,
+        onViewModeChange = { newsViewModel.setViewMode(it) },
         viewState = viewState,
         isRefreshing = isRefreshing,
         onRefresh = { newsViewModel.refreshNews() },
@@ -66,9 +82,32 @@ fun NewsRoute(modifier: Modifier = Modifier, navigateToNews: (String) -> Unit) {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewsScreen(
+    modifier: Modifier = Modifier,
+    newsItems: List<News.Data>,
+    shortsItems: List<NewsShortsItem> = emptyList(),
+    viewMode: NewsViewMode = NewsViewMode.SHORTS,
+    onViewModeChange: (NewsViewMode) -> Unit = {},
+    viewState: Result<*>?,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    onLoadMore: () -> Unit,
+    navigateToNews: (String) -> Unit
+) {
+    // InShorts variant displayed full-screen (toggle removed for now as requested)
+    NewsShortsScreen(
+        shortsItems = shortsItems,
+        viewState = viewState,
+        onLoadMore = onLoadMore,
+        navigateToNews = navigateToNews,
+        modifier = modifier.fillMaxSize()
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NewsFeedContent(
     modifier: Modifier = Modifier,
     newsItems: List<News.Data>,
     viewState: Result<*>?,
@@ -82,63 +121,144 @@ fun NewsScreen(
         onRefresh = onRefresh,
         modifier = modifier.fillMaxSize()
     ) {
-            val isLoading = viewState is Result.Loading && newsItems.isEmpty() && !isRefreshing
-            val isError = viewState is Result.Error && newsItems.isEmpty()
-            val isEmpty = viewState is Result.Success<*> && newsItems.isEmpty()
+        val isLoading = viewState is Result.Loading && newsItems.isEmpty() && !isRefreshing
+        val isError = viewState is Result.Error && newsItems.isEmpty()
+        val isEmpty = viewState is Result.Success<*> && newsItems.isEmpty()
 
-            AnimatedVisibility(
-                visible = isLoading,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                NewsShimmerLoading()
+        AnimatedVisibility(
+            visible = isLoading,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            NewsShimmerLoading()
+        }
+
+        AnimatedVisibility(
+            visible = isError,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = "Failed to load news. Please try again.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error
+                )
             }
+        }
 
-            AnimatedVisibility(
-                visible = isError,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = "Failed to load news. Please try again.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+        AnimatedVisibility(
+            visible = isEmpty,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = "No news available at the moment.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
+        }
 
-            AnimatedVisibility(
-                visible = isEmpty,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = "No news available at the moment.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+        if (newsItems.isNotEmpty()) {
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(
+                    count = newsItems.size,
+                    key = { index -> "news_${newsItems[index].id ?: index}_$index" }
+                ) { index ->
+                    val newsItem = newsItems[index]
+                    NewsCard(newsData = newsItem, navigateToNews = navigateToNews)
 
-            if (newsItems.isNotEmpty()) {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    items(
-                        count = newsItems.size,
-                        key = { index -> "news_${newsItems[index].id ?: index}_$index" }
-                    ) { index ->
-                        val newsItem = newsItems[index]
-                        NewsCard(newsData = newsItem, navigateToNews = navigateToNews)
-
-                        if (index == newsItems.lastIndex) {
-                            onLoadMore()
-                        }
+                    if (index == newsItems.lastIndex) {
+                        onLoadMore()
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+fun NewsViewModeToggle(
+    currentMode: NewsViewMode,
+    onModeChange: (NewsViewMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+    ) {
+        Row(
+            modifier = Modifier.padding(3.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val feedSelected = currentMode == NewsViewMode.FEED
+            val shortsSelected = currentMode == NewsViewMode.SHORTS
+
+            // Classic Feed
+            Surface(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable { onModeChange(NewsViewMode.FEED) },
+                shape = RoundedCornerShape(20.dp),
+                color = if (feedSelected) MaterialTheme.colorScheme.surface else Color.Transparent,
+                shadowElevation = if (feedSelected) 2.dp else 0.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ViewAgenda,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                        tint = if (feedSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = "Feed",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (feedSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (feedSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(3.dp))
+
+            // InShorts
+            Surface(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable { onModeChange(NewsViewMode.SHORTS) },
+                shape = RoundedCornerShape(20.dp),
+                color = if (shortsSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                shadowElevation = if (shortsSelected) 2.dp else 0.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Bolt,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp),
+                        tint = if (shortsSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(
+                        text = "Shorts",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (shortsSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (shortsSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
 
 fun formatDisplayDate(apiDate: String?): String {
     if (apiDate == null) return "N/A"
@@ -417,6 +537,58 @@ fun NewsScreenEmptyPreview() {
             NewsScreen(
                 newsItems = emptyList(),
                 viewState = Result.Success(emptyList<News.Data>()),
+                isRefreshing = false,
+                onRefresh = {},
+                onLoadMore = {},
+                navigateToNews = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "ViewMode Toggle - Feed Selected (Light)", showBackground = true)
+@Preview(
+    name = "ViewMode Toggle - Shorts Selected (Dark)",
+    uiMode = Configuration.UI_MODE_NIGHT_YES,
+    showBackground = true
+)
+@Composable
+fun NewsViewModeTogglePreview() {
+    FootballTheme {
+        Surface(modifier = Modifier.padding(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                NewsViewModeToggle(
+                    currentMode = NewsViewMode.FEED,
+                    onModeChange = {}
+                )
+                NewsViewModeToggle(
+                    currentMode = NewsViewMode.SHORTS,
+                    onModeChange = {}
+                )
+            }
+        }
+    }
+}
+
+@Preview(
+    name = "Shorts Mode - Populated (Light)",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_NO
+)
+@Preview(
+    name = "Shorts Mode - Populated (Dark)",
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
+@Composable
+fun NewsScreenShortsModePreview() {
+    FootballTheme {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            NewsScreen(
+                newsItems = dummyNews,
+                shortsItems = dummyNews.map { NewsShortsItem.Article(it) },
+                viewMode = NewsViewMode.SHORTS,
+                viewState = Result.Success(dummyNews),
                 isRefreshing = false,
                 onRefresh = {},
                 onLoadMore = {},

@@ -47,11 +47,11 @@ fun OnboardingPlayerScreen(
     viewModel: OnboardingViewModel = hiltViewModel(),
 ) {
 
-    val suggestedTeams = viewModel.suggestedPlayers.collectAsStateWithLifecycle()
-
+    val suggestedPlayers by viewModel.suggestedPlayers.collectAsStateWithLifecycle()
+    val favoritePlayers by viewModel.favoritePlayers.collectAsStateWithLifecycle()
 
     BaseLayout {
-        when (suggestedTeams.value) {
+        when (val result = suggestedPlayers) {
             is Result.Error -> {
                 FullScreenError(errorType = ErrorType.NoTeamsFound)
 
@@ -66,18 +66,39 @@ fun OnboardingPlayerScreen(
             }
 
             is Result.Success -> {
-                val items = (suggestedTeams.value as Result.Success<SuggestedPlayers>).data
+                val items = result.data
                 if (items.players.isEmpty()) {
                     FullScreenError(errorType = ErrorType.PLAYER)
 
                 } else {
+                    val sortedPlayers = remember(items.players, favoritePlayers) {
+                        items.players.sortedWith(
+                            compareByDescending { player ->
+                                val id = player?.id?.toStringOrEmpty()
+                                id != null && favoritePlayers.contains(id)
+                            }
+                        )
+                    }
                     LazyColumn {
                         items(
-                            items.players,
+                            sortedPlayers,
                             key = { player ->
                                 player?.id ?: player.hashCode()
-                            }) { suggestedPlayer ->
-                            PlayerItem(playerItem = suggestedPlayer)
+                            },
+                            contentType = { "PlayerItem" }
+                        ) { suggestedPlayer ->
+                            val isFollowing = suggestedPlayer?.id?.let { favoritePlayers.contains(it.toStringOrEmpty()) } == true
+                            PlayerItem(
+                                playerItem = suggestedPlayer,
+                                isFollowing = isFollowing,
+                                onToggleFavorite = { p ->
+                                    if (isFollowing) {
+                                        viewModel.removePlayerFromFollowing(p)
+                                    } else {
+                                        viewModel.addPlayerToFollowing(p)
+                                    }
+                                }
+                            )
                         }
                     }
                 }
@@ -102,30 +123,18 @@ fun FullScreenError(errorType: ErrorType) {
 fun PlayerItem(
     modifier: Modifier = Modifier,
     playerItem: Player?,
-    onboardingViewModel: OnboardingViewModel = hiltViewModel()
+    isFollowing: Boolean,
+    onToggleFavorite: (Player) -> Unit,
 ) {
-    val favorite by onboardingViewModel.favoritePlayers.collectAsState()
-
-    // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
-    val isFollowing = remember(favorite, playerItem?.id) {
-        playerItem?.id?.let { favorite.contains(it.toStringOrEmpty()) } == true
-    }
-
-    val toggleFavorite: () -> Unit = {
-        playerItem?.let { player ->
-            if (isFollowing) {
-                onboardingViewModel.removePlayerFromFollowing(player)
-            } else {
-                onboardingViewModel.addPlayerToFollowing(player)
-            }
-        }
-    }
-
     val rowBackgroundColor by androidx.compose.animation.animateColorAsState(
         targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
         animationSpec = androidx.compose.animation.core.tween(250),
         label = "player_bg_anim"
     )
+
+    val toggleFavorite: () -> Unit = {
+        playerItem?.let { onToggleFavorite(it) }
+    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,

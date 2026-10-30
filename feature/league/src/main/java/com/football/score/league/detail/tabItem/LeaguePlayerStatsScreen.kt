@@ -1,18 +1,24 @@
 package com.football.score.league.detail.tabItem
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +39,7 @@ import designsystem.component.FootImage
 import designsystem.component.MinSpace
 import designsystem.component.SmallRoundIcon
 import designsystem.component.SmallSpace
+import designsystem.component.TeamMatchesLoading
 import designsystem.theme.FootballTheme
 
 @Composable
@@ -42,8 +49,10 @@ fun LeaguePlayerStatsScreen(
     leagueDetailViewModel: LeagueDetailViewModel = hiltViewModel()
 ) {
     leagueDetailViewModel.logEvent(PLAYER_STATS)
-    LaunchedEffect(leagueDetailViewModel.selectedYear) {
-        leagueDetailViewModel.selectedYear.value?.let {
+    // Keyed on the season itself, so stats load once it is known and again when it changes
+    val selectedYear by leagueDetailViewModel.selectedYear.collectAsStateWithLifecycle()
+    LaunchedEffect(selectedYear) {
+        selectedYear?.let {
             leagueDetailViewModel.getPlayerStats(
                 leagueId = leagueDetailViewModel.leagueId,
                 season = it
@@ -53,7 +62,13 @@ fun LeaguePlayerStatsScreen(
     val profileState = leagueDetailViewModel.profileState.collectAsStateWithLifecycle(null)
 
     BaseLayout {
-        if (leagueDetailViewModel.isProfileStatEmpty()) {
+        if (profileState.value == null) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(3) {
+                    TeamMatchesLoading(Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(12.dp)))
+                }
+            }
+        } else if (leagueDetailViewModel.isProfileStatEmpty()) {
             ItemError(
                 type = stringResource(R.string.league),
                 item = stringResource(R.string.player_stats)

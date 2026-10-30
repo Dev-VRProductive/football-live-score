@@ -67,9 +67,10 @@ fun OnboardingTeamScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val trimmedQuery = searchQuery.trim()
     // Suggested first: it always has content, while a country's list can come back empty.
+    val countryName by onboardingViewModel.userCountry.collectAsStateWithLifecycle()
     val tabs = listOf(
         stringResource(R.string.suggested),
-        onboardingViewModel.location.countryFullName ?: "Brazil"
+        countryName
     )
     var tabIndex by remember { mutableIntStateOf(0) }
     val pagerState = rememberPagerState {
@@ -142,15 +143,16 @@ fun CurrentCountryTeams(
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
     val apiCountry by viewModel.teamsCountry.collectAsStateWithLifecycle()
+    val userCountry by viewModel.userCountry.collectAsStateWithLifecycle()
     var retry by remember { mutableIntStateOf(0) }
     var teams by remember { mutableStateOf<Result<Teams>>(Result.Loading()) }
 
-    LaunchedEffect(apiCountry, retry) {
+    LaunchedEffect(apiCountry, userCountry, retry) {
         teams = Result.Loading()
-        viewModel.getCountryTeams(apiCountry).collectLatest { teams = it }
+        viewModel.getCountryTeams(apiCountry ?: userCountry).collectLatest { teams = it }
     }
 
-    TeamsResult(result = teams, modifier = modifier, onRetry = { retry++ })
+    TeamsResult(result = teams, modifier = modifier, viewModel = viewModel, onRetry = { retry++ })
 }
 
 @Composable
@@ -165,11 +167,17 @@ private fun SearchedTeams(query: String, viewModel: OnboardingViewModel) {
         viewModel.searchTeams(query).collectLatest { teams = it }
     }
 
-    TeamsResult(result = teams, modifier = Modifier.fillMaxSize(), onRetry = { retry++ })
+    TeamsResult(result = teams, modifier = Modifier.fillMaxSize(), viewModel = viewModel, onRetry = { retry++ })
 }
 
 @Composable
-private fun TeamsResult(result: Result<Teams>, modifier: Modifier, onRetry: () -> Unit) {
+private fun TeamsResult(
+    result: Result<Teams>,
+    modifier: Modifier,
+    viewModel: OnboardingViewModel = hiltViewModel(),
+    onRetry: () -> Unit
+) {
+    val favoriteTeams by viewModel.favoriteTeams.collectAsStateWithLifecycle()
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         when (result) {
             is Result.Error -> {
@@ -191,11 +199,32 @@ private fun TeamsResult(result: Result<Teams>, modifier: Modifier, onRetry: () -
             is Result.Success -> {
                 val items = result.data.response
                 if (items.isNotEmpty()) {
+                    val sortedItems = remember(items, favoriteTeams) {
+                        items.sortedWith(
+                            compareByDescending { team ->
+                                val id = team.team?.id?.toStringOrEmpty()
+                                id != null && favoriteTeams.contains(id)
+                            }
+                        )
+                    }
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(
-                            items,
-                            key = { team -> team.team?.id ?: team.hashCode() }) { team ->
-                            TeamItem(teamItem = team.team)
+                            sortedItems,
+                            key = { team -> team.team?.id ?: team.hashCode() },
+                            contentType = { "TeamItem" }
+                        ) { team ->
+                            val isFollowing = team.team?.id?.let { favoriteTeams.contains(it.toStringOrEmpty()) } == true
+                            TeamItem(
+                                teamItem = team.team,
+                                isFollowing = isFollowing,
+                                onToggleFavorite = { t ->
+                                    if (isFollowing) {
+                                        viewModel.removeTeamFromFollowing(t)
+                                    } else {
+                                        viewModel.addTeamToFollowing(t)
+                                    }
+                                }
+                            )
                         }
                     }
                 } else {
@@ -212,11 +241,11 @@ fun SuggestedCountryTeams(
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
 
-    val suggestedTeams = viewModel.suggestedTeams.collectAsStateWithLifecycle()
-
+    val suggestedTeams by viewModel.suggestedTeams.collectAsStateWithLifecycle()
+    val favoriteTeams by viewModel.favoriteTeams.collectAsStateWithLifecycle()
 
     BaseLayout {
-        when (suggestedTeams.value) {
+        when (val result = suggestedTeams) {
             is Result.Error -> {
                 Error(errorType = ErrorType.NoTeamsFound)
 
@@ -231,18 +260,39 @@ fun SuggestedCountryTeams(
             }
 
             is Result.Success -> {
-                val items = (suggestedTeams.value as Result.Success<SuggestedTeams>).data
+                val items = result.data
                 if (items.teams.isNullOrEmpty()) {
                     Error(errorType = ErrorType.NoTeamsFound)
 
                 } else {
+                    val sortedTeams = remember(items.teams, favoriteTeams) {
+                        items.teams.sortedWith(
+                            compareByDescending { suggestedTeam ->
+                                val id = suggestedTeam?.id?.toStringOrEmpty()
+                                id != null && favoriteTeams.contains(id)
+                            }
+                        )
+                    }
                     LazyColumn {
                         items(
-                            items.teams,
+                            sortedTeams,
                             key = { suggestedTeam ->
                                 suggestedTeam?.id ?: suggestedTeam.hashCode()
-                            }) { suggestedTeam ->
-                            TeamItem(teamItem = suggestedTeam)
+                            },
+                            contentType = { "TeamItem" }
+                        ) { suggestedTeam ->
+                            val isFollowing = suggestedTeam?.id?.let { favoriteTeams.contains(it.toStringOrEmpty()) } == true
+                            TeamItem(
+                                teamItem = suggestedTeam,
+                                isFollowing = isFollowing,
+                                onToggleFavorite = { t ->
+                                    if (isFollowing) {
+                                        viewModel.removeTeamFromFollowing(t)
+                                    } else {
+                                        viewModel.addTeamToFollowing(t)
+                                    }
+                                }
+                            )
                         }
                     }
                 }
@@ -255,25 +305,9 @@ fun SuggestedCountryTeams(
 fun TeamItem(
     modifier: Modifier = Modifier,
     teamItem: Team?,
-    onboardingViewModel: OnboardingViewModel = hiltViewModel(),
+    isFollowing: Boolean,
+    onToggleFavorite: (Team) -> Unit,
 ) {
-    val favorite by onboardingViewModel.favoriteTeams.collectAsState()
-
-    // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
-    val isFollowing = remember(favorite, teamItem?.id) {
-        teamItem?.id?.let { favorite.contains(it.toStringOrEmpty()) } == true
-    }
-
-    val toggleFavorite: () -> Unit = {
-        teamItem?.let { team ->
-            if (isFollowing) {
-                onboardingViewModel.removeTeamFromFollowing(team)
-            } else {
-                onboardingViewModel.addTeamToFollowing(team)
-            }
-        }
-    }
-
     val rowBackgroundColor by androidx.compose.animation.animateColorAsState(
         targetValue = if (isFollowing) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surface,
         animationSpec = androidx.compose.animation.core.tween(250),
@@ -282,11 +316,11 @@ fun TeamItem(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .padding(5.dp)
             .fillMaxWidth()
             .background(rowBackgroundColor)
-            .clickable { toggleFavorite() }
+            .clickable { teamItem?.let { onToggleFavorite(it) } }
     ) {
         MinSpace()
         FootImage(
@@ -300,9 +334,9 @@ fun TeamItem(
         )
         Spacer(modifier = Modifier.size(10.dp))
 
-        teamItem?.let {
+        teamItem?.let { team ->
             FavUnFavBtn(
-                onFollowClick = { toggleFavorite() },
+                onFollowClick = { onToggleFavorite(team) },
                 modifier = Modifier.align(Alignment.CenterVertically),
                 isFollowing = isFollowing
             )

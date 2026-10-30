@@ -1,30 +1,4 @@
 package com.football.data.repository.video
 
-import com.football.model.AdUnit
-import com.football.model.YoutubeVideo
-import kotlinx.coroutines.flow.Flow
-
-interface VideoRepository {
-    /**
-     * Fetches YouTube videos from the cached backend endpoint.
-     * @param type e.g., "match", "league", "team", "player", or "trending"
-     * @param id e.g., "123" or "global"
-     * @param query e.g. "Latest Highlights"
-     */
-    fun getVideos(
-        type: String,
-        id: String,
-        query: String? = null,
-        isShorts: Boolean? = null
-    ): Flow<List<YoutubeVideo>>
-
-    /**
-     * Fetches categorized YouTube videos for the Video Hub.
-     */
-    fun getVideoHub(): Flow<Map<String, List<YoutubeVideo>>>
-
-    /**
-     * Fetches the ad unit for Video Shorts.
-     */
-    fun getShortsAdUnit(): Flow<AdUnit?>
-}
+// Re-export domain interface for backward compatibility
+typealias VideoRepository = com.football.domain.repository.VideoRepository

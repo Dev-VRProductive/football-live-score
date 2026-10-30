@@ -2,11 +2,13 @@ package com.football.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -22,8 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +41,7 @@ import com.football.common.FixtureType
 import com.football.common.extensions.DrawColor
 import com.football.common.extensions.GreenColor
 import com.football.common.extensions.RedColor
+import com.football.common.extensions.liveMatchesShortTags
 import com.football.common.extensions.toDayDateFormatYear
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.extensions.toStringOrEmpty
@@ -63,49 +66,33 @@ fun MatchItem(
     fixtureItem: StableMatchUiModel,
     onFixtureClick: (Fixtures.Response) -> Unit,
     teamId: String? = null,
-    fixtureType: FixtureType = FixtureType.LISTING
+    fixtureType: FixtureType = FixtureType.LISTING,
+    showLeagueHeader: Boolean = false,
+    onLeagueClick: ((League) -> Unit)? = null
 ) {
     fixtureItem.value.apply {
-        val homeColor = getTeamColor(homeTeamName)
-        val awayColor = getTeamColor(awayTeamName)
-        val startColor =
-            if (homeColor != Color.Transparent) homeColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(
-                alpha = 0.04f
-            )
-        val endColor =
-            if (awayColor != Color.Transparent) awayColor.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surfaceVariant.copy(
-                alpha = 0.04f
-            )
-        val cardBrush = Brush.horizontalGradient(listOf(startColor, endColor))
-
+        // Same neutral card for every match (no per-club colours)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp)
                 .background(
-                    brush = cardBrush,
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.04f),
                     shape = RoundedCornerShape(12.dp)
                 )
                 .border(
                     width = 1.dp,
-                    brush = Brush.horizontalGradient(
-                        listOf(
-                            if (homeColor != Color.Transparent) homeColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onSurface.copy(
-                                alpha = 0.06f
-                            ),
-                            if (awayColor != Color.Transparent) awayColor.copy(alpha = 0.2f) else MaterialTheme.colorScheme.onSurface.copy(
-                                alpha = 0.06f
-                            )
-                        )
-                    ),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
                     shape = RoundedCornerShape(12.dp)
                 )
                 .clip(RoundedCornerShape(12.dp))
                 .debounceClick {
                     onFixtureClick.invoke(fixtureItem.value.originalData)
                 }
+                // Found by the baseline profile generator (:benchmark), whatever teams are playing
+                .testTag("match_row")
         ) {
-            if (fixtureType != FixtureType.LISTING) {
+            if (fixtureType != FixtureType.LISTING || showLeagueHeader) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -114,8 +101,10 @@ fun MatchItem(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val roundOrDate = originalData.league?.round?.takeIf { it.isNotBlank() }
+                        ?: date.toDayDateFormatYear().toStringOrEmpty()
                     Text(
-                        text = date.toDayDateFormatYear().toStringOrEmpty(),
+                        text = if (showLeagueHeader) roundOrDate else date.toDayDateFormatYear().toStringOrEmpty(),
                         style = TextStyle(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Normal,
@@ -123,7 +112,7 @@ fun MatchItem(
                         )
                     )
 
-                    if (fixtureType != FixtureType.H2H) {
+                    if (fixtureType != FixtureType.H2H && !showLeagueHeader) {
                         Text(
                             text = leagueName.uppercase(),
                             modifier = Modifier
@@ -136,10 +125,17 @@ fun MatchItem(
                             )
                         )
                     } else {
+                        val currentLeague = originalData.league
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
                                 .background(Color(0xFF2C2C2C), RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(12.dp))
+                                .then(
+                                    if (onLeagueClick != null && currentLeague != null) {
+                                        Modifier.clickable { onLeagueClick(currentLeague) }
+                                    } else Modifier
+                                )
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             SmallTeamIcon(
@@ -160,40 +156,55 @@ fun MatchItem(
                 }
             }
 
+            val isInProgress = statusShort.uppercase() in liveMatchesShortTags()
+            val hasLatestEvent = isInProgress && !latestEventText.isNullOrBlank()
+            val currentElapsed = elapsed
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = if (showLeagueHeader) 6.dp else 12.dp,
+                        bottom = if (hasLatestEvent) 6.dp else 12.dp
+                    )
             ) {
                 // Status Badge (Fixed Width)
                 if (fixtureType != FixtureType.TEAMS) {
                     Box(
-                        modifier = Modifier.width(40.dp), // Slightly wider to ensure alignment
+                        modifier = Modifier.width(42.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        val displayStatus = when (statusShort.uppercase()) {
-                            "PST" -> "PP"
-                            "CANC" -> "CAN"
-                            "NS", "TBD" -> ""
+                        val displayStatus = when {
+                            statusShort.uppercase() == "PST" -> "PP"
+                            statusShort.uppercase() == "CANC" -> "CAN"
+                            statusShort.uppercase() in listOf("NS", "TBD") -> ""
+                            isInProgress && statusShort.uppercase() != "HT" && currentElapsed != null && currentElapsed > 0 -> "${currentElapsed}'"
                             else -> statusShort.uppercase()
                         }
 
                         if (displayStatus.isNotEmpty()) {
+                            val badgeBg = if (isInProgress) GreenColor.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceVariant
+                            val badgeTextColor = if (isInProgress) GreenColor else MaterialTheme.colorScheme.onSurfaceVariant
+
                             Box(
                                 modifier = Modifier
-                                    .size(28.dp)
+                                    .defaultMinSize(minWidth = 28.dp, minHeight = 28.dp)
                                     .background(
-                                        MaterialTheme.colorScheme.surfaceVariant,
+                                        badgeBg,
                                         CircleShape
-                                    ),
+                                    )
+                                    .padding(horizontal = 4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = displayStatus,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
+                                    color = badgeTextColor,
+                                    fontSize = if (displayStatus.length > 3) 9.sp else 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -318,6 +329,48 @@ fun MatchItem(
                     )
                 }
             }
+
+            if (hasLatestEvent) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 10.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .background(
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .background(GreenColor, CircleShape)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = latestEventText.orEmpty(),
+                                style = TextStyle(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -340,27 +393,6 @@ private data object FitLongestWord : TextAutoSize {
             size -= 1f
         }
         return size.sp
-    }
-}
-
-private fun getTeamColor(teamName: String): Color {
-    val name = teamName.lowercase()
-    return when {
-        name.contains("real madrid") -> Color(0xFF00529F)
-        name.contains("barcelona") -> Color(0xFF004D98)
-        name.contains("manchester united") -> Color(0xFFDA291C)
-        name.contains("manchester city") -> Color(0xFF6CABDD)
-        name.contains("arsenal") -> Color(0xFFEF0107)
-        name.contains("chelsea") -> Color(0xFF034694)
-        name.contains("liverpool") -> Color(0xFFC8102E)
-        name.contains("bayern") -> Color(0xFFDC052D)
-        name.contains("dortmund") -> Color(0xFFFDE100)
-        name.contains("psg") -> Color(0xFF004170)
-        name.contains("juventus") -> Color(0xFF101010)
-        name.contains("ac milan") -> Color(0xFFE31B23)
-        name.contains("inter") -> Color(0xFF0066B2)
-        name.contains("atletico") || name.contains("madrid") -> Color(0xFFE01E22)
-        else -> Color.Transparent
     }
 }
 
@@ -409,3 +441,58 @@ fun MatchItemPreview() {
         onFixtureClick = {}
     )
 }
+
+@Preview
+@Composable
+fun MatchItemLivePreview() {
+    MatchItem(
+        fixtureItem = StableMatchUiModel(
+            MatchUiModel(
+                id = 2,
+                date = "2023-10-21T15:00:00+00:00",
+                status = "Second Half",
+                statusShort = "2H",
+                elapsed = 74,
+                latestEventText = "⚽ 74' B. Fernandes",
+                latestEventType = "Goal",
+                time = "2023-10-21T15:00:00+00:00",
+                homeTeamName = "Man United",
+                homeTeamLogo = "",
+                homeTeamScore = "2",
+                homeTeamId = 33,
+                homeWinner = true,
+                awayTeamName = "Liverpool",
+                awayTeamLogo = "",
+                awayTeamScore = "1",
+                awayTeamId = 40,
+                awayWinner = false,
+                homeRedCards = 0,
+                awayRedCards = 1,
+                leagueName = "Premier League",
+                leagueLogo = "",
+                originalData = Fixtures.Response(
+                    fixture = Fixtures.Response.Fixture(
+                        date = "2023-10-21T15:00:00+00:00",
+                        id = 2,
+                        periods = null,
+                        status = Fixtures.Response.Fixture.Status(
+                            short = "2H",
+                            long = "Second Half",
+                            elapsed = 74
+                        ),
+                        timestamp = 1666364400,
+                        timezone = "UTC",
+                        venue = null
+                    ),
+                    goals = Fixtures.Response.Goals(home = 2, away = 1),
+                    league = League(name = "Premier League"),
+                    score = null,
+                    teams = Fixtures.Response.Teams(),
+                    events = emptyList()
+                )
+            )
+        ),
+        onFixtureClick = {}
+    )
+}
+

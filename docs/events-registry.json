@@ -1,0 +1,296 @@
+[
+  {
+    "eventName": "fixture_card_clicked",
+    "category": "Match & Fixtures",
+    "description": "Triggered when a user clicks a fixture card on any match list or calendar surface.",
+    "parameters": [
+      { "name": "fixture_id", "type": "String", "required": true },
+      { "name": "home_team", "type": "String", "required": true },
+      { "name": "away_team", "type": "String", "required": true },
+      { "name": "league_name", "type": "String", "required": true },
+      { "name": "match_status", "type": "String", "required": true },
+      { "name": "source_screen", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.list.MatchViewModel.kt"
+  },
+  {
+    "eventName": "match_tab_switched",
+    "category": "Match Details",
+    "description": "Triggered when a user navigates between tabs in Match Details.",
+    "parameters": [
+      { "name": "fixture_id", "type": "String", "required": true },
+      { "name": "from_tab", "type": "String", "required": true },
+      { "name": "to_tab", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.detail.MatchDetailViewModel.kt"
+  },
+  {
+    "eventName": "xg_stats_viewed",
+    "category": "Match Details",
+    "description": "Triggered when a user opens the xG (Expected Goals) tab inside match details.",
+    "parameters": [
+      { "name": "fixture_id", "type": "String", "required": true },
+      { "name": "xg_home", "type": "Double", "required": true },
+      { "name": "xg_away", "type": "Double", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.detail.MatchDetailViewModel.kt"
+  },
+  {
+    "eventName": "shot_map_interacted",
+    "category": "Match Details",
+    "description": "Triggered when a user inspects a shot trajectory or shot location on the pitch visualization.",
+    "parameters": [
+      { "name": "fixture_id", "type": "String", "required": true },
+      { "name": "player_name", "type": "String", "required": true },
+      { "name": "shot_result", "type": "String", "required": true },
+      { "name": "xg_value", "type": "Double", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.detail.MatchDetailViewModel.kt"
+  },
+  {
+    "eventName": "player_rating_clicked",
+    "category": "Match Details",
+    "description": "Triggered when a user taps a player rating badge in the lineup or player statistics.",
+    "parameters": [
+      { "name": "fixture_id", "type": "String", "required": true },
+      { "name": "player_id", "type": "String", "required": true },
+      { "name": "player_name", "type": "String", "required": true },
+      { "name": "rating", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.detail.MatchDetailViewModel.kt"
+  },
+  {
+    "eventName": "favorite_added",
+    "category": "Favorites & Personalization",
+    "description": "Triggered when a user pins a team, player, or league to their following list.",
+    "parameters": [
+      { "name": "entity_type", "type": "String", "required": true },
+      { "name": "entity_id", "type": "String", "required": true },
+      { "name": "entity_name", "type": "String", "required": true },
+      { "name": "source_screen", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.favorites.ui.FavoritesViewModel.kt"
+  },
+  {
+    "eventName": "favorite_removed",
+    "category": "Favorites & Personalization",
+    "description": "Triggered when a user removes a team, player, or league from their favorites list.",
+    "parameters": [
+      { "name": "entity_type", "type": "String", "required": true },
+      { "name": "entity_id", "type": "String", "required": true },
+      { "name": "entity_name", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.favorites.ui.FavoritesViewModel.kt"
+  },
+  {
+    "eventName": "search_executed",
+    "category": "Search & Discovery",
+    "description": "Triggered when a user submits a search query across teams, leagues, players, or matches.",
+    "parameters": [
+      { "name": "search_query", "type": "String", "required": true },
+      { "name": "results_count", "type": "Int", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.search.SearchViewModel.kt"
+  },
+  {
+    "eventName": "search_result_clicked",
+    "category": "Search & Discovery",
+    "description": "Triggered when a user clicks on an entity result in the search dropdown.",
+    "parameters": [
+      { "name": "search_query", "type": "String", "required": true },
+      { "name": "result_type", "type": "String", "required": true },
+      { "name": "result_id", "type": "String", "required": true },
+      { "name": "position", "type": "Int", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.search.SearchViewModel.kt"
+  },
+  {
+    "eventName": "news_article_read",
+    "category": "News & Articles",
+    "description": "Triggered when a user reads a news article, tracking dwell time and reading depth.",
+    "parameters": [
+      { "name": "article_id", "type": "String", "required": true },
+      { "name": "article_title", "type": "String", "required": true },
+      { "name": "read_duration_seconds", "type": "Long", "required": true },
+      { "name": "scroll_depth", "type": "Double", "required": true }
+    ],
+    "sourceFile": "com.football.score.news.ui.detail.NewsDetailViewModel.kt"
+  },
+  {
+    "eventName": "poll_viewed",
+    "category": "Polls & Community",
+    "description": "Triggered when a match prediction poll is rendered on screen.",
+    "parameters": [
+      { "name": "poll_id", "type": "String", "required": true },
+      { "name": "poll_question", "type": "String", "required": true },
+      { "name": "fixture_id", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.detail.MatchDetailViewModel.kt"
+  },
+  {
+    "eventName": "poll_option_voted",
+    "category": "Polls & Community",
+    "description": "Triggered when a user votes on a match prediction poll option.",
+    "parameters": [
+      { "name": "poll_id", "type": "String", "required": true },
+      { "name": "fixture_id", "type": "String", "required": true },
+      { "name": "selected_option_id", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.matches.ui.detail.MatchDetailViewModel.kt"
+  },
+  {
+    "eventName": "push_notification_tapped",
+    "category": "Notifications & Messaging",
+    "description": "Triggered when a user taps a push notification in the system drawer to deep-link into a match or league.",
+    "parameters": [
+      { "name": "notification_type", "type": "String", "required": true },
+      { "name": "fixture_id", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.app.MainActivity.kt"
+  },
+  {
+    "eventName": "notification_settings_changed",
+    "category": "Settings & Preferences",
+    "description": "Triggered when a user toggles alert preferences (e.g. match goals, kickoff, lineup alerts).",
+    "parameters": [
+      { "name": "alert_type", "type": "String", "required": true },
+      { "name": "is_enabled", "type": "Boolean", "required": true }
+    ],
+    "sourceFile": "com.football.score.app.notifications.NotificationOptInViewModel.kt"
+  },
+  {
+    "eventName": "api_error_encountered",
+    "category": "System & Diagnostics",
+    "description": "Triggered when an upstream API endpoint returns an HTTP error code or network timeout.",
+    "parameters": [
+      { "name": "endpoint", "type": "String", "required": true },
+      { "name": "error_code", "type": "Int", "required": true },
+      { "name": "error_message", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.network.retrofit.ResultCall.kt"
+  },
+  {
+    "eventName": "offline_mode_triggered",
+    "category": "System & Diagnostics",
+    "description": "Triggered when the device loses network connectivity and enters offline cache mode.",
+    "parameters": [
+      { "name": "current_screen", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.score.app.ui.NiaAppState.kt"
+  },
+  {
+    "eventName": "f11_screen_view",
+    "category": "Navigation & Screens",
+    "description": "Fired whenever a user navigates into any top-level tab or detailed screen view (e.g. Match Details, Team Squad, Player Profile).",
+    "parameters": [
+      { "name": "f11_screen_name", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_tab",
+    "category": "Navigation & Screens",
+    "description": "Fired when a user switches tabs within a match, team, or player detail screen.",
+    "parameters": [
+      { "name": "f11_screen_name", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_use_search",
+    "category": "Search & Discovery",
+    "description": "Fired when user queries the search bar for teams, leagues, players, or historical fixtures.",
+    "parameters": [
+      { "name": "f11_screen_name", "type": "String", "required": true },
+      { "name": "type", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_favorite",
+    "category": "Favorites & Personalization",
+    "description": "Fired whenever a user toggles an entity into or out of their pinned favorites list.",
+    "parameters": [
+      { "name": "f11_screen_name", "type": "String", "required": true },
+      { "name": "type", "type": "String", "required": true },
+      { "name": "action", "type": "String", "required": false },
+      { "name": "favourite_items", "type": "String", "required": false }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_poll_action",
+    "category": "Polls & Community",
+    "description": "Fired when user views, casts a vote on, or skips a match outcome poll / prediction challenge.",
+    "parameters": [
+      { "name": "poll_id", "type": "String", "required": true },
+      { "name": "match_id", "type": "String", "required": true },
+      { "name": "action", "type": "String", "required": true },
+      { "name": "vote_option", "type": "String", "required": false }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_video_action",
+    "category": "Media & Highlights",
+    "description": "Fired across video stream lifecycle events (goals, highlights, shorts, analysis clips).",
+    "parameters": [
+      { "name": "video_id", "type": "String", "required": true },
+      { "name": "video_title", "type": "String", "required": false },
+      { "name": "action", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_common_action",
+    "category": "Engagement & Social",
+    "description": "Fired on generic user engagement triggers, sharing links, widgets, ratings, and shortcuts.",
+    "parameters": [
+      { "name": "action", "type": "String", "required": true },
+      { "name": "match_id", "type": "String", "required": false },
+      { "name": "pin_match", "type": "String", "required": false }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_more_interaction",
+    "category": "Settings & Preferences",
+    "description": "Fired when user adjusts app preferences, themes, language locales, or opens legal compliance pages.",
+    "parameters": [
+      { "name": "action", "type": "String", "required": true },
+      { "name": "theme", "type": "String", "required": false },
+      { "name": "language", "type": "String", "required": false }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_enable_notifications",
+    "category": "Lifecycle & Permissions",
+    "description": "Fired when the user responds to the OS notification permission dialogue (Android 13+ POST_NOTIFICATIONS).",
+    "parameters": [
+      { "name": "action", "type": "String", "required": true }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_install_referrer_received",
+    "category": "Acquisition & Marketing",
+    "description": "Captures Play Install Referrer client parameters for attribution and campaign ROI analysis.",
+    "parameters": [
+      { "name": "utm_source", "type": "String", "required": false },
+      { "name": "utm_medium", "type": "String", "required": false },
+      { "name": "utm_campaign", "type": "String", "required": false }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  },
+  {
+    "eventName": "f11_error_report",
+    "category": "System & Diagnostics",
+    "description": "Fired on non-fatal client errors, network timeouts, or malformed JSON payloads.",
+    "parameters": [
+      { "name": "f11_screen_name", "type": "String", "required": false },
+      { "name": "action", "type": "String", "required": false }
+    ],
+    "sourceFile": "com.football.analytics.AnalyticsEvent.kt"
+  }
+]

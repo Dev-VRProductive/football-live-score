@@ -40,12 +40,11 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.Query
 import retrofit2.http.QueryMap
 import javax.inject.Inject
 import javax.inject.Singleton
-
-const val TOKEN = BuildConfig.API_KEY_1
 
 interface RetrofitNiaNetworkApi {
 
@@ -59,6 +58,7 @@ interface RetrofitNiaNetworkApi {
     @GET(value = "news/{id}")
     suspend fun getNewsByArticleId(@retrofit2.http.Path("id") articleId: String): Result<News.Data>
 
+    @Headers("Cache-Control: no-cache, no-store")
     @GET(value = "fixtures")
     suspend fun getFixtureDetail(@QueryMap map: HashMap<String, Any>): FixtureDetail
 
@@ -164,6 +164,11 @@ interface RetrofitNiaNetworkApi {
 
     @GET(value = "ads")
     suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig
+
+    @GET(value = "v1/favorites/bootstrap")
+    suspend fun getFavoritesBootstrap(
+        @Query("country") country: String? = null
+    ): com.football.model.FavoritesBootstrapResponse
 }
 
 @Serializable
@@ -314,4 +319,7 @@ class RetrofitNiaNetwork @Inject constructor(
 
     override suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig =
         getNetworkApi().getAdsConfig()
+
+    override suspend fun getFavoritesBootstrap(country: String?): com.football.model.FavoritesBootstrapResponse =
+        getNetworkApi().getFavoritesBootstrap(country)
 }

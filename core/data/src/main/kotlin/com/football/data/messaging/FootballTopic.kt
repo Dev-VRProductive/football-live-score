@@ -8,6 +8,8 @@ object FootballTopic {
     const val TEAM = "team_"
     const val LEAGUE = "league_"
     const val GENERAL = "general"
+    /** The alerts server also sends every match alert here, so a test device gets them all */
+    const val TESTING = "Format11-Testing"
 
     fun subscribePlayer(playerId: String) {
         FirebaseMessaging.getInstance().subscribeToTopic(PLAYER.plus(playerId))
@@ -78,6 +80,17 @@ object FootballTopic {
 
                 }
             }
+    }
+
+    /** Debug builds join [TESTING]; release builds leave it, in case a debug build was updated in place. */
+    fun setTestingTopic(enabled: Boolean) {
+        if (!enabled) return
+        val messaging = FirebaseMessaging.getInstance()
+        val task = messaging.subscribeToTopic(TESTING)
+        task.addOnCompleteListener {
+            if (it.isSuccessful) Timber.d("FootballTopic ${if (enabled) "Subscribed to" else "Left"} $TESTING")
+            else Timber.e(it.exception)
+        }
     }
 
     fun subscribeGeneralTopic() {

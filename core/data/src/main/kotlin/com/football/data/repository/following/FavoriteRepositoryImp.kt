@@ -7,13 +7,17 @@ import com.football.model.Team
 import com.football.score.database.FootKickDatabase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import com.football.network.retrofit.endpoint.NiaNetworkDataSource
+import com.football.model.FavoritesBootstrapResponse
 import javax.inject.Inject
 import com.football.score.database.model.League as DbLeague
 import com.football.score.database.model.Player as DbPlayer
 import com.football.score.database.model.Team as DbTeam
 
-class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: FootKickDatabase) :
-    FavoriteRepository {
+class FavoriteRepositoryImp @Inject constructor(
+    private val footKickDatabase: FootKickDatabase,
+    private val networkDataSource: NiaNetworkDataSource
+) : FavoriteRepository {
     override suspend fun addLeagueToFavorite(league: League, isSynced: Boolean) {
         footKickDatabase.leagueDao().insertLeague(league.toEntity(isSynced))
     }
@@ -59,6 +63,10 @@ class FavoriteRepositoryImp @Inject constructor(private val footKickDatabase: Fo
 
     override suspend fun getAllTeams(): Flow<List<Team>> {
         return footKickDatabase.teamDao().getAllTeams().map { list -> list.map { it.toDomain() } }
+    }
+
+    override suspend fun getFavoritesBootstrap(country: String?): FavoritesBootstrapResponse {
+        return networkDataSource.getFavoritesBootstrap(country)
     }
 
 }

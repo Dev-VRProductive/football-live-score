@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -335,24 +336,58 @@ fun SearchScreen(
                             } else {
 
                                 LazyColumn {
-                                    items(data) { item ->
+                                    itemsIndexed(data) { index, item ->
                                         when (item) {
                                             is Leagues.Response -> LeagueItem(
-                                                item.league, onLeagueClick
+                                                item.league,
+                                                onLeagueClick = { league ->
+                                                    viewModel.logSearchResultClicked(
+                                                        query = query,
+                                                        resultType = "league",
+                                                        resultId = league?.id?.toString() ?: "",
+                                                        position = index
+                                                    )
+                                                    onLeagueClick(league)
+                                                }
                                             )
 
                                             is Teams.Response -> TeamItem(
                                                 item.team,
-                                                onTeamClick
+                                                onTeamClick = { team ->
+                                                    viewModel.logSearchResultClicked(
+                                                        query = query,
+                                                        resultType = "team",
+                                                        resultId = team?.id?.toString() ?: "",
+                                                        position = index
+                                                    )
+                                                    onTeamClick(team)
+                                                }
                                             )
 
                                             is PlayerProfile.Response -> PlayerItem(
-                                                item.player, onPlayerClick
+                                                item.player,
+                                                onPlayerClick = { playerNav ->
+                                                    viewModel.logSearchResultClicked(
+                                                        query = query,
+                                                        resultType = "player",
+                                                        resultId = playerNav.id,
+                                                        position = index
+                                                    )
+                                                    onPlayerClick(playerNav)
+                                                }
                                             )
 
                                             is Fixtures.Response -> MatchItem(
                                                 StableMatchUiModel(item.toUiModel()),
-                                                onFixtureClick,
+                                                onFixtureClick = { fixture ->
+                                                    viewModel.logSearchResultClicked(
+                                                        query = query,
+                                                        resultType = "fixture",
+                                                        resultId = fixture.fixture?.id?.toString() ?: "",
+                                                        position = index
+                                                    )
+                                                    onFixtureClick(fixture)
+                                                },
                                                 fixtureType = FixtureType.TEAMS
                                             )
                                         }

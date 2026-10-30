@@ -1,15 +1,23 @@
 package com.football.score.matches.ui.detail
 
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import com.football.model.alerts.AlertSelection
+import com.football.model.alerts.AlertPresets
+import com.football.model.alerts.AlertKind
+import com.football.model.alerts.AlertEntity
+import com.football.domain.domain.AlertPreferenceUseCase
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsHelper
+import com.football.analytics.AnalyticsManager
 import com.football.common.MatchItem
-import com.football.common.MatchStats
 import com.football.common.extensions.MatchDetailRoute
-import com.football.common.extensions.shouldShowEventsTab
+import com.football.common.extensions.liveMatchesShortTags
+import com.football.common.extensions.recordException
 import com.football.common.extensions.toIntOrDefault
 import com.football.common.result.Result
 import com.football.domain.domain.MatchUseCase
@@ -25,94 +33,88 @@ import com.football.model.PollStats
 import com.football.model.StandingQuery
 import com.football.model.Standings
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
+sealed interface MatchDetailUiIntent {
+    data object RefreshDetails : MatchDetailUiIntent
+    data class SubmitVote(val fixtureId: Int, val vote: String) : MatchDetailUiIntent
+    data object RewardEarned : MatchDetailUiIntent
+    data class LogScreen(val name: String) : MatchDetailUiIntent
+    data object LogShareMatch : MatchDetailUiIntent
+    data object LogPollView : MatchDetailUiIntent
+    data class LogPollVote(val option: String) : MatchDetailUiIntent
+    data object LogPollSkip : MatchDetailUiIntent
+    data object LogPollUnlockClicked : MatchDetailUiIntent
+    data class LogPollShare(val option: String) : MatchDetailUiIntent
+    data class LogMatchTabSwitched(val fromTab: String, val toTab: String) : MatchDetailUiIntent
+    data class LogXgStatsViewed(val xgHome: Double, val xgAway: Double) : MatchDetailUiIntent
+    data class LogShotMapInteracted(val playerName: String, val shotResult: String, val xgValue: Double) : MatchDetailUiIntent
+    data class LogPlayerRatingClicked(val playerId: String, val playerName: String, val rating: String) : MatchDetailUiIntent
+    data class LogFixtureCardClicked(val fixture: com.football.model.Fixtures.Response, val sourceScreen: String = "h2h") : MatchDetailUiIntent
+    data class LogPollViewed(val pollId: String, val pollQuestion: String, val fixtureId: String) : MatchDetailUiIntent
+    data class LogPollOptionVoted(val pollId: String, val fixtureId: String, val selectedOptionId: String) : MatchDetailUiIntent
+}
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MatchDetailViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val matchUseCase: MatchUseCase,
     private val standingUseCase: StandingUseCase,
-    private val analyticsHelper: AnalyticsHelper
+    private val alertPreferenceUseCase: AlertPreferenceUseCase,
+    private val analyticsHelper: AnalyticsHelper,
+    private val analyticsManager: AnalyticsManager = AnalyticsManager(analyticsHelper)
 ) : ViewModel() {
+
+    private val errorHandler = CoroutineExceptionHandler { _, throwable ->
+        Timber.e(throwable, "MatchDetailViewModel coroutine error")
+        throwable.recordException()
+    }
 
     val matchDetail: MatchDetailRoute = savedStateHandle.toRoute<MatchDetailRoute>()
 
-    // Seeded from nav args (already known from the list row that was tapped) instead of
-    // Result.Loading() so the header paints immediately instead of a blank shimmer while the
-    // fixtures?id= call below is in flight — that call still fires exactly as before and its
-    // first emission (loadMatchDetailsOnce) seamlessly replaces this seed with the full data
-    // (lineups/stats/events) the tabs need. Falls back to Loading when nav args are empty, e.g.
-    // the deep-link entry point in NiaNavHost which doesn't carry this data.
-    private val _matchDetails = MutableStateFlow(seedMatchDetails(matchDetail))
+    // Seeded from nav args via MatchUseCase domain calculation
+    private val _matchDetails = MutableStateFlow(matchUseCase.seedMatchDetails(matchDetail))
     val matchDetails: StateFlow<Result<FixtureDetail.Response>> = _matchDetails.asStateFlow()
 
-    // True only for the gap between painting the seed and the first real fixtures?id= response
-    // landing — the loader that used to cover the whole "data is fetching" wait now only needs to
-    // cover this narrower window, since the seed itself already answers "is data fetching" for
-    // everything else. Starts false when there was no seed to begin with (matchDetails already
-    // Result.Loading()), since that path keeps its own full loader (MatchHeaderCenterSkeleton).
+    // Match alerts: following this match with the bell, and the alert sheet
+    val alertSelection: StateFlow<AlertSelection?> = alertPreferenceUseCase
+        .observeSelection(AlertEntity.MATCH, matchDetail.matchId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun followMatchAlerts() = viewModelScope.launch(errorHandler) {
+        val kickoffMillis = (_matchDetails.value as? Result.Success)?.data?.fixture?.timestamp
+            ?.takeIf { it > 0 }?.times(1000) ?: System.currentTimeMillis()
+        alertPreferenceUseCase.followMatch(matchDetail.matchId, kickoffMillis)
+        analyticsManager.trackNotificationSettingsChanged(alertType = "match:follow", isEnabled = true)
+    }
+
+    fun onAlertPresetSelected(presetId: String) = viewModelScope.launch(errorHandler) {
+        alertPreferenceUseCase.selectPreset(AlertEntity.MATCH, matchDetail.matchId, presetId)
+        analyticsManager.trackNotificationSettingsChanged(alertType = "match:$presetId", isEnabled = presetId != AlertPresets.OFF)
+    }
+
+    fun onAlertKindToggled(kind: AlertKind) = viewModelScope.launch(errorHandler) {
+        val selection = alertSelection.value ?: return@launch
+        alertPreferenceUseCase.toggleKind(selection, kind)
+        analyticsManager.trackNotificationSettingsChanged(alertType = "match:${kind.topic}", isEnabled = kind !in selection.kinds)
+    }
+
     private val _isFetchingFreshData = MutableStateFlow(_matchDetails.value is Result.Success)
     val isFetchingFreshData: StateFlow<Boolean> = _isFetchingFreshData.asStateFlow()
-
-    private fun seedMatchDetails(route: MatchDetailRoute): Result<FixtureDetail.Response> {
-        // statusShort is only ever blank when this route came from a source that doesn't carry
-        // the extra fields at all (e.g. NiaNavHost's deep-link parsing for a push notification or
-        // widget tap) — a real fixture's status is never blank. Gating on it too (not just team
-        // names, which deep links *do* have) keeps that path on the old Result.Loading() behavior
-        // instead of seeding a header with a wrong kickoff time and blank score/status.
-        // kickoffTimezone matters beyond display: for a not-yet-started match today,
-        // MatchHeader's countdown timer calls ZoneId.of(timezone) — an empty string there throws
-        // DateTimeException and crashes the screen, so it's gated here too, not just cosmetic.
-        if (route.team1Name.isBlank() || route.team2Name.isBlank() ||
-            route.statusShort.isBlank() || route.kickoffTimezone.isBlank()
-        ) {
-            return Result.Loading()
-        }
-        return Result.Success(
-            FixtureDetail.Response(
-                fixture = FixtureDetail.Response.Fixture(
-                    id = route.matchId.toIntOrNull() ?: 0,
-                    date = route.kickoffDate,
-                    timestamp = route.kickoffTimestamp,
-                    timezone = route.kickoffTimezone,
-                    status = FixtureDetail.Response.Fixture.Status(
-                        elapsed = route.statusElapsed,
-                        short = route.statusShort
-                    )
-                ),
-                goals = FixtureDetail.Response.Goals(
-                    home = route.homeGoals,
-                    away = route.awayGoals
-                ),
-                league = FixtureDetail.Response.League(
-                    name = route.leagueName,
-                    logo = route.leagueLogo,
-                    round = route.leagueRound
-                ),
-                teams = FixtureDetail.Response.Teams(
-                    home = FixtureDetail.Response.Teams.Away(
-                        id = route.teamId1.toIntOrNull() ?: 0,
-                        logo = route.team1Logo,
-                        name = route.team1Name
-                    ),
-                    away = FixtureDetail.Response.Teams.Away(
-                        id = route.teamId2.toIntOrNull() ?: 0,
-                        logo = route.team2Logo,
-                        name = route.team2Name
-                    )
-                )
-            )
-        )
-    }
 
     private val _pollStats = MutableStateFlow(PollStats())
     val pollStats = _pollStats.asStateFlow()
@@ -126,7 +128,8 @@ class MatchDetailViewModel @Inject constructor(
     private val _isPredictionUnlocked = MutableStateFlow(false)
     val isPredictionUnlocked = _isPredictionUnlocked.asStateFlow()
 
-    private var rewardedAdModel: com.football.model.AdUnit? = null
+    private val _rewardedAdUnit = MutableStateFlow<com.football.model.AdUnit?>(null)
+    val rewardedAdUnit: StateFlow<com.football.model.AdUnit?> = _rewardedAdUnit.asStateFlow()
 
     private val _predictions = MutableStateFlow<Result<FixturePredictions>>(Result.Loading())
     val predictions: StateFlow<Result<FixturePredictions>> = _predictions.asStateFlow()
@@ -134,11 +137,11 @@ class MatchDetailViewModel @Inject constructor(
     private val _odds = MutableStateFlow<Result<Odds>?>(null)
     val odds: StateFlow<Result<Odds>?> = _odds.asStateFlow()
 
-
     private val _h2h = MutableStateFlow<Result<FixtureH2H>>(Result.Loading())
     val h2h: StateFlow<Result<FixtureH2H>> = _h2h.asStateFlow()
 
     init {
+        startLiveMatchSocketIfNeeded(matchDetail.statusShort)
         loadMatchDetailsOnce()
         loadUserVote()
         loadPollStats()
@@ -149,19 +152,10 @@ class MatchDetailViewModel @Inject constructor(
     }
 
     private fun preloadRewardedAd() {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             matchUseCase.getRewardedAdUnit().collectLatest { adUnit ->
-                rewardedAdModel = adUnit
+                _rewardedAdUnit.value = adUnit
             }
-        }
-    }
-
-    fun loadRewardedAd(context: android.content.Context) {
-        viewModelScope.launch {
-            com.football.score.app.ads.manager.RewardedAdManager.loadAd(
-                context,
-                adUnit = rewardedAdModel
-            )
         }
     }
 
@@ -176,7 +170,7 @@ class MatchDetailViewModel @Inject constructor(
     }
 
     private fun loadPredictions() {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             matchUseCase.getPredictions(matchDetail.matchId)
                 .collectLatest { result ->
                     _predictions.value = result
@@ -185,7 +179,7 @@ class MatchDetailViewModel @Inject constructor(
     }
 
     private fun loadOdds() {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             matchUseCase.getOdds(OddsQuery(fixtureId = matchDetail.matchId.toIntOrDefault()))
                 .collectLatest { result ->
                     _odds.value = result
@@ -193,9 +187,8 @@ class MatchDetailViewModel @Inject constructor(
         }
     }
 
-
     private fun loadH2H() {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             val teams = matchDetail.matchId.split("-")
             if (teams.size == 2) {
                 matchUseCase.getHead2Head(H2HQuery(h2h = matchDetail.matchId))
@@ -203,17 +196,16 @@ class MatchDetailViewModel @Inject constructor(
                         _h2h.value = result
                     }
             } else {
-                // Safer approach: use flatMapLatest to switch to H2H flow only when matchDetails succeeds
                 matchDetails
                     .filterIsInstance<Result.Success<FixtureDetail.Response>>()
-                    .flatMapLatest { result ->
+                    .mapNotNull { result ->
                         val homeId = result.data.teams?.home?.id
                         val awayId = result.data.teams?.away?.id
-                        if (homeId != null && awayId != null) {
-                            matchUseCase.getHead2Head(H2HQuery(h2h = "$homeId-$awayId"))
-                        } else {
-                            flow { emit(Result.Error(Exception("Missing team IDs for H2H"))) }
-                        }
+                        if (homeId != null && awayId != null) "$homeId-$awayId" else null
+                    }
+                    .distinctUntilChanged()
+                    .flatMapLatest { h2hKey ->
+                        matchUseCase.getHead2Head(H2HQuery(h2h = h2hKey))
                     }
                     .collectLatest { h2hResult ->
                         _h2h.value = h2hResult
@@ -226,8 +218,12 @@ class MatchDetailViewModel @Inject constructor(
         return matchUseCase.getHead2Head(H2HQuery(h2h = h2h))
     }
 
+    private var matchDetailsJob: kotlinx.coroutines.Job? = null
+
     fun loadMatchDetailsOnce() {
-        viewModelScope.launch {
+        matchDetailsJob?.cancel()
+        matchDetailsJob = viewModelScope.launch(errorHandler) {
+            _isFetchingFreshData.value = true
             matchUseCase.getFixtureDetail(FixtureQuery(id = matchDetail.matchId.toIntOrNull()))
                 .collectLatest { result ->
                     when (result) {
@@ -235,14 +231,19 @@ class MatchDetailViewModel @Inject constructor(
                             _matchDetails.value = Result.Success(result.data)
                             updateTabs(result.data)
                             _isFetchingFreshData.value = false
+                            startLiveMatchSocketIfNeeded(result.data.fixture?.status?.short)
                         }
 
                         is Result.Loading -> {
-                            _matchDetails.value = Result.Loading()
+                            if (_matchDetails.value !is Result.Success) {
+                                _matchDetails.value = Result.Loading()
+                            }
                         }
 
                         is Result.Error -> {
-                            _matchDetails.value = Result.Error(result.exception)
+                            if (_matchDetails.value !is Result.Success) {
+                                _matchDetails.value = Result.Error(result.exception)
+                            }
                             _isFetchingFreshData.value = false
                         }
                     }
@@ -250,26 +251,53 @@ class MatchDetailViewModel @Inject constructor(
         }
     }
 
-    private fun updateTabs(detail: FixtureDetail.Response) {
-        val status = detail.fixture?.status?.short ?: ""
-        val availableTabs = mutableListOf<MatchItem>()
+    private var liveSocketJob: kotlinx.coroutines.Job? = null
 
-        if (status.shouldShowEventsTab()) {
-            availableTabs.add(MatchItem.SUMMARY)
-        } else {
-            availableTabs.add(MatchItem.PREVIEW)
+    private fun startLiveMatchSocketIfNeeded(statusShort: String?) {
+        val isFinished = statusShort in listOf("FT", "AET", "PEN", "CANC", "ABD", "PST", "WO")
+        if (isFinished) {
+            liveSocketJob?.cancel()
+            liveSocketJob = null
+            return
         }
 
-        if (detail.events?.isNotEmpty() == true) availableTabs.add(MatchItem.EVENTS)
-        if (detail.lineups?.isNotEmpty() == true) availableTabs.add(MatchItem.LINEUP)
-        if (detail.statistics?.isNotEmpty() == true) availableTabs.add(MatchItem.STATS)
-        availableTabs.add(MatchItem.TABLE)
-        availableTabs.add(MatchItem.H2H)
-        _tabs.value = availableTabs
+        val isLive = statusShort.isNullOrEmpty() || statusShort in liveMatchesShortTags()
+        if (!isLive || liveSocketJob?.isActive == true) {
+            return
+        }
+
+        val fixtureId = matchDetail.matchId.toLongOrNull() ?: return
+        liveSocketJob = viewModelScope.launch(errorHandler) {
+            Timber.d("Starting LiveMatch WebSocket for fixtureId=$fixtureId (status=$statusShort)")
+            matchUseCase.observeLiveMatch(fixtureId).collectLatest { update ->
+                Timber.d("Received LiveMatch WebSocket update for fixtureId=$fixtureId: $update")
+                val current = (_matchDetails.value as? Result.Success)?.data
+                if (current != null) {
+                    val updated = matchUseCase.applyLiveUpdate(current, update)
+                    _matchDetails.value = Result.Success(updated)
+                    val newStatus = update.status?.short ?: updated.fixture?.status?.short
+                    if (newStatus in listOf("FT", "AET", "PEN", "CANC", "ABD", "PST", "WO")) {
+                        Timber.d("Match finished with status $newStatus, stopping LiveMatch WebSocket")
+                        liveSocketJob?.cancel()
+                        liveSocketJob = null
+                    }
+                }
+            }
+        }
+    }
+
+    private fun updateTabs(detail: FixtureDetail.Response) {
+        _tabs.value = matchUseCase.calculateAvailableTabs(detail)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        liveSocketJob?.cancel()
+        liveSocketJob = null
     }
 
     fun loadUserVote() {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             matchUseCase.getPollVote(matchDetail.matchId.toIntOrDefault()).collectLatest {
                 _userVote.value = it
             }
@@ -277,18 +305,18 @@ class MatchDetailViewModel @Inject constructor(
     }
 
     fun loadPollStats() {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             try {
                 val stats = matchUseCase.getGlobalPollStats(matchDetail.matchId.toIntOrDefault())
                 _pollStats.value = stats
             } catch (e: Exception) {
-                e.printStackTrace()
+                Timber.e(e, "Error loading poll stats")
             }
         }
     }
 
     fun submitVote(fixtureId: Int, vote: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(errorHandler) {
             matchUseCase.savePollVote(fixtureId, vote)
             loadPollStats()
         }
@@ -379,43 +407,111 @@ class MatchDetailViewModel @Inject constructor(
         )
     }
 
+    fun logPollShare(option: String) {
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.POLL_ACTION,
+                listOf(
+                    AnalyticsEvent.Param(
+                        AnalyticsEvent.ParamKeys.ACTION,
+                        AnalyticsEvent.Action.SHARE_PREDICTION
+                    ),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.POLL_ID, matchDetail.matchId),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.MATCH_ID, matchDetail.matchId),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.VOTE_OPTION, option)
+                )
+            )
+        )
+    }
+
+    fun logMatchTabSwitched(fromTab: String, toTab: String) {
+        analyticsManager.trackMatchTabSwitched(
+            fixtureId = matchDetail.matchId,
+            fromTab = fromTab,
+            toTab = toTab
+        )
+    }
+
+    fun logXgStatsViewed(xgHome: Double, xgAway: Double) {
+        analyticsManager.trackXgStatsViewed(
+            fixtureId = matchDetail.matchId,
+            xgHome = xgHome,
+            xgAway = xgAway
+        )
+    }
+
+    fun logShotMapInteracted(playerName: String, shotResult: String, xgValue: Double) {
+        analyticsManager.trackShotMapInteracted(
+            fixtureId = matchDetail.matchId,
+            playerName = playerName,
+            shotResult = shotResult,
+            xgValue = xgValue
+        )
+    }
+
+    fun logPlayerRatingClicked(playerId: String, playerName: String, rating: String) {
+        analyticsManager.trackPlayerRatingClicked(
+            fixtureId = matchDetail.matchId,
+            playerId = playerId,
+            playerName = playerName,
+            rating = rating
+        )
+    }
+
+    fun logFixtureCardClicked(fixture: com.football.model.Fixtures.Response, sourceScreen: String = "h2h") {
+        analyticsManager.trackFixtureCardClicked(
+            fixtureId = fixture.fixture?.id?.toString() ?: "",
+            homeTeam = fixture.teams?.home?.name ?: "",
+            awayTeam = fixture.teams?.away?.name ?: "",
+            leagueName = fixture.league?.name ?: "",
+            matchStatus = fixture.fixture?.status?.short ?: "",
+            sourceScreen = sourceScreen
+        )
+    }
+
+    fun logPollViewed(pollId: String, pollQuestion: String, fixtureId: String) {
+        analyticsManager.trackPollViewed(
+            pollId = pollId,
+            pollQuestion = pollQuestion,
+            fixtureId = fixtureId
+        )
+    }
+
+    fun logPollOptionVoted(pollId: String, fixtureId: String, selectedOptionId: String) {
+        analyticsManager.trackPollOptionVoted(
+            pollId = pollId,
+            fixtureId = fixtureId,
+            selectedOptionId = selectedOptionId
+        )
+    }
+
     fun getMatchStatSum(stats: List<FixtureDetail.Response.Statistic?>?): Map<Int, Pair<Int, List<Int>>> {
-        val statMap = mutableMapOf<Int, Pair<Int, List<Int>>>()
-        if (stats == null || stats.size < 2) return statMap
-
-        MatchStats.entries.forEach { matchStat ->
-            val homeStatStr =
-                stats[0]?.statistics?.find { it?.type == matchStat.key }?.value?.replace("%", "")
-                    ?: "0"
-            val awayStatStr =
-                stats[1]?.statistics?.find { it?.type == matchStat.key }?.value?.replace("%", "")
-                    ?: "0"
-
-            val homeStat = homeStatStr.toIntOrDefault()
-            val awayStat = awayStatStr.toIntOrDefault()
-
-            val total = homeStat + awayStat
-            statMap[matchStat.displayResource] = Pair(total, listOf(homeStat, awayStat))
-        }
-        return statMap
+        return matchUseCase.getMatchStatSum(stats)
     }
 
     fun getMotmPlayerId(detail: FixtureDetail.Response): Int? {
-        val players = detail.players ?: return null
-        var maxRating = -1f
-        var motmId: Int? = null
+        return matchUseCase.getMotmPlayerId(detail)
+    }
 
-        players.forEach { teamPlayers ->
-            teamPlayers?.players?.forEach { playerItem ->
-                playerItem?.statistics?.forEach { stat ->
-                    val rating = stat?.games?.rating?.toFloatOrNull() ?: 0f
-                    if (rating > maxRating) {
-                        maxRating = rating
-                        motmId = playerItem.player?.id
-                    }
-                }
-            }
+    fun onIntent(intent: MatchDetailUiIntent) {
+        when (intent) {
+            is MatchDetailUiIntent.RefreshDetails -> loadMatchDetailsOnce()
+            is MatchDetailUiIntent.SubmitVote -> submitVote(intent.fixtureId, intent.vote)
+            is MatchDetailUiIntent.RewardEarned -> handleRewardEarned()
+            is MatchDetailUiIntent.LogScreen -> logEvent(intent.name)
+            is MatchDetailUiIntent.LogShareMatch -> logShareMatch()
+            is MatchDetailUiIntent.LogPollView -> logPollView()
+            is MatchDetailUiIntent.LogPollVote -> logPollVote(intent.option)
+            is MatchDetailUiIntent.LogPollSkip -> logPollSkip()
+            is MatchDetailUiIntent.LogPollUnlockClicked -> logPollUnlockClicked()
+            is MatchDetailUiIntent.LogPollShare -> logPollShare(intent.option)
+            is MatchDetailUiIntent.LogMatchTabSwitched -> logMatchTabSwitched(intent.fromTab, intent.toTab)
+            is MatchDetailUiIntent.LogXgStatsViewed -> logXgStatsViewed(intent.xgHome, intent.xgAway)
+            is MatchDetailUiIntent.LogShotMapInteracted -> logShotMapInteracted(intent.playerName, intent.shotResult, intent.xgValue)
+            is MatchDetailUiIntent.LogPlayerRatingClicked -> logPlayerRatingClicked(intent.playerId, intent.playerName, intent.rating)
+            is MatchDetailUiIntent.LogFixtureCardClicked -> logFixtureCardClicked(intent.fixture, intent.sourceScreen)
+            is MatchDetailUiIntent.LogPollViewed -> logPollViewed(intent.pollId, intent.pollQuestion, intent.fixtureId)
+            is MatchDetailUiIntent.LogPollOptionVoted -> logPollOptionVoted(intent.pollId, intent.fixtureId, intent.selectedOptionId)
         }
-        return motmId
     }
 }

@@ -1,5 +1,15 @@
 package com.football.score.teams.ui.detail
 
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.Icons
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import com.football.ui.alerts.AlertSheetHost
+import com.football.ui.alerts.rememberAlertSheetState
+import com.football.ui.alerts.AlertBellButton
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.Image
@@ -21,7 +31,8 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,7 +90,7 @@ import designsystem.component.DynamicTabRow
 import designsystem.component.FootballTopAppBar
 import designsystem.component.MinSpace
 import designsystem.component.SmallSpace
-import designsystem.component.debounceClick
+import designsystem.component.CircleIconButton
 import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
@@ -95,6 +106,7 @@ fun TeamDetailScreen(
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamSearch: (String) -> Unit,
     onTeamClick: (TeamNav) -> Unit,
+    onCompareClick: ((teamId: String, teamName: String, logo: String) -> Unit)? = null,
     viewModel: TeamDetailViewModel = hiltViewModel()
 ) {
     LaunchedEffect(viewModel.teamDetailInfo.teamId) {
@@ -103,8 +115,20 @@ fun TeamDetailScreen(
     }
     var teamColor = viewModel.tabColor.collectAsStateWithLifecycle(0xFF4CAF50)
     val isFollowing by viewModel.isTeamFollowing.collectAsStateWithLifecycle(initialValue = false)
+    val alertSelection by viewModel.alertSelection.collectAsStateWithLifecycle()
+    val alertSheet = rememberAlertSheetState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val teamInfo by viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = Teams.Response())
+    AlertSheetHost(
+        state = alertSheet,
+        selection = alertSelection,
+        name = teamInfo?.team?.name ?: viewModel.teamDetailInfo.teamName,
+        imageUrl = teamInfo?.team?.logo ?: viewModel.teamDetailInfo.logo,
+        snackbarHostState = snackbarHostState,
+        onPresetSelected = viewModel::onAlertPresetSelected,
+        onKindToggled = viewModel::onAlertKindToggled,
+    )
     var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
     val context = LocalContext.current
@@ -118,16 +142,19 @@ fun TeamDetailScreen(
             }
         }
     }
-    val toolbarHeight = 80.dp
+    // The bar below the status bar keeps a full 56dp, so its round buttons stay round
+    val toolbarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
     var headerHeight by remember { mutableStateOf(220.dp) }
     val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
     var scrollOffset by remember { mutableFloatStateOf(0f) }
 
+    // The header is measured after the first frame, so each scroll reads the latest limit
+    val currentMaxScroll by rememberUpdatedState(maxScroll)
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val delta = available.y
-                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val newOffset = (scrollOffset + delta).coerceIn(-currentMaxScroll, 0f)
                 val consumed = newOffset - scrollOffset
                 scrollOffset = newOffset
                 return Offset(0f, consumed)
@@ -161,7 +188,11 @@ fun TeamDetailScreen(
                         .clipToBounds()
                 ) {
                     TeamHeaderContent(
-                        viewModel = viewModel,
+                        teamLogo = viewModel.teamDetailInfo.logo,
+                        teamName = viewModel.teamDetailInfo.teamName,
+                        country = teamInfo?.team?.country,
+                        hasValidTeamId = teamInfo?.team?.id != null,
+                        onDominantColorCalculated = viewModel::updateTabColor,
                         progress = scrollProgress,
                         onHeightMeasured = {
                             headerHeight = it
@@ -178,7 +209,9 @@ fun TeamDetailScreen(
                                     text = viewModel.teamDetailInfo.teamName,
                                     color = Color.White.copy(alpha = appBarAlpha),
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp
+                                    fontSize = 18.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         },
@@ -191,26 +224,42 @@ fun TeamDetailScreen(
                         color = appBarColor,
                         actions = {
                             Row {
-                                Icon(
-                                    imageVector = NiaIcons.Search,
-                                    modifier = Modifier
-                                        .padding(
-                                            start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp
+                                CircleIconButton(
+                                    icon = Icons.Rounded.BarChart,
+                                    contentDescription = stringResource(R.string.compare_teams),
+                                    onClick = {
+                                        onCompareClick?.invoke(
+                                            viewModel.teamDetailInfo.teamId,
+                                            teamInfo?.team?.name ?: viewModel.teamDetailInfo.teamName,
+                                            teamInfo?.team?.logo ?: viewModel.teamDetailInfo.logo
                                         )
-                                        .align(Alignment.CenterVertically)
-                                        .debounceClick {
-                                            onTeamSearch.invoke("Teams")
-                                        },
-                                    contentDescription = "", tint = Color.White
+                                    },
+                                    modifier = Modifier.align(Alignment.CenterVertically),
+                                )
+                                CircleIconButton(
+                                    icon = NiaIcons.Search,
+                                    contentDescription = stringResource(R.string.search),
+                                    onClick = { onTeamSearch.invoke("Teams") },
+                                    modifier = Modifier.align(Alignment.CenterVertically),
                                 )
 
                                 MinSpace()
+                                val alerts = alertSelection
+                                if (isFollowing && alerts != null) {
+                                    AlertBellButton(
+                                        alertsOn = alerts.kinds.isNotEmpty(),
+                                        onClick = alertSheet::open,
+                                        modifier = Modifier.align(Alignment.CenterVertically),
+                                    )
+                                    MinSpace()
+                                }
                                 teamInfo?.team?.apply {
                                     HeaderFavUnFavBtn(
                                         onFollowClick = {
                                             if (it) {
                                                 viewModel.logFavoriteAction()
                                                 viewModel.addTeamToFollowing(this)
+                                                alertSheet.openAfterFollow()
                                             } else {
                                                 viewModel.removeTeamToFollowing(this)
 
@@ -232,7 +281,6 @@ fun TeamDetailScreen(
                 // Tabs and Pager
                 Box(modifier = Modifier.weight(1f)) {
                     TeamPage(
-                        viewModel = viewModel,
                         onFixtureClick = onFixtureClick,
                         onPlayerClick = onPlayerClick,
                         onTeamClick = onTeamClick,
@@ -241,6 +289,7 @@ fun TeamDetailScreen(
                     )
                 }
             }
+            SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
 
         if (adUnit != null) {
@@ -257,11 +306,14 @@ fun TeamDetailScreen(
 
 @Composable
 fun TeamHeaderContent(
-    viewModel: TeamDetailViewModel,
+    teamLogo: String,
+    teamName: String,
+    country: String?,
+    hasValidTeamId: Boolean,
+    onDominantColorCalculated: (Long) -> Unit,
     progress: Float,
     onHeightMeasured: ((androidx.compose.ui.unit.Dp) -> Unit)? = null
 ) {
-    val teamInfo = viewModel.teamInfo.collectAsStateWithLifecycle(initialValue = null)
     val density = LocalDensity.current
 
     // Animate content opacity
@@ -270,7 +322,7 @@ fun TeamHeaderContent(
             .fillMaxWidth()
             .wrapContentHeight()
             .onGloballyPositioned { coordinates ->
-                if (progress > 0.95f && teamInfo.value?.team?.id != null) {
+                if (progress > 0.95f && hasValidTeamId) {
                     onHeightMeasured?.invoke(with(density) { coordinates.size.height.toDp() })
                 }
             }
@@ -289,7 +341,7 @@ fun TeamHeaderContent(
         ) {
             val painter = rememberAsyncImagePainter(
                 model = ImageRequest.Builder(LocalContext.current)
-                    .data(viewModel.teamDetailInfo.logo)
+                    .data(teamLogo)
                     .allowHardware(false)
                     .size(coil.size.Size.ORIGINAL) // Set the target size to load the image at.
                     .build()
@@ -301,7 +353,7 @@ fun TeamHeaderContent(
                     if (state.result.drawable is BitmapDrawable) {
                         bitmap = (state.result.drawable as BitmapDrawable).bitmap
                         getDominantColor(bitmap) {
-                            viewModel.updateTabColor(it)
+                            onDominantColorCalculated(it)
                         }
                         Image(
                             bitmap = bitmap.asImageBitmap(),
@@ -325,7 +377,7 @@ fun TeamHeaderContent(
             Spacer(modifier = Modifier.size(15.dp))
             Column(modifier = (Modifier.weight(0.5f))) {
                 Text(
-                    text = viewModel.teamDetailInfo.teamName,
+                    text = teamName,
                     textAlign = TextAlign.Center,
                     fontSize = lerp(16.sp, 20.sp, progress),
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
@@ -333,7 +385,7 @@ fun TeamHeaderContent(
                 Spacer(modifier = Modifier.size(5.dp))
 
                 Text(
-                    text = teamInfo.value?.team?.country.toStringOrEmpty(),
+                    text = country.toStringOrEmpty(),
                     textAlign = TextAlign.Center,
                     color = Color.White,
                     style = TextStyle(fontWeight = FontWeight.Light)
@@ -346,7 +398,6 @@ fun TeamHeaderContent(
 
 @Composable
 fun TeamPage(
-    viewModel: TeamDetailViewModel,
     onFixtureClick: (Fixtures.Response) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onTeamClick: (TeamNav) -> Unit,

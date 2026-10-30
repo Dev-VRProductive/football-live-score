@@ -4,16 +4,14 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Newspaper
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.twotone.Newspaper
 import androidx.compose.material.icons.twotone.Star
-import androidx.compose.material.icons.twotone.VideoLibrary
 import com.football.common.R
 import com.football.score.favorites.navigation.FavoriteRoute
 import com.football.score.league.navigation.LeagueRoute
 import com.football.score.matches.navigation.MatchRoute
+import com.football.score.more.navigation.MoreRoute
 import com.football.score.news.navigation.NewsRoute
-import com.football.score.video.navigation.VideoHubRoute
 import kotlin.reflect.KClass
 
 
@@ -50,18 +48,18 @@ enum class TopLevelDestination(
         titleTextId = R.string.leagues,
         baseRoute = LeagueRoute::class
     ),
-    VIDEO(
-        selectedIcon = Icons.Filled.VideoLibrary,
-        unselectedIcon = Icons.TwoTone.VideoLibrary,
-        iconTextId = R.string.video,
-        titleTextId = R.string.video,
-        baseRoute = VideoHubRoute::class
-    ),
     FAVORITE(
         selectedIcon = Icons.Default.Star,
         unselectedIcon = Icons.TwoTone.Star,
         iconTextId = R.string.my_favorite,
         titleTextId = R.string.my_favorite,
         baseRoute = FavoriteRoute::class
+    ),
+    MORE(
+        selectedIcon = R.drawable.ic_more_selected,
+        unselectedIcon = R.drawable.ic_more_unselected,
+        iconTextId = R.string.more,
+        titleTextId = R.string.more,
+        baseRoute = MoreRoute::class
     ),
 }

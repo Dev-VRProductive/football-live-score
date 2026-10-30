@@ -9,15 +9,11 @@ import com.football.common.Utils
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.NoInternetException
 import com.football.network.BuildConfig
-import com.football.network.datastore.RemoteUrlRepository
-import com.football.network.retrofit.endpoint.TOKEN
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.runBlocking
 import okhttp3.Cache
 import okhttp3.Call
 import okhttp3.Dns
@@ -49,26 +45,16 @@ internal object NetworkModule {
     @Singleton
     fun provideOkHttpClient(
         @ApplicationContext context: Context,
-        remoteUrlRepository: RemoteUrlRepository,
         loggingInterceptor: HttpLoggingInterceptor
     ): OkHttpClient {
-        val ipv4Dns = object : Dns {
-            override fun lookup(hostname: String): List<InetAddress> {
-                return InetAddress.getAllByName(hostname).filter { it is Inet4Address }
-            }
-        }
+        val ipv4Dns = Dns { hostname -> InetAddress.getAllByName(hostname).filterIsInstance<Inet4Address>() }
 
         val cacheSize = 10L * 1024L * 1024L // 10 MB for API
         val cache = Cache(File(context.cacheDir, "http_cache"), cacheSize)
 
-        // Fetch API Key once during initialization
-        val dynamicApiKey = runBlocking {
-            remoteUrlRepository.getString("API_FOOTBALL_API_KEY").firstOrNull() ?: ""
-        }
-
         return OkHttpClient().newBuilder()
             .cache(cache)
-            .addInterceptor(AppCheckInterceptor(context, dynamicApiKey))
+            .addInterceptor(AppCheckInterceptor(context))
             .addInterceptor(loggingInterceptor)
             .connectTimeout(15L, TimeUnit.SECONDS)
             .readTimeout(15L, TimeUnit.SECONDS)
@@ -78,8 +64,7 @@ internal object NetworkModule {
     }
 
     class AppCheckInterceptor(
-        private val context: Context,
-        private val apiKey: String
+        private val context: Context
     ) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val request = chain.request()
@@ -92,15 +77,12 @@ internal object NetworkModule {
             Timber.d("API_Logger Request Headers: ${request.headers}")
             val appVersion =
                 context.packageManager.getPackageInfo(context.packageName, 0).versionName
-            // Add headers to the request
+            // Set, not add: a request that already carries these (the live-match WebSocket does)
+            // would otherwise send them twice, and the API reads the joined pair as an unknown package
             val newRequest = request.newBuilder()
-                .addHeader("x-rapidapi-key", apiKey.ifEmpty { TOKEN })
-                .addHeader("x-rapidapi-host", "v3.football.api-sports.io")
-                .addHeader("F-App-Version", appVersion.toStringOrEmpty())
-                .addHeader("F-App-Package", "com.football.score.app")
-                //.addHeader("X-Firebase-AppCheck", token)
-                .addHeader("Accept", "application/json")
-
+                .header("F-App-Version", appVersion.toStringOrEmpty())
+                .header("F-App-Package", "com.football.score.app")
+                .header("Accept", "application/json")
                 .build()
             Timber.d("API_Logger Headers: ${newRequest.headers}")
 

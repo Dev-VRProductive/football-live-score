@@ -38,7 +38,13 @@ object PreferencesKeys {
     const val TEAM_DETAIL_AD_UNIT = "TEAM_DETAIL_AD_UNIT"
     const val PLAYER_DETAIL_AD_UNIT = "PLAYER_DETAIL_AD_UNIT"
     const val SHORTS_AD_UNIT = "SHORTS_AD_UNIT"
+    const val NEWS_LISTING_AD_UNIT = "NEWS_LISTING_AD_UNIT"
     const val BASE_URL = "BASE_URL"
+    /**
+     * Remote Config: whether the live-match WebSocket connects to the fixtures worker's workers.dev
+     * host ("true", the default) or to BASE_URL ("false")
+     */
+    const val LIVE_SOCKET_USE_WORKERS_DEV = "LIVE_SOCKET_USE_WORKERS_DEV"
     const val SUGGESTED_COUNTRY = "suggested_country"
     const val PRIVACY_POLICY_URL = "PRIVACY_POLICY_URL"
     const val TERMS_USE_URL = "TERMS_USE_URL"
@@ -52,6 +58,14 @@ object PreferencesKeys {
 
     val notificationEventTriggered = booleanPreferencesKey("notification_event_triggered")
     const val NOTIFICATION_PROMPT_SHOWN = "notification_prompt_shown"
+
+    // Match alerts: default preset per entity ("alert_default_team"...), FCM topics this device is
+    // on (comma-separated), and whether the pre-3.1 whole-item topics have been left
+    const val ALERT_DEFAULT_PRESET_PREFIX = "alert_default_"
+    const val ALERT_SUBSCRIBED_TOPICS = "alert_subscribed_topics"
+    const val ALERT_LEGACY_TOPICS_LEFT = "alert_legacy_topics_left"
+    /** "true" once the bootstrap API's default teams and leagues were followed (onboarding or later) */
+    const val FAVORITES_BOOTSTRAP_APPLIED = "favorites_bootstrap_applied"
     val MATCH_ID = stringPreferencesKey("app_widget_match_id")
     val WIDGET_TYPE = stringPreferencesKey("app_widget_type")
     val MATCH_DATA = stringPreferencesKey("app_widget_data")

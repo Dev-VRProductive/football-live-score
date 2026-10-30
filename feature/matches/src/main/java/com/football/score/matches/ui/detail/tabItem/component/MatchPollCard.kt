@@ -1,6 +1,8 @@
 package com.football.score.matches.ui.detail.tabItem.component
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Shortcut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +63,12 @@ private const val AWAY = "AWAY"
 private const val SKIP = "SKIP"
 private val VOTE_OPTIONS = listOf(HOME, DRAW, AWAY)
 
+// Decided, or never going to be played: there is nothing left to predict
+private val POLL_CLOSED_STATUSES = setOf("FT", "AET", "PEN", "AWD", "WO", "ABD", "CANC")
+
+/** Whether the "Who will win?" poll and prediction still make sense for a match with this status. */
+fun isPollOpen(statusShort: String?): Boolean = statusShort != null && statusShort !in POLL_CLOSED_STATUSES
+
 @Composable
 fun MatchPollCard(
     fixtureInfo: FixtureDetail.Response.Fixture,
@@ -74,7 +82,8 @@ fun MatchPollCard(
     onVoteClicked: (String) -> Unit,
     onVotedOrSkipped: () -> Unit,
     isLocked: Boolean = false,
-    onUnlockClicked: () -> Unit = {}
+    onUnlockClicked: () -> Unit = {},
+    onShareClicked: (String) -> Unit = {}
 ) {
     var hasVoted by remember(savedVote) { mutableStateOf(savedVote != null) }
     var selectedVote by remember(savedVote) { mutableStateOf(savedVote ?: "") }
@@ -138,6 +147,59 @@ fun MatchPollCard(
                 selectedVote = selectedVote,
                 onVote = if (hasVoted) null else vote
             )
+            if (hasVoted && selectedVote.isNotBlank() && selectedVote != SKIP) {
+                Spacer(modifier = Modifier.height(12.dp))
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val shareTitle = stringResource(R.string.share_prediction_title)
+                val drawText = stringResource(R.string.draw)
+                val homeName = homeTeam?.name ?: stringResource(R.string.home)
+                val awayName = awayTeam?.name ?: stringResource(R.string.away)
+                val predictedName = when (selectedVote) {
+                    HOME -> homeName
+                    AWAY -> awayName
+                    else -> drawText
+                }
+                val matchId = fixtureInfo.id
+                val shareLink = "https://format11.com/match/$matchId"
+                val shareText = stringResource(
+                    R.string.share_prediction_text,
+                    predictedName,
+                    homeName,
+                    awayName,
+                    shareLink
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
+                        .clickable {
+                            onShareClicked(selectedVote)
+                            val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+                            }
+                            context.startActivity(android.content.Intent.createChooser(sendIntent, shareTitle))
+                        }
+                        .padding(vertical = 10.dp, horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.Shortcut,
+                        contentDescription = stringResource(R.string.share_prediction),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.share_my_prediction),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
             if (!hasVoted) {
                 Text(
                     text = stringResource(R.string.skip),
@@ -262,7 +324,7 @@ private fun PredictionSection(
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Column(modifier = Modifier.padding(16.dp)) {
         Text(
-            text = "Format Match Prediction".uppercase(),
+            text = stringResource(R.string.format_match_prediction).uppercase(),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,
@@ -290,7 +352,7 @@ private fun PredictionSection(
             advice?.let { text ->
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Expert Advice",
+                    text = stringResource(R.string.expert_advice),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -342,14 +404,14 @@ private fun LockedPrediction(onUnlockClicked: () -> Unit) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = "Prediction Locked",
+                text = stringResource(R.string.prediction_locked),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.secondary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Watch a quick ad to unlock expert advice",
+                text = stringResource(R.string.watch_ad_unlock_desc),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 textAlign = TextAlign.Center
@@ -359,7 +421,7 @@ private fun LockedPrediction(onUnlockClicked: () -> Unit) {
                 onClick = onUnlockClicked,
                 text = {
                     Text(
-                        text = "Watch Ad to Unlock",
+                        text = stringResource(R.string.watch_ad_to_unlock),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White
                     )

@@ -1,9 +1,16 @@
 package com.football.score.matches.ui.detail
 
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.filled.NotificationsActive
+import com.football.ui.alerts.AlertSheetHost
+import com.football.ui.alerts.rememberAlertSheetState
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.provider.CalendarContract
 import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +37,8 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,6 +84,7 @@ import com.football.score.app.ads.manager.BannerAdManager
 import com.football.score.app.ads.ui.FormatAd
 import com.football.score.matches.ui.detail.tabItem.EventScreen
 import com.football.score.matches.ui.detail.tabItem.H2HScreen
+import com.football.score.matches.ui.detail.tabItem.InsightsScreen
 import com.football.score.matches.ui.detail.tabItem.LineUpScreen
 import com.football.score.matches.ui.detail.tabItem.PlayerStatsScreen
 import com.football.score.matches.ui.detail.tabItem.PredictionScreen
@@ -87,8 +97,10 @@ import designsystem.component.FootballTopAppBar
 import designsystem.component.BackItem
 import designsystem.component.CircleIconButton
 import designsystem.component.MinSpace
+import designsystem.icon.NiaIcons
 import designsystem.theme.FootballTheme
 import kotlinx.coroutines.flow.collectLatest
+import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @DevicePreviews
@@ -123,6 +135,7 @@ fun MatchDetailScreen(
 
 
 
+    val snackbarHostState = remember { SnackbarHostState() }
     Column(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.weight(1f)) {
             FixtureDetailScreen(
@@ -133,8 +146,11 @@ fun MatchDetailScreen(
                 onPlayerClick = onPlayerClick,
                 onVideoClick = onVideoClick,
                 matchHighlightsSlot = matchHighlightsSlot,
-                onTeam = onTeam
+                onTeam = onTeam,
+                snackbarHostState = snackbarHostState,
+                matchDetailViewModel = viewModel
             )
+            SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
 
         if (adUnit != null) {
@@ -160,6 +176,7 @@ fun FixtureDetailScreen(
     onVideoClick: (String) -> Unit = {},
     matchHighlightsSlot: (@Composable (homeTeam: String, awayTeam: String) -> Unit)? = null,
     onTeam: (TeamNav) -> Unit,
+    snackbarHostState: SnackbarHostState,
     matchDetailViewModel: MatchDetailViewModel = hiltViewModel()
 ) {
 
@@ -219,17 +236,19 @@ fun FixtureDetailScreen(
                 onBack,
                 Modifier,
                 matchDetailViewModel,
+                snackbarHostState,
                 1f - scrollProgress
             )
         }
         if (tabs.value.size > 1) {
             FixturePage(
-                onPlayerClick,
-                onFixtureClick,
-                onTeam,
-                onVideoClick,
-                matchHighlightsSlot,
-                tabs.value
+                onPlayerClick = onPlayerClick,
+                onFixtureClick = onFixtureClick,
+                onTeam = onTeam,
+                onVideoClick = onVideoClick,
+                matchHighlightsSlot = matchHighlightsSlot,
+                tabs = tabs.value,
+                matchDetailViewModel = matchDetailViewModel
             )
         }
 
@@ -269,12 +288,19 @@ private fun FixturePage(
     LaunchedEffect(key1 = pagerState.currentPage) {
         tabIndex = pagerState.currentPage
     }
-    LaunchedEffect(pagerState) {
-        // Collect from the a snapshotFlow reading the currentPage
+    LaunchedEffect(pagerState, tabs) {
+        // Collect from the snapshotFlow reading the currentPage safely
+        var previousPage: Int? = null
         snapshotFlow { pagerState.currentPage }.collect { page ->
-            // Do something with each page change, for example:
-            // viewModel.sendPageSelectedEvent(page)
-            when (tabs[page]) {
+            if (previousPage != null && previousPage != page) {
+                val fromTab = tabs.getOrNull(previousPage!!)?.name?.lowercase() ?: previousPage.toString()
+                val toTab = tabs.getOrNull(page)?.name?.lowercase() ?: page.toString()
+                matchDetailViewModel.onIntent(MatchDetailUiIntent.LogMatchTabSwitched(fromTab, toTab))
+            }
+            previousPage = page
+
+            when (tabs.getOrNull(page)) {
+                MatchItem.INSIGHTS -> matchDetailViewModel.logEvent("Insights")
                 MatchItem.EVENTS -> matchDetailViewModel.logEvent("Events")
                 MatchItem.SUMMARY -> matchDetailViewModel.logEvent("Summary")
                 MatchItem.PREVIEW -> matchDetailViewModel.logEvent("Preview")
@@ -282,7 +308,6 @@ private fun FixturePage(
                 MatchItem.TABLE -> matchDetailViewModel.logEvent("Table")
                 MatchItem.STATS -> matchDetailViewModel.logEvent("Stats")
                 MatchItem.H2H -> matchDetailViewModel.logEvent("H2H")
-
                 else -> {}
             }
         }
@@ -304,11 +329,20 @@ private fun FixturePage(
                 .weight(1f)
         ) { index ->
             matchDetailViewModel.matchDetail.matchId.apply {
-                when (tabs[index]) {
+                when (tabs.getOrNull(index)) {
+                    MatchItem.INSIGHTS -> InsightsScreen(
+                        fixtureId = this,
+                        onPlayerClick = onPlayerClick,
+                        onVideoClick = onVideoClick,
+                        matchHighlightsSlot = matchHighlightsSlot,
+                        matchDetailViewModel = matchDetailViewModel
+                    )
+
                     MatchItem.EVENTS -> EventScreen(
                         fixtureId = this,
                         onPlayerClick = onPlayerClick,
-                        onVideoClick = onVideoClick
+                        onVideoClick = onVideoClick,
+                        matchDetailViewModel = matchDetailViewModel
                     )
 
                     MatchItem.SUMMARY -> EventScreen(
@@ -316,17 +350,28 @@ private fun FixturePage(
                         onPlayerClick = onPlayerClick,
                         showEvents = false,
                         onVideoClick = onVideoClick,
-                        matchHighlightsSlot = matchHighlightsSlot
+                        matchHighlightsSlot = matchHighlightsSlot,
+                        matchDetailViewModel = matchDetailViewModel
                     )
 
-                    MatchItem.PREVIEW -> PredictionScreen(fixtureId = this)
+                    MatchItem.PREVIEW -> PredictionScreen(
+                        fixtureId = this,
+                        viewModel = matchDetailViewModel
+                    )
                     MatchItem.LINEUP -> LineUpScreen(
                         fixtureId = this,
-                        onPlayerClick = onPlayerClick
+                        onPlayerClick = onPlayerClick,
+                        matchDetailViewModel = matchDetailViewModel
                     )
 
-                    MatchItem.TABLE -> TableScreen(onTeamClick = onTeam)
-                    MatchItem.STATS -> StatsScreen(fixtureId = this)
+                    MatchItem.TABLE -> TableScreen(
+                        onTeamClick = onTeam,
+                        matchDetailViewModel = matchDetailViewModel
+                    )
+                    MatchItem.STATS -> StatsScreen(
+                        fixtureId = this,
+                        matchDetailViewModel = matchDetailViewModel
+                    )
                     MatchItem.PLAYERS -> PlayerStatsScreen(
                         players = matchDetailViewModel.matchDetails.value.let {
                             if (it is Result.Success) it.data.players else null
@@ -335,8 +380,11 @@ private fun FixturePage(
                         team2Id = matchDetailViewModel.matchDetail.teamId2.toIntOrDefault()
                     )
 
-                    MatchItem.H2H -> H2HScreen(onFixtureClick = onFixtureClick)
-
+                    MatchItem.H2H -> H2HScreen(
+                        onFixtureClick = onFixtureClick,
+                        matchDetailViewModel = matchDetailViewModel
+                    )
+                    null -> {}
                 }
             }
         }
@@ -350,11 +398,25 @@ private fun FixtureDetailAppBar(
     onBack: (() -> Unit)?,
     modifier: Modifier,
     matchDetailViewModel: MatchDetailViewModel,
+    snackbarHostState: SnackbarHostState,
     progress: Float = 0f
 ) {
 
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
     val isFetchingFreshData by matchDetailViewModel.isFetchingFreshData.collectAsStateWithLifecycle()
+    val alertSelection by matchDetailViewModel.alertSelection.collectAsStateWithLifecycle()
+    val alertSheet = rememberAlertSheetState()
+    val sheetMatch = (matchDetails as? Result.Success)?.data
+    AlertSheetHost(
+        state = alertSheet,
+        selection = alertSelection.takeIf { sheetMatch != null },
+        name = sheetMatch?.let { "${it.teams?.home?.name.orEmpty()} vs ${it.teams?.away?.name.orEmpty()}" }.orEmpty(),
+        imageUrl = sheetMatch?.league?.logo,
+        subtitle = sheetMatch?.league?.name,
+        snackbarHostState = snackbarHostState,
+        onPresetSelected = matchDetailViewModel::onAlertPresetSelected,
+        onKindToggled = matchDetailViewModel::onAlertKindToggled,
+    )
     val canShowPinWidget = remember(matchDetails) {
         (matchDetails as? Result.Success)?.data?.fixture?.status?.short?.canShowElapsedTime()
             ?: false
@@ -422,6 +484,25 @@ private fun FixtureDetailAppBar(
             actions = {
                 Row {
                     (matchDetails as? Result.Success)?.data?.let { match ->
+                        val statusShort = match.fixture?.status?.short
+                        val isNotStarted = statusShort == "NS" || statusShort == "TBD"
+                        if (isNotStarted) {
+                            AddMatchToCalendarButton(match = match)
+                        }
+                        if (statusShort !in FINISHED_STATUSES) {
+                            val followed = alertSelection?.kinds?.isNotEmpty() == true
+                            MatchAlertsButton(
+                                followed = followed,
+                                onClick = {
+                                    if (followed) {
+                                        alertSheet.open()
+                                    } else {
+                                        matchDetailViewModel.followMatchAlerts()
+                                        alertSheet.openAfterFollow()
+                                    }
+                                },
+                            )
+                        }
                         ShareMatchButton(
                             match = match,
                             onShared = matchDetailViewModel::logShareMatch
@@ -453,6 +534,70 @@ private fun FixtureDetailAppBar(
             )
         }
     }
+}
+
+@Composable
+private fun AddMatchToCalendarButton(match: FixtureDetail.Response) {
+    val context = LocalContext.current
+    CircleIconButton(
+        icon = NiaIcons.Calender,
+        contentDescription = stringResource(R.string.add_to_calendar),
+        onClick = {
+            context.addMatchToCalendar(match)
+        }
+    )
+}
+
+private fun Context.addMatchToCalendar(match: FixtureDetail.Response) {
+    val home = match.teams?.home?.name.orEmpty()
+    val away = match.teams?.away?.name.orEmpty()
+    val league = match.league?.name.orEmpty()
+    val title = if (home.isNotEmpty() && away.isNotEmpty()) "$home vs $away" else league
+
+    val timestamp = match.fixture?.timestamp ?: 0L
+    val startMillis = if (timestamp > 0) timestamp * 1000L else System.currentTimeMillis() + 3600000L
+    val endMillis = startMillis + (105 * 60 * 1000L)
+
+    val venueName = match.fixture?.venue?.name
+    val venueCity = match.fixture?.venue?.city
+    val location = listOfNotNull(venueName, venueCity, league.takeIf { venueName.isNullOrEmpty() })
+        .filter { it.isNotBlank() }
+        .joinToString(", ")
+
+    val matchId = match.fixture?.id
+    val matchLink = if (matchId != null) "https://format11.com/match/$matchId" else "https://play.google.com/store/apps/details?id=$packageName"
+    val description = getString(R.string.add_to_calendar_description, league, matchLink)
+
+    val intent = Intent(Intent.ACTION_INSERT).apply {
+        data = CalendarContract.Events.CONTENT_URI
+        putExtra(CalendarContract.Events.TITLE, title)
+        putExtra(CalendarContract.Events.DESCRIPTION, description)
+        putExtra(CalendarContract.Events.EVENT_LOCATION, location)
+        putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, startMillis)
+        putExtra(CalendarContract.EXTRA_EVENT_END_TIME, endMillis)
+        putExtra(CalendarContract.Events.AVAILABILITY, CalendarContract.Events.AVAILABILITY_BUSY)
+    }
+
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(this, getString(R.string.no_calendar_app_found), Toast.LENGTH_SHORT).show()
+    } catch (e: Exception) {
+        Timber.e(e, "Failed to launch calendar intent")
+    }
+}
+
+// Over, or never going to be played: nothing left to alert about
+private val FINISHED_STATUSES = setOf("FT", "AET", "PEN", "PST", "CANC", "ABD", "AWD", "WO")
+
+/** Follows the match for alerts (first tap) and opens its alert sheet. */
+@Composable
+private fun MatchAlertsButton(followed: Boolean, onClick: () -> Unit) {
+    CircleIconButton(
+        icon = if (followed) Icons.Filled.NotificationsActive else Icons.Outlined.NotificationsNone,
+        contentDescription = stringResource(if (followed) R.string.alert_bell_on else R.string.alert_bell_follow_match),
+        onClick = onClick,
+    )
 }
 
 @Composable

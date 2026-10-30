@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut labels (res/xml/shortcuts.xml). -->
+<resources>
+    <string name="shortcut_live">Partidas ao vivo</string>
+    <string name="shortcut_search">Pesquisar</string>
+    <string name="shortcut_favorites">Favoritos</string>
+    <string name="shortcut_news">Notícias</string>
+</resources>

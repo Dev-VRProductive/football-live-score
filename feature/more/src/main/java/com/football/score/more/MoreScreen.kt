@@ -1,5 +1,7 @@
 package com.football.score.more
 
+import androidx.annotation.StringRes
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -7,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DatasetLinked
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.RateReview
@@ -76,14 +80,24 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
-fun SettingsScreen(
+fun MoreScreen(
     onWebPage: (String, String) -> Unit,
     onVideoDetail: (String) -> Unit,
+    onVideosClick: () -> Unit = {},
     onBack: () -> Unit = {},
     settingViewModel: SettingViewModel = hiltViewModel()
 ) {
     val canShowLanguageDialog = remember { mutableStateOf(false) }
     val canShowAppThemeDialog = remember { mutableStateOf(false) }
+    var showNotificationSettings by remember { mutableStateOf(false) }
+    val alertDefaults by settingViewModel.alertDefaults.collectAsStateWithLifecycle()
+    if (showNotificationSettings) {
+        NotificationSettingsSheet(
+            defaults = alertDefaults,
+            onDefaultSelected = settingViewModel::setAlertDefault,
+            onDismiss = { showNotificationSettings = false },
+        )
+    }
     var currentLanguage by remember { mutableStateOf("en") }
     val appThemes = listOf(
         stringResource(R.string.system_default),
@@ -114,9 +128,10 @@ fun SettingsScreen(
         }
     }
 
-    SettingsScreenContent(
+    MoreScreenContent(
         onWebPage = onWebPage,
         onVideoDetail = onVideoDetail,
+        onVideosClick = onVideosClick,
         onBack = onBack,
         currentLanguage = currentLanguage,
         currentAppTheme = currentAppTheme,
@@ -140,14 +155,26 @@ fun SettingsScreen(
         },
         onThemeDialogOpen = {
             settingViewModel.logEventForTheme(); canShowAppThemeDialog.value = true
-        }
+        },
+        onNotificationsOpen = { showNotificationSettings = true },
     )
 }
 
+@Deprecated("Use MoreScreen instead", ReplaceWith("MoreScreen(onWebPage, onVideoDetail, onVideosClick, onBack, settingViewModel)"))
 @Composable
-fun SettingsScreenContent(
+fun SettingsScreen(
     onWebPage: (String, String) -> Unit,
     onVideoDetail: (String) -> Unit,
+    onVideosClick: () -> Unit = {},
+    onBack: () -> Unit = {},
+    settingViewModel: SettingViewModel = hiltViewModel()
+) = MoreScreen(onWebPage, onVideoDetail, onVideosClick, onBack, settingViewModel)
+
+@Composable
+fun MoreScreenContent(
+    onWebPage: (String, String) -> Unit,
+    onVideoDetail: (String) -> Unit,
+    onVideosClick: () -> Unit = {},
     onBack: () -> Unit = {},
     currentLanguage: String,
     currentAppTheme: String,
@@ -160,7 +187,8 @@ fun SettingsScreenContent(
     onLanguageDialogDismiss: () -> Unit,
     onThemeDialogDismiss: () -> Unit,
     onLanguageDialogOpen: () -> Unit,
-    onThemeDialogOpen: () -> Unit
+    onThemeDialogOpen: () -> Unit,
+    onNotificationsOpen: () -> Unit = {},
 ) {
     val context = LocalContext.current
     if (canShowLanguageDialog.value) {
@@ -185,31 +213,70 @@ fun SettingsScreenContent(
         FootballTopAppBar(
             title = {
                 Text(
-                    text = stringResource(id = R.string.settings),
+                    text = stringResource(id = R.string.more),
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White
                 )
-            },
-            navigationIcon = { designsystem.component.BackItem(onBack) }
+            }
         )
-        Column(
+        // Grouped by purpose, so related items sit together
+        LazyColumn(
             modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-                .fillMaxSize()
+                .padding(start = 16.dp, end = 16.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
         ) {
-            SmallSpace()
-            F11Card(Modifier.fillMaxWidth()) {
-                LazyColumn(modifier = Modifier.padding(top = 10.dp, bottom = 10.dp)) {
-                    item { AppThemeItem(canShowAppThemeDialog, currentAppTheme); SpacerItem() }
-                    item { LanguageItem(canShowLanguageDialog, currentLanguage); SpacerItem() }
-                    item { ShareItem(); SpacerItem() }
-                    item { ShareFeedback(); SpacerItem() }
-                    item { RateUs(); SpacerItem() }
-                    item { PrivacyItem(onWebPage); SpacerItem() }
-                    item { TermsOfUseItem(onWebPage); SpacerItem() }
-                    item { AppVersion(onVideoDetail); MinSpace() }
+            item {
+                MoreSection(R.string.settings) {
+                    NotificationsItem(onNotificationsOpen); SpacerItem()
+                    AppThemeItem(canShowAppThemeDialog, currentAppTheme); SpacerItem()
+                    LanguageItem(canShowLanguageDialog, currentLanguage)
                 }
             }
+            item { MoreSection(R.string.more_section_watch) { VideoItem(onVideosClick) } }
+            item {
+                MoreSection(R.string.more_section_support) {
+                    RateUs(); SpacerItem()
+                    ShareItem(); SpacerItem()
+                    ShareFeedback()
+                }
+            }
+            item {
+                MoreSection(R.string.more_section_about) {
+                    PrivacyItem(onWebPage); SpacerItem()
+                    TermsOfUseItem(onWebPage); SpacerItem()
+                    AppVersion(onVideoDetail)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun VideoItem(
+    onVideosClick: () -> Unit,
+    settingViewModel: SettingViewModel = hiltViewModel()
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(4.dp)
+            .clickable {
+                settingViewModel.logEventForVideos()
+                onVideosClick()
+            }
+    ) {
+        SmallSpace()
+        Icon(
+            imageVector = Icons.Filled.VideoLibrary,
+            contentDescription = stringResource(id = R.string.video),
+            tint = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.align(Alignment.CenterVertically)
+        )
+        SmallSpace()
+        Column {
+            Text(text = stringResource(id = R.string.video))
+            Text(text = stringResource(R.string.video_description), style = moreDescStyle())
         }
     }
 }
@@ -446,6 +513,20 @@ fun AppChipGroup(
 }
 
 
+/** A small section title over a card holding that section's items. */
+@Composable
+private fun MoreSection(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) {
+    Text(
+        text = stringResource(title).uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 8.dp),
+    )
+    F11Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 6.dp), content = content)
+    }
+}
+
 @Composable
 private fun SpacerItem() {
     MinSpace()
@@ -575,7 +656,7 @@ private fun AppThemeItem(showAppThemeSelect: MutableState<Boolean>, theme: Strin
 }
 
 @Composable
-private fun moreDescStyle(): TextStyle = TextStyle(
+internal fun moreDescStyle(): TextStyle = TextStyle(
     fontWeight = FontWeight.Light, color = Color(
         0xFF757575
     )
@@ -646,19 +727,20 @@ private fun AppVersion(onVideoDetail: (String) -> Unit) {
 // PREVIEWS
 // ==========================================
 
-@Preview(name = "Settings (Light Mode)", showBackground = true)
+@Preview(name = "More (Light Mode)", showBackground = true)
 @Preview(
-    name = "Settings (Dark Mode)",
+    name = "More (Dark Mode)",
     uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
     showBackground = true
 )
 @Composable
-fun SettingsScreenPreview() {
+fun MoreScreenPreview() {
     FootballTheme {
         Surface(color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
-            SettingsScreenContent(
+            MoreScreenContent(
                 onWebPage = { _, _ -> },
                 onVideoDetail = {},
+                onVideosClick = {},
                 currentLanguage = "English",
                 currentAppTheme = "SYSTEM",
                 canShowLanguageDialog = remember { mutableStateOf(false) },

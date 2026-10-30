@@ -15,14 +15,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+sealed interface NewsDetailUiIntent {
+    data object Refresh : NewsDetailUiIntent
+}
+
 @HiltViewModel
 class NewsDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val newsUseCase: NewsUseCase,
-    private val analyticsHelper: AnalyticsHelper
+    private val analyticsHelper: AnalyticsHelper,
+    private val analyticsManager: com.football.analytics.AnalyticsManager = com.football.analytics.AnalyticsManager(analyticsHelper),
 ) : ViewModel() {
 
-    private val articleId: String = checkNotNull(savedStateHandle["articleId"])
+    val articleId: String = checkNotNull(savedStateHandle["articleId"])
 
     init {
         analyticsHelper.logEvent(
@@ -39,4 +44,13 @@ class NewsDetailViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = Result.Loading()
         )
+
+    fun logNewsArticleRead(articleTitle: String, durationSeconds: Long, scrollDepth: Float) {
+        analyticsManager.trackNewsArticleRead(
+            articleId = articleId,
+            articleTitle = articleTitle,
+            readDurationSeconds = durationSeconds,
+            scrollDepth = scrollDepth
+        )
+    }
 }

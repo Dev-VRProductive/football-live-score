@@ -1,28 +1,24 @@
 package com.football.domain.domain
 
-import android.content.Context
-import android.telephony.TelephonyManager
-import java.util.Locale
+import com.football.domain.repository.DeviceLocaleProvider
 import javax.inject.Inject
 
+/**
+ * Pure domain UseCase managing core regional and locale business logic.
+ * Decoupled from Android framework classes (Context, TelephonyManager) via [DeviceLocaleProvider].
+ */
 class CoreUseCase @Inject constructor(
-    private val context: Context
+    private val deviceLocaleProvider: DeviceLocaleProvider
 ) {
-    fun getLocaleCountry(): String {
-        return Locale("", getCountryCode()).displayCountry
-    }
+    fun getLocaleCountry(): String = deviceLocaleProvider.getLocaleCountry()
 
-    fun getCountryCode(): String {
-        val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-        var countryCode = tm.networkCountryIso
-        if (countryCode.isNullOrEmpty()) {
-            countryCode = tm.simCountryIso
-        }
-        if (countryCode.isNullOrEmpty()) {
-            countryCode = Locale.getDefault().country
-        }
-        return countryCode.uppercase(Locale.getDefault())
-    }
+    fun getCountryCode(): String = deviceLocaleProvider.getCountryCode()
 
     fun isUserInIndia(): Boolean = getCountryCode() == "IN"
+
+    fun resolveOnboardingCountry(bootstrapCountry: String?): String {
+        if (!bootstrapCountry.isNullOrEmpty()) return bootstrapCountry
+        val localeCountry = getLocaleCountry()
+        return if (localeCountry.isNotEmpty()) localeCountry else "Brazil"
+    }
 }

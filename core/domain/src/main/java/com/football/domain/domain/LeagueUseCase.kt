@@ -193,4 +193,10 @@ class LeagueUseCase @Inject constructor(
         emit(response)
     }
 
+    fun extractSeasonsFromLeague(league: Leagues.Response?): Pair<List<Int>, Int> {
+        val items = league?.seasons?.mapNotNull { it?.year } ?: emptyList()
+        val reversed = items.reversed()
+        val defaultYear = items.lastOrNull() ?: 2025
+        return reversed to defaultYear
+    }
 }

@@ -45,6 +45,29 @@ data class AnalyticsEvent(
             const val VIDEO_ACTION = "f11_video_action"
             const val POLL_ACTION = "f11_poll_action"
 
+            // Match & xG Interactions
+            const val FIXTURE_CARD_CLICKED = "fixture_card_clicked"
+            const val MATCH_TAB_SWITCHED = "match_tab_switched"
+            const val XG_STATS_VIEWED = "xg_stats_viewed"
+            const val SHOT_MAP_INTERACTED = "shot_map_interacted"
+            const val PLAYER_RATING_CLICKED = "player_rating_clicked"
+
+            // Favorites, Search & News
+            const val FAVORITE_ADDED = "favorite_added"
+            const val FAVORITE_REMOVED = "favorite_removed"
+            const val SEARCH_EXECUTED = "search_executed"
+            const val SEARCH_RESULT_CLICKED = "search_result_clicked"
+            const val NEWS_ARTICLE_READ = "news_article_read"
+
+            // Match Polls & Notifications
+            const val POLL_VIEWED = "poll_viewed"
+            const val POLL_OPTION_VOTED = "poll_option_voted"
+            const val PUSH_NOTIFICATION_TAPPED = "push_notification_tapped"
+            const val NOTIFICATION_SETTINGS_CHANGED = "notification_settings_changed"
+
+            // Network & System Telemetry
+            const val API_ERROR_ENCOUNTERED = "api_error_encountered"
+            const val OFFLINE_MODE_TRIGGERED = "offline_mode_triggered"
         }
     }
 
@@ -80,6 +103,48 @@ data class AnalyticsEvent(
             const val VOTE_OPTION = "vote_option"
             const val MATCH_ID = "match_id"
 
+            // Match & xG Parameters
+            const val FIXTURE_ID = "fixture_id"
+            const val HOME_TEAM = "home_team"
+            const val AWAY_TEAM = "away_team"
+            const val LEAGUE_NAME = "league_name"
+            const val MATCH_STATUS = "match_status"
+            const val SOURCE_SCREEN = "source_screen"
+            const val FROM_TAB = "from_tab"
+            const val TO_TAB = "to_tab"
+            const val XG_HOME = "xg_home"
+            const val XG_AWAY = "xg_away"
+            const val PLAYER_NAME = "player_name"
+            const val SHOT_RESULT = "shot_result"
+            const val XG_VALUE = "xg_value"
+            const val PLAYER_ID = "player_id"
+            const val RATING = "rating"
+
+            // Favorites, Search & News Parameters
+            const val ENTITY_TYPE = "entity_type"
+            const val ENTITY_ID = "entity_id"
+            const val ENTITY_NAME = "entity_name"
+            const val SEARCH_QUERY = "search_query"
+            const val RESULTS_COUNT = "results_count"
+            const val RESULT_TYPE = "result_type"
+            const val POSITION = "position"
+            const val ARTICLE_ID = "article_id"
+            const val ARTICLE_TITLE = "article_title"
+            const val READ_DURATION_SECONDS = "read_duration_seconds"
+            const val SCROLL_DEPTH = "scroll_depth"
+
+            // Polls & Notifications Parameters
+            const val POLL_QUESTION = "poll_question"
+            const val SELECTED_OPTION_ID = "selected_option_id"
+            const val NOTIFICATION_TYPE = "notification_type"
+            const val ALERT_TYPE = "alert_type"
+            const val IS_ENABLED = "is_enabled"
+
+            // Network & System Parameters
+            const val ENDPOINT = "endpoint"
+            const val ERROR_CODE = "error_code"
+            const val ERROR_MESSAGE = "error_message"
+            const val CURRENT_SCREEN = "current_screen"
         }
     }
 
@@ -124,6 +189,7 @@ data class AnalyticsEvent(
 
     class TabName {
         companion object {
+            const val INSIGHTS = "insights"
             const val H2H = "h2h"
             const val EVENTS = "events"
             const val MATCHES = "matches"

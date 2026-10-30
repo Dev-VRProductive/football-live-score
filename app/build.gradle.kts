@@ -20,8 +20,8 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.football.score.app"
     defaultConfig {
         applicationId = "com.football.score.app"
-        versionCode = 30
-        versionName = "3.0.3"
+        versionCode = 31
+        versionName = "3.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -148,6 +148,10 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.material3.windowSizeClass)
+    testImplementation(libs.junit)
+    testImplementation(libs.truth)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
     androidTestImplementation(libs.androidx.test.espresso.core)
 
 
@@ -183,8 +187,21 @@ afterEvaluate {
 }
 
 baselineProfile {
+    // Uses startup-prof.txt (BaselineProfileGenerator.startup) to put startup classes first in
+    // the primary dex file
+    dexLayoutOptimization = true
     warnings {
         maxAgpVersion = false
+    }
+}
+
+// The baselineprofile plugin switches minification off for the build it profiles
+// (nonMinifiedRelease), but predates AGP 9's `optimization` block, which that build inherits from
+// release. Left on, R8 obfuscated it, and the profile recorded class names the real release build
+// can't match, so almost none of the app's own code made it into the shipped profile.
+androidComponents {
+    finalizeDsl { android ->
+        android.buildTypes.findByName("nonMinifiedRelease")?.optimization { enable = false }
     }
 }
 

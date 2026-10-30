@@ -95,6 +95,16 @@ abstract class DataModule {
     ): com.football.domain.repository.NewsRepository
 
     @Binds
+    abstract fun bindAlertPreferenceRepository(
+        impl: com.football.data.repository.alerts.AlertPreferenceRepositoryImp
+    ): com.football.domain.repository.AlertPreferenceRepository
+
+    @Binds
+    abstract fun bindTopicSync(
+        impl: com.football.data.repository.alerts.TopicSyncImp
+    ): com.football.domain.repository.TopicSync
+
+    @Binds
     abstract fun bindTopicRepository(
         topicRepositoryImp: com.football.data.repository.topic.TopicRepositoryImp
     ): com.football.domain.repository.TopicRepository
@@ -109,6 +119,10 @@ abstract class DataModule {
         pollRepositoryImp: PollRepositoryImp
     ): PollRepository
 
+    @Binds
+    abstract fun bindDeviceLocaleProvider(
+        provider: com.football.data.util.AndroidDeviceLocaleProvider
+    ): com.football.domain.repository.DeviceLocaleProvider
 }
 
 @Module

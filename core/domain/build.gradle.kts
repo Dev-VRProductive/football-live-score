@@ -26,9 +26,7 @@ dependencies {
 
     api(project(":core:model"))
     api(project(":core:datastore"))
-    implementation(libs.retrofit.core)
     implementation(libs.androidx.paging.runtime)   // Core Paging library
-    implementation(libs.androidx.paging.compose)
     api(libs.androidx.dataStore.core)
     implementation(libs.androidx.datastore.preferences)
 

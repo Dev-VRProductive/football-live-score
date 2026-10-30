@@ -15,6 +15,7 @@ import com.football.datastore.keys.PreferencesKeys.ENABLE_IN_APP_UPDATE
 import com.football.datastore.keys.PreferencesKeys.FLEXIBLE_APP_VERSION_CODE
 import com.football.datastore.keys.PreferencesKeys.FORCE_APP_VERSION_CODE
 import com.football.datastore.keys.PreferencesKeys.IN_APP_UPDATE_TYPE
+import com.football.datastore.keys.PreferencesKeys.LIVE_SOCKET_USE_WORKERS_DEV
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_LEAGUE_SELECTION
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_PLAYER_SELECTION
 import com.football.datastore.keys.PreferencesKeys.MINIMUM_TEAM_SELECTION
@@ -72,28 +73,33 @@ class RemoteConfigWorker @AssistedInject constructor(
     }
 
     private suspend fun onBoardingSetup() {
-        val onboarding = Firebase.remoteConfig.getString(FOLLOWING_ONBOARDING)
-        val onboardingObj = myEntryPoint.provideJson().decodeFromString<Onboarding>(onboarding)
-        if (onboardingObj.leagueMinimumSelection != null) {
-            myEntryPoint.provideDataStore().setValue(
-                MINIMUM_LEAGUE_SELECTION, onboardingObj.leagueMinimumSelection?.toLong() ?: 0L
-            )
-        }
-        if (onboardingObj.teamMinimumSelection != null) {
-            myEntryPoint.provideDataStore().setValue(
-                MINIMUM_TEAM_SELECTION, onboardingObj.teamMinimumSelection?.toLong() ?: 0L
-            )
-
-        }
-        if (onboardingObj.playerMinimumSelection != null) {
-            myEntryPoint.provideDataStore().setValue(
-                MINIMUM_PLAYER_SELECTION, onboardingObj.playerMinimumSelection?.toLong() ?: 0L
-            )
-        }
-        if (onboardingObj.suggestedLeagueCountries != null) {
-            myEntryPoint.provideDataStore().setValue(
-                SUGGESTED_COUNTRY, onboardingObj.suggestedLeagueCountries.toStringOrEmpty()
-            )
+        try {
+            val onboarding = Firebase.remoteConfig.getString(FOLLOWING_ONBOARDING)
+            if (onboarding.isNotBlank()) {
+                val onboardingObj = myEntryPoint.provideJson().decodeFromString<Onboarding>(onboarding)
+                if (onboardingObj.leagueMinimumSelection != null) {
+                    myEntryPoint.provideDataStore().setValue(
+                        MINIMUM_LEAGUE_SELECTION, onboardingObj.leagueMinimumSelection?.toLong() ?: 0L
+                    )
+                }
+                if (onboardingObj.teamMinimumSelection != null) {
+                    myEntryPoint.provideDataStore().setValue(
+                        MINIMUM_TEAM_SELECTION, onboardingObj.teamMinimumSelection?.toLong() ?: 1L
+                    )
+                }
+                if (onboardingObj.playerMinimumSelection != null) {
+                    myEntryPoint.provideDataStore().setValue(
+                        MINIMUM_PLAYER_SELECTION, onboardingObj.playerMinimumSelection?.toLong() ?: 0L
+                    )
+                }
+                if (onboardingObj.suggestedLeagueCountries != null) {
+                    myEntryPoint.provideDataStore().setValue(
+                        SUGGESTED_COUNTRY, onboardingObj.suggestedLeagueCountries.toStringOrEmpty()
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Timber.e(e, "Error parsing FOLLOWING_ONBOARDING from Remote Config")
         }
     }
 
@@ -105,6 +111,11 @@ class RemoteConfigWorker @AssistedInject constructor(
             myEntryPoint.provideDataStore()
                 .setValue(SYNC_WITH_FIRESTORE, getBoolean(SYNC_WITH_FIRESTORE))
             myEntryPoint.provideDataStore().setValue(BASE_URL, getString(BASE_URL))
+            // Saved only when the console defines it, so the app's default (true) holds until then
+            if (getValue(LIVE_SOCKET_USE_WORKERS_DEV).source != FirebaseRemoteConfig.VALUE_SOURCE_STATIC) {
+                myEntryPoint.provideDataStore()
+                    .setValue(LIVE_SOCKET_USE_WORKERS_DEV, getBoolean(LIVE_SOCKET_USE_WORKERS_DEV).toString())
+            }
         }
     }
 

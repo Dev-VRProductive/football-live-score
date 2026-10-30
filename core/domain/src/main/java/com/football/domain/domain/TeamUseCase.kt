@@ -11,6 +11,7 @@ import com.football.domain.repository.TeamRepository
 import com.football.model.PlayerQuery
 import com.football.model.PlayerSquad
 import com.football.model.SuggestedTeams
+import com.football.model.Team
 import com.football.model.TeamQuery
 import com.football.model.TeamStats
 import com.football.model.Teams
@@ -176,5 +177,12 @@ class TeamUseCase @Inject constructor(
 
     suspend fun getDetailAdUnit() = teamRepository.getDetailAdUnit()
 
+    fun formatPlayerIdsConcat(players: List<com.football.model.Player?>?, maxItems: Int = 20): String {
+        val playerIds = players?.take(maxItems)?.filterNotNull()?.map { it.id?.toString() ?: "" }
+        return playerIds?.joinToString("-") ?: ""
+    }
 
+    fun mergeSuggestedTeams(bootstrapTeams: List<Team>, networkTeams: List<Team>): List<Team> {
+        return (bootstrapTeams + networkTeams).distinctBy { it.id }
+    }
 }

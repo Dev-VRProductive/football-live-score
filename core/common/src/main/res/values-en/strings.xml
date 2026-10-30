@@ -3,6 +3,8 @@
     <string name="matches">Matches</string>
     <string name="following">Favorite</string>
     <string name="my_favorite">Favorites</string>
+    <string name="favorite_matches">Favorites</string>
+    <string name="all_matches">All Matches</string>
     <string name="following_section_title">Following</string>
     <string name="no_following_matches_today">No matches today</string>
     <string name="leagues">Leagues</string>
@@ -47,7 +49,7 @@
     <string name="draws">Draws</string>
     <string name="loss">Loss</string>
     <string name="home">Home</string>
-    <string name="away">Away</string>'
+    <string name="away">Away</string>
     <string name="all">All</string>
     <string name="goals">Goals</string>
     <string name="goals_for">Goals For</string>
@@ -94,6 +96,8 @@
     <string name="hide_all">Hide All</string>
     <string name="expand_all">Expand All</string>
     <string name="more_options">More options</string>
+    <string name="more">More</string>
+    <string name="video_description">Watch football highlights and videos</string>
     <string name="by_time">By time</string>
     <string name="collapse_all_leagues">Collapse all leagues</string>
     <string name="expand_all_leagues">Expand all leagues</string>
@@ -106,7 +110,6 @@
     <string name="live">Live</string>
     <string name="signin">Sign in</string>
     <string name="keep_your_info_safe">We can keep your favourites and settings safe, Sign in now?</string>
-    <string name="not_now">Not now</string>
     <string name="filter">Filter:</string>
     <string name="we_can_keep_your_settings_safe">We can keep your settings safe so you can safe sync them across the devices or retrieve them when you get a new device</string>
     <string name="remove_ads_exclusive">Remove ads and get exclusive benefits</string>
@@ -258,4 +261,39 @@
     <string name="small_widget">Small Widget</string>
     <string name="Big_widget">Big Widget</string>
     <string name="tap_for_more_information">Tap here for more information</string>
+    <string name="share_prediction">Share Prediction</string>
+    <string name="insights">Insights</string>
+    <string name="notifications_off_title">Alerts are off</string>
+    <string name="notifications_off_body">Turn them on to get goals and match updates for what you follow.</string>
+    <string name="notifications_off_action">Turn on</string>
+    <string name="draw">Draw</string>
+    <plurals name="poll_votes">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <string name="share_match">Share match</string>
+    <string name="share_match_text">%1$s\nFollow it live on Format: %2$s</string>
+    <string name="share_my_prediction">Share My Prediction</string>
+    <string name="share_prediction_title">Share Match Prediction</string>
+    <string name="share_prediction_text">⚽ I predicted %1$s for %2$s vs %3$s on Format! What\'s your prediction? Vote here: %4$s</string>
+    <string name="format_match_prediction">Format Match Prediction</string>
+    <string name="expert_advice">Expert Advice</string>
+    <string name="prediction_locked">Prediction Locked</string>
+    <string name="watch_ad_unlock_desc">Watch a quick ad to unlock expert advice</string>
+    <string name="watch_ad_to_unlock">Watch Ad to Unlock</string>
+    <string name="add_to_calendar">Add to Calendar</string>
+    <string name="add_to_calendar_description">Kickoff in %1$s. Follow live scores, line-ups, and stats on Format: %2$s</string>
+    <string name="no_calendar_app_found">No calendar app found on device</string>
+    <string name="recent_matches">Recent matches</string>
+    <string name="upcoming_matches">Upcoming matches</string>
+    <string name="season_current">Current</string>
+    <string name="season_in_progress">In progress</string>
+    <string name="season_leader">Leader</string>
+    <string name="season_runner_up">Runner-up</string>
+    <string name="season_champions">Champions</string>
+    <string name="season_points">%d pts</string>
+    <string name="season_no_result">No result</string>
+    <string name="more_section_watch">Watch</string>
+    <string name="more_section_support">Support us</string>
+    <string name="more_section_about">About</string>
 </resources>

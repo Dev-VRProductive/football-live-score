@@ -8,6 +8,8 @@ object FireStoreParam {
 object FireStoreCollection {
     const val FAVORITES = "favorites"
     const val ITEMS = "items"
+    /** users/{deviceId}/alert_preferences/{entity}_{entityId} */
+    const val ALERT_PREFERENCES = "alert_preferences"
 }
 
 object FireStoreDocument {

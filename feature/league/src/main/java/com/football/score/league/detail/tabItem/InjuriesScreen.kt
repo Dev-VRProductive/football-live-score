@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,7 +74,8 @@ fun InjuriesScreen(
     var isRefreshing by remember { mutableStateOf(false) }
     var injuries by remember { mutableStateOf<Result<Injuries>>(Result.Loading()) }
     val coroutineScope = rememberCoroutineScope()
-    val season = viewModel.selectedYear.collectAsState().value.toStringOrEmpty()
+    val selectedYear by viewModel.selectedYear.collectAsStateWithLifecycle()
+    val season = selectedYear.toStringOrEmpty()
     viewModel.logEvent(AnalyticsEvent.TabName.INJURIES)
 
     LaunchedEffect(Unit) {

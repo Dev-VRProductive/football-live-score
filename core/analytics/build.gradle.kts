@@ -20,11 +20,12 @@ kotlin {
 
 dependencies {
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+    implementation(project(":core:common"))
     implementation(libs.androidx.compose.runtime)
 
     prodImplementation(platform(libs.firebase.bom))
     prodImplementation(libs.firebase.analytics)
     prodImplementation(libs.mixpanel.android)
-
-
 }

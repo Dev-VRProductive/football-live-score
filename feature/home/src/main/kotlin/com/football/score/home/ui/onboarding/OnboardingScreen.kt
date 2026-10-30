@@ -68,15 +68,17 @@ fun OnboardingScreen(
         3
     }
     var items = listOf(
-        stringResource(R.string.leagues),
         stringResource(R.string.teams),
+        stringResource(R.string.leagues),
         stringResource(R.string.players)
     )
     var tabIndex by remember { mutableIntStateOf(0) }
     var itemType by remember { mutableStateOf(items[0]) }
     LaunchedEffect(Unit) {
         onboardingViewModel.apply {
+            bootstrapFavorites()
             getLocation()
+            getSuggestedTeams()
         }
     }
 
@@ -157,8 +159,8 @@ fun OnboardingScreen(
                 modifier = Modifier.weight(1f)
             ) { page ->
                 when (page) {
-                    0 -> LeaguesPage()
-                    1 -> TeamsPage(onboardingViewModel)
+                    0 -> TeamsPage(onboardingViewModel)
+                    1 -> LeaguesPage()
                     2 -> PlayersPage()
                 }
             }
@@ -172,7 +174,8 @@ fun OnboardingScreen(
 
                 // Lazy load suggested items depending on current page to prevent simultaneous 429 burst requests
                 when (pagerState.currentPage) {
-                    1 -> onboardingViewModel.getSuggestedTeams()
+                    0 -> onboardingViewModel.getSuggestedTeams()
+                    1 -> onboardingViewModel.fetchLeagues()
                     2 -> onboardingViewModel.getSuggestedPlayers()
                 }
             }

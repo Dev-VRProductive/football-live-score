@@ -1,5 +1,9 @@
 package com.football.score.player.ui.detail
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +102,8 @@ fun PlayerDetailScreen(
     val profileState =
         viewModel.profileState.collectAsStateWithLifecycle(initialValue = Result.Loading())
     val selectedSeason = viewModel.selectedYear.collectAsStateWithLifecycle(initialValue = null)
-    viewModel.checkPlayerFollowing(viewModel.playerId)
+    // Once per player: in the composition body this started a new collector on every recomposition
+    LaunchedEffect(viewModel.playerId) { viewModel.checkPlayerFollowing(viewModel.playerId) }
     val isFollowing by viewModel.isPlayerFollowing.collectAsStateWithLifecycle(initialValue = false)
     val selectedYear = viewModel.selectedYear.collectAsStateWithLifecycle(null)
     val items = viewModel.seasons.collectAsStateWithLifecycle(arrayListOf())
@@ -143,16 +148,19 @@ fun PlayerDetailScreen(
     }
 
 
-    val toolbarHeight = 80.dp
+    // The bar below the status bar keeps a full 56dp, so its round buttons stay round
+    val toolbarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
     var headerHeight by remember { mutableStateOf(200.dp) }
     val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
     var scrollOffset by remember { mutableFloatStateOf(0f) }
 
+    // The header is measured after the first frame, so each scroll reads the latest limit
+    val currentMaxScroll by rememberUpdatedState(maxScroll)
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val delta = available.y
-                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val newOffset = (scrollOffset + delta).coerceIn(-currentMaxScroll, 0f)
                 val consumed = newOffset - scrollOffset
                 scrollOffset = newOffset
                 return Offset(0f, consumed)
@@ -191,7 +199,9 @@ fun PlayerDetailScreen(
                         .clipToBounds()
                 ) {
                     PlayerHeaderContent(
-                        viewModel = viewModel,
+                        photoUrl = viewModel.logo.toStringOrEmpty(),
+                        name = viewModel.name.toStringOrEmpty(),
+                        teamName = viewModel.teamName,
                         profile = profileInfo,
                         progress = scrollProgress,
                         onHeightMeasured = {
@@ -257,7 +267,8 @@ fun PlayerDetailScreen(
 
                 Box(modifier = Modifier.weight(1f)) {
                     PlayerPage(
-                        viewModel = viewModel,
+                        tabContainerColor = Color(viewModel.colorCode.defaultColor()),
+                        onTabSelected = viewModel::logEvent,
                         onPlayerClick = onPlayerClick,
                         onLeagueClick = onLeagueClick
                     )
@@ -340,7 +351,9 @@ fun PlayerYearDropdown(
 
 @Composable
 fun PlayerHeaderContent(
-    viewModel: PlayerDetailViewModel,
+    photoUrl: String,
+    name: String,
+    teamName: String,
     profile: PlayerStatistics.Response?,
     progress: Float,
     onHeightMeasured: ((androidx.compose.ui.unit.Dp) -> Unit)? = null
@@ -369,7 +382,7 @@ fun PlayerHeaderContent(
                 .wrapContentHeight()
         ) {
             AsyncImage(
-                model = viewModel.logo.toStringOrEmpty(),
+                model = photoUrl,
                 contentDescription = "Player Photo",
                 modifier = Modifier
                     .size(lerp(30.dp, 60.dp, progress))
@@ -381,13 +394,13 @@ fun PlayerHeaderContent(
             Spacer(modifier = Modifier.size(15.dp))
             Column(modifier = (Modifier.weight(0.5f))) {
                 Text(
-                    text = viewModel.name.toStringOrEmpty(),
+                    text = name,
                     textAlign = TextAlign.Center,
                     fontSize = lerp(16.sp, 20.sp, progress),
                     style = TextStyle(color = Color.White, fontWeight = FontWeight.Bold)
                 )
                 Spacer(modifier = Modifier.size(5.dp))
-                val playerHeader = viewModel.teamName.ifEmpty {
+                val playerHeader = teamName.ifEmpty {
                     profile?.statistics?.firstOrNull()?.team?.name
                 }
                 Row(
@@ -418,7 +431,8 @@ fun PlayerHeaderContent(
 
 @Composable
 fun PlayerPage(
-    viewModel: PlayerDetailViewModel,
+    tabContainerColor: Color,
+    onTabSelected: (String) -> Unit,
     onPlayerClick: (PlayerNav) -> Unit,
     onLeagueClick: (League) -> Unit
 ) {
@@ -445,12 +459,12 @@ fun PlayerPage(
             else -> ""
         }
         if (tabName.isNotEmpty()) {
-            viewModel.logEvent(tabName)
+            onTabSelected(tabName)
         }
     }
     Column(modifier = Modifier.fillMaxWidth()) {
         DynamicTabRow(
-            containerColor = Color(viewModel.colorCode.defaultColor()),
+            containerColor = tabContainerColor,
             tabs = tabs,
             selectedIndex = tabIndex
         ) {

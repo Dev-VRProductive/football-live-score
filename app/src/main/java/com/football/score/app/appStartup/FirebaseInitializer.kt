@@ -3,7 +3,7 @@ package com.football.score.app.appStartup
 import android.content.Context
 import androidx.startup.Initializer
 import com.football.common.Utils.logNonFatalException
-import com.google.firebase.BuildConfig
+import com.football.network.BuildConfig
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press launcher shortcuts; MainActivity routes format11://shortcut/<id> in NiaNavHost. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_live"
+        android:shortcutId="live"
+        android:shortcutShortLabel="@string/shortcut_live">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="format11://shortcut/live"
+            android:targetClass="com.football.score.app.MainActivity"
+            android:targetPackage="com.football.score.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutId="search"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="format11://shortcut/search"
+            android:targetClass="com.football.score.app.MainActivity"
+            android:targetPackage="com.football.score.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_favorites"
+        android:shortcutId="favorites"
+        android:shortcutShortLabel="@string/shortcut_favorites">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="format11://shortcut/favorites"
+            android:targetClass="com.football.score.app.MainActivity"
+            android:targetPackage="com.football.score.app" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_news"
+        android:shortcutId="news"
+        android:shortcutShortLabel="@string/shortcut_news">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="format11://shortcut/news"
+            android:targetClass="com.football.score.app.MainActivity"
+            android:targetPackage="com.football.score.app" />
+    </shortcut>
+</shortcuts>

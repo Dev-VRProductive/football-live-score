@@ -30,9 +30,14 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -70,7 +75,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun VideoHubScreen(
     videoViewModel: VideoViewModel = hiltViewModel(key = "VideoHubViewModel"),
-    onVideoClick: (String) -> Unit
+    onVideoClick: (String) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     val hubUiState by videoViewModel.hubUiState.collectAsStateWithLifecycle()
 
@@ -82,7 +88,8 @@ fun VideoHubScreen(
     VideoHubScreenContent(
         hubUiState = hubUiState,
         onVideoClick = onVideoClick,
-        videoViewModel = videoViewModel
+        videoViewModel = videoViewModel,
+        onBack = onBack
     )
 }
 
@@ -91,7 +98,8 @@ fun VideoHubScreenContent(
     shortsUiState: VideoUiState = VideoUiState.Loading,
     hubUiState: HubUiState,
     onVideoClick: (String) -> Unit,
-    videoViewModel: VideoViewModel? = null
+    videoViewModel: VideoViewModel? = null,
+    onBack: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -106,6 +114,16 @@ fun VideoHubScreenContent(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+            }
             Text(
                 text = stringResource(R.string.video),
                 style = MaterialTheme.typography.titleLarge,

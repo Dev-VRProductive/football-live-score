@@ -1,12 +1,11 @@
 package com.football.domain.domain
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import androidx.paging.PagingSource
-import androidx.paging.PagingState
 import com.football.common.MatchItem
 import com.football.common.MatchStats
+import com.football.common.extensions.liveMatches
+import com.football.common.extensions.liveMatchesShortTags
+import com.football.common.extensions.shouldShowEventsTab
+import com.football.common.extensions.MatchDetailRoute
 import com.football.common.extensions.callApiEveryMinute
 import com.football.common.extensions.execute
 import com.football.common.extensions.shouldShowLineupTab
@@ -31,18 +30,23 @@ import com.football.model.FixtureQuery
 import com.football.model.Fixtures
 import com.football.model.H2HQuery
 import com.football.model.HideAll
+import com.football.model.League
 import com.football.model.LeagueDateResponse
+import com.football.model.LeagueHeader
 import com.football.model.LeagueResponse
 import com.football.model.ListItem
 import com.football.model.MatchUiModel
 import com.football.model.OddsQuery
 import com.football.model.PollStats
 import com.football.model.SyncItem
+import com.football.model.countRedCards
+import com.football.model.extractLatestEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -145,19 +149,66 @@ class MatchUseCase @Inject constructor(
     }
 
 
-    fun getFixtures(query: FixtureQuery) = getHomeMatches(query)
+    fun getFixtures(query: FixtureQuery, onlyFavorites: Boolean = true, forceRefresh: Boolean = false) =
+        getHomeMatches(query, onlyFavorites, forceRefresh)
     fun getLeagueFixtures(query: FixtureQuery) = getLeaguesMatches(query)
 
-
-    fun getMatches(query: FixtureQuery): Flow<PagingData<ListItem>> {
-        return Pager(
-            config = PagingConfig(
-                pageSize = 20,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { MatchesPagingSource(matchRepository, query) }
-        ).flow
+    fun getLiveMatchCount(
+        date: String,
+        timezone: String,
+        onlyFavorites: Boolean = true
+    ): Flow<Int> = channelFlow {
+        getFixtures(
+            FixtureQuery(date = date, timezone = timezone, status = liveMatches()),
+            onlyFavorites = onlyFavorites
+        ).collect { result ->
+            if (result is Result.Success<*>) {
+                val list = result.data as? List<*> ?: emptyList<Any>()
+                val count = list
+                    .filterIsInstance<LeagueResponse>()
+                    .sumOf { it.leagueFixtures?.size ?: 0 }
+                send(count)
+            }
+        }
     }
+
+    fun flattenFixtureList(data: List<ListItem>): List<ListItem> {
+        val result = mutableListOf<ListItem>()
+        data.forEach { item ->
+            if (item is LeagueResponse) {
+                val header = LeagueHeader(
+                    league = item.league,
+                    matchCount = item.leagueFixtures?.size ?: 0
+                )
+                result.add(header)
+                item.leagueFixtures?.forEach { f ->
+                    result.add(f.toMatchUiModel())
+                }
+            } else if (item is Fixtures.Response) {
+                result.add(item.toMatchUiModel())
+            } else {
+                result.add(item)
+            }
+        }
+        return result
+    }
+
+
+    /**
+     * A team's fixtures for its current season in one call: this calendar year's season, or last
+     * year's while this year's has none yet (European seasons are named after the year they start).
+     */
+    suspend fun getTeamSeasonFixtures(teamId: Int, timezone: String, year: Int): List<Fixtures.Response> {
+        for (season in listOf(year, year - 1)) {
+            val fixtures = matchRepository.getFixtures(FixtureQuery(teamId = teamId, season = season, timezone = timezone)).response
+            if (fixtures.isNotEmpty()) return fixtures
+        }
+        return emptyList()
+    }
+
+    /** The last match played in a competition's season: for a finished cup, its final. */
+    suspend fun getLastFixture(leagueId: Int, season: Int): Fixtures.Response? =
+        matchRepository.getFixtures(FixtureQuery(leagueId = leagueId, season = season, last = 1)).response.firstOrNull()
 
     fun getTabsToBeActive(match: FixtureDetail.Response?): List<MatchItem> {
         val tabs = arrayListOf<MatchItem>()
@@ -190,7 +241,11 @@ class MatchUseCase @Inject constructor(
         return tabs
     }
 
-    fun getHomeMatches(query: FixtureQuery): Flow<Result<List<ListItem>>> = channelFlow {
+    fun getHomeMatches(
+        query: FixtureQuery,
+        onlyFavorites: Boolean = true,
+        forceRefresh: Boolean = false
+    ): Flow<Result<List<ListItem>>> = channelFlow {
         try {
             send(Result.Loading())
 
@@ -198,7 +253,7 @@ class MatchUseCase @Inject constructor(
             val (listItems, team1) = withContext(Dispatchers.Default) {
                 val items = mutableListOf<ListItem>()
                 var t1 = 0
-                val fixturesResp = matchRepository.getFixtures(query)
+                val fixturesResp = matchRepository.getFixtures(query, forceRefresh)
                 val fixtures = fixturesResp.response
 
                 // Process sync metadata
@@ -223,28 +278,58 @@ class MatchUseCase @Inject constructor(
                         favoriteRepository.getAllLeagues().firstOrNull() ?: emptyList()
                     val favouriteTeamList =
                         favoriteRepository.getAllTeams().firstOrNull() ?: emptyList()
-                    val favouriteLeagueIds = favouriteLeaguesList.map { it.id }.toSet()
-                    val favouriteTeamIds = favouriteTeamList.map { it.id }.toSet()
-                    fixtures.groupBy { it.league }
+                    val favouriteLeagueIds = favouriteLeaguesList.mapNotNull { it.id }.toSet()
+                    val favouriteTeamIds = favouriteTeamList.mapNotNull { it.id }.toSet()
+                    val hasFavorites = favouriteLeagueIds.isNotEmpty() || favouriteTeamIds.isNotEmpty()
+                    val liveTags = liveMatchesShortTags()
+                    val matchingFixtures = if (hasFavorites && onlyFavorites) {
+                        fixtures.filter { fixture ->
+                            (fixture.league?.id in favouriteLeagueIds) ||
+                                (fixture.teams?.home?.id in favouriteTeamIds) ||
+                                (fixture.teams?.away?.id in favouriteTeamIds)
+                        }
+                    } else {
+                        fixtures
+                    }
+
+                    matchingFixtures.groupBy { it.league }
                         .toList()
-                        .sortedWith(compareByDescending { (league, leagueFixtures) ->
-                            val isFavouriteLeague = league?.id in favouriteLeagueIds
-                            val hasFavouriteTeam = leagueFixtures.any { fixture ->
-                                fixture.teams?.home?.id in favouriteTeamIds || fixture.teams?.away?.id in favouriteTeamIds
+                        .sortedWith(
+                            compareByDescending<Pair<League?, List<Fixtures.Response>>> { (league, leagueFixtures) ->
+                                val hasLiveMatch = leagueFixtures.any { fixture ->
+                                    fixture.fixture?.status?.short.orEmpty().uppercase() in liveTags
+                                }
+                                val isFavouriteLeague = league?.id in favouriteLeagueIds
+                                val hasFavouriteTeam = leagueFixtures.any { fixture ->
+                                    fixture.teams?.home?.id in favouriteTeamIds || fixture.teams?.away?.id in favouriteTeamIds
+                                }
+                                // Prioritize leagues with active live matches (including HT/paused), followed by favorite teams and leagues
+                                (if (hasLiveMatch) 4 else 0) + (if (hasFavouriteTeam) 2 else 0) + (if (isFavouriteLeague) 1 else 0)
+                            }.thenBy { (_, leagueFixtures) ->
+                                leagueFixtures.minOfOrNull { it.fixture?.timestamp ?: Long.MAX_VALUE } ?: Long.MAX_VALUE
+                            }.thenBy { (league, _) ->
+                                val idx = favouriteLeaguesList.indexOfFirst { it.id == league?.id }
+                                if (idx >= 0) idx else Int.MAX_VALUE
                             }
-                            (if (hasFavouriteTeam) 2 else 0) + (if (isFavouriteLeague) 1 else 0)
-                        })
+                        )
                         .forEach { (league, leagueFixtures) ->
+                            val sortedLeagueFixtures = leagueFixtures.sortedWith(
+                                compareByDescending<Fixtures.Response> { fixture ->
+                                    fixture.fixture?.status?.short.orEmpty().uppercase() in liveTags
+                                }.thenBy { fixture ->
+                                    fixture.fixture?.timestamp ?: 0
+                                }
+                            )
                             items.add(
                                 LeagueResponse(
                                     league = league,
-                                    leagueFixtures = leagueFixtures
+                                    leagueFixtures = sortedLeagueFixtures
                                 )
                             )
                         }
                 }
 
-                if (items.size > 6 && !isSingleMatch(query)) {
+                if (items.size > 6 && !isSingleMatch(query) && !onlyFavorites) {
                     val hiddenCount = items.size - 4
                     items.add(4, HideAll(hiddenCount))
                 }
@@ -572,41 +657,102 @@ class MatchUseCase @Inject constructor(
     ) =
         query.id != null || query.teamId != null || query.season != null
 
-    class MatchesPagingSource(
-        private val playerRepository: MatchRepository,
-        private val query: FixtureQuery
-    ) : PagingSource<Int, ListItem>() {
+    fun observeLiveMatch(fixtureId: Long): Flow<com.football.model.LiveMatchUpdate> =
+        matchRepository.observeLiveMatch(fixtureId)
 
-        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ListItem> {
-            val currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
-            return try {
-                val page = params.key ?: query.season ?: currentYear
-                val newQuery = query.copy(season = page)
-
-                val response = playerRepository.getFixtures(newQuery)
-                val updatedList =
-                    response.response.sortedByDescending { it.fixture?.timestamp ?: 0L }
-
-                LoadResult.Page(
-                    data = updatedList as List<ListItem>,
-                    prevKey = if (page == currentYear) null else page - 1,
-                    nextKey = if (!updatedList.isNotEmpty() && page != currentYear && page < 2020) null else page - 1
-                )
-            } catch (e: Exception) {
-                LoadResult.Error(e)
-            }
+    fun applyLiveUpdate(
+        current: FixtureDetail.Response,
+        update: com.football.model.LiveMatchUpdate
+    ): FixtureDetail.Response {
+        val updateGoals = update.goals
+        val updatedGoals = if (updateGoals != null) {
+            current.goals?.copy(
+                home = updateGoals.home ?: current.goals?.home,
+                away = updateGoals.away ?: current.goals?.away
+            ) ?: FixtureDetail.Response.Goals(
+                home = updateGoals.home,
+                away = updateGoals.away
+            )
+        } else {
+            current.goals
         }
 
-        override fun getRefreshKey(state: PagingState<Int, ListItem>): Int? {
-            return state.anchorPosition?.let { position ->
-                state.closestPageToPosition(position)?.prevKey?.minus(1)
-                    ?: state.closestPageToPosition(position)?.nextKey?.plus(1)
-            }
+        val updateStatus = update.status
+        val updatedStatus = if (updateStatus != null) {
+            current.fixture?.status?.copy(
+                elapsed = updateStatus.elapsed ?: current.fixture?.status?.elapsed,
+                extra = updateStatus.extra ?: current.fixture?.status?.extra,
+                long = updateStatus.long ?: current.fixture?.status?.long,
+                short = updateStatus.short ?: current.fixture?.status?.short
+            ) ?: FixtureDetail.Response.Fixture.Status(
+                elapsed = updateStatus.elapsed,
+                extra = updateStatus.extra,
+                long = updateStatus.long,
+                short = updateStatus.short
+            )
+        } else {
+            current.fixture?.status
         }
 
+        val updatedFixture = current.fixture?.copy(status = updatedStatus)
+
+        val updateScore = update.score
+        val updatedScore = if (updateScore != null) {
+            val ht = updateScore.halftime
+            val ft = updateScore.fulltime
+            val et = updateScore.extratime
+            val pen = updateScore.penalty
+
+            current.score?.copy(
+                halftime = ht?.let {
+                    FixtureDetail.Response.Score.Halftime(
+                        home = it.home ?: current.score?.halftime?.home,
+                        away = it.away ?: current.score?.halftime?.away
+                    )
+                } ?: current.score?.halftime,
+                fulltime = ft?.let {
+                    FixtureDetail.Response.Score.Halftime(
+                        home = it.home ?: current.score?.fulltime?.home,
+                        away = it.away ?: current.score?.fulltime?.away
+                    )
+                } ?: current.score?.fulltime,
+                extratime = et?.let {
+                    FixtureDetail.Response.Score.Halftime(
+                        home = it.home ?: current.score?.extratime?.home,
+                        away = it.away ?: current.score?.extratime?.away
+                    )
+                } ?: current.score?.extratime,
+                penalty = pen?.let {
+                    FixtureDetail.Response.Score.Halftime(
+                        home = it.home ?: current.score?.penalty?.home,
+                        away = it.away ?: current.score?.penalty?.away
+                    )
+                } ?: current.score?.penalty
+            ) ?: FixtureDetail.Response.Score(
+                halftime = ht?.let {
+                    FixtureDetail.Response.Score.Halftime(home = it.home, away = it.away)
+                },
+                fulltime = ft?.let {
+                    FixtureDetail.Response.Score.Halftime(home = it.home, away = it.away)
+                },
+                extratime = et?.let {
+                    FixtureDetail.Response.Score.Halftime(home = it.home, away = it.away)
+                },
+                penalty = pen?.let {
+                    FixtureDetail.Response.Score.Halftime(home = it.home, away = it.away)
+                }
+            )
+        } else {
+            current.score
+        }
+
+        return current.copy(
+            goals = updatedGoals,
+            fixture = updatedFixture,
+            score = updatedScore
+        )
     }
 
-    //
     fun getFixtureDetail(query: FixtureQuery) = callApiEveryMinute {
         mapFixtureDetail(query)
     }
@@ -763,6 +909,14 @@ class MatchUseCase @Inject constructor(
         return matchRepository.getRewardedAdUnit()
     }
 
+    suspend fun getInterstitialAdUnit(): Flow<AdUnit?> {
+        return matchRepository.getInterstitialAdUnit()
+    }
+
+    suspend fun getHomeAdUnit(): Flow<AdUnit?> {
+        return matchRepository.getHomeAdUnit()
+    }
+
     fun getPredictions(fixtureId: String) = flow {
         mapFixturePredictions(fixtureId)
     }.execute()
@@ -809,6 +963,10 @@ class MatchUseCase @Inject constructor(
 
 
     private fun Fixtures.Response.toMatchUiModel(): MatchUiModel {
+        val homeId = teams?.home?.id ?: 0
+        val awayId = teams?.away?.id ?: 0
+        val (latestText, latestType) = extractLatestEvent()
+
         return MatchUiModel(
             id = fixture?.id ?: 0,
             date = fixture?.date.toStringOrEmpty(),
@@ -818,16 +976,123 @@ class MatchUseCase @Inject constructor(
             homeTeamName = teams?.home?.name.toStringOrEmpty(),
             homeTeamLogo = teams?.home?.logo.toStringOrEmpty(),
             homeTeamScore = goals?.home?.toString() ?: "",
-            homeTeamId = teams?.home?.id ?: 0,
+            homeTeamId = homeId,
             homeWinner = teams?.home?.winner == true,
             awayTeamName = teams?.away?.name.toStringOrEmpty(),
             awayTeamLogo = teams?.away?.logo.toStringOrEmpty(),
             awayTeamScore = goals?.away?.toString() ?: "",
-            awayTeamId = teams?.away?.id ?: 0,
+            awayTeamId = awayId,
             awayWinner = teams?.away?.winner == true,
+            homeRedCards = countRedCards(homeId),
+            awayRedCards = countRedCards(awayId),
             leagueName = league?.name.toStringOrEmpty(),
             leagueLogo = league?.logo.toStringOrEmpty(),
-            originalData = this
+            originalData = this,
+            elapsed = fixture?.status?.elapsed,
+            latestEventText = latestText,
+            latestEventType = latestType
         )
+    }
+
+    suspend fun getWidgetMatches(date: String, timezone: String): Result<List<Fixtures.Response>> {
+        val liveQuery = FixtureQuery(date = date, timezone = timezone, status = liveMatches())
+        val liveResult = getFixtures(liveQuery).first { it !is Result.Loading }
+        val liveFixtures = (liveResult as? Result.Success)?.data?.filterIsInstance<LeagueResponse>()
+            ?.flatMap { it.leagueFixtures ?: emptyList() }.orEmpty()
+
+        if (liveFixtures.isNotEmpty()) {
+            return Result.Success(liveFixtures)
+        }
+
+        val scheduleResult = getFixtures(FixtureQuery(date = date, timezone = timezone))
+            .first { it !is Result.Loading }
+        return when (scheduleResult) {
+            is Result.Success -> Result.Success(
+                scheduleResult.data.filterIsInstance<LeagueResponse>()
+                    .flatMap { it.leagueFixtures ?: emptyList() }
+            )
+            is Result.Error -> scheduleResult
+            is Result.Loading -> Result.Loading()
+        }
+    }
+
+    fun seedMatchDetails(route: MatchDetailRoute): Result<FixtureDetail.Response> {
+        if (route.team1Name.isBlank() || route.team2Name.isBlank() ||
+            route.statusShort.isBlank() || route.kickoffTimezone.isBlank()
+        ) {
+            return Result.Loading()
+        }
+        return Result.Success(
+            FixtureDetail.Response(
+                fixture = FixtureDetail.Response.Fixture(
+                    id = route.matchId.toIntOrNull() ?: 0,
+                    date = route.kickoffDate,
+                    timestamp = route.kickoffTimestamp,
+                    timezone = route.kickoffTimezone,
+                    status = FixtureDetail.Response.Fixture.Status(
+                        elapsed = route.statusElapsed,
+                        short = route.statusShort
+                    )
+                ),
+                goals = FixtureDetail.Response.Goals(
+                    home = route.homeGoals,
+                    away = route.awayGoals
+                ),
+                league = FixtureDetail.Response.League(
+                    name = route.leagueName,
+                    logo = route.leagueLogo,
+                    round = route.leagueRound
+                ),
+                teams = FixtureDetail.Response.Teams(
+                    home = FixtureDetail.Response.Teams.Away(
+                        id = route.teamId1.toIntOrNull() ?: 0,
+                        logo = route.team1Logo,
+                        name = route.team1Name
+                    ),
+                    away = FixtureDetail.Response.Teams.Away(
+                        id = route.teamId2.toIntOrNull() ?: 0,
+                        logo = route.team2Logo,
+                        name = route.team2Name
+                    )
+                )
+            )
+        )
+    }
+
+    fun calculateAvailableTabs(detail: FixtureDetail.Response): List<MatchItem> {
+        val status = detail.fixture?.status?.short ?: ""
+        val availableTabs = mutableListOf<MatchItem>()
+
+        if (status.shouldShowEventsTab()) {
+            availableTabs.add(MatchItem.INSIGHTS)
+        } else {
+            availableTabs.add(MatchItem.PREVIEW)
+        }
+
+        if (detail.events?.isNotEmpty() == true) availableTabs.add(MatchItem.EVENTS)
+        if (detail.lineups?.isNotEmpty() == true) availableTabs.add(MatchItem.LINEUP)
+        if (detail.statistics?.isNotEmpty() == true) availableTabs.add(MatchItem.STATS)
+        availableTabs.add(MatchItem.TABLE)
+        availableTabs.add(MatchItem.H2H)
+        return availableTabs
+    }
+
+    fun getMotmPlayerId(detail: FixtureDetail.Response): Int? {
+        val players = detail.players ?: return null
+        var maxRating = -1f
+        var motmId: Int? = null
+
+        players.forEach { teamPlayers ->
+            teamPlayers?.players?.forEach { playerItem ->
+                playerItem?.statistics?.forEach { stat ->
+                    val rating = stat?.games?.rating?.toFloatOrNull() ?: 0f
+                    if (rating > maxRating) {
+                        maxRating = rating
+                        motmId = playerItem.player?.id
+                    }
+                }
+            }
+        }
+        return motmId
     }
 }

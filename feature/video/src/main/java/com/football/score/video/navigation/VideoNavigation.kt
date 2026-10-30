@@ -17,14 +17,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 object VideoHubRoute
 
-fun NavController.navigateToVideoHub(navOptions: androidx.navigation.NavOptions) =
+fun NavController.navigateToVideoHub(navOptions: androidx.navigation.NavOptions? = null) =
     navigate(route = VideoHubRoute, navOptions)
 
 fun NavGraphBuilder.videoHubScreen(
-    onVideoClick: (String) -> Unit
+    onVideoClick: (String) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     composable<VideoHubRoute> {
-        VideoHubScreen(onVideoClick = onVideoClick)
+        VideoHubScreen(onVideoClick = onVideoClick, onBack = onBack)
     }
 }
 

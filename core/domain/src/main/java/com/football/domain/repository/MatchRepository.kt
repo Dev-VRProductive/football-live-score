@@ -9,7 +9,7 @@ import com.football.model.Odds
 import kotlinx.coroutines.flow.Flow
 
 interface MatchRepository {
-    suspend fun getFixtures(query: com.football.model.FixtureQuery): Fixtures
+    suspend fun getFixtures(query: com.football.model.FixtureQuery, forceRefresh: Boolean = false): Fixtures
     suspend fun getFixtureDetail(query: com.football.model.FixtureQuery): FixtureDetail
     suspend fun getWidgetDetail(query: com.football.model.FixtureQuery): FixtureDetail
     suspend fun getPredictions(id: String): FixturePredictions
@@ -19,9 +19,11 @@ interface MatchRepository {
     suspend fun getDetailAdUnit(): Flow<AdUnit?>
     suspend fun getRewardedAdUnit(): Flow<AdUnit?>
     suspend fun getHomeAdUnit(): Flow<AdUnit?>
+    suspend fun getInterstitialAdUnit(): Flow<AdUnit?>
     suspend fun getOdds(query: com.football.model.OddsQuery): Odds
     suspend fun getOddsLive(query: com.football.model.OddsQuery): Odds
     suspend fun getInjuries(query: com.football.model.FixtureQuery): com.football.model.Injuries
+    fun observeLiveMatch(fixtureId: Long): Flow<com.football.model.LiveMatchUpdate>
     suspend fun syncAdUnits()
     suspend fun saveFallbackAdUnits(adUnits: List<com.football.model.remoteConfig.AdUnitsItem>)
 }

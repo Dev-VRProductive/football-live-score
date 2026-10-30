@@ -73,8 +73,16 @@ fun FavoritesLeague(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
 
             ) {
-                items(response) {
-                    FollowingLeagueItem(league = it, onLeagueClick = onLeagueClick)
+                items(
+                    items = response,
+                    key = { it.id ?: it.hashCode() },
+                    contentType = { "league_grid_item" }
+                ) { league ->
+                    FollowingLeagueItem(
+                        league = league,
+                        onLeagueClick = onLeagueClick,
+                        onRemove = { followingViewModel.removeLeagueToFollowing(league) }
+                    )
                 }
             }
         }
@@ -88,7 +96,7 @@ private fun FollowingLeagueItem(
     league: League,
     onLeagueClick: (com.football.model.League) -> Unit,
     showFavOption: Boolean = false,
-    followingViewModel: FavoritesViewModel = hiltViewModel()
+    onRemove: () -> Unit
 ) {
     F11Card(
         modifier = Modifier
@@ -103,9 +111,7 @@ private fun FollowingLeagueItem(
                     .height(120.dp)
             ) {
                 FavBtn(
-                    onClick = {
-                        followingViewModel.removeLeagueToFollowing(league)
-                    },
+                    onClick = onRemove,
                     modifier = Modifier
                         .padding(4.dp)
                         .align(Alignment.TopEnd),

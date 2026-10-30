@@ -59,7 +59,7 @@ fun CollapsingToolbar(
     @DrawableRes backgroundImageResId: Int,
     progress: Float,
     onFollowingClicked: () -> Unit,
-    onSettingsButtonClicked: () -> Unit,
+    onSettingsButtonClicked: () -> Unit = {},
     onBack: (() -> Unit)?,
     fixture: Fixtures.Response,
     modifier: Modifier = Modifier,

@@ -5,20 +5,23 @@ import androidx.lifecycle.viewModelScope
 import com.football.analytics.AnalyticsEvent
 import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SCREEN_NAME
 import com.football.analytics.AnalyticsHelper
-import com.football.data.repository.video.VideoRepository
+import com.football.domain.domain.VideoUseCase
+import com.football.model.AdUnit
 import com.football.model.YoutubeVideo
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import javax.inject.Inject
 
 sealed class ShortsItem {
     data class Video(val video: YoutubeVideo) : ShortsItem()
-    data class Ad(val adUnit: com.football.model.AdUnit) : ShortsItem()
+    data class Ad(val adUnit: AdUnit) : ShortsItem()
 }
 
 sealed interface VideoUiState {
@@ -33,11 +36,24 @@ sealed interface HubUiState {
     data class Error(val message: String) : HubUiState
 }
 
+sealed interface VideoUiIntent {
+    data class FetchVideos(val type: String, val id: String, val query: String? = null) : VideoUiIntent
+    data class FetchShorts(val type: String, val id: String, val query: String? = null) : VideoUiIntent
+    data object FetchHub : VideoUiIntent
+    data class VideoClicked(val video: YoutubeVideo) : VideoUiIntent
+    data class VideoPlayback(val videoId: String, val title: String, val action: String) : VideoUiIntent
+}
+
 @HiltViewModel
 class VideoViewModel @Inject constructor(
-    private val videoRepository: VideoRepository,
+    private val videoUseCase: VideoUseCase,
     private val analyticsHelper: AnalyticsHelper
 ) : ViewModel() {
+
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Timber.e(throwable, "VideoViewModel unhandled coroutine exception")
+        _uiState.value = VideoUiState.Error(throwable.message ?: "An unexpected error occurred")
+    }
 
     private val _uiState = MutableStateFlow<VideoUiState>(VideoUiState.Loading)
     val uiState = _uiState.asStateFlow()
@@ -45,8 +61,27 @@ class VideoViewModel @Inject constructor(
     private var currentType: String? = null
     private var currentId: String? = null
 
+    private val _shortsUiState = MutableStateFlow<VideoUiState>(VideoUiState.Loading)
+    val shortsUiState = _shortsUiState.asStateFlow()
+
+    private var currentShortsType: String? = null
+    private var currentShortsId: String? = null
+    private val _shortsAdUnit = MutableStateFlow<AdUnit?>(null)
+
+    private val _hubUiState = MutableStateFlow<HubUiState>(HubUiState.Loading)
+    val hubUiState = _hubUiState.asStateFlow()
+
+    fun dispatch(intent: VideoUiIntent) {
+        when (intent) {
+            is VideoUiIntent.FetchVideos -> fetchVideos(intent.type, intent.id, intent.query)
+            is VideoUiIntent.FetchShorts -> fetchShorts(intent.type, intent.id, intent.query)
+            is VideoUiIntent.FetchHub -> fetchVideoHub()
+            is VideoUiIntent.VideoClicked -> logVideoClicked(intent.video)
+            is VideoUiIntent.VideoPlayback -> logVideoPlayback(intent.videoId, intent.title, intent.action)
+        }
+    }
+
     fun fetchVideos(type: String, id: String, query: String? = null) {
-        // Prevent redundant fetching if we're already loading or have successfully loaded this same content
         if (currentType == type && currentId == id && (_uiState.value is VideoUiState.Success || _uiState.value is VideoUiState.Loading)) {
             return
         }
@@ -54,11 +89,10 @@ class VideoViewModel @Inject constructor(
         currentType = type
         currentId = id
 
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _uiState.value = VideoUiState.Loading
-            videoRepository.getVideos(type, id, query)
+            videoUseCase.getVideos(type, id, query)
                 .catch { e ->
-                    // Reset on error so we can retry later
                     currentType = null
                     currentId = null
                     _uiState.value = VideoUiState.Error(e.message ?: "Unknown Error")
@@ -67,7 +101,6 @@ class VideoViewModel @Inject constructor(
                     if (videos.isNotEmpty()) {
                         _uiState.value = VideoUiState.Success(videos.map { ShortsItem.Video(it) })
                     } else {
-                        // Reset on error so we can retry later
                         currentType = null
                         currentId = null
                         _uiState.value = VideoUiState.Error("No videos found")
@@ -75,13 +108,6 @@ class VideoViewModel @Inject constructor(
                 }
         }
     }
-
-    private val _shortsUiState = MutableStateFlow<VideoUiState>(VideoUiState.Loading)
-    val shortsUiState = _shortsUiState.asStateFlow()
-
-    private var currentShortsType: String? = null
-    private var currentShortsId: String? = null
-    private val _shortsAdUnit = MutableStateFlow<com.football.model.AdUnit?>(null)
 
     fun fetchShorts(type: String, id: String, query: String? = null) {
         if (currentShortsType == type && currentShortsId == id && (_shortsUiState.value is VideoUiState.Success || _shortsUiState.value is VideoUiState.Loading)) {
@@ -91,12 +117,11 @@ class VideoViewModel @Inject constructor(
         currentShortsType = type
         currentShortsId = id
 
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _shortsUiState.value = VideoUiState.Loading
 
-            // Fetch ad unit first or in parallel
             launch {
-                videoRepository.getShortsAdUnit().collect {
+                videoUseCase.getShortsAdUnit().collect {
                     _shortsAdUnit.value = it
                 }
             }
@@ -108,7 +133,7 @@ class VideoViewModel @Inject constructor(
                 )
             )
 
-            videoRepository.getVideos(type, id, query, isShorts = true)
+            videoUseCase.getVideos(type, id, query, isShorts = true)
                 .catch { e ->
                     currentShortsType = null
                     currentShortsId = null
@@ -135,7 +160,6 @@ class VideoViewModel @Inject constructor(
 
         videos.forEachIndexed { index, video ->
             items.add(ShortsItem.Video(video))
-            // Insert ad every 5th item
             if (adUnit != null && (index + 1) % 5 == 0 && index != videos.lastIndex) {
                 items.add(ShortsItem.Ad(adUnit))
             }
@@ -143,13 +167,10 @@ class VideoViewModel @Inject constructor(
         return items
     }
 
-    private val _hubUiState = MutableStateFlow<HubUiState>(HubUiState.Loading)
-    val hubUiState = _hubUiState.asStateFlow()
-
     fun fetchVideoHub() {
         if (_hubUiState.value is HubUiState.Success) return
 
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _hubUiState.value = HubUiState.Loading
 
             analyticsHelper.logEvent(
@@ -159,7 +180,7 @@ class VideoViewModel @Inject constructor(
                 )
             )
 
-            videoRepository.getVideoHub()
+            videoUseCase.getVideoHub()
                 .catch { e ->
                     _hubUiState.value = HubUiState.Error(e.message ?: "Unknown Error")
                 }

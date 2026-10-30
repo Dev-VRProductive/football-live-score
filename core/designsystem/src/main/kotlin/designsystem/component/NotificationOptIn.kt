@@ -19,9 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -84,28 +82,6 @@ fun rememberEnableNotifications(): () -> Unit {
             context.openAppNotificationSettings()
         }
     }
-}
-
-@Composable
-fun NotificationAlertsDialog(
-    subject: String,
-    onTurnOn: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Outlined.NotificationsActive, contentDescription = null) },
-        title = { Text(stringResource(R.string.notification_prompt_title, subject)) },
-        text = { Text(stringResource(R.string.notification_prompt_body)) },
-        confirmButton = {
-            TextButton(onClick = onTurnOn) {
-                Text(stringResource(R.string.notification_prompt_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.not_now)) }
-        },
-    )
 }
 
 @Composable

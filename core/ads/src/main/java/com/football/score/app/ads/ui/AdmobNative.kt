@@ -51,7 +51,8 @@ import timber.log.Timber
 @Composable
 fun AdmobNative(
     adUnit: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAdFailed: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var nativeAd by remember(adUnit) { mutableStateOf(NativeAdManager.getAd(context, adUnit)) }
@@ -69,17 +70,23 @@ fun AdmobNative(
         }
 
         LaunchedEffect(adUnit) {
-            val request =
-                NativeAdRequest.Builder(adUnit, listOf(NativeAd.NativeAdType.NATIVE)).build()
-            NativeAdLoader.load(request, object : NativeAdLoaderCallback {
-                override fun onNativeAdLoaded(loadedNativeAd: NativeAd) {
-                    nativeAd = loadedNativeAd
-                }
+            try {
+                val request =
+                    NativeAdRequest.Builder(adUnit, listOf(NativeAd.NativeAdType.NATIVE)).build()
+                NativeAdLoader.load(request, object : NativeAdLoaderCallback {
+                    override fun onNativeAdLoaded(loadedNativeAd: NativeAd) {
+                        nativeAd = loadedNativeAd
+                    }
 
-                override fun onAdFailedToLoad(adError: LoadAdError) {
-                    Timber.e("Native ad failed to load in UI: ${adError.message}")
-                }
-            })
+                    override fun onAdFailedToLoad(adError: LoadAdError) {
+                        Timber.e("Native ad failed to load in UI: ${adError.message}")
+                        onAdFailed?.invoke()
+                    }
+                })
+            } catch (e: Exception) {
+                Timber.e(e, "Exception loading native ad: ${e.message}")
+                onAdFailed?.invoke()
+            }
         }
     } else {
         NativeAdViewWrapper(
@@ -104,23 +111,39 @@ private fun NativeAdViewWrapper(
     nativeAd: NativeAd,
     modifier: Modifier = Modifier
 ) {
+    var boundMediaView by remember { mutableStateOf<MediaView?>(null) }
+    var currentAdView by remember { mutableStateOf<NativeAdView?>(null) }
+
+    LaunchedEffect(currentAdView, nativeAd, boundMediaView) {
+        currentAdView?.let { adView ->
+            adView.registerNativeAd(nativeAd, boundMediaView)
+        }
+    }
+
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
             .padding(8.dp),
         factory = { context ->
             val adView = NativeAdView(context)
-            // We use a ComposeView inside the NativeAdView to render our "Excellent" UI
+            currentAdView = adView
             val composeView = androidx.compose.ui.platform.ComposeView(context).apply {
                 setContent {
-                    ExcellentNativeAdContent(nativeAd, adView)
+                    ExcellentNativeAdContent(
+                        nativeAd = nativeAd,
+                        adView = adView,
+                        onMediaViewCreated = { mediaView ->
+                            boundMediaView = mediaView
+                        }
+                    )
                 }
             }
             adView.addView(composeView)
             adView
         },
         update = { adView ->
-            adView.registerNativeAd(nativeAd, adView.mediaView)
+            currentAdView = adView
+            adView.registerNativeAd(nativeAd, boundMediaView)
         }
     )
 }
@@ -128,7 +151,8 @@ private fun NativeAdViewWrapper(
 @Composable
 private fun ExcellentNativeAdContent(
     nativeAd: NativeAd,
-    adView: NativeAdView
+    adView: NativeAdView,
+    onMediaViewCreated: ((MediaView) -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -269,11 +293,13 @@ private fun ExcellentNativeAdContent(
         ) {
             AndroidView(
                 factory = { context ->
-                    MediaView(context)
+                    MediaView(context).apply {
+                        onMediaViewCreated?.invoke(this)
+                    }
                 },
                 modifier = Modifier.fillMaxSize(),
                 update = { mediaView ->
-                    // Standard update if needed
+                    onMediaViewCreated?.invoke(mediaView)
                 }
             )
         }

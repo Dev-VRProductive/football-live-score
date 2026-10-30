@@ -70,6 +70,7 @@ import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
 import com.football.model.FixtureDetail
 import com.football.model.navigation.PlayerNav
+import com.football.score.matches.ui.detail.MatchDetailUiIntent
 import com.football.score.matches.ui.detail.MatchDetailViewModel
 import com.football.ui.ItemError
 import designsystem.F11Card
@@ -98,7 +99,9 @@ fun LineUpScreen(
             Result.Loading()
         )
     }
-    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.LINEUPS)
+    LaunchedEffect(Unit) {
+        matchDetailViewModel.logEvent(AnalyticsEvent.TabName.LINEUPS)
+    }
 
 
     var totalRows by remember { mutableIntStateOf(0) }
@@ -210,6 +213,19 @@ fun LineUpListScreen(
     var compareSheetPlayerId by remember { mutableStateOf<Int?>(null) }
     val onPlayerTap: (PlayerNav) -> Unit = { nav ->
         compareSheetPlayerId = nav.id.toIntOrNull()
+        val playerRating = lineUps?.flatMap { it?.startXI ?: emptyList() }
+            ?.find { it?.player?.id?.toString() == nav.id }
+            ?.player
+            ?.rating
+        if (!playerRating.isNullOrBlank()) {
+            matchDetailViewModel.onIntent(
+                MatchDetailUiIntent.LogPlayerRatingClicked(
+                    playerId = nav.id,
+                    playerName = nav.name,
+                    rating = playerRating
+                )
+            )
+        }
     }
 
     val showType = mutableListOf(
@@ -824,6 +840,16 @@ fun PlayerLayout(
                             .align(Alignment.TopEnd)
                             .clip(CircleShape)
                             .background(lineupRatingColorFor(rating?.toFloatOrNull() ?: 0f))
+                            .clickable {
+                                onPlayerClick.invoke(
+                                    PlayerNav(
+                                        id = id.toStringOrEmpty(),
+                                        teamName = teamName.toStringOrEmpty(),
+                                        name = name.toStringOrEmpty(),
+                                        logo = photo.toStringOrEmpty()
+                                    )
+                                )
+                            }
                             .padding(4.dp),
                         style = TextStyle(
                             fontWeight = FontWeight.Bold,

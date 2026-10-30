@@ -75,8 +75,16 @@ fun FollowingPlayer(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
 
             ) {
-                items(response) {
-                    FollowingPlayerItem(player = it, onPlayerClick = onPlayerClick)
+                items(
+                    items = response,
+                    key = { it.id ?: it.hashCode() },
+                    contentType = { "player_grid_item" }
+                ) { player ->
+                    FollowingPlayerItem(
+                        player = player,
+                        onPlayerClick = onPlayerClick,
+                        onRemove = { followingViewModel.removePlayerToFollowing(player) }
+                    )
                 }
             }
 
@@ -88,9 +96,8 @@ fun FollowingPlayer(
 private fun FollowingPlayerItem(
     player: Player,
     onPlayerClick: (PlayerNav) -> Unit,
-    followingViewModel: FavoritesViewModel = hiltViewModel(),
-
-    ) {
+    onRemove: () -> Unit
+) {
     F11Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -104,9 +111,7 @@ private fun FollowingPlayerItem(
                     .height(120.dp)
             ) {
                 FavBtn(
-                    onClick = {
-                        followingViewModel.removePlayerToFollowing(player)
-                    },
+                    onClick = onRemove,
                     modifier = Modifier
                         .padding(4.dp)
                         .align(Alignment.TopEnd),

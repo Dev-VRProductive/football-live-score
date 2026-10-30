@@ -1,5 +1,7 @@
 package com.football.score.matches.ui.detail
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -85,6 +88,15 @@ fun MatchHeader(
     onHeightMeasured: ((androidx.compose.ui.unit.Dp) -> Unit)? = null
 ) {
     val matchData = (matchDetailsResult as? Result.Success)?.data
+    // A match opened from a link carries only its id in the route, so the teams come from the loaded match
+    val homeTeam = matchData?.teams?.home
+    val awayTeam = matchData?.teams?.away
+    val homeTeamId = homeTeam?.id ?: matchDetailArgs.teamId1.toIntOrNull()
+    val awayTeamId = awayTeam?.id ?: matchDetailArgs.teamId2.toIntOrNull()
+    val homeName = homeTeam?.name?.takeIf { it.isNotBlank() } ?: matchDetailArgs.team1Name
+    val awayName = awayTeam?.name?.takeIf { it.isNotBlank() } ?: matchDetailArgs.team2Name
+    val homeLogo = homeTeam?.logo?.takeIf { it.isNotBlank() } ?: matchDetailArgs.team1Logo
+    val awayLogo = awayTeam?.logo?.takeIf { it.isNotBlank() } ?: matchDetailArgs.team2Logo
     val density = LocalDensity.current
 
     Column(
@@ -123,22 +135,22 @@ fun MatchHeader(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 FootImage(
-                    url = matchDetailArgs.team1Logo.toStringOrEmpty(),
+                    url = homeLogo.toStringOrEmpty(),
                     contentDescription = stringResource(R.string.home),
                     modifier = Modifier
                         .size(lerp(30.dp, 60.dp, progress))
                         .debounceClick {
                             onFlagClick?.invoke(
                                 TeamNav(
-                                    logo = matchDetailArgs.team1Logo,
-                                    name = matchDetailArgs.team1Name,
-                                    id = matchDetailArgs.teamId1
+                                    logo = homeLogo,
+                                    name = homeName,
+                                    id = homeTeamId?.toString() ?: matchDetailArgs.teamId1
                                 )
                             )
                         })
                 Spacer(modifier = Modifier.size(lerp(0.dp, 6.dp, progress)))
                 Text(
-                    text = matchDetailArgs.team1Name.toStringOrEmpty(),
+                    text = homeName.toStringOrEmpty(),
                     textAlign = TextAlign.Center,
                     fontSize = lerp(12.sp, 14.sp, progress),
                     lineHeight = 16.sp,
@@ -220,13 +232,46 @@ fun MatchHeader(
                                 )
                             }
                             if (this.fixture?.status?.short?.canShowElapsedTime() == true && this.fixture?.status?.elapsed != null) {
-                                Text(
-                                    text = "${this.fixture?.status?.elapsed}'",
-                                    color = Color.White,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    style = TextStyle(fontSize = 14.sp)
+                                val elapsed = this.fixture?.status?.elapsed
+                                val extra = this.fixture?.status?.extra
+                                val extraText = if (!extra.isNullOrBlank() && extra != "0") "+$extra" else ""
+                                // The minute the API sends and nothing more: the data has no seconds,
+                                // so a seconds clock would only be a guess. A blinking dot to its
+                                // right shows the match is live.
+                                val blink = rememberInfiniteTransition(label = "liveDot")
+                                val blinkPhase by blink.animateFloat(
+                                    initialValue = 0f,
+                                    targetValue = 1f,
+                                    animationSpec = infiniteRepeatable(tween(durationMillis = 1_000, easing = LinearEasing)),
+                                    label = "liveDotBlink"
                                 )
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 2.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    AnimatedContent(
+                                        targetState = "$elapsed$extraText'",
+                                        transitionSpec = { fadeIn(tween(250)).togetherWith(fadeOut(tween(200))) },
+                                        label = "liveMinuteText"
+                                    ) { minuteText ->
+                                        Text(
+                                            text = minuteText,
+                                            color = Color.White,
+                                            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(7.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFFFF3B30).copy(alpha = if (blinkPhase < 0.5f) 1f else 0.2f))
+                                    )
+                                }
                             }
                             Text(
                                 text = context.getLocalizedFixtureStatus(this.fixture?.status?.short.toStringOrEmpty()),
@@ -277,22 +322,22 @@ fun MatchHeader(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 FootImage(
-                    url = matchDetailArgs.team2Logo.toStringOrEmpty(),
+                    url = awayLogo.toStringOrEmpty(),
                     contentDescription = stringResource(R.string.away),
                     modifier = Modifier
                         .size(lerp(30.dp, 60.dp, progress))
                         .debounceClick {
                             onFlagClick?.invoke(
                                 TeamNav(
-                                    logo = matchDetailArgs.team2Logo,
-                                    name = matchDetailArgs.team2Name,
-                                    id = matchDetailArgs.teamId2
+                                    logo = awayLogo,
+                                    name = awayName,
+                                    id = awayTeamId?.toString() ?: matchDetailArgs.teamId2
                                 )
                             )
                         })
                 Spacer(modifier = Modifier.size(lerp(0.dp, 6.dp, progress)))
                 Text(
-                    text = matchDetailArgs.team2Name.toStringOrEmpty(),
+                    text = awayName.toStringOrEmpty(),
                     textAlign = TextAlign.Center,
                     fontSize = lerp(12.sp, 14.sp, progress),
                     lineHeight = 16.sp,
@@ -323,7 +368,7 @@ fun MatchHeader(
             ) {
                 // Home Scorers
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                    goals.filter { it?.team?.id == matchDetailArgs.teamId1.toInt() }.forEach { goal ->
+                    goals.filter { homeTeamId != null && it?.team?.id == homeTeamId }.forEach { goal ->
                         Text(
                             text = "${goal?.player?.name} ${goal?.time?.elapsed ?: ""}'${if (goal?.time?.extra != "0" && goal?.time?.extra != null) "+" + goal.time?.extra else ""}",
                             color = Color.White.copy(alpha = 0.9f),
@@ -350,7 +395,7 @@ fun MatchHeader(
 
                 // Away Scorers
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
-                    goals.filter { it?.team?.id == matchDetailArgs.teamId2.toInt() }.forEach { goal ->
+                    goals.filter { awayTeamId != null && it?.team?.id == awayTeamId }.forEach { goal ->
                         Text(
                             text = "${goal?.time?.elapsed ?: ""}'${if (goal?.time?.extra != "0" && goal?.time?.extra != null) "+" + goal.time?.extra else ""} ${goal?.player?.name}",
                             color = Color.White.copy(alpha = 0.9f),

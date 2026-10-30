@@ -24,6 +24,19 @@ fun NewsDetailScreen(
     viewModel: NewsDetailViewModel = hiltViewModel()
 ) {
     val articleResult by viewModel.articleDetail.collectAsStateWithLifecycle()
+    val startTime = androidx.compose.runtime.remember { System.currentTimeMillis() }
+
+    androidx.compose.runtime.DisposableEffect(articleResult) {
+        onDispose {
+            val durationSeconds = ((System.currentTimeMillis() - startTime) / 1000).coerceAtLeast(1)
+            val articleTitle = (articleResult as? Result.Success)?.data?.title ?: "News Article"
+            viewModel.logNewsArticleRead(
+                articleTitle = articleTitle,
+                durationSeconds = durationSeconds,
+                scrollDepth = 1.0f
+            )
+        }
+    }
 
     NewsDetailScreenContent(
         articleResult = articleResult,

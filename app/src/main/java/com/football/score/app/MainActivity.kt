@@ -26,12 +26,12 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -121,6 +121,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleDeepLink(intent: Intent) {
+        val notificationType = intent.extras?.getString("notification_type")
+        val fixtureId = intent.extras?.getString("fixture_id")
+        if (!notificationType.isNullOrEmpty() || !fixtureId.isNullOrEmpty()) {
+            mainViewModel.trackPushNotificationTapped(
+                notificationType = notificationType ?: "general",
+                fixtureId = fixtureId ?: "",
+                alertType = intent.extras?.getString("alert_kind") ?: "unknown"
+            )
+        }
         val deepLink = intent.extras?.getString("deeplink") // from FCM data payload
         if (!deepLink.isNullOrEmpty()) {
             Timber.d("DeepLink:  Handling: $deepLink")
@@ -244,14 +253,14 @@ class MainActivity : ComponentActivity() {
             }
 
             val snackbarHostState = remember { SnackbarHostState() }
-            val hasUsedFor7Days by mainViewModel.hasUsedFor7Days.collectAsState()
+            val hasUsedFor7Days by mainViewModel.hasUsedFor7Days.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) {
                 mainViewModel.saveInstallTime()
             }
             if (hasUsedFor7Days) {
                 inAppReview.requestReview()
             }
-            val inAppUpdateCompleted by mainViewModel.appUpdateComplete.collectAsState()
+            val inAppUpdateCompleted by mainViewModel.appUpdateComplete.collectAsStateWithLifecycle()
             val scope = rememberCoroutineScope()
 
             CompositionLocalProvider(

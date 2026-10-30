@@ -1,6 +1,13 @@
 package com.football.score.league.detail
 
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import com.football.ui.alerts.AlertSheetHost
+import com.football.ui.alerts.rememberAlertSheetState
+import com.football.ui.alerts.AlertBellButton
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,10 +30,9 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -106,6 +111,19 @@ fun LeagueDetailScreen(
 
     val isFollowing by viewModel.isLeagueFollowing.collectAsStateWithLifecycle(initialValue = false)
     val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
+    val alertSelection by viewModel.alertSelection.collectAsStateWithLifecycle()
+    val alertSheet = rememberAlertSheetState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    AlertSheetHost(
+        state = alertSheet,
+        selection = alertSelection,
+        name = leagueItem?.league?.name.orEmpty(),
+        imageUrl = leagueItem?.league?.logo,
+        subtitle = leagueItem?.country?.name,
+        snackbarHostState = snackbarHostState,
+        onPresetSelected = viewModel::onAlertPresetSelected,
+        onKindToggled = viewModel::onAlertKindToggled,
+    )
     var adUnit by remember { mutableStateOf<com.football.model.AdUnit?>(null) }
 
     val context = LocalContext.current
@@ -127,16 +145,19 @@ fun LeagueDetailScreen(
         }
     }
 
-    val toolbarHeight = 80.dp
+    // The bar below the status bar keeps a full 56dp, so its round buttons stay round
+    val toolbarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
     var headerHeight by remember { mutableStateOf(160.dp) }
     val maxScroll = with(LocalDensity.current) { (headerHeight - toolbarHeight).toPx() }
     var scrollOffset by remember { mutableFloatStateOf(0f) }
 
+    // The header is measured after the first frame, so each scroll reads the latest limit
+    val currentMaxScroll by rememberUpdatedState(maxScroll)
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val delta = available.y
-                val newOffset = (scrollOffset + delta).coerceIn(-maxScroll, 0f)
+                val newOffset = (scrollOffset + delta).coerceIn(-currentMaxScroll, 0f)
                 val consumed = newOffset - scrollOffset
                 scrollOffset = newOffset
                 return Offset(0f, consumed)
@@ -170,7 +191,11 @@ fun LeagueDetailScreen(
                         .clipToBounds()
                 ) {
                     LeagueHeaderContent(
-                        viewModel = viewModel,
+                        logo = viewModel.logo,
+                        name = viewModel.name,
+                        country = leagueItem?.country?.name,
+                        hasValidLeagueId = leagueItem?.league?.id != null,
+                        onDominantColorCalculated = viewModel::updateTabColor,
                         progress = scrollProgress,
                         onHeightMeasured = {
                             headerHeight = it
@@ -206,11 +231,21 @@ fun LeagueDetailScreen(
                             leagueItem?.league?.let { league ->
                                 Row {
                                     SmallSpace()
+                                    val alerts = alertSelection
+                                    if (isFollowing && alerts != null) {
+                                        AlertBellButton(
+                                            alertsOn = alerts.kinds.isNotEmpty(),
+                                            onClick = alertSheet::open,
+                                            modifier = Modifier.align(Alignment.CenterVertically),
+                                        )
+                                        SmallSpace()
+                                    }
                                     HeaderFavUnFavBtn(
                                         onFollowClick = {
                                             if (it) {
                                                 viewModel.logFavoriteAction()
                                                 viewModel.addLeagueToFollowing(league)
+                                                alertSheet.openAfterFollow()
                                             } else {
                                                 viewModel.removeLeagueToFollowing(league)
                                             }
@@ -242,6 +277,7 @@ fun LeagueDetailScreen(
                     )
                 }
             }
+            SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
         }
 
         if (adUnit != null) {
@@ -256,77 +292,16 @@ fun LeagueDetailScreen(
     }
 }
 
-/**
- * 🔹 Separate Composable for Year Dropdown - shows two-year format e.g. "2024/2025" but passes
- * only the actual API year when selected.
- */
-@Composable
-fun LeagueYearDropdown(
-    selectedYear: Int?,
-    seasons: List<Int>?,
-    fullSeasons: List<com.football.model.Leagues.Response.Season?>? = null,
-    onYearSelected: (Int) -> Unit
-) {
-    var leagueExpand by remember { mutableStateOf(false) }
-
-    /** Format a single year int into display string e.g. 2024 -> "2024/2025" */
-    fun formatYear(year: Int): String {
-        val season = fullSeasons?.firstOrNull { it?.year == year }
-        val startY = season?.start?.take(4)?.toIntOrNull()
-        val endY = season?.end?.take(4)?.toIntOrNull()
-        return if (startY != null && endY != null && endY > startY) "$startY/$endY"
-        else year.toString()
-    }
-
-    selectedYear?.let { year ->
-        Box {
-            Row(
-                modifier = Modifier.clickable { leagueExpand = !leagueExpand },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    formatYear(year),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.size(4.dp))
-                Image(
-                    imageVector = Icons.Outlined.KeyboardArrowDown,
-                    colorFilter = ColorFilter.tint(Color.White),
-                    contentDescription = stringResource(R.string.season),
-                    modifier = Modifier.align(Alignment.CenterVertically)
-                )
-            }
-
-            DropdownMenu(
-                expanded = leagueExpand,
-                onDismissRequest = { leagueExpand = false },
-                modifier = Modifier.width(130.dp)
-            ) {
-                seasons?.forEach { y ->
-                    DropdownMenuItem(
-                        onClick = {
-                            leagueExpand = false
-                            onYearSelected(y)
-                        },
-                        text = { Text(text = formatYear(y)) },
-                        modifier = Modifier.background(MaterialTheme.colorScheme.onPrimary)
-                    )
-                }
-            }
-        }
-    }
-}
-
-
 @Composable
 fun LeagueHeaderContent(
-    viewModel: LeagueDetailViewModel,
+    logo: String?,
+    name: String?,
+    country: String?,
+    hasValidLeagueId: Boolean,
+    onDominantColorCalculated: (Long) -> Unit,
     progress: Float,
     onHeightMeasured: ((Dp) -> Unit)? = null
 ) {
-    val leagueItem by viewModel.leagueItem.collectAsStateWithLifecycle(initialValue = null)
     val density = LocalDensity.current
 
     Column(
@@ -334,7 +309,7 @@ fun LeagueHeaderContent(
             .fillMaxWidth()
             .wrapContentHeight()
             .onGloballyPositioned { coordinates ->
-                if (progress > 0.95f && leagueItem?.league?.id != null) {
+                if (progress > 0.95f && hasValidLeagueId) {
                     onHeightMeasured?.invoke(with(density) { coordinates.size.height.toDp() })
                 }
             }
@@ -354,7 +329,7 @@ fun LeagueHeaderContent(
             val context = LocalContext.current
             val painter = rememberAsyncImagePainter(
                 model = ImageRequest.Builder(context)
-                    .data(viewModel.logo.toStringOrEmpty())
+                    .data(logo.toStringOrEmpty())
                     .allowHardware(false)
                     .size(coil.size.Size.ORIGINAL)
                     .build()
@@ -369,7 +344,7 @@ fun LeagueHeaderContent(
 
             bitmap?.let {
                 getLeagueColor(it) { color ->
-                    viewModel.updateTabColor(color)
+                    onDominantColorCalculated(color)
                 }
             }
 
@@ -385,14 +360,13 @@ fun LeagueHeaderContent(
 
             Column(modifier = Modifier.weight(0.5f)) {
                 Text(
-                    text = viewModel.name.toStringOrEmpty(),
+                    text = name.toStringOrEmpty(),
                     textAlign = TextAlign.Start,
                     fontSize = lerp(16.sp, 18.sp, progress),
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
                 // Country name (e.g. "England", skip "World" for international competitions)
-                val country = leagueItem?.country?.name
                 if (!country.isNullOrEmpty() && country != "World") {
                     Text(
                         text = country,

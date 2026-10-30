@@ -149,6 +149,13 @@ object DatabaseMigrations {
             )
         }
     }
+
+    val MIGRATION_9_10 = object : Migration(9, 10) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            // Per-item match alert choices (new in v10). See AlertPreferenceEntity.
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `alert_preferences` (`entity` TEXT NOT NULL, `entity_id` TEXT NOT NULL, `kinds` TEXT NOT NULL, `expires_at` INTEGER, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`entity`, `entity_id`))"
+            )
+        }
+    }
 }
-
-

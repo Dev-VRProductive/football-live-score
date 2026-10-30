@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,7 +91,9 @@ fun EventScreen(
     val coroutineScope = rememberCoroutineScope()
     val matchDetails by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle(initialValue = Result.Loading())
 
-    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.EVENTS)
+    LaunchedEffect(Unit) {
+        matchDetailViewModel.logEvent(AnalyticsEvent.TabName.EVENTS)
+    }
 
     val onRefresh: () -> Unit = {
         isRefreshing = true
@@ -545,20 +548,12 @@ private fun EventContent(
 
 @Composable
 private fun EventIcon(event: FixtureDetail.Response.Event) {
-    val eventIcon = event.type.toStringOrEmpty().handleEvent()
-    if (event.type.toStringOrEmpty().isGoal()) {
-        Image(
-            painter = painterResource(id = R.drawable.goal_event),
-            modifier = Modifier.size(18.dp),
-            contentDescription = null
-        )
-    } else {
-        Image(
-            painter = painterResource(id = eventIcon),
-            modifier = Modifier.size(18.dp),
-            contentDescription = null
-        )
-    }
+    val eventIcon = handleEvent(event.type, event.detail ?: event.comments)
+    Image(
+        painter = painterResource(id = eventIcon),
+        modifier = Modifier.size(18.dp),
+        contentDescription = event.detail ?: event.type
+    )
 }
 
 

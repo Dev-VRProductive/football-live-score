@@ -41,4 +41,5 @@ interface NiaNetworkDataSource {
     suspend fun getPollStats(fixtureId: Int): PollStats
     suspend fun submitVote(request: PollVoteRequest): retrofit2.Response<Unit>
     suspend fun getAdsConfig(): com.football.model.NetworkAdsConfig
+    suspend fun getFavoritesBootstrap(country: String? = null): com.football.model.FavoritesBootstrapResponse
 }

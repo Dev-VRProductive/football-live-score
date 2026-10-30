@@ -8,201 +8,160 @@ import com.football.analytics.AnalyticsEvent.ParamKeys.Companion.SEARCH_TYPE
 import com.football.analytics.AnalyticsHelper
 import com.football.common.extensions.toStringOrEmpty
 import com.football.common.result.Result
-import com.football.domain.domain.LeagueUseCase
-import com.football.domain.domain.MatchUseCase
-import com.football.domain.domain.PlayerUseCase
-import com.football.domain.domain.TeamUseCase
+import com.football.domain.domain.SearchUseCase
 import com.football.model.FixtureQuery
 import com.football.model.Fixtures
-import com.football.model.Leagues
 import com.football.model.ListItem
 import com.football.model.Player
-import com.football.model.PlayerQuery
-import com.football.model.TeamQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import java.time.ZoneId
 import javax.inject.Inject
 
+sealed interface SearchUiIntent {
+    data class SearchLeague(val query: String) : SearchUiIntent
+    data class SearchTeam(val query: String) : SearchUiIntent
+    data class SearchPlayer(val query: String) : SearchUiIntent
+    data class SearchInMatches(val query: String) : SearchUiIntent
+    data class LoadMatchesForDate(val date: String) : SearchUiIntent
+    data class UpdateDate(val date: String) : SearchUiIntent
+}
+
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    val savedStateHandle: SavedStateHandle,
-    private val leagueUseCase: LeagueUseCase,
-    private val teamUseCase: TeamUseCase,
-    private val playerUseCase: PlayerUseCase,
-    private val matchUseCase: MatchUseCase,
-    private val analyticsHelper: AnalyticsHelper
+    private val savedStateHandle: SavedStateHandle,
+    private val searchUseCase: SearchUseCase,
+    private val analyticsHelper: AnalyticsHelper,
+    private val analyticsManager: com.football.analytics.AnalyticsManager = com.football.analytics.AnalyticsManager(analyticsHelper),
 ) : ViewModel() {
-    private var _items = MutableStateFlow<Result<List<ListItem?>>>(Result.Loading())
+
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Timber.e(throwable, "SearchViewModel unhandled coroutine exception")
+        _items.value = Result.Error(Exception(throwable.message ?: "An unexpected error occurred"))
+    }
+
+    private val _items = MutableStateFlow<Result<List<ListItem?>>>(Result.Loading())
     val items: Flow<Result<List<ListItem?>>> get() = _items
-    private var matchItems: ArrayList<Fixtures.Response?> = arrayListOf()
+
+    private var matchItems: List<Fixtures.Response> = emptyList()
+
     private val _selectedDate = MutableStateFlow(savedStateHandle.get<String>("date") ?: "")
-    val selectedDate: StateFlow<String> = _selectedDate
+    val selectedDate: StateFlow<String> = _selectedDate.asStateFlow()
+
     private var searchType: String = ""
 
-    // Backs the "trending" chip row shown on the empty Players search state — reuses the
-    // same suggested-players source the onboarding flow already uses, rather than a
-    // search-specific "popular" endpoint the API doesn't have.
     private val _trendingPlayers = MutableStateFlow<List<Player>>(emptyList())
-    val trendingPlayers: StateFlow<List<Player>> = _trendingPlayers
+    val trendingPlayers: StateFlow<List<Player>> = _trendingPlayers.asStateFlow()
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            playerUseCase.getSuggestedPlayers().collectLatest { result ->
+        loadTrendingPlayers()
+    }
+
+    private fun loadTrendingPlayers() {
+        viewModelScope.launch(Dispatchers.IO + exceptionHandler) {
+            searchUseCase.getSuggestedPlayers().collectLatest { result ->
                 if (result is Result.Success) {
-                    _trendingPlayers.value = result.data.players.filterNotNull()
+                    _trendingPlayers.value = result.data
                 }
             }
         }
     }
 
-    private var cachedLeagues: Pair<List<ListItem>, List<ListItem>>? = null
-    fun searchLeague(league: String) {
-
-        viewModelScope.launch(Dispatchers.IO) {
-            if (searchType != SearchType.Leagues.name) {
-
-                analyticsHelper.logEvent(
-                    AnalyticsEvent(
-                        AnalyticsEvent.Types.SEARCH_TYPE,
-                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "leagues"))
-                    )
-                )
-                searchType = SearchType.Leagues.name
-            }
-            if (cachedLeagues != null) {
-                cachedLeagues?.second?.filter {
-                    it is Leagues.Response && (it.league?.name?.contains(
-                        league,
-                        true
-                    ) == true || it.country?.name?.contains(
-                        league,
-                        true
-                    ) == true)
-                }?.let {
-                    _items.value = Result.Success(it)
-                }
-            } else {
-                leagueUseCase.getLeaguesData().collectLatest { result ->
-                    if (result is Result.Success) {
-                        cachedLeagues = result.data
-                        cachedLeagues?.second?.filter {
-                            it is Leagues.Response && (it.league?.name?.contains(
-                                league,
-                                true
-                            ) == true || it.country?.name?.contains(
-                                league,
-                                true
-                            ) == true)
-                        }?.let {
-                            _items.value = Result.Success(it)
-                        }
-
-                    }
-                }
-            }
-
-
+    fun dispatch(intent: SearchUiIntent) {
+        when (intent) {
+            is SearchUiIntent.SearchLeague -> searchLeague(intent.query)
+            is SearchUiIntent.SearchTeam -> searchTeam(intent.query)
+            is SearchUiIntent.SearchPlayer -> searchPlayer(intent.query)
+            is SearchUiIntent.SearchInMatches -> searchInMatch(intent.query)
+            is SearchUiIntent.LoadMatchesForDate -> getMatchForToday(intent.date)
+            is SearchUiIntent.UpdateDate -> updateDate(intent.date)
         }
+    }
 
+    fun searchLeague(league: String) {
+        trackSearchType(SearchType.Leagues.name, "leagues")
+        viewModelScope.launch(Dispatchers.IO + exceptionHandler) {
+            searchUseCase.searchLeagues(league).collectLatest { result ->
+                _items.value = result
+                if (result is Result.Success) {
+                    logSearchExecuted(league, result.data.size)
+                }
+            }
+        }
     }
 
     fun searchTeam(team: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (searchType != SearchType.Leagues.name) {
-
-                analyticsHelper.logEvent(
-                    AnalyticsEvent(
-                        AnalyticsEvent.Types.SEARCH_TYPE,
-                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "teams"))
-                    )
-                )
-                searchType = SearchType.Teams.name
-
-            }
-            if (team.isNotEmpty() && team.length > 3) {
-                teamUseCase.getTeams(TeamQuery(search = team)).collectLatest {
-                    when (it) {
-                        is Result.Success -> {
-                            val response = it.data.response
-                            if (response.isEmpty() == true) {
-                                _items.emit(Result.Error(Exception("No Data found")))
-
-                            } else {
-                                _items.emit(Result.Success(response))
-                            }
-
-                        }
-
-                        is Result.Error -> {
-                            _items.emit(Result.Error(it.exception))
-                        }
-
-                        is Result.Loading -> {
-                            _items.emit(Result.Loading())
-
-                        }
-                    }
+        trackSearchType(SearchType.Teams.name, "teams")
+        viewModelScope.launch(Dispatchers.IO + exceptionHandler) {
+            searchUseCase.searchTeams(team).collectLatest { result ->
+                _items.value = result
+                if (result is Result.Success) {
+                    logSearchExecuted(team, result.data.size)
                 }
-            } else {
-                _items.emit(Result.Success(emptyList()))
-
             }
-
         }
-
     }
 
     fun searchPlayer(player: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (searchType != SearchType.Players.name) {
-
-                analyticsHelper.logEvent(
-                    AnalyticsEvent(
-                        AnalyticsEvent.Types.SEARCH_TYPE,
-                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "players"))
-                    )
-                )
-                searchType = SearchType.Players.name
-
-            }
-            if (player.isNotEmpty() && player.length > 3) {
-
-                playerUseCase.getProfile(PlayerQuery(search = player)).collectLatest {
-                    when (it) {
-                        is Result.Success -> {
-                            val response = it.data.response
-                            if (response?.isEmpty() == true) {
-                                _items.emit(Result.Error(Exception("No Data found")))
-
-                            } else {
-                                _items.emit(Result.Success(response!!))
-                            }
-
-                        }
-
-                        is Result.Error -> {
-                            _items.emit(Result.Error(it.exception))
-                        }
-
-                        is Result.Loading -> {
-                            _items.emit(Result.Loading())
-
-                        }
-                    }
+        trackSearchType(SearchType.Players.name, "players")
+        viewModelScope.launch(Dispatchers.IO + exceptionHandler) {
+            searchUseCase.searchPlayers(player).collectLatest { result ->
+                _items.value = result
+                if (result is Result.Success) {
+                    logSearchExecuted(player, result.data.size)
                 }
-            } else {
-                _items.emit(Result.Success(emptyList()))
-                //  _error.emit(false)
             }
-
         }
+    }
 
+    fun getMatchForToday(date: String) {
+        trackSearchType(SearchType.Matches.name, "matches")
+        val query = FixtureQuery(date = date, timezone = ZoneId.systemDefault().toString())
+        viewModelScope.launch(Dispatchers.IO + exceptionHandler) {
+            searchUseCase.getMatchesByDate(query).collectLatest { result ->
+                when (result) {
+                    is Result.Success -> {
+                        matchItems = result.data
+                        _items.value = Result.Success(result.data)
+                    }
+                    is Result.Error -> _items.value = Result.Error(result.exception)
+                    is Result.Loading -> _items.value = Result.Loading()
+                }
+            }
+        }
+    }
+
+    fun searchInMatch(query: String) {
+        val filtered = searchUseCase.filterMatches(matchItems, query)
+        _items.value = Result.Success(filtered)
+        logSearchExecuted(query, filtered.size)
+    }
+
+    fun logSearchExecuted(query: String, resultsCount: Int) {
+        analyticsManager.trackSearchExecuted(searchQuery = query, resultsCount = resultsCount)
+    }
+
+    fun logSearchResultClicked(query: String, resultType: String, resultId: String, position: Int) {
+        analyticsManager.trackSearchResultClicked(
+            searchQuery = query,
+            resultType = resultType,
+            resultId = resultId,
+            position = position
+        )
+    }
+
+    fun updateDate(newDate: String?) {
+        val cleanDate = newDate.toStringOrEmpty()
+        _selectedDate.value = cleanDate
+        savedStateHandle["date"] = cleanDate
     }
 
     fun getType(type: String, chipItems: List<String>): String {
@@ -214,73 +173,16 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun getMatchForToday(date: String) {
-        val query = FixtureQuery(date = date, timezone = ZoneId.systemDefault().toString())
-
-        viewModelScope.launch(Dispatchers.IO) {
-            if (searchType != SearchType.Matches.name) {
-
-                analyticsHelper.logEvent(
-                    AnalyticsEvent(
-                        AnalyticsEvent.Types.SEARCH_TYPE,
-                        listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, "matches"))
-                    )
+    private fun trackSearchType(type: String, analyticsValue: String) {
+        if (searchType != type) {
+            analyticsHelper.logEvent(
+                AnalyticsEvent(
+                    AnalyticsEvent.Types.SEARCH_TYPE,
+                    listOf(AnalyticsEvent.Param(key = SEARCH_TYPE, analyticsValue))
                 )
-                searchType = SearchType.Matches.name
-
-            }
-            _items.emit(Result.Loading())
-            matchUseCase.getSearchMatches(
-                query
-            ).collectLatest {
-                when (it) {
-                    is Result.Error -> {
-                        _items.emit(Result.Error(it.exception))
-                    }
-
-                    is Result.Loading<*> -> {
-                    }
-
-                    is Result.Success<*> -> {
-                        _items.emit(it as Result<List<ListItem?>>)
-
-                        val ii = it as Result.Success<List<ListItem>>
-                        matchItems.clear()
-                        ii.data.map {
-                            if (it is Fixtures.Response) {
-                                matchItems.add(it)
-                            }
-                        }
-
-
-                    }
-                }
-            }
+            )
+            searchType = type
         }
-    }
-
-    fun searchInMatch(query: String) {
-        val normalizedQuery = query.trim().lowercase()
-
-        val items = matchItems.filterNotNull().filter { item ->
-            val leagueName = item.league?.name.orEmpty().lowercase()
-            val homeTeam = item.teams?.home?.name.orEmpty().lowercase()
-            val awayTeam = item.teams?.away?.name.orEmpty().lowercase()
-            val country = item.league?.country.orEmpty().lowercase()
-
-            leagueName.contains(normalizedQuery) ||
-                    homeTeam.contains(normalizedQuery) ||
-                    awayTeam.contains(normalizedQuery) ||
-                    country.contains(normalizedQuery)
-        }
-        viewModelScope.launch {
-            _items.emit(Result.Success(items))
-        }
-    }
-
-    fun updateDate(newDate: String?) {
-        _selectedDate.value = newDate.toStringOrEmpty()
-        savedStateHandle["date"] = newDate
     }
 
     enum class SearchType {

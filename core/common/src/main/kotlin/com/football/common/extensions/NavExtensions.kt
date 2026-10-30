@@ -62,6 +62,23 @@ data class WebRoute(
 data class TeamDetailRoute(val teamId: String, val teamName: String, val logo: String)
 
 @Serializable
+data class CompareTeamRoute(
+    val teamId1: String,
+    val team1Name: String,
+    val team1Logo: String,
+    val teamId2: String = "",
+    val team2Name: String = "",
+    val team2Logo: String = ""
+)
+
+@Serializable
+data class SelectTeamForCompareRoute(
+    val slot: Int = 2,
+    val leagueId: Int = 0,
+    val currentTeamId: String = ""
+)
+
+@Serializable
 data class VideoDetailRoute(val videoId: String)
 
 fun NavController.navigateToPlayerDetail(player: PlayerNav) {
@@ -145,6 +162,40 @@ fun NavController.navigateToLeagueDetail(league: League) {
 
 fun NavController.navigateToVideoDetail(videoId: String) {
     navigate(route = VideoDetailRoute(videoId = videoId))
+}
+
+fun NavController.navigateToCompareTeam(
+    teamId1: String,
+    team1Name: String,
+    team1Logo: String,
+    teamId2: String = "",
+    team2Name: String = "",
+    team2Logo: String = ""
+) {
+    navigate(
+        CompareTeamRoute(
+            teamId1 = teamId1,
+            team1Name = team1Name,
+            team1Logo = team1Logo,
+            teamId2 = teamId2,
+            team2Name = team2Name,
+            team2Logo = team2Logo
+        )
+    )
+}
+
+fun NavController.navigateToSelectTeamForCompare(
+    slot: Int = 2,
+    leagueId: Int = 0,
+    currentTeamId: String = ""
+) {
+    navigate(
+        SelectTeamForCompareRoute(
+            slot = slot,
+            leagueId = leagueId,
+            currentTeamId = currentTeamId
+        )
+    )
 }
 
 fun NavController.onBack() {

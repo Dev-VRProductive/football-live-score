@@ -9,7 +9,8 @@ android {
     defaultConfig {
         minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
+        // Emulators are fine for generating the baseline profile, but StartupBenchmark's timings
+        // are only meaningful on a real device, so its emulator error is left on
         testInstrumentationRunnerArguments["androidx.benchmark.killProcessDelayMillis"] = "2000"
     }
 
@@ -23,16 +24,8 @@ android {
             dimension = "contentType"
         }
     }
-
-    buildTypes {
-        // This benchmark buildType is used for benchmarking, and should function like release
-        // (for accurate measurements), but keep debuggable=true so profiling tools can attach.
-        create("benchmark") {
-            isDebuggable = true
-            signingConfig = signingConfigs.getByName("debug")
-            matchingFallbacks += listOf("release")
-        }
-    }
+    // No custom build type: the baselineprofile plugin creates the app variants these tests run
+    // against (nonMinifiedRelease for generating, benchmarkRelease for StartupBenchmark).
 }
 
 baselineProfile {

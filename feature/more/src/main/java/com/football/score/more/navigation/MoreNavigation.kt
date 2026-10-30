@@ -5,24 +5,32 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
 import com.football.common.extensions.WebRoute
+import com.football.score.more.MoreScreen
 import com.football.score.more.SecureWebViewScreen
-import com.football.score.more.SettingsScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
-object SettingRoute
+object MoreRoute
+
+typealias SettingRoute = MoreRoute
 
 
 fun NavController.navigateToMore(navOptions: NavOptions) =
-    navigate(route = SettingRoute, navOptions)
+    navigate(route = MoreRoute, navOptions)
 
 fun NavGraphBuilder.moreScreen(
     onWebPage: (String, String) -> Unit,
     onVideoDetail: (String) -> Unit,
+    onVideosClick: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
-    composable<SettingRoute> {
-        SettingsScreen(onWebPage = onWebPage, onVideoDetail = onVideoDetail, onBack = onBack)
+    composable<MoreRoute> {
+        MoreScreen(
+            onWebPage = onWebPage,
+            onVideoDetail = onVideoDetail,
+            onVideosClick = onVideosClick,
+            onBack = onBack
+        )
     }
 }
 

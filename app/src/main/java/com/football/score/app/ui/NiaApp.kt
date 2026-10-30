@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -143,6 +144,18 @@ fun NiaApp(
     var onExpandAllLeagues by remember { mutableStateOf<() -> Unit>({}) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
+    val isOffline by appState.isOffline.collectAsStateWithLifecycle()
+    LaunchedEffect(isOffline) {
+        if (isOffline) {
+            val destinationName = currentDestination?.route ?: "main"
+            niaAppViewModel.trackOfflineModeTriggered(destinationName)
+            snackbarHostState.showSnackbar(
+                message = context.getString(com.football.common.R.string.no_internet_message),
+                duration = androidx.compose.material3.SnackbarDuration.Short
+            )
+        }
+    }
+
     LaunchedEffect(Unit) {
         niaAppViewModel.getHomeAdUnit().collectLatest {
             if (it != null) {
@@ -177,7 +190,6 @@ fun NiaApp(
             }
             lastClickTime = currentTime
         },
-        onSettingsClick = { appState.navigateToSettings() },
         onSearch = { query ->
             searchType = query
             showSearch = true
@@ -256,10 +268,9 @@ fun NiaAppContent(
     currentMatch: String,
     onCurrentMatchChange: (String) -> Unit,
     onNavigateToTopLevel: (TopLevelDestination) -> Unit,
-    onSettingsClick: () -> Unit = {},
     onSearch: (String) -> Unit,
     onMatchScheduleClick: () -> Unit,
-    matchesSortByTime: Boolean = false,
+    matchesSortByTime: Boolean = true,
     onToggleMatchesSortByTime: () -> Unit = {},
     onCollapseAllLeagues: () -> Unit = {},
     onExpandAllLeagues: () -> Unit = {},
@@ -354,7 +365,7 @@ fun NiaAppContent(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
-                if (currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO && adUnit != null) {
+                if (currentTopLevelDestination != null && adUnit != null) {
                     FormatAd(
                         modifier = Modifier.fillMaxWidth(),
                         adUnit = adUnit
@@ -373,9 +384,11 @@ fun NiaAppContent(
                         ),
                     ),
             ) {
-                // Show the top app bar on top level destinations.
+                // Show the top app bar on top level destinations (except More and News shorts, which host their own headers).
                 val shouldShowTopAppBar =
-                    currentTopLevelDestination != null && currentTopLevelDestination != TopLevelDestination.VIDEO
+                    currentTopLevelDestination != null &&
+                    currentTopLevelDestination != TopLevelDestination.MORE &&
+                    currentTopLevelDestination != TopLevelDestination.NEWS
 
                 if (shouldShowTopAppBar) {
                     MyTopAppBarWithNavigation(
@@ -385,8 +398,7 @@ fun NiaAppContent(
                         sortByTime = matchesSortByTime,
                         onToggleSortByTime = onToggleMatchesSortByTime,
                         onCollapseAllLeagues = onCollapseAllLeagues,
-                        onExpandAllLeagues = onExpandAllLeagues,
-                        onSettingsClick = onSettingsClick
+                        onExpandAllLeagues = onExpandAllLeagues
                     )
                 }
 
@@ -504,7 +516,6 @@ fun NiaAppPreview() {
             currentMatch = "",
             onCurrentMatchChange = {},
             onNavigateToTopLevel = {},
-            onSettingsClick = {},
             onSearch = {},
             onMatchScheduleClick = {}
         ) { padding, _ ->

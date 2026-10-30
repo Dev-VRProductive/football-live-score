@@ -51,6 +51,7 @@ fun OnboardingLeagueScreen(
     viewModel: OnboardingViewModel = hiltViewModel()
 ) {
     val leaguesState by viewModel.leagues.collectAsStateWithLifecycle(Result.Loading())
+    val favoriteLeagues by viewModel.favoriteLeagues.collectAsStateWithLifecycle()
 
     var searchQuery by remember { mutableStateOf(TextFieldValue("")) } // Search state
 
@@ -82,7 +83,7 @@ fun OnboardingLeagueScreen(
                 if (items.first.isEmpty()) {
                     Error(errorType = ErrorType.NoResult)
                 } else {
-                    val filteredLeagues = remember(items.second, searchQuery.text) {
+                    val filteredLeagues = remember(items.second, searchQuery.text, favoriteLeagues) {
                         items.second.filter { item ->
                             item is Leagues.Response &&
                                     (item.league?.name?.contains(
@@ -93,7 +94,12 @@ fun OnboardingLeagueScreen(
                                                 searchQuery.text,
                                                 ignoreCase = true
                                             ) == true)
-                        }
+                        }.sortedWith(
+                            compareByDescending { item ->
+                                val id = (item as? Leagues.Response)?.league?.id?.toStringOrEmpty()
+                                id != null && favoriteLeagues.contains(id)
+                            }
+                        )
                     }
 
                     LazyColumn(Modifier.fillMaxSize()) {
@@ -113,14 +119,26 @@ fun OnboardingLeagueScreen(
                             items = filteredLeagues,
                             key = { item ->
                                 (item as? Leagues.Response)?.league?.id ?: item.hashCode()
-                            }
+                            },
+                            contentType = { "LeagueItem" }
                         ) { item ->
                             if (item is Leagues.Response) {
+                                val isFollowing = item.league?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
                                 F11Card(
                                     modifier = Modifier
                                         .padding(top = 5.dp, bottom = 5.dp)
                                 ) {
-                                    LeagueItem(leagueItem = item, viewModel)
+                                    LeagueItem(
+                                        leagueItem = item,
+                                        isFollowing = isFollowing,
+                                        onToggleFavorite = { league ->
+                                            if (isFollowing) {
+                                                viewModel.removeLeagueFromFollowing(league)
+                                            } else {
+                                                viewModel.addLeagueToFollowing(league)
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -135,22 +153,12 @@ fun OnboardingLeagueScreen(
 @Composable
 fun LeagueItem(
     leagueItem: Leagues.Response,
-    viewModel: OnboardingViewModel
+    isFollowing: Boolean,
+    onToggleFavorite: (com.football.model.League) -> Unit
 ) {
-    val favoriteLeagues by viewModel.favoriteLeagues.collectAsState()
-
-    // Ensure `isFollowing` updates reactively when `favoriteLeagues` changes
-    val isFollowing = remember(favoriteLeagues, leagueItem.league?.id) {
-        leagueItem.league?.id?.let { favoriteLeagues.contains(it.toStringOrEmpty()) } == true
-    }
-
     val toggleFavorite: () -> Unit = {
         leagueItem.league?.let { league ->
-            if (isFollowing) {
-                viewModel.removeLeagueFromFollowing(league)
-            } else {
-                viewModel.addLeagueToFollowing(league)
-            }
+            onToggleFavorite(league)
         }
     }
 

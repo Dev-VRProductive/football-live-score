@@ -72,8 +72,16 @@ fun FavoritesTeam(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
 
             ) {
-                items(response) {
-                    FavoriteTeamItem(team = it, onTeamClick = onTeamClick)
+                items(
+                    items = response,
+                    key = { it.id ?: it.hashCode() },
+                    contentType = { "team_grid_item" }
+                ) { team ->
+                    FavoriteTeamItem(
+                        team = team,
+                        onTeamClick = onTeamClick,
+                        onRemove = { followingViewModel.removeTeamToFollowing(team) }
+                    )
                 }
             }
         }
@@ -84,9 +92,10 @@ fun FavoritesTeam(
 
 @Composable
 private fun FavoriteTeamItem(
-    modifier: Modifier = Modifier, team: Team, onTeamClick: (TeamNav) -> Unit,
-    followingViewModel: FavoritesViewModel = hiltViewModel()
-
+    modifier: Modifier = Modifier,
+    team: Team,
+    onTeamClick: (TeamNav) -> Unit,
+    onRemove: () -> Unit
 ) {
     F11Card(
         modifier = Modifier
@@ -101,9 +110,7 @@ private fun FavoriteTeamItem(
                     .height(120.dp)
             ) {
                 FavBtn(
-                    onClick = {
-                        followingViewModel.removeTeamToFollowing(team)
-                    },
+                    onClick = onRemove,
                     modifier = Modifier
                         .padding(4.dp)
                         .align(Alignment.TopEnd),

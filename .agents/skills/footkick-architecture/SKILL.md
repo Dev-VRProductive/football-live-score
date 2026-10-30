@@ -7,7 +7,7 @@ description: Guides the architectural boundaries, dependency injection (Hilt), d
 
 This document serves as the source of truth for architectural boundaries, modular layers, data
 bindings, dependency injection conventions, and asynchronous streaming paradigms in the FootKick
-codebase. Use this guide to review pull requests, design features, and implement changes.
+codebase. Use this guide alongside [.agents/skills/modern-android-architecture/SKILL.md](file:///Users/dipesh.saini/AndroidStudioProjects/FootKick/.agents/skills/modern-android-architecture/SKILL.md) to review pull requests, design features, and implement changes according to Google's Modern Android Development (MAD) standards.
 
 ---
 
@@ -60,24 +60,23 @@ FootKick is modularized using a layer-based and feature-based architecture patte
 * **Rules**:
     - Feature modules must remain isolated. Under no circumstances should feature modules depend on
       each other.
-    - ViewModels in feature modules must query either **Domain Use Cases** or **Repositories**
-      (never databases or network APIs directly).
-    - All UI elements must rely on `:core:designsystem` for layouts, colors, and typography to
-      maintain visual consistency.
+    - ViewModels in feature modules must query **Domain Use Cases** (never Room database, network APIs, or repositories directly where a domain UseCase exists).
+    - ViewModels act strictly as lean, auditable state holders and intent dispatchers exposing immutable `StateFlow<UiState>`, handling sealed `UiIntent` actions, and attaching `CoroutineExceptionHandler` for robust error logging.
+    - All business logic (caching orchestration, data filtering, sorting, transformations, multi-repository coordination, formatting, ad interlacing) must be encapsulated in pure Kotlin domain `UseCase` interactors in `core:domain`.
+    - All UI elements must rely on `:core:designsystem` for layouts, colors, and typography to maintain visual consistency.
 
 ### 1.3 Core Modules (`:core:*`)
 
 * **`:core:model`**: Houses domain data classes (e.g., `FixtureDetail`, `AdUnit`, `SuggestedTeams`,
   `Standings`). It is a pure Kotlin module with zero dependencies on Android libraries or other
   project modules.
-* **`:core:domain`**: Defines Repository interfaces (`MatchRepository`, `FavoriteRepository`,
-  `PollRepository`) and UseCases (`MatchUseCase`). Coordinates complex business workflows that span
-  multiple repositories.
+* **`:core:domain`**: Pure Kotlin module with strictly **ZERO** `android.*` imports. Defines Repository interfaces (`MatchRepository`, `FavoriteRepository`,
+  `PollRepository`, `VideoRepository`) and UseCases (`MatchUseCase`, `SearchUseCase`, `TeamCompareUseCase`, `TeamUseCase`, `PlayerUseCase`, `LeagueUseCase`, `FavoriteUseCase`, `NewsUseCase`, `VideoUseCase`, `SettingsUseCase`, `CoreUseCase`). Coordinates complex business workflows that span multiple repositories. Device-specific attributes (locale, telephony) must be queried via repository/provider abstractions.
 * **`:core:data`**: Implements repositories (e.g., `MatchRepositoryImp`). Handles caching logic
   (e.g. `ConcurrentHashMap` caches with specific TTL rules) and coordinates database/network
   synchronization.
 * **`:core:database`**: Room database, entities, and DAOs (`FootKickDatabase`, `AdUnitDao`). Handles
-  persistence of configurations, ad units, and favorites.
+  persistence of configurations, ad units, and favorites. Presentation layers must never directly inject Room database classes.
 * **`:core:network`**: Retrofit REST endpoints (`RetrofitNiaNetwork`), JSON serialization
   (`kotlinx.serialization`), interop with remote config, and API interceptors.
 * **`:core:datastore`**: Lightweight settings preferences storing sync timestamps, current locale,
@@ -89,27 +88,32 @@ FootKick is modularized using a layer-based and feature-based architecture patte
 
 ---
 
-## 2. Unidirectional Data Flow (UDF) & State Management
+## 2. Unidirectional Data Flow (UDF) & MVI State Management
 
-All user interfaces must follow a strictly unidirectional data flow:
+All user interfaces must follow a strictly unidirectional data flow with clean MVI intent dispatching:
 
-1. **User Action / Event**: The UI dispatches user actions (e.g., `logEventForSearchAction()`,
-   `fetchFixtures(query)`) by calling methods on the ViewModel.
-2. **State Mutation**: The ViewModel processes the action on a background thread, updates private
-   mutable state properties, and exposes a read-only StateFlow.
-3. **State Observance**: The Compose UI screens collect the StateFlow safely and reconstruct
-   layouts.
+1. **User Action / Intent**: The UI dispatches user actions by emitting a sealed `UiIntent` (e.g. `MatchUiIntent.SelectDate(date)`, `SearchUiIntent.QueryChanged(query)`, `onIntent(intent)`) or calling lean ViewModel dispatch methods.
+2. **Lean ViewModel**: The ViewModel catches errors with a `CoroutineExceptionHandler`, dispatches work to the appropriate `UseCase`, and maps domain results to presentation states.
+3. **Business Logic in UseCase**: Pure domain `UseCase` interactors execute business rules (filtering, sorting, calculating tabs, interlacing ads, data validation) and return `Flow<Result<T>>` or domain entities.
+4. **State Observance**: The Compose UI screens collect the `StateFlow<UiState>` safely via `collectAsStateWithLifecycle()` and reconstruct layouts.
 
-### 2.1 UI State Models
+### 2.1 UI State & Intent Models
 
 Always represent screen states using typed sealed interfaces/classes to enforce compile-time
 exhaustive checks:
 
 ```kotlin
 sealed interface MatchesUiState {
-    object Loading : MatchesUiState
-    data class Success(val fixtures: Fixtures) : MatchesUiState
+    data object Loading : MatchesUiState
+    data class Success(val fixtures: List<ListItem>) : MatchesUiState
     data class Error(val throwable: Throwable) : MatchesUiState
+}
+
+sealed interface MatchUiIntent {
+    data class DateSelected(val date: String) : MatchUiIntent
+    data class CalendarSelected(val date: String) : MatchUiIntent
+    data class TabSelected(val tab: String) : MatchUiIntent
+    data object Refresh : MatchUiIntent
 }
 ```
 

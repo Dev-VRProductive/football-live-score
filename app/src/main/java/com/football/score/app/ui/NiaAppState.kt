@@ -4,10 +4,10 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.util.trace
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -69,7 +69,7 @@ class NiaAppState(
         @Composable get() {
             // Collect the currentBackStackEntryFlow as a state
             val currentEntry = navController.currentBackStackEntryFlow
-                .collectAsState(initial = null)
+                .collectAsStateWithLifecycle(initialValue = null)
 
             // Fallback to previousDestination if currentEntry is null
             return currentEntry.value?.destination.also { destination ->
@@ -133,18 +133,21 @@ class NiaAppState(
                 TopLevelDestination.MATCHES -> navController.navigateToMatches(topLevelNavOptions)
                 TopLevelDestination.NEWS -> navController.navigateToNews(topLevelNavOptions)
                 TopLevelDestination.LEAGUES -> navController.navigateToLeague(topLevelNavOptions)
-                TopLevelDestination.VIDEO -> navController.navigateToVideoHub(topLevelNavOptions)
                 TopLevelDestination.FAVORITE -> navController.navigateToFavorite(topLevelNavOptions)
+                TopLevelDestination.MORE -> navController.navigateToMore(topLevelNavOptions)
             }
         }
 
     }
 
-    fun navigateToSettings() {
+    fun navigateToMore() {
         navController.navigateToMore(navOptions {
             launchSingleTop = true
         })
     }
+
+    @Deprecated("Renamed to navigateToMore", ReplaceWith("navigateToMore()"))
+    fun navigateToSettings() = navigateToMore()
 
     fun navigateToNews() {
         navController.navigateToNews(navOptions {

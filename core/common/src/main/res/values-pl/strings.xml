@@ -3,6 +3,8 @@
     <string name="matches">Mecze</string>
     <string name="following">Ulubione</string>
     <string name="my_favorite">Ulubione</string>
+    <string name="favorite_matches">Ulubione</string>
+    <string name="all_matches">Wszystkie mecze</string>
     <string name="following_section_title">Obserwowane</string>
     <string name="no_following_matches_today">Brak meczów dzisiaj</string>
     <string name="search_idle_prompt">Szukaj drużyny, ligi lub zawodnika</string>
@@ -98,6 +100,8 @@
     <string name="hide_all">Ukryj wszystko</string>
     <string name="expand_all">Rozwiń wszystko</string>
     <string name="more_options">Więcej opcji</string>
+    <string name="more">Więcej</string>
+    <string name="video_description">Oglądaj skróty meczów i materiały wideo</string>
     <string name="by_time">Według czasu</string>
     <string name="collapse_all_leagues">Zwiń wszystkie ligi</string>
     <string name="expand_all_leagues">Rozwiń wszystkie ligi</string>
@@ -108,7 +112,6 @@
     <string name="live">Na żywo</string>
     <string name="signin">Zaloguj się</string>
     <string name="keep_your_info_safe">Możemy bezpiecznie przechowywać Twoje ulubione i ustawienia. Zaloguj się teraz?</string>
-    <string name="not_now">Nie teraz</string>
     <string name="filter">Filtr:</string>
     <string name="we_can_keep_your_settings_safe">Możemy bezpiecznie przechowywać Twoje ustawienia, dzięki czemu możesz bezpiecznie synchronizować je między urządzeniami lub odzyskać je po otrzymaniu nowego urządzenia</string>
     <string name="remove_ads_exclusive">Usuń reklamy i uzyskaj ekskluzywne korzyści</string>
@@ -261,9 +264,6 @@
     <string name="small_widget">Mały widget</string>
     <string name="Big_widget">Duży widget</string>
     <string name="tap_for_more_information">Kliknij tutaj, aby uzyskać więcej informacji</string>
-    <string name="notification_prompt_title">Włączyć powiadomienia: %1$s?</string>
-    <string name="notification_prompt_body">Gole, rozpoczęcia meczów i aktualności dotyczące wszystkiego, co obserwujesz.</string>
-    <string name="notification_prompt_confirm">Włącz powiadomienia</string>
     <string name="notifications_off_title">Powiadomienia są wyłączone</string>
     <string name="notifications_off_body">Włącz je, aby otrzymywać informacje o golach i meczach tego, co obserwujesz.</string>
     <string name="notifications_off_action">Włącz</string>
@@ -276,4 +276,29 @@
     </plurals>
     <string name="share_match">Udostępnij mecz</string>
     <string name="share_match_text">%1$s\nŚledź na żywo w Format: %2$s</string>
+    <string name="share_prediction">Udostępnij typ</string>
+    <string name="insights">Analizy</string>
+    <string name="share_my_prediction">Udostępnij mój typ</string>
+    <string name="share_prediction_title">Udostępnij typ meczu</string>
+    <string name="share_prediction_text">⚽ Typuję %1$s w meczu %2$s vs %3$s na Format! Jaki jest Twój typ? Zagłosuj tutaj: %4$s</string>
+    <string name="format_match_prediction">Typ meczowy Format</string>
+    <string name="expert_advice">Porada eksperta</string>
+    <string name="prediction_locked">Typ zablokowany</string>
+    <string name="watch_ad_unlock_desc">Obejrzyj krótką reklamę, aby odblokować poradę eksperta</string>
+    <string name="watch_ad_to_unlock">Obejrzyj reklamę, aby odblokować</string>
+    <string name="add_to_calendar">Dodaj do kalendarza</string>
+    <string name="add_to_calendar_description">Rozpoczęcie w %1$s. Śledź wyniki, składy i statystyki na żywo w Format: %2$s</string>
+    <string name="no_calendar_app_found">Nie znaleziono aplikacji kalendarza</string>
+    <string name="recent_matches">Ostatnie mecze</string>
+    <string name="upcoming_matches">Nadchodzące mecze</string>
+    <string name="season_current">Bieżący</string>
+    <string name="season_in_progress">W trakcie</string>
+    <string name="season_leader">Lider</string>
+    <string name="season_runner_up">Wicemistrz</string>
+    <string name="season_champions">Mistrzowie</string>
+    <string name="season_points">%d pkt</string>
+    <string name="season_no_result">Brak wyniku</string>
+    <string name="more_section_watch">Oglądaj</string>
+    <string name="more_section_support">Wesprzyj nas</string>
+    <string name="more_section_about">O aplikacji</string>
 </resources>

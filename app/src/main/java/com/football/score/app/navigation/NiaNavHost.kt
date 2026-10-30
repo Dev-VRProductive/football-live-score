@@ -27,6 +27,8 @@ import com.football.common.extensions.navigateToLeagueDetail
 import com.football.common.extensions.navigateToMatchDetail
 import com.football.common.extensions.navigateToNewsDetail
 import com.football.common.extensions.navigateToPlayerDetail
+import com.football.common.extensions.navigateToCompareTeam
+import com.football.common.extensions.navigateToSelectTeamForCompare
 import com.football.common.extensions.navigateToTeamDetail
 import com.football.common.extensions.navigateToVideoDetail
 import com.football.common.extensions.navigateToWebPage
@@ -44,7 +46,10 @@ import com.football.score.more.navigation.moreScreen
 import com.football.score.news.navigation.newsDetailScreen
 import com.football.score.news.navigation.newsScreen
 import com.football.score.player.navigation.playerDetailScreen
+import com.football.score.teams.navigation.teamCompareScreen
 import com.football.score.teams.navigation.teamDetailScreen
+import com.football.score.teams.navigation.teamSelectScreen
+import com.football.score.video.navigation.navigateToVideoHub
 import com.football.score.video.navigation.videoHubScreen
 import com.football.score.video.ui.MatchHighlightsCarousel
 import timber.log.Timber
@@ -75,6 +80,20 @@ fun NiaNavHost(
             val host = uri.host?.lowercase()
             Timber.tag("NiaNavHost: ").e("Uri: $uri | Host: $host")
             when (host) {
+                // Launcher shortcuts (res/xml/shortcuts.xml): format11://shortcut/<name>
+                com.football.common.AppShortcuts.HOST -> {
+                    when (uri.pathSegments?.firstOrNull()) {
+                        com.football.common.AppShortcuts.LIVE -> {
+                            appState.navigateToTopLevelDestination(TopLevelDestination.MATCHES)
+                            com.football.common.AppShortcuts.requestLive()
+                        }
+                        com.football.common.AppShortcuts.SEARCH -> onSearch("")
+                        com.football.common.AppShortcuts.FAVORITES ->
+                            appState.navigateToTopLevelDestination(TopLevelDestination.FAVORITE)
+                        com.football.common.AppShortcuts.NEWS ->
+                            appState.navigateToTopLevelDestination(TopLevelDestination.NEWS)
+                    }
+                }
                 "format11.com", "www.format11.com" -> {
                     val segments = uri.pathSegments ?: emptyList()
                     val root = segments.getOrNull(0)?.lowercase()
@@ -247,6 +266,7 @@ fun NiaNavHost(
         moreScreen(
             onWebPage = mainNavHostController::navigateToWebPage,
             onVideoDetail = mainNavHostController::navigateToVideoDetail,
+            onVideosClick = { navController.navigateToVideoHub() },
             onBack = navController::popBackStack
         )
         matchDetailScreen(
@@ -270,7 +290,35 @@ fun NiaNavHost(
             onPlayerClick = navController::navigateToPlayerDetail,
             onLeagueClick = navController::navigateToLeagueDetail,
             onTeamSearch = onSearch,
-            onTeamClick = navController::navigateToTeamDetail
+            onTeamClick = navController::navigateToTeamDetail,
+            onCompareClick = { teamId, teamName, logo ->
+                navController.navigateToCompareTeam(
+                    teamId1 = teamId,
+                    team1Name = teamName,
+                    team1Logo = logo
+                )
+            }
+        )
+        teamCompareScreen(
+            onBack = navController::onBack,
+            onSelectTeamClick = { slot, leagueId, currentTeamId ->
+                navController.navigateToSelectTeamForCompare(
+                    slot = slot,
+                    leagueId = leagueId,
+                    currentTeamId = currentTeamId
+                )
+            },
+            onFixtureClick = navController::navigateToMatchDetail
+        )
+        teamSelectScreen(
+            onBack = navController::onBack,
+            onTeamSelected = { slot, teamId, teamName, teamLogo ->
+                navController.previousBackStackEntry?.savedStateHandle?.set("selected_team_slot", slot)
+                navController.previousBackStackEntry?.savedStateHandle?.set("selected_team_name", teamName)
+                navController.previousBackStackEntry?.savedStateHandle?.set("selected_team_logo", teamLogo)
+                navController.previousBackStackEntry?.savedStateHandle?.set("selected_team_id", teamId)
+                navController.popBackStack()
+            }
         )
         playerDetailScreen(
             onBack = navController::onBack,
@@ -284,7 +332,10 @@ fun NiaNavHost(
             onTeamClick = navController::navigateToTeamDetail
         )
         newsScreen(onNewsClick = mainNavHostController::navigateToNewsDetail)
-        videoHubScreen(onVideoClick = mainNavHostController::navigateToVideoDetail)
+        videoHubScreen(
+            onVideoClick = mainNavHostController::navigateToVideoDetail,
+            onBack = navController::popBackStack
+        )
         newsDetailScreen(onBack = mainNavHostController::onBack)
     }
 

@@ -1,6 +1,7 @@
 package com.football.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -31,36 +33,46 @@ import com.football.common.extensions.standingFormColor
 import designsystem.theme.FootballTheme
 
 @Composable
-fun TableItem(title: String, modifier: Modifier = Modifier) {
+fun TableItem(
+    title: String,
+    modifier: Modifier = Modifier,
+    isEmphasized: Boolean = false,
+    color: Color = if (isEmphasized) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+) {
     Text(
         text = title,
-        modifier = modifier.padding(5.dp),
-        style = TextStyle(textAlign = TextAlign.Center)
+        modifier = modifier.padding(vertical = 2.dp),
+        style = TextStyle(
+            fontSize = 13.sp,
+            fontWeight = if (isEmphasized) FontWeight.SemiBold else FontWeight.Normal,
+            textAlign = TextAlign.Center
+        ),
+        color = color
     )
-
 }
 
 @Composable
 fun HeaderItem(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
-        modifier = modifier.padding(5.dp),
-        style = TextStyle(fontWeight = FontWeight.Bold),
-        textAlign = TextAlign.Center
+        modifier = modifier.padding(vertical = 2.dp),
+        style = TextStyle(
+            fontWeight = FontWeight.Normal,
+            fontSize = 12.sp,
+            textAlign = TextAlign.Center
+        ),
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-
 }
 
 @Composable
 fun StatHeaderItem(title: String, modifier: Modifier = Modifier) {
-    HeaderItem(title = title, modifier = Modifier.width(42.dp))
-
+    HeaderItem(title = title, modifier = modifier.width(42.dp))
 }
 
 @Composable
 fun StatTableItem(title: String, modifier: Modifier = Modifier) {
-    TableItem(title = title, modifier = Modifier.width(42.dp))
-
+    TableItem(title = title, modifier = modifier.width(42.dp))
 }
 
 @Composable
@@ -69,7 +81,7 @@ fun CompactHeaderItem(title: String, modifier: Modifier = Modifier) {
         text = title,
         modifier = modifier.padding(vertical = 4.dp),
         style = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.sp),
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.End
     )
 }
@@ -92,36 +104,33 @@ fun SegmentedControl(
     selectedOption: String,
     onOptionSelected: (String) -> Unit,
 ) {
-    Card(
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)),
-        shape = RoundedCornerShape(15.dp)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        shadowElevation = 0.dp
     ) {
         Row(
-            modifier = modifier
-                .background(
-                    Color(0x66D9D9D9)
-                )
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             options.forEach { option ->
                 val isSelected = option == selectedOption
-                Button(
-                    modifier = Modifier.height(30.dp),
-                    onClick = { onOptionSelected(option) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,
-                        contentColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
-                    ),
-                    shape = RoundedCornerShape(15.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
+                Box(
+                    modifier = Modifier
+                        .height(30.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent)
+                        .clickable { onOptionSelected(option) }
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = option,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 13.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -138,7 +147,7 @@ fun Form(it: Char, modifier: Modifier = Modifier) {
         Text(
             text = it.toString(),
             textAlign = TextAlign.Center,
-            style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White, fontSize = 11.sp)
+            style = TextStyle(fontWeight = FontWeight.Bold, color = Color.White, fontSize = 10.sp)
         )
     }
 }
@@ -150,38 +159,34 @@ fun FillSegmentedControl(
     onOptionSelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(contentColor = Color(0x66D9D9D9)),
-        shape = RoundedCornerShape(15.dp)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        shadowElevation = 0.dp
     ) {
         Row(
-            modifier = modifier
-                .background(
-                    Color(0x66D9D9D9)
-                )
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             options.forEach { option ->
                 val isSelected = option == selectedOption
-                Button(
+                Box(
                     modifier = Modifier
                         .height(30.dp)
-                        .weight(1f),
-                    onClick = { onOptionSelected(option) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else Color.Transparent,
-                        contentColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
-                    ),
-                    shape = RoundedCornerShape(15.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp, horizontal = 16.dp),
+                        .weight(1f)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent)
+                        .clickable { onOptionSelected(option) }
+                        .padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = option,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 13.sp,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

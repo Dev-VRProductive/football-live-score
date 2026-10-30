@@ -32,9 +32,13 @@ fun Context.findActivity(): Activity? {
 fun FormatAd(
     modifier: Modifier = Modifier,
     adUnit: AdUnit?,
-    isDebug: Boolean = AdConfig.isDebug
+    isDebug: Boolean = AdConfig.isDebug,
+    onAllAdsFailed: (() -> Unit)? = null
 ) {
     if (adUnit == null) {
+        LaunchedEffect(Unit) {
+            onAllAdsFailed?.invoke()
+        }
         return
     }
 
@@ -59,12 +63,21 @@ fun FormatAd(
         }
     }
 
-    if (adQueue.isEmpty()) return
+    if (adQueue.isEmpty()) {
+        LaunchedEffect(Unit) {
+            onAllAdsFailed?.invoke()
+        }
+        return
+    }
 
     // Track the currently iterating ad item in the fallback queue
     var currentIndex by remember(adUnit) { mutableIntStateOf(0) }
 
-    if (currentIndex < adQueue.size) {
+    if (currentIndex >= adQueue.size) {
+        LaunchedEffect(currentIndex) {
+            onAllAdsFailed?.invoke()
+        }
+    } else {
         val currentAd = adQueue[currentIndex]
         val networkId = currentAd.first
         val unitId = currentAd.second

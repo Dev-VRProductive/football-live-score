@@ -2,6 +2,7 @@ package com.football.score.matches.ui.detail.tabItem
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,6 +24,7 @@ import com.football.ui.TableListing
 import designsystem.component.CommonPullToRefresh
 import designsystem.component.TableLoading
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -36,12 +38,18 @@ fun TableScreen(
     val matchDetailsResult by matchDetailViewModel.matchDetails.collectAsStateWithLifecycle()
     val fixture = (matchDetailsResult as? Result.Success)?.data
 
-    matchDetailViewModel.logEvent(AnalyticsEvent.TabName.TABLE)
+    LaunchedEffect(Unit) {
+        matchDetailViewModel.logEvent(AnalyticsEvent.TabName.TABLE)
+    }
 
     val leagueId = fixture?.league?.id ?: 0
     val season = fixture?.league?.season ?: 0
     val fixtureTableResult by remember(leagueId, season) {
-        matchDetailViewModel.getStanding(leagueId, season)
+        if (leagueId > 0 && season > 0) {
+            matchDetailViewModel.getStanding(leagueId, season)
+        } else {
+            flowOf(Result.Loading())
+        }
     }.collectAsStateWithLifecycle(initialValue = Result.Loading())
 
     val coroutineScope = rememberCoroutineScope()

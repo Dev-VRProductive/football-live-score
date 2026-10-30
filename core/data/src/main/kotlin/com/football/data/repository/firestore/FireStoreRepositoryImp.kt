@@ -14,7 +14,7 @@ import com.football.model.League
 import com.football.model.Player
 import com.football.model.Team
 import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.firstOrNull
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -32,13 +32,11 @@ class FireStoreRepositoryImp @Inject constructor(
             FireStoreParam.DEVICE_ID to deviceId,
         )
         Timber.e("DEVICE_ID: ${deviceId}")
-        dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            if (it) {
-
-                db.collection(USERS).document(deviceId).set(user)
-                    .addOnSuccessListener { Timber.d("$TAG DocumentSnapshot added with ID: ${it}") }
-                    .addOnFailureListener { e -> Timber.d("$TAG Error adding document $e") }
-            }
+        val isSyncEnabled = dataStoreRepository.isDataSyncWithFireStore().firstOrNull() == true
+        if (isSyncEnabled) {
+            db.collection(USERS).document(deviceId).set(user)
+                .addOnSuccessListener { Timber.d("$TAG DocumentSnapshot added with ID: ${it}") }
+                .addOnFailureListener { e -> Timber.d("$TAG Error adding document $e") }
         }
     }
 
@@ -54,17 +52,16 @@ class FireStoreRepositoryImp @Inject constructor(
             "national" to team.national,
             "code" to team.code
         )
-        dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            if (it) {
-                db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
-                    .collection(FAVORITES).document(FireStoreFields.TEAMS).collection(ITEMS)
-                    .document(team.id.toStringOrEmpty()).set(itemMap)
-                    .addOnSuccessListener { onSuccess(true) }
-                    .addOnFailureListener { e -> onSuccess(false) }
-            }
+        val isSyncEnabled = dataStoreRepository.isDataSyncWithFireStore().firstOrNull() == true
+        if (isSyncEnabled) {
+            db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
+                .collection(FAVORITES).document(FireStoreFields.TEAMS).collection(ITEMS)
+                .document(team.id.toStringOrEmpty()).set(itemMap)
+                .addOnSuccessListener { onSuccess(true) }
+                .addOnFailureListener { e -> onSuccess(false) }
+        } else {
+            onSuccess(false)
         }
-
-
     }
 
     override suspend fun addFavPlayer(
@@ -77,17 +74,16 @@ class FireStoreRepositoryImp @Inject constructor(
             "number" to player.number,
             "position" to player.position,
         )
-        dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            if (it) {
-                db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
-                    .collection(FAVORITES).document(FireStoreFields.PLAYERS).collection(ITEMS)
-                    .document(player.id.toStringOrEmpty()).set(itemMap)
-                    .addOnSuccessListener { onSuccess(true) }
-                    .addOnFailureListener { e -> onSuccess(false) }
-            }
+        val isSyncEnabled = dataStoreRepository.isDataSyncWithFireStore().firstOrNull() == true
+        if (isSyncEnabled) {
+            db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
+                .collection(FAVORITES).document(FireStoreFields.PLAYERS).collection(ITEMS)
+                .document(player.id.toStringOrEmpty()).set(itemMap)
+                .addOnSuccessListener { onSuccess(true) }
+                .addOnFailureListener { e -> onSuccess(false) }
+        } else {
+            onSuccess(false)
         }
-
-
     }
 
     override suspend fun addFavLeague(
@@ -98,46 +94,40 @@ class FireStoreRepositoryImp @Inject constructor(
         )
         Timber.d("TAG addFavLeague:")
 
-        dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            Timber.d(" $TAG addFavLeague: $it")
-            if (it) {
-                db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
-                    .collection(FAVORITES).document(FireStoreFields.LEAGUES).collection(ITEMS)
-                    .document(league.id.toStringOrEmpty()).set(itemMap).addOnSuccessListener {
-                        onSuccess(true)
-                        Timber.d("$TAG addFavLeague: onSuccess:")
-                    }.addOnFailureListener { e ->
-                        onSuccess(false)
-                        Timber.d("$TAG addFavLeague: onFailure: ${e.localizedMessage}")
-
-                    }
-            }
-
+        val isSyncEnabled = dataStoreRepository.isDataSyncWithFireStore().firstOrNull() == true
+        if (isSyncEnabled) {
+            db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
+                .collection(FAVORITES).document(FireStoreFields.LEAGUES).collection(ITEMS)
+                .document(league.id.toStringOrEmpty()).set(itemMap).addOnSuccessListener {
+                    onSuccess(true)
+                    Timber.d("$TAG addFavLeague: onSuccess:")
+                }.addOnFailureListener { e ->
+                    onSuccess(false)
+                    Timber.d("$TAG addFavLeague: onFailure: ${e.localizedMessage}")
+                }
+        } else {
+            onSuccess(false)
         }
     }
-
 
     override suspend fun removeFavorite(
         leagueId: String, type: String, onSuccess: (Boolean) -> Unit
     ) {
         Timber.d("Firestore Attempting to remove: $leagueId")
-        dataStoreRepository.isDataSyncWithFireStore().collectLatest {
-            if (it) {
-                db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
-                    .collection(FAVORITES).document(type) // "teams", "players", "leagues"
-                    .collection(ITEMS).document(leagueId) // Locate the favorite item
-                    .delete().addOnSuccessListener {
-                        Timber.d("Firestore Successfully removed: $leagueId")
-                        onSuccess(true)
-                    }.addOnFailureListener { e ->
-                        Timber.d("Firestore Failed to remove: ${e.message}")
-
-                        onSuccess(false)
-                    }
-            }
+        val isSyncEnabled = dataStoreRepository.isDataSyncWithFireStore().firstOrNull() == true
+        if (isSyncEnabled) {
+            db.collection(USERS).document(getAndroidId(context).toStringOrEmpty())
+                .collection(FAVORITES).document(type) // "teams", "players", "leagues"
+                .collection(ITEMS).document(leagueId) // Locate the favorite item
+                .delete().addOnSuccessListener {
+                    Timber.d("Firestore Successfully removed: $leagueId")
+                    onSuccess(true)
+                }.addOnFailureListener { e ->
+                    Timber.d("Firestore Failed to remove: ${e.message}")
+                    onSuccess(false)
+                }
+        } else {
+            onSuccess(false)
         }
-
     }
-
-
 }

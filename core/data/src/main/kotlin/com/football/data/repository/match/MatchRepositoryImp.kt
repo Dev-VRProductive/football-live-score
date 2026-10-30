@@ -7,8 +7,10 @@ import com.football.model.AdUnit
 import com.football.model.FixtureDetail
 import com.football.model.FixtureQuery
 import com.football.model.Fixtures
+import com.football.model.LiveMatchUpdate
 import com.football.network.retrofit.endpoint.NiaNetworkDataSource
 import com.football.network.retrofit.endpoint.RetrofitNiaNetwork
+import com.football.network.websocket.LiveMatchWebSocketDataSource
 import com.football.score.database.FootKickDatabase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -16,34 +18,38 @@ import kotlinx.serialization.json.Json
 import timber.log.Timber
 import javax.inject.Inject
 import com.football.score.database.model.AdUnit as DbAdUnit
-import com.football.score.database.model.FixtureCache as DbFixtureCache
+// import com.football.score.database.model.FixtureCache as DbFixtureCache
 
-private const val CACHE_TTL_MS = 30_000L
-private const val FIXTURE_CACHE_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000 // 7 days
+// private const val CACHE_TTL_MS = 30_000L
+// private const val FIXTURE_CACHE_MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000 // 7 days
 
 class MatchRepositoryImp @Inject constructor(
     private val demoNiaNetworkDataSource: NiaNetworkDataSource,
     private val networkApi: RetrofitNiaNetwork,
     private val footKickDatabase: FootKickDatabase,
-    private val dataStoreRepository: DataStoreRepository
+    private val dataStoreRepository: DataStoreRepository,
+    private val liveMatchWebSocketDataSource: LiveMatchWebSocketDataSource
 ) : MatchRepository {
 
-    private val fixtureJson = Json { ignoreUnknownKeys = true }
+    // private val fixtureJson = Json { ignoreUnknownKeys = true }
 
     /**
-     * Room is the single, persistent home for fixture-listing freshness — this used to be an
-     * in-memory ConcurrentHashMap that (a) vanished on process death, leaving the app with
-     * nothing to show offline, and (b) grew unbounded for the life of the process with no
-     * eviction. A DB row per distinct query gives both a real offline fallback and a natural
-     * place to bound growth (see [FIXTURE_CACHE_MAX_AGE_MS] eviction below).
+     * Room DB caching for fixtures temporarily commented out.
+     * Fixtures are fetched fresh from networkApi directly.
      */
-    override suspend fun getFixtures(query: FixtureQuery): Fixtures {
+    override suspend fun getFixtures(query: FixtureQuery, forceRefresh: Boolean): Fixtures {
+        /*
         val cacheKey = query.toString()
         val now = System.currentTimeMillis()
         val cached = footKickDatabase.fixtureCacheDao().get(cacheKey)
 
-        if (cached != null && (now - cached.cachedAt) < CACHE_TTL_MS) {
-            return fixtureJson.decodeFromString(cached.json)
+        if (!forceRefresh && cached != null && (now - cached.cachedAt) < CACHE_TTL_MS) {
+            val parsedCache = runCatching { fixtureJson.decodeFromString<Fixtures>(cached.json) }.getOrNull()
+            if (parsedCache != null && !hasOverdueUnstartedMatches(parsedCache)) {
+                return parsedCache
+            } else if (parsedCache != null) {
+                Timber.w("getFixtures: Room cache contains overdue unstarted matches, bypassing cache for $cacheKey")
+            }
         }
 
         return try {
@@ -59,12 +65,27 @@ class MatchRepositoryImp @Inject constructor(
             fresh
         } catch (e: Exception) {
             if (cached == null) throw e
+            val parsedCache = runCatching { fixtureJson.decodeFromString<Fixtures>(cached.json) }.getOrNull()
+            if (parsedCache == null) throw e
             // Network failed (offline, timeout, ...) — serve the last known data, however
             // stale, rather than an error screen the UI can't recover from on its own.
             Timber.w(e, "getFixtures: network failed, serving stale persisted cache for $cacheKey")
-            fixtureJson.decodeFromString(cached.json)
+            parsedCache
+        }
+        */
+        return networkApi.getFixtures(query)
+    }
+
+    /*
+    private fun hasOverdueUnstartedMatches(fixtures: Fixtures, toleranceSeconds: Long = 600L): Boolean {
+        val nowSec = System.currentTimeMillis() / 1000L
+        return fixtures.response.any { item ->
+            val status = item.fixture?.status?.short.orEmpty().uppercase()
+            val ts = item.fixture?.timestamp
+            (status == "NS" || status == "TBD") && ts != null && ts > 0 && ts < (nowSec - toleranceSeconds)
         }
     }
+    */
 
     override suspend fun syncAdUnits() {
         try {
@@ -155,6 +176,11 @@ class MatchRepositoryImp @Inject constructor(
             .map { it?.toDomain() }
     }
 
+    override suspend fun getInterstitialAdUnit(): Flow<AdUnit?> {
+        return footKickDatabase.adUnitDao().getAdUnitById(PreferencesKeys.INTERSTITIAL_AD_UNIT)
+            .map { it?.toDomain() }
+    }
+
     override suspend fun getOdds(query: com.football.model.OddsQuery) = networkApi.getOdds(query)
 
     override suspend fun getOddsLive(query: com.football.model.OddsQuery) =
@@ -162,6 +188,9 @@ class MatchRepositoryImp @Inject constructor(
 
     override suspend fun getInjuries(query: com.football.model.FixtureQuery) =
         networkApi.getInjuries(query)
+
+    override fun observeLiveMatch(fixtureId: Long): Flow<LiveMatchUpdate> =
+        liveMatchWebSocketDataSource.observeLiveMatch(fixtureId)
 }
 
 private fun DbAdUnit.toDomain() = AdUnit(
