@@ -108,9 +108,13 @@ jobs:
       - run:
           name: Decode Keystore and Google Services
           command: |
-            echo $GOOGLE_SERVICES_JSON_BASE64 | base64 --decode > app/google-services.json
-            mkdir -p app/keystore
-            echo $KEYSTORE_BASE64 | base64 --decode > app/keystore/format11.jks
+            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
+            if [ -n "$KEYSTORE_BASE64" ]; then
+              STORE_FILE_PATH="${RELEASE_STORE_FILE:-app/keystore/release.jks}"
+              mkdir -p "$(dirname "$STORE_FILE_PATH")"
+              echo "$KEYSTORE_BASE64" | base64 --decode > "$STORE_FILE_PATH"
+              echo "export RELEASE_STORE_FILE=\"$STORE_FILE_PATH\"" >> "$BASH_ENV"
+            fi
       - save_cache:
           paths:
             - /home/circleci/android-sdk/platforms/android-36

@@ -42,21 +42,42 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
             enableSplit = false
         }
     }
-    signingConfigs {
-        create("release") {
-            val keystorePropertiesFile = rootProject.file("keystore.properties")
-            val keystoreProperties = Properties()
-            if (keystorePropertiesFile.exists()) {
-                keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-            }
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            FileInputStream(keystorePropertiesFile).use { load(it) }
+        }
+    }
 
-            storeFile = file("keystore/format11.jks")
-            storePassword = System.getenv("RELEASE_STORE_PASSWORD")
-                ?: keystoreProperties["RELEASE_STORE_PASSWORD"] as String?
-            keyAlias = System.getenv("RELEASE_KEY_ALIAS")
-                ?: keystoreProperties["RELEASE_KEY_ALIAS"] as String?
-            keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
-                ?: keystoreProperties["RELEASE_KEY_PASSWORD"] as String?
+    fun releaseSigningProperty(key: String): String? =
+        System.getenv(key)?.trim()?.takeIf { it.isNotEmpty() }
+            ?: keystoreProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() }
+
+    val releaseStoreFilePath = releaseSigningProperty("RELEASE_STORE_FILE")
+    val releaseStoreFile = releaseStoreFilePath?.let { rawPath ->
+        val path = if (rawPath.startsWith("~/")) {
+            "${System.getProperty("user.home")}${rawPath.substring(1)}"
+        } else {
+            rawPath
+        }
+        rootProject.file(path).takeIf { it.exists() } ?: file(path)
+    }
+    val releaseStorePassword = releaseSigningProperty("RELEASE_STORE_PASSWORD")
+    val releaseKeyAlias = releaseSigningProperty("RELEASE_KEY_ALIAS")
+    val releaseKeyPassword = releaseSigningProperty("RELEASE_KEY_PASSWORD")
+    val hasReleaseSigning = releaseStoreFile?.exists() == true &&
+        releaseStorePassword != null &&
+        releaseKeyAlias != null &&
+        releaseKeyPassword != null
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
     buildTypes {
@@ -78,7 +99,7 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
             optimization {
                 enable = true // Enables code and resource optimizations.
             }
-            if (rootProject.file("keystore.properties").exists()) {
+            if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
 

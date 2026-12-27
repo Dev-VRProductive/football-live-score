@@ -55,7 +55,7 @@ captures/
 
 
 # Keystore files
-#*.jks
+*.jks
 
 # Signing files
 .signing/
